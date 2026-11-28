@@ -24,7 +24,7 @@
 
 <br>
 
-`greek-conversion` is a Python library for everyone who moves Greek between
+`greek-conversion` is a Python package for everyone who moves Greek between
 scripts:
 
 - **Ancient Greek**: read polytonic Greek with every mark, digamma, koppa,

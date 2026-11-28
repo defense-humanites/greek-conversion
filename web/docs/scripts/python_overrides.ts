@@ -186,7 +186,7 @@ metadata or options.`,
   // what it is.
   "index.mdx": [
     ["title: greek conversion\n", "title: greek conversion for Python\n"],
-    ["description: A TypeScript library", "description: A Python library"],
+    ["description: A TypeScript library", "description: A Python package"],
     ["../../components/HomeHero.astro", "../../../components/HomeHero.astro"],
     ["<HomeHero>", '<HomeHero language="python">'],
   ],
