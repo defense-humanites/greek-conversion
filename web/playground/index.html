@@ -66,7 +66,7 @@
           <span class="product">playground</span>
         </div>
         <nav class="links" aria-label="Project">
-          <a href="../" class="documentation">Documentation</a>
+          <a href="../" class="documentation">Docs</a>
           <a href="https://github.com/defense-humanites/greek-conversion">Source</a>
           <a href="https://www.npmjs.com/package/@humanities/greek-conversion">npm</a>
           <a href="https://jsr.io/@humanities/greek-conversion">JSR</a>
@@ -284,16 +284,18 @@
                 <label data-label="Python"><input type="radio"
                     name="code-language" value="python"> <span>Python</span></label>
               </div>
-              <div class="copy-action">
-                <button id="copy-code" class="button" type="button">
+            </div>
+            <div class="code-frame">
+              <pre class="code"><code id="code"></code></pre>
+              <div class="copy-action code-copy">
+                <button id="copy-code" class="button" type="button"
+                  aria-label="Copy code" title="Copy code">
                   <svg data-icon="copy" class="copy-icon"></svg>
                   <svg data-icon="check" class="copy-done" hidden></svg>
-                  <span class="button-label">Copy code</span>
                 </button>
                 <p class="copy-note note" role="status" aria-live="polite"></p>
               </div>
             </div>
-            <pre class="code"><code id="code"></code></pre>
           </div>
 
           <div id="panel-document" class="panel" role="tabpanel"
@@ -376,7 +378,7 @@
         <p>Presets implement what their standards allow without a dictionary; each one documents its scope and limits. <a href="https://github.com/defense-humanites/greek-conversion/issues">Report a conversion that looks wrong</a>.</p>
         <p class="package"><span><strong>@humanities/greek-conversion</strong> on <a href="https://www.npmjs.com/package/@humanities/greek-conversion">npm</a> and
           <a href="https://jsr.io/@humanities/greek-conversion">JSR</a></span>
-          <span><strong>greek-conversion</strong> for Python on
+          <span><strong>greek-conversion</strong> on
           <a href="https://pypi.org/project/greek-conversion/">PyPI</a> · MIT licensed</span></p>
       </footer>
     </div>
