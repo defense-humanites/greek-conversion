@@ -50,8 +50,8 @@ tables, and `iso-843-type-2` against every example of the BGN/PCGN table. When a
 library says what was lost instead of quietly guessing. It converts whole
 corpora in one call.
 
-The package is the Python distribution of the TypeScript library of the same
-name, and runs it: see [How the package works](#how-the-package-works).
+The same conversions are published for JavaScript, on npm and JSR:
+[How the package works](#how-the-package-works) says how the two relate.
 
 **Not a developer?** The
 [playground](https://greek-conversion.humanites.fr/playground/?docs=python)

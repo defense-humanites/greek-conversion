@@ -21,10 +21,8 @@ every option and its values.
 pip install greek-conversion
 ```
 
-It is the Python distribution of the TypeScript library of the same name,
-which it runs in a JavaScript engine embedded in Python, with the same
-results: [The Python package](/python/package/) says what this means for
-you. The [playground](/playground/) converts in the browser, with every
+It needs nothing else: [The Python package](/python/package/) says how it
+runs, and what this means for you. The [playground](/playground/) converts in the browser, with every
 preset and option, without installing anything; its *Code* tab gives each
 conversion as a call to this package.
 
@@ -267,8 +265,7 @@ to choose the engine.
 ## Next steps
 
 - To see why every format converts to every other with the same rules,
-  read [How it works](/python/guide/how-it-works/), in the TypeScript guide: it
-  holds for Python.
+  read [How it works](/python/guide/how-it-works/).
 - To find out what a conversion cannot keep, see
   [What formats and options lose](/python/guide/format-and-option-losses/);
   to find where a given text loses it, as `lossy` hinted above, see

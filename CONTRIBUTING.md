@@ -176,6 +176,13 @@ the Python documentation is made from change, and every Monday. A pull
 request compares one case in ten of the differential dump with Node; a push
 to `main`, the weekly run, and a manual one compare them all.
 
+Where the package presents itself, in its README, its docstrings, and the
+Python documentation, it is "a Python package" (not "a Python library"), and
+its tagline, under the logo "for Python", is "A library that converts…". The
+words "TypeScript library" belong where it says how it works (the README's
+"How the package works", the page "The Python package", a camelCase key
+refused), not where it says what it is.
+
 The Python documentation is a section of the site, `/python/`, with a home
 and a sidebar of its own (`web/docs/src/python_sidebar.ts`); the header's
 selector leads from a page to the same page in the other documentation

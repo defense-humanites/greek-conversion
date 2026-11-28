@@ -2,9 +2,9 @@
 Code, and Latin script, with atomic options composed into standards-based
 presets, and information-loss diagnostics.
 
-The Python distribution of the TypeScript library
-``@humanities/greek-conversion``, whose bundle it runs in an embedded
-JavaScript engine: its results are the library's.
+The library runs in a JavaScript engine embedded in the package, which
+needs nothing else; its results are those of ``@humanities/greek-conversion``
+on npm and JSR.
 
 >>> from greek_conversion import convert
 >>> convert("ἄνδρα μοι ἔννεπε, μοῦσα", "greek", "beta-code")
