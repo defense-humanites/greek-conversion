@@ -2007,7 +2007,7 @@ footer strong {
   }
   .diagnostics li {
     gap: 10px;
-    padding: 14px;
+    padding: 16px;
   }
   /* The code wraps rather than scroll sideways. */
   pre.code {
@@ -2072,7 +2072,19 @@ footer strong {
     font-size: 16px;
     line-height: 24px;
   }
+  /* Every block keeps its content 17px from its outer edge, as tight as the
+     settings of the conversion: 16px inside a border of 1px, 15px inside the
+     fields' border of 2px. */
   .controls {
+    padding: 16px;
+  }
+  .field {
+    padding: 15px;
+  }
+  .panel {
+    padding: 16px;
+  }
+  pre.code {
     padding: 16px;
   }
   .text {
