@@ -19,7 +19,7 @@
 
 <p align="center">
   <a href="https://greek-conversion.humanites.fr/python/"><b>Documentation</b></a> ·
-  <a href="https://greek-conversion.humanites.fr/playground/"><b>Playground</b></a>
+  <a href="https://greek-conversion.humanites.fr/playground/?docs=python"><b>Playground</b></a>
 </p>
 
 <br>
@@ -54,7 +54,7 @@ The package is the Python distribution of the TypeScript library of the same
 name, and runs it: see [How the package works](#how-the-package-works).
 
 **Not a developer?** The
-[playground](https://greek-conversion.humanites.fr/playground/)
+[playground](https://greek-conversion.humanites.fr/playground/?docs=python)
 converts in the browser, with every preset and option, and shows what each
 conversion loses.
 

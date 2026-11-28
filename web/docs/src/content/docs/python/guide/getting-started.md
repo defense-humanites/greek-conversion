@@ -25,7 +25,8 @@ It is the Python distribution of the TypeScript library of the same name,
 which it runs in a JavaScript engine embedded in Python, with the same
 results: [The Python package](/python/package/) says what this means for
 you. The [playground](/playground/) converts in the browser, with every
-preset and option, without installing anything.
+preset and option, without installing anything; its *Code* tab gives each
+conversion as a call to this package.
 
 ## A first conversion
 

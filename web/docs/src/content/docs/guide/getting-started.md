@@ -32,7 +32,9 @@ npm install @humanities/greek-conversion
 npx jsr add @humanities/greek-conversion
 ```
 
-The [playground](/playground/) needs no installation. It runs the version
+The [playground](/playground/) needs no installation, and its *Code* tab
+gives each conversion as a call to the library, in TypeScript or in Python.
+It runs the version
 this documentation describes, which the header names: `next`, from the `main`
 branch, until 1.0.0 is released; from then on, the latest release, with the
 next one under `/next/`.
