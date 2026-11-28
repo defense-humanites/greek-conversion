@@ -14,7 +14,10 @@ change.
   the reader's choice is remembered. The links of the Python documentation
   open the playground with `?docs=python`: its code is then in Python, and
   its link to the documentation leads back to the Python one. The masthead
-  and the footer name the Python package on PyPI, beside npm and JSR.
+  and the footer name the Python package on PyPI, beside npm and JSR. The
+  code's Copy is an icon in its top right corner, as in the documentation,
+  and the two-way switches of the Code and Document tabs take the blue and
+  the orange of the logo.
 
 ## [1.0.0-rc.16] - 2026-11-28
 

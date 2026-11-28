@@ -1574,15 +1574,64 @@ pre.code code {
   font-style: italic;
   color: var(--code-muted);
 }
-/* The document's views: the segments of the formats, in the source's colour,
-   since the document is the input as read. */
-.views {
+/* The document's views and the languages of the code: two segments, in the
+   blue and the orange of the logo and of the fields, as the formats are. */
+.views label:first-of-type,
+.languages label:first-of-type {
   --accent: var(--from);
 }
-/* The languages of the code: the segments of the formats, in the result's
-   colour, since the code gives the result. */
-.languages {
+.views label:last-of-type,
+.languages label:last-of-type {
   --accent: var(--to);
+}
+/*
+ * Copy, in the top right corner of the code, as in the documentation's code
+ * blocks: an icon on the code's ground, which covers the code under it.
+ * Where a pointer hovers, it shows when the code is hovered or focused, or
+ * while its note is shown.
+ */
+.code-frame {
+  position: relative;
+}
+.code-copy {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+.code-copy .button {
+  justify-content: center;
+  width: 40px;
+  min-height: 40px;
+  padding: 0;
+  background: var(--code-bg);
+}
+/* Its note hangs from the button's right edge, within the code, rather than
+   centred under it, where it would leave the code's frame. */
+.code-copy .note {
+  right: 0;
+  left: auto;
+  translate: 0 0;
+  transform-origin: calc(100% - 20px) top;
+}
+.code-copy .note::before {
+  right: 20px;
+  left: auto;
+  transform: translateX(50%) rotate(45deg);
+}
+@media (hover: hover) {
+  .code-copy .button {
+    opacity: 0;
+    transition:
+      opacity 0.2s ease,
+      border-color 0.15s ease,
+      background-color 0.15s ease,
+      scale 0.32s var(--ease-bounce);
+  }
+  .code-frame:hover .code-copy .button,
+  .code-frame:focus-within .code-copy .button,
+  .code-copy.shown .button {
+    opacity: 1;
+  }
 }
 /*
  * The canonical document as a table: in a frame of the code's ground, as
