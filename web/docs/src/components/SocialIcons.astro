@@ -13,7 +13,13 @@ const root = base.slice(0, -1);
 const python =
   languageOf(Astro.url.pathname.slice(root.length) || "/") === "python";
 const links = [
-  { label: "Playground", href: `${base}playground/`, lead: true },
+  // The playground leads back to the documentation it is opened from, and
+  // shows its code in that language.
+  {
+    label: "Playground",
+    href: `${base}playground/${python ? "?docs=python" : ""}`,
+    lead: true,
+  },
   { label: "Source", href: "https://github.com/defense-humanites/greek-conversion" },
   ...(python
     ? [{ label: "PyPI", href: "https://pypi.org/project/greek-conversion/" }]

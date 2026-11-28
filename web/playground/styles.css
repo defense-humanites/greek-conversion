@@ -1579,6 +1579,11 @@ pre.code code {
 .views {
   --accent: var(--from);
 }
+/* The languages of the code: the segments of the formats, in the result's
+   colour, since the code gives the result. */
+.languages {
+  --accent: var(--to);
+}
 /*
  * The canonical document as a table: in a frame of the code's ground, as
  * the JSON, which scrolls both ways with its head kept in view. Every cell
@@ -1857,6 +1862,10 @@ footer p {
 }
 footer .package {
   text-align: right;
+}
+/* A line for each distribution: the TypeScript package, the Python one. */
+footer .package > span {
+  display: block;
 }
 footer strong {
   color: var(--ink);

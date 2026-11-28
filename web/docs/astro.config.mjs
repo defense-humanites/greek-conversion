@@ -238,6 +238,9 @@ function breakTableCode() {
  * (`src/documentations.ts`), so that the reader keeps the one they read.
  * The last word and the mark stay on one line (`.external-tail`), and
  * screen readers hear "opens in a new tab". Runs after `prefixBase`.
+ * A link from a Python page to the playground names the documentation it
+ * comes from (`?docs=python`): the playground's link to the documentation
+ * leads back to it, and its code is shown in Python.
  */
 function markExternal() {
   /** @param {string} href @param {boolean} python */
@@ -260,6 +263,14 @@ function markExternal() {
   const visit = (node, python) => {
     if (node.type === "element" && node.tagName === "a") {
       const href = node.properties?.href;
+      if (
+        python && typeof href === "string" &&
+        href.startsWith(`${BASE}/playground/`) && !href.includes("?")
+      ) {
+        const [path, hash] = href.split("#");
+        node.properties.href = `${path}?docs=python` +
+          (hash === undefined ? "" : `#${hash}`);
+      }
       if (typeof href === "string" && leaves(href, python)) {
         node.properties.target = "_blank";
         node.properties.rel = ["noopener"];

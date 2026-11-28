@@ -19,6 +19,8 @@ import type {
 } from "../../src/mod.ts";
 import { parseDetailed, validateDocument } from "../../src/document.ts";
 import { icon } from "../shared/icons.ts";
+import { CODE_LANGUAGES, CODE_TOKENS, codeOf } from "./code.ts";
+import type { CodeLanguage } from "./code.ts";
 import { detectFormat } from "./detect_format.ts";
 import { changedSpans, firstChange, PROBE_GREEK } from "./option_probe.ts";
 import { exampleFrom, EXAMPLES, INVALID_MARKS, sourceOf } from "./examples.ts";
@@ -1182,24 +1184,6 @@ function showDocumentTable(
 
 /* The same conversion as code, highlighted */
 
-/** Writes a value as a TypeScript literal, with unquoted identifier keys. */
-function literalOf(value: unknown): string {
-  return JSON.stringify(value, null, 2)
-    .replace(/"([A-Za-z_$][\w$]*)":/g, "$1:");
-}
-
-const TOKENS = new RegExp(
-  [
-    String.raw`(?<comment>\/\/.*)`,
-    String.raw`(?<string>"(?:\\.|[^"\\])*")`,
-    String.raw`(?<keyword>\b(?:import|from|const|true|false|null)\b)`,
-    String.raw`(?<function>\b[A-Za-z_$][\w$]*(?=\())`,
-    String.raw`(?<key>\b[A-Za-z_$][\w$]*(?=:))`,
-    String.raw`(?<punctuation>[{}()[\],;:.=])`,
-  ].join("|"),
-  "g",
-);
-
 /** The canonical document, as JSON: a string before a colon is a key. */
 const JSON_TOKENS = new RegExp(
   [
@@ -1234,9 +1218,51 @@ function showHighlighted(
   target.append(text.slice(position));
 }
 
-/** Long results are cut in the comment; the code itself is complete. */
-const RESULT_PREVIEW = 100;
 let codeText = "";
+
+/**
+ * The documentation the reader comes from, which the address names
+ * (`?docs=python`, as the Python documentation links the playground): the
+ * link to the documentation leads back to it, and the code is shown in its
+ * language until the reader picks the other.
+ */
+const DOCS: CodeLanguage | undefined = (() => {
+  const docs = new URLSearchParams(location.search).get("docs");
+  return (CODE_LANGUAGES as readonly (string | null)[]).includes(docs)
+    ? docs as CodeLanguage
+    : undefined;
+})();
+
+const CODE_LANGUAGE_KEY = "greek-conversion:code-language";
+
+/** The language of the code, as the reader picked it. */
+function codeLanguage(): CodeLanguage {
+  return document.querySelector<HTMLInputElement>(
+      'input[name="code-language"]:checked',
+    )?.value === "python"
+    ? "python"
+    : "typescript";
+}
+
+/**
+ * Checks the language of the code as the page opens: the documentation the
+ * reader comes from, else the one they last picked, else TypeScript.
+ */
+function restoreCodeLanguage(): void {
+  let language = DOCS;
+  if (language === undefined) {
+    try {
+      const saved = localStorage.getItem(CODE_LANGUAGE_KEY);
+      if (saved === "python" || saved === "typescript") language = saved;
+    } catch {
+      // Storage unavailable: TypeScript.
+    }
+  }
+  const input = document.querySelector<HTMLInputElement>(
+    `input[name="code-language"][value="${language ?? "typescript"}"]`,
+  );
+  if (input !== null) input.checked = true;
+}
 
 function showCode(
   from: Format,
@@ -1246,39 +1272,23 @@ function showCode(
   inventory: ConverterConfiguration,
   result: string | undefined,
 ): void {
-  const formats = `${JSON.stringify(from)}, ${JSON.stringify(to)}`;
   const bound = Object.keys(inventory).length > 0 || strict.checked;
-  // The input itself, so that the copied code reproduces this conversion.
-  const text = `const text = ${JSON.stringify(source.value)};\n\n`;
-  const comment = result === undefined ? "" : `\n// → ${
-    JSON.stringify(
-      result.length > RESULT_PREVIEW
-        ? `${result.slice(0, RESULT_PREVIEW)}…`
-        : result,
-    )
-  }`;
-
-  if (!bound) {
-    const all = { ...(preset ? { preset } : {}), ...options };
-    const argument = Object.keys(all).length ? `, ${literalOf(all)}` : "";
-    codeText = `import { convert } from "@humanities/greek-conversion";\n\n` +
-      text + `convert(text, ${formats}${argument});` + comment;
-  } else {
-    const configuration = {
-      ...(preset ? { preset } : {}),
-      ...inventory,
-      ...(strict.checked ? { outOfScopeBehavior: "reject" } : {}),
-    };
-    const argument = Object.keys(options).length
-      ? `, ${literalOf(options)}`
-      : "";
-    codeText =
-      `import { createConverter } from "@humanities/greek-conversion";\n\n` +
-      text +
-      `const converter = createConverter(${literalOf(configuration)});\n` +
-      `converter.convert(text, ${formats}${argument});` + comment;
-  }
-  showHighlighted(code, TOKENS, codeText);
+  codeText = codeOf(codeLanguage(), {
+    // The input itself, so that the copied code reproduces this conversion.
+    text: source.value,
+    from,
+    to,
+    preset,
+    options,
+    converter: bound
+      ? {
+        ...inventory,
+        ...(strict.checked ? { outOfScopeBehavior: "reject" } : {}),
+      }
+      : undefined,
+    result,
+  });
+  showHighlighted(code, CODE_TOKENS[codeLanguage()], codeText);
 }
 
 /* State in the address, so that a link reproduces the conversion */
@@ -2819,6 +2829,20 @@ for (
 ) {
   input.addEventListener("change", update);
 }
+for (
+  const input of document.querySelectorAll<HTMLInputElement>(
+    'input[name="code-language"]',
+  )
+) {
+  input.addEventListener("change", () => {
+    try {
+      localStorage.setItem(CODE_LANGUAGE_KEY, codeLanguage());
+    } catch {
+      // Storage unavailable: the choice holds until the page is left.
+    }
+    update();
+  });
+}
 documentShowAll.addEventListener("click", () => {
   showAllTokens = true;
   update();
@@ -2988,7 +3012,18 @@ addEventListener("hashchange", () => {
   update();
 });
 
+// The link to the documentation leads back to the one the reader comes from.
+if (DOCS === "python") {
+  const documentation = document.querySelector<HTMLAnchorElement>(
+    "a.documentation",
+  );
+  if (documentation !== null) {
+    documentation.href = new URL("../python/", location.href).href;
+  }
+}
+
 restoreTab();
+restoreCodeLanguage();
 restoreState();
 showPreset();
 renderExamples();

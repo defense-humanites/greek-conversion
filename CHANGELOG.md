@@ -7,6 +7,15 @@ change.
 
 ## [Unreleased]
 
+### Added
+
+- **Playground.** The *Code* tab gives the conversion in TypeScript or in
+  Python, as a call to the Python package with its options in snake_case;
+  the reader's choice is remembered. The links of the Python documentation
+  open the playground with `?docs=python`: its code is then in Python, and
+  its link to the documentation leads back to the Python one. The masthead
+  and the footer name the Python package on PyPI, beside npm and JSR.
+
 ## [1.0.0-rc.16] - 2026-11-28
 
 Sixteenth release candidate for `1.0.0`. It changes no output and no API.
