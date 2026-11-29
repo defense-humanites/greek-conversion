@@ -1040,10 +1040,12 @@ mobile-starlight-toc .toggle,
   html:root[data-has-sidebar] {
     --sl-content-inline-start: 0rem;
   }
-  /* Starlight's utilities for 800px and up: the menu button, the close
-     button of the search and the menu's foot show; the header's links and
-     the search shortcut do not. */
-  .sl-flex.md\:sl-hidden {
+  /* Starlight's utilities for 800px and up: the menu button and the
+     menu's foot show; the header's links and the search shortcut do not.
+     The search's "Cancel" stays hidden: from 800px, the search opens as a
+     dialog over the page, as on a wide screen, which Escape or a click
+     beside it closes, and its field has its own button to clear it. */
+  .sl-flex.md\:sl-hidden:not([data-close-modal]) {
     display: flex;
   }
   .md\:sl-hidden:not(.sl-flex) {
