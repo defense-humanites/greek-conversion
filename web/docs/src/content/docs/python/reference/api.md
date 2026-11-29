@@ -486,7 +486,7 @@ Converts many strings in one call into the engine, as
 ```
 
 - **Raises** `TypeError`: if `texts` is a string rather than strings.
-- **Raises** `CharacterScopeError`: if the converter rejects characters outside its scope, in one of the strings.
+- **Raises** `CharacterScopeError`: if the converter rejects characters outside its scope, in one of the strings: its `index` is the rank of that string, and its diagnostics locate them in it.
 
 #### `Converter.reencode_many()`
 
@@ -514,6 +514,7 @@ as `reencode()` does each.
 ```
 
 - **Raises** `TypeError`: if `texts` is a string rather than strings.
+- **Raises** `CharacterScopeError`: as `convert_many()` does.
 
 #### `Converter.convert_detailed_many()`
 
@@ -541,6 +542,7 @@ result are in its own string.
 ```
 
 - **Raises** `TypeError`: if `texts` is a string rather than strings.
+- **Raises** `CharacterScopeError`: as `convert_many()` does.
 
 ## Results
 
@@ -660,7 +662,9 @@ class CharacterScopeError(ValueError)
 ```
 
 Raised when a converter created with `out_of_scope_behavior="reject"`
-meets recognized characters outside its scope.
+meets recognized characters outside its scope. `diagnostics` locates
+them in the string rejected; `index` is that string's rank in the list
+that a `_many` method was given, and `None` for a single string.
 
 ### `JavaScriptError`
 

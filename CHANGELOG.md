@@ -23,7 +23,9 @@ change.
   and of its characters, belong to the passages, whatever characters they are
   made of. In the Python package, `Converter` has them, and the `_many` forms
   of `convert()`, `reencode()`, and `convert_detailed()`, which convert a list
-  of strings in one call into the engine.
+  of strings in one call into the engine. When the converter rejects one of
+  them, the `CharacterScopeError` gives its rank in the list (`index`), and
+  locates the characters in it.
 - **Playground.** The *Code* tab gives the conversion in TypeScript or in
   Python, as a call to the Python package with its options in snake_case,
   and with `reencode()` when the text stays in its format;

@@ -187,8 +187,9 @@ letter in another language (`β-carotène`, `π`, a siglum) is converted too.
 `convertGreekPassagesDetailed()` reads back the Greek passages of the
 output, and reports no loss for the text copied, whose spans in the output
 are those in the input, moved. Into Greek, the passages are normalized in
-the style of the options. A converter (`createConverter()`) has no
-conversion of the passages.
+the style of the options. A converter (`createConverter()`) converts the
+passages with its characters and scope; its own Greek spellings belong to
+them, whatever characters they are made of.
 
 ### Characters of another format
 

@@ -66,13 +66,19 @@ class OptionError(ValueError):
 
 class CharacterScopeError(ValueError):
     """Raised when a converter created with ``out_of_scope_behavior="reject"``
-    meets recognized characters outside its scope."""
+    meets recognized characters outside its scope. ``diagnostics`` locates
+    them in the string rejected; ``index`` is that string's rank in the list
+    that a ``_many`` method was given, and ``None`` for a single string."""
 
     def __init__(
-        self, message: str, diagnostics: tuple[CharacterScopeDiagnostic, ...]
+        self,
+        message: str,
+        diagnostics: tuple[CharacterScopeDiagnostic, ...],
+        index: int | None = None,
     ) -> None:
         super().__init__(message)
         self.diagnostics = diagnostics
+        self.index = index
 
 
 def from_javascript(error: dict[str, Any]) -> Exception:
@@ -99,6 +105,7 @@ def from_javascript(error: dict[str, Any]) -> Exception:
                 CharacterScopeDiagnostic._from(value)
                 for value in error.get("diagnostics") or ()
             ),
+            error.get("index"),
         )
     kind = error.get("kind")
     if kind == "TypeError":

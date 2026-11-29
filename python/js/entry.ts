@@ -157,17 +157,25 @@ function detailed(
 }
 
 /** A CharacterScopeError, with its positions in code points. */
+// A rejection, with its positions in code points of the string rejected,
+// and the rank of that string in a list (`_many`), if it was in one.
 class ScopeFailure {
   readonly error: CharacterScopeError;
   readonly diagnostics: readonly Located[];
+  readonly index: number | undefined;
 
-  constructor(error: CharacterScopeError, diagnostics: readonly Located[]) {
+  constructor(
+    error: CharacterScopeError,
+    diagnostics: readonly Located[],
+    index: number | undefined,
+  ) {
     this.error = error;
     this.diagnostics = diagnostics;
+    this.index = index;
   }
 }
 
-function scoped<T>(input: string, run: () => T): T {
+function scoped<T>(input: string, run: () => T, index?: number): T {
   try {
     return run();
   } catch (error) {
@@ -175,6 +183,7 @@ function scoped<T>(input: string, run: () => T): T {
       throw new ScopeFailure(
         error,
         locate(error.diagnostics, codePoints(input)),
+        index,
       );
     }
     throw error;
@@ -405,8 +414,8 @@ const OPERATIONS: Record<string, Operation> = {
   ) => {
     const instance = loadConverter(converter);
     const resolved = options(opts, prepared);
-    return inputs.map((input) =>
-      scoped(input, () => instance.convert(input, from, to, resolved))
+    return inputs.map((input, index) =>
+      scoped(input, () => instance.convert(input, from, to, resolved), index)
     );
   },
   converterConvertDetailedMany: (
@@ -419,11 +428,12 @@ const OPERATIONS: Record<string, Operation> = {
   ) => {
     const instance = loadConverter(converter);
     const resolved = options(opts, prepared);
-    return inputs.map((input) =>
+    return inputs.map((input, index) =>
       scoped(
         input,
         () =>
           detailed(input, instance.convertDetailed(input, from, to, resolved)),
+        index,
       )
     );
   },
@@ -452,7 +462,11 @@ const OPERATIONS: Record<string, Operation> = {
 
 function describe(error: unknown): Record<string, unknown> {
   if (error instanceof ScopeFailure) {
-    return { ...describe(error.error), diagnostics: error.diagnostics };
+    return {
+      ...describe(error.error),
+      diagnostics: error.diagnostics,
+      ...(error.index === undefined ? {} : { index: error.index }),
+    };
   }
   if (!(error instanceof Error)) {
     return { name: "Error", kind: "Error", message: String(error) };

@@ -317,11 +317,23 @@ def test_converter_many_variants_match_single_calls():
     for many in (sbl.convert_many, sbl.convert_detailed_many):
         with pytest.raises(TypeError):
             many("λόγος", "greek", "greek")
-    # The positions of a rejection are in the string rejected.
+    # A rejection gives the rank of the string rejected, and positions in it.
     strict = gc.create_converter(exclude=["digamma"], out_of_scope_behavior="reject")
+    texts = ["\U0001F600 λόγος", "ϝ", "\U0001F600\U0001F600 ϝάναξ"]
+    for many in (strict.convert_many, strict.convert_detailed_many):
+        with pytest.raises(gc.CharacterScopeError) as caught:
+            many([texts[0], texts[2]], "greek", "beta-code")
+        assert caught.value.index == 1
+        assert caught.value.diagnostics[0].offset == 3
     with pytest.raises(gc.CharacterScopeError) as caught:
-        strict.convert_many(["\U0001F600 λόγος", "\U0001F600 ϝάναξ"], "greek", "beta-code")
-    assert caught.value.diagnostics[0].offset == 2
+        strict.reencode_many(texts, "greek")
+    assert caught.value.index == 1
+    assert caught.value.diagnostics[0].offset == 0
+    # A single string has no rank.
+    with pytest.raises(gc.CharacterScopeError) as caught:
+        strict.convert(texts[2], "greek", "beta-code")
+    assert caught.value.index is None
+    assert caught.value.diagnostics[0].offset == 3
 
 
 def test_converter_scope_error_positions():
