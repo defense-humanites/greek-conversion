@@ -5,12 +5,17 @@ import {
   convert,
   convertGreekPassages,
   convertGreekPassagesDetailed,
+  createConverter,
   FORMATS,
   OptionError,
   prepareOptions,
 } from "../src/mod.ts";
 import * as core from "../src/core.ts";
 import { betaCodeFormat } from "../src/formats/beta_code.ts";
+import {
+  CONVERTER_CONFIGURATIONS,
+  converterInputs,
+} from "./differential_inputs.ts";
 import { greekFormat, greekWriter } from "../src/formats/greek.ts";
 import {
   transliterationFormat,
@@ -243,4 +248,64 @@ test("a conversion of the whole text converts it whole", () => {
     OptionError,
   );
   assertEquals(error.path, "text.scope");
+});
+
+test("a converter converts the passages as the function, and as convertDetailed()", () => {
+  const greek = converterInputs("greek");
+  // Without extensions in Greek, a converter finds the passages and writes
+  // them as the function does.
+  const converters = CONVERTER_CONFIGURATIONS.filter(({ label }) =>
+    label === "no extension" || label === "an alias"
+  ).map(({ configuration }) => createConverter(configuration));
+  for (const text of greek) {
+    const input = `voir ${text} ; cf. ‘${text}’, p. 3`;
+    for (const to of FORMATS) {
+      const expected = convertGreekPassagesDetailed(input, to);
+      for (const converter of converters) {
+        assertEquals(
+          converter.convertGreekPassagesDetailed(input, to),
+          { ...expected, diagnostics: [] },
+          input,
+        );
+        assertEquals(
+          converter.convertGreekPassages(input, to),
+          expected.output,
+          input,
+        );
+      }
+    }
+  }
+  // A word of Greek signs alone is one passage: each converter converts it
+  // as convertDetailed() does, its scope and diagnostics included.
+  const greekSign = (char: string) => {
+    const codePoint = char.codePointAt(0)!;
+    return (codePoint >= 0x0370 && codePoint <= 0x03ff) ||
+      (codePoint >= 0x1f00 && codePoint <= 0x1fff) ||
+      (codePoint >= 0x0300 && codePoint <= 0x036f);
+  };
+  // Decomposed, the Greek question mark and the ano teleia are `;` and `·`.
+  const words = new Set(
+    greek.flatMap((text) => text.split(/\s+/)).filter((word) =>
+      [...word.normalize("NFD")].every(greekSign)
+    ),
+  );
+  for (const { configuration } of CONVERTER_CONFIGURATIONS) {
+    const converter = createConverter(configuration);
+    const attempt = (run: () => unknown) => {
+      try {
+        return run();
+      } catch (error) {
+        return error;
+      }
+    };
+    for (const word of words) {
+      for (const to of FORMATS) {
+        assertEquals(
+          attempt(() => converter.convertGreekPassagesDetailed(word, to)),
+          attempt(() => converter.convertDetailed(word, "greek", to)),
+          word,
+        );
+      }
+    }
+  }
 });

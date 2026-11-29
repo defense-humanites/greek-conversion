@@ -192,10 +192,17 @@ metadata or options.`,
   ],
   // The library suggests the camelCase key for a snake_case one; Python
   // refuses the camelCase key and gives its snake_case spelling.
-  "guide/converters.md": [[
-    "such as `transliteration.longVowels` for\n`transliteration.long_vowels`.",
-    "such as `transliteration.long_vowels` for `transliteration.long-vowels`.\nA key written in camelCase, as the TypeScript library spells it, is\nrefused with its snake_case spelling.",
-  ]],
+  "guide/converters.md": [
+    [
+      "such as `transliteration.longVowels` for\n`transliteration.long_vowels`.",
+      "such as `transliteration.long_vowels` for `transliteration.long-vowels`.\nA key written in camelCase, as the TypeScript library spells it, is\nrefused with its snake_case spelling.",
+    ],
+    // A converter's methods, with the forms that Python adds.
+    [
+      "`convertGreekPassages()`, and `convertGreekPassagesDetailed()`.",
+      "`convertGreekPassages()`, `convertGreekPassagesDetailed()`, and the\n`_many` forms of the first three.",
+    ],
+  ],
   // For the maintainers of the TypeScript library.
   "docs/options.md": [[
     " Run `npm run docs:options`\nafter changing an option, its documentation, or a preset.",
@@ -400,7 +407,7 @@ result.spans[1]
 \`\`\``,
   },
   // An exception caught.
-  "docs/character-extensions.md#5": {
+  "docs/character-extensions.md#6": {
     source: "4eda047063ad",
     markdown: `\`\`\`python
 from greek_conversion import CharacterScopeError, create_converter

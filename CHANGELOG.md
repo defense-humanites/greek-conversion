@@ -14,6 +14,16 @@ change.
   `converter.reencode(text, format, options)` is
   `converter.convert(text, format, format, options)`. The Python package's
   `Converter` has it too.
+- **The Greek passages of a text, with a converter.**
+  `Converter.convertGreekPassages()` and
+  `Converter.convertGreekPassagesDetailed()` convert the Greek passages of a
+  text with the converter's characters and scope, as the functions of the
+  same name do without one; the detailed form reports the diagnostics of the
+  converter too. The converter's own Greek spellings, those of its aliases
+  and of its characters, belong to the passages, whatever characters they are
+  made of. In the Python package, `Converter` has them, and the `_many` forms
+  of `convert()`, `reencode()`, and `convert_detailed()`, which convert a list
+  of strings in one call into the engine.
 - **Playground.** The *Code* tab gives the conversion in TypeScript or in
   Python, as a call to the Python package with its options in snake_case,
   and with `reencode()` when the text stays in its format;
