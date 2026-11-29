@@ -8,16 +8,19 @@ as values, which they read when they are called. A bundler cannot tell which
 of them an application will use: a bundle that imports `convert()` keeps
 every format, every preset, and the validation of options, about 91 kB
 minified (30 kB with gzip). On a server, this costs nothing that matters,
-and the main entry point is the one to use. The functions of `core`, which
-check no options when they are called, convert a single word up to 10 %
-faster with the defaults or a preset, and two to three times as fast with
-other options, which the main entry point checks and resolves at each call
-unless they are prepared; the difference fades on longer texts.
+and the main entry point is the one to use.
 
 For a web page, the `core` entry point converts with the same functions,
 given readers, writers, and options that the application imports. A bundle
 then keeps only those: a page that writes Greek in transliteration with one
 preset weighs 46 kB (15 kB with gzip).
+
+Speed is no reason to choose either: given the same options, prepared once,
+both convert at the same speed. What counts is preparing them. The main entry
+point checks and resolves options given as an object at each call, which
+makes a single word about a fifth slower with a preset by name, and twice as
+slow with options of one's own; the difference fades on longer texts.
+[Options](#options) shows how to prepare them, with either entry point.
 
 ## Readers and writers
 
