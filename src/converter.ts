@@ -49,6 +49,7 @@ import {
 } from "./options.ts";
 import { betaSigma, greekGlyphForm } from "./encode.ts";
 import { decimalNumeralTokens } from "./orthography.ts";
+import { perProfile, sealProfile } from "./profile_cache.ts";
 import {
   conversionProfiles,
   isCharacterInPresetScope,
@@ -300,6 +301,26 @@ interface PreparedSource {
 const BUILTIN_LETTERS = new Set<string>(Object.keys(ALPHABET));
 const NO_ORIGINALS: ReadonlyMap<string, readonly string[]> = new Map();
 const SENTINEL_START = 0xF0000;
+
+/**
+ * The options that write an alias's letter in place of its spelling, for the
+ * reader: those of the conversion, but for the letter case of the whole
+ * text, which the writer of the output applies. Changed here, the case would
+ * reach the reader changed already, and its loss would go unreported
+ * (`changed-case`).
+ */
+const aliasOptions = perProfile((options) =>
+  options.text?.letterCase === undefined ||
+    options.text.letterCase === "preserve"
+    ? options
+    : sealProfile({
+      ...(options as ResolvedConversionOptions),
+      text: {
+        ...(options as ResolvedConversionOptions).text,
+        letterCase: "preserve",
+      },
+    })
+) as (options: ResolvedConversionOptions) => ResolvedConversionOptions;
 
 /**
  * An immutable conversion engine with isolated character extensions. Create
@@ -932,7 +953,7 @@ export class Converter {
         replacement = encodeResolved(
           [grapheme(match.letter, match.uppercase)],
           format,
-          options,
+          aliasOptions(options),
         );
       } else {
         replacement = match.sentinel;

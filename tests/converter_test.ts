@@ -1656,3 +1656,37 @@ test("a spacing breathing stays apart from a kept capital", () => {
     `῾${zwnj}ΡΟΔΟΣ`,
   );
 });
+
+test("an alias keeps its case for the reader, which reports a change", () => {
+  // The case of the whole text is the writer's: an alias in capitals reaches
+  // the reader as a capital, as the letter it stands for would.
+  const converter = createConverter({
+    aliases: [
+      {
+        letter: "theta",
+        format: "transliteration",
+        spellings: ["Þ"],
+        uppercase: true,
+      },
+      { letter: "digamma", format: "greek", spellings: ["𝟊"], uppercase: true },
+    ],
+  });
+  for (const letterCase of ["lowercase", "uppercase", "title"] as const) {
+    const options = { text: { letterCase } };
+    for (
+      const [alias, letter, from, to] of [
+        ["Þa", "Tha", "transliteration", "greek"],
+        ["𝟊ἄναξ", "Ϝἄναξ", "greek", "transliteration"],
+      ] as const
+    ) {
+      const expected = convertDetailed(letter, from, to, options);
+      const result = converter.convertDetailed(alias, from, to, options);
+      assertEquals(result.output, expected.output, alias);
+      assertEquals(
+        result.losses.map(({ code }) => code),
+        expected.losses.map(({ code }) => code),
+        `${alias} ${letterCase}`,
+      );
+    }
+  }
+});

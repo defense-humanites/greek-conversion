@@ -60,6 +60,13 @@ change.
 
 ### Fixed
 
+- **An alias in capitals under `text.letterCase`.** A converter wrote an
+  alias's letter with the letter case of the whole text before reading it,
+  so that the reader never saw the capital, and the change of case went
+  unreported: `Þ`, an alias of `Th`, converted in lowercase gave `θα` without
+  `changed-case`, where `Tha` reports it. The letter is now written in its
+  own case, and the output's case is applied by the writer, as for the
+  letter itself.
 - **`core` without options.** The functions of `core` converted without
   options more slowly than the main entry point, by 30 to 60 % on a word:
   they did not keep what they derived from the defaults between calls. They
