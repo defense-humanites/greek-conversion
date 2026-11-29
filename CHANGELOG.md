@@ -46,7 +46,13 @@ change.
   does. The Python package's `Converter` takes them too.
 - **Documentation.** The guide on smaller bundles no longer gives speed as a
   reason to choose `core`: given the same prepared options, both entry points
-  convert at the same speed, and what counts is preparing options.
+  convert at the same speed, and what counts is preparing options. The guide
+  on converters, options, and errors opens with what prepared options and a
+  converter each fix, and how they work together. It gives a section to the
+  two parts of a preset, a style when it is named in options, and a style and
+  a scope when a converter binds it, and one to prepared options in a
+  converter. The references on options and on character extensions say it
+  in a sentence each.
 
 ### Fixed
 

@@ -334,7 +334,9 @@ for other rules that require contextual information.
 ## Preset boundary
 
 Bind a preset to a converter to apply both its conversion options and every
-scope boundary established by the audit:
+scope boundary established by the audit. Named in options instead, as
+`convert()` takes it, a preset is its options alone, and holds the text to no
+scope:
 
 ```ts
 import { createConverter } from "@humanities/greek-conversion";

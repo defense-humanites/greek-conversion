@@ -11,6 +11,9 @@ which classes of marks are kept. Two more keys stand beside the groups:
 
 - `preset` names a [preset](presets.md), a set of these same options. The
   defaults apply first, then the preset, then the options given with it.
+  Named here, a preset is these options alone; bound by a converter, it is
+  also a scope, the characters of its standard
+  (see [Preset boundary](character-extensions.md#preset-boundary)).
 - `source` gives the options the input is written with, when they are not
   those of the output (see [Reading](stability.md#reading)).
 

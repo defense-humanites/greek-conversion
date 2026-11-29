@@ -197,6 +197,11 @@ metadata or options.`,
       "such as `transliteration.longVowels` for\n`transliteration.long_vowels`.",
       "such as `transliteration.long_vowels` for `transliteration.long-vowels`.\nA key written in camelCase, as the TypeScript library spells it, is\nrefused with its snake_case spelling.",
     ],
+    // The package has no module of prepared presets.
+    [
+      "The presets imported from `@humanities/greek-conversion/presets` are options\nprepared with their preset, and a converter bound to it takes them as well.\n",
+      "",
+    ],
     // A converter's methods, with the forms that Python adds.
     [
       "`convertGreekPassages()`, and `convertGreekPassagesDetailed()`.",
