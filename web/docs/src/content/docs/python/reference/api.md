@@ -414,6 +414,136 @@ diagnostics. It takes options as `convert()` does.
 - **Raises** `ValueError`: for another preset named in the options, or for options prepared with another preset, or without one when the converter binds one.
 - **Raises** `CharacterScopeError`: if the converter rejects characters outside its scope.
 
+#### `Converter.convert_greek_passages()`
+
+```python
+def convert_greek_passages(
+    text: str,
+    target: Format,
+    options: ConversionOptions | PreparedOptions | None = None,
+    /,
+    **keywords: Unpack[ConversionOptions],
+) -> str
+```
+
+Converts the Greek passages of a text in another language with this
+converter's characters and scope, and copies the rest as it is: see
+`convert_greek_passages()`. The converter's own Greek spellings
+belong to the passages, whatever characters they are made of.
+
+```python
+>>> no_digamma = create_converter(exclude=["digamma"])
+>>> no_digamma.convert_greek_passages("voir ϝάναξ ;", "transliteration")
+'voir ϝánax ;'
+```
+
+- **Raises** `ValueError`: for options, or prepared options, of another preset.
+- **Raises** `CharacterScopeError`: if the converter rejects characters outside its scope.
+
+#### `Converter.convert_greek_passages_detailed()`
+
+```python
+def convert_greek_passages_detailed(
+    text: str,
+    target: Format,
+    options: ConversionOptions | PreparedOptions | None = None,
+    /,
+    **keywords: Unpack[ConversionOptions],
+) -> ConverterConversionResult
+```
+
+`convert_greek_passages()`, with the losses, the spans, and the
+diagnostics of `convert_detailed()`.
+
+```python
+>>> no_digamma = create_converter(exclude=["digamma"])
+>>> result = no_digamma.convert_greek_passages_detailed(
+...     "voir ϝάναξ ;", "transliteration")
+>>> result.output, result.diagnostics[0].offset
+('voir ϝánax ;', 5)
+```
+
+#### `Converter.convert_many()`
+
+```python
+def convert_many(
+    texts: Iterable[str],
+    source: Format,
+    target: Format,
+    options: ConversionOptions | PreparedOptions | None = None,
+    /,
+    **keywords: Unpack[ConversionOptions],
+) -> list[str]
+```
+
+Converts many strings in one call into the engine, as
+`convert()` converts each: see `convert_many()`.
+
+```python
+>>> sbl = create_converter(preset="sbl-general")
+>>> sbl.convert_many(["λόγος", "ψυχή"], "greek", "transliteration")
+['logos', 'psychē']
+```
+
+- **Raises** `TypeError`: if `texts` is a string rather than strings.
+- **Raises** `CharacterScopeError`: if the converter rejects characters outside its scope, in one of the strings: its `index` is the rank of that string, and its diagnostics locate them in it.
+
+#### `Converter.reencode_many()`
+
+```python
+def reencode_many(
+    texts: Iterable[str],
+    format: Format,
+    options: ConversionOptions | PreparedOptions | None = None,
+    /,
+    **keywords: Unpack[ConversionOptions],
+) -> list[str]
+```
+
+Parses and writes many strings again, in one call into the engine,
+as `reencode()` does each.
+
+```python
+>>> thorn = create_converter(aliases=[{
+...     "letter": "theta",
+...     "format": "transliteration",
+...     "spellings": ["þ"],
+... }])
+>>> thorn.reencode_many(["þeós", "þálassa"], "transliteration")
+['theós', 'thálassa']
+```
+
+- **Raises** `TypeError`: if `texts` is a string rather than strings.
+- **Raises** `CharacterScopeError`: as `convert_many()` does.
+
+#### `Converter.convert_detailed_many()`
+
+```python
+def convert_detailed_many(
+    texts: Iterable[str],
+    source: Format,
+    target: Format,
+    options: ConversionOptions | PreparedOptions | None = None,
+    /,
+    **keywords: Unpack[ConversionOptions],
+) -> list[ConverterConversionResult]
+```
+
+Converts many strings in one call into the engine, and reports for
+each what `convert_detailed()` reports. The positions of each
+result are in its own string.
+
+```python
+>>> no_digamma = create_converter(exclude=["digamma"])
+>>> results = no_digamma.convert_detailed_many(
+...     ["ϝάναξ", "ἄναξ"], "greek", "transliteration")
+>>> [len(result.diagnostics) for result in results]
+[1, 0]
+```
+
+- **Raises** `TypeError`: if `texts` is a string rather than strings.
+- **Raises** `CharacterScopeError`: as `convert_many()` does.
+
 ## Results
 
 Frozen dataclasses. Positions are in characters of the strings, as Python indexes them.
@@ -532,7 +662,9 @@ class CharacterScopeError(ValueError)
 ```
 
 Raised when a converter created with `out_of_scope_behavior="reject"`
-meets recognized characters outside its scope.
+meets recognized characters outside its scope. `diagnostics` locates
+them in the string rejected; `index` is that string's rank in the list
+that a `_many` method was given, and `None` for a single string.
 
 ### `JavaScriptError`
 

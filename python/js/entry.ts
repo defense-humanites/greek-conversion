@@ -67,6 +67,10 @@ function load(id: number, kind: string): Converter | PreparedOptions {
 
 type Options = ConversionOptions | PreparedOptions;
 
+function loadConverter(id: number): Converter {
+  return load(id, "converter") as Converter;
+}
+
 /** The options of a call: the prepared options given, or the mapping. */
 function options(opts: Options | null, prepared: number | null): Options {
   if (prepared !== null) {
@@ -153,17 +157,25 @@ function detailed(
 }
 
 /** A CharacterScopeError, with its positions in code points. */
+// A rejection, with its positions in code points of the string rejected,
+// and the rank of that string in a list (`_many`), if it was in one.
 class ScopeFailure {
   readonly error: CharacterScopeError;
   readonly diagnostics: readonly Located[];
+  readonly index: number | undefined;
 
-  constructor(error: CharacterScopeError, diagnostics: readonly Located[]) {
+  constructor(
+    error: CharacterScopeError,
+    diagnostics: readonly Located[],
+    index: number | undefined,
+  ) {
     this.error = error;
     this.diagnostics = diagnostics;
+    this.index = index;
   }
 }
 
-function scoped<T>(input: string, run: () => T): T {
+function scoped<T>(input: string, run: () => T, index?: number): T {
   try {
     return run();
   } catch (error) {
@@ -171,6 +183,7 @@ function scoped<T>(input: string, run: () => T): T {
       throw new ScopeFailure(
         error,
         locate(error.diagnostics, codePoints(input)),
+        index,
       );
     }
     throw error;
@@ -320,6 +333,8 @@ const OPERATIONS: Record<string, Operation> = {
         options(configuration, prepared) as ConverterConfiguration,
       ),
     ),
+  // A converter's methods: `converter` is its handle. A converter takes
+  // prepared options, of its preset or of any when it binds none.
   converterConvert: (
     input: string,
     from: Format,
@@ -328,12 +343,16 @@ const OPERATIONS: Record<string, Operation> = {
     prepared: number | null,
     converter: number,
   ) =>
-    scoped(input, () => {
-      const instance = load(converter, "converter") as Converter;
-      // Prepared options are refused by the library, with its message.
-      const given = options(opts, prepared) as ConversionOptions;
-      return instance.convert(input, from, to, given);
-    }),
+    scoped(
+      input,
+      () =>
+        loadConverter(converter).convert(
+          input,
+          from,
+          to,
+          options(opts, prepared),
+        ),
+    ),
   converterConvertDetailed: (
     input: string,
     from: Format,
@@ -342,11 +361,82 @@ const OPERATIONS: Record<string, Operation> = {
     prepared: number | null,
     converter: number,
   ) =>
-    scoped(input, () => {
-      const instance = load(converter, "converter") as Converter;
-      const given = options(opts, prepared) as ConversionOptions;
-      return detailed(input, instance.convertDetailed(input, from, to, given));
-    }),
+    scoped(input, () =>
+      detailed(
+        input,
+        loadConverter(converter).convertDetailed(
+          input,
+          from,
+          to,
+          options(opts, prepared),
+        ),
+      )),
+  converterConvertGreekPassages: (
+    input: string,
+    to: Format,
+    opts: Options | null,
+    prepared: number | null,
+    converter: number,
+  ) =>
+    scoped(
+      input,
+      () =>
+        loadConverter(converter).convertGreekPassages(
+          input,
+          to,
+          options(opts, prepared),
+        ),
+    ),
+  converterConvertGreekPassagesDetailed: (
+    input: string,
+    to: Format,
+    opts: Options | null,
+    prepared: number | null,
+    converter: number,
+  ) =>
+    scoped(input, () =>
+      detailed(
+        input,
+        loadConverter(converter).convertGreekPassagesDetailed(
+          input,
+          to,
+          options(opts, prepared),
+        ),
+      )),
+  // `reencode_many()` is this with one format twice.
+  converterConvertMany: (
+    inputs: string[],
+    from: Format,
+    to: Format,
+    opts: Options | null,
+    prepared: number | null,
+    converter: number,
+  ) => {
+    const instance = loadConverter(converter);
+    const resolved = options(opts, prepared);
+    return inputs.map((input, index) =>
+      scoped(input, () => instance.convert(input, from, to, resolved), index)
+    );
+  },
+  converterConvertDetailedMany: (
+    inputs: string[],
+    from: Format,
+    to: Format,
+    opts: Options | null,
+    prepared: number | null,
+    converter: number,
+  ) => {
+    const instance = loadConverter(converter);
+    const resolved = options(opts, prepared);
+    return inputs.map((input, index) =>
+      scoped(
+        input,
+        () =>
+          detailed(input, instance.convertDetailed(input, from, to, resolved)),
+        index,
+      )
+    );
+  },
   release: (ids: number[]) => {
     for (const id of ids) handles.delete(id);
     return null;
@@ -372,7 +462,11 @@ const OPERATIONS: Record<string, Operation> = {
 
 function describe(error: unknown): Record<string, unknown> {
   if (error instanceof ScopeFailure) {
-    return { ...describe(error.error), diagnostics: error.diagnostics };
+    return {
+      ...describe(error.error),
+      diagnostics: error.diagnostics,
+      ...(error.index === undefined ? {} : { index: error.index }),
+    };
   }
   if (!(error instanceof Error)) {
     return { name: "Error", kind: "Error", message: String(error) };

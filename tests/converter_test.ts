@@ -5,6 +5,8 @@ import {
   type ConversionOptions,
   convert,
   convertDetailed,
+  convertGreekPassages,
+  convertGreekPassagesDetailed,
   createConverter,
   type Format,
   OptionError,
@@ -64,6 +66,152 @@ test("reencode() writes the text again with the converter's characters", () => {
     error = caught;
   }
   assertEquals(error instanceof CharacterScopeError, true);
+});
+
+test("a converter converts the Greek passages of a text with its characters", () => {
+  // Without extensions, as the function does, losses and spans included.
+  const plain = createConverter();
+  for (
+    const input of ["see λόγος; also ‘ἀπ᾽ αὐτοῦ’", "Θ. Δημητρίου, p. 3", "é"]
+  ) {
+    for (const to of FORMATS) {
+      assertEquals(
+        plain.convertGreekPassages(input, to),
+        convertGreekPassages(input, to),
+      );
+      assertEquals(
+        plain.convertGreekPassagesDetailed(input, to, sblGeneral),
+        {
+          ...convertGreekPassagesDetailed(input, to, sblGeneral),
+          diagnostics: [],
+        },
+      );
+    }
+  }
+
+  const san = createConverter({ characters: [SAN] });
+  assertEquals(
+    san.convertGreekPassages("the letter ϻ; Ϻαν", "transliteration"),
+    "the letter š; Šan",
+  );
+  assertEquals(
+    san.convertGreekPassages("the letter ϻ; Ϻαν", "beta-code"),
+    "the letter #9; *#9an",
+  );
+  // The span of a custom form is that of its form in the output.
+  const detailed = san.convertGreekPassagesDetailed("voir ϻα", "beta-code");
+  assertEquals(detailed.output, "voir #9a");
+  assertEquals(detailed.spans[5], {
+    inputStart: 5,
+    inputEnd: 6,
+    outputStart: 5,
+    outputEnd: 7,
+  });
+  assertEquals(detailed.spans[6].outputStart, 7);
+
+  // The converter's own Greek spellings belong to the passages, whatever
+  // characters they are made of.
+  const digamma = createConverter({
+    aliases: [{ letter: "digamma", format: "greek", spellings: ["𝟋"] }],
+  });
+  assertEquals(
+    digamma.convertGreekPassages("voir 𝟋άναξ, 𝟋", "transliteration"),
+    "voir wánax, w",
+  );
+  const pua = createConverter({
+    characters: [{
+      id: "private",
+      forms: {
+        greek: { lowercase: "\uE000" },
+        "beta-code": { lowercase: "#900" },
+        transliteration: { lowercase: "ẍ" },
+      },
+      override: true,
+    }],
+  });
+  assertEquals(
+    pua.convertGreekPassages("a \uE000αβ b", "transliteration"),
+    "a ẍab b",
+  );
+});
+
+test("a converter keeps its scope in the Greek passages of a text", () => {
+  const preserving = createConverter({ exclude: ["gamma"] });
+  const result = preserving.convertGreekPassagesDetailed(
+    "see γάμος; ok",
+    "transliteration",
+  );
+  assertEquals(result.output, "see γámos; ok");
+  assertEquals(
+    result.diagnostics.map(({ character, offset, length }) => ({
+      character,
+      offset,
+      length,
+    })),
+    [{ character: "gamma", offset: 4, length: 1 }],
+  );
+  const rejecting = createConverter({
+    exclude: ["gamma"],
+    outOfScopeBehavior: "reject",
+  });
+  for (
+    const run of [
+      () => rejecting.convertGreekPassages("see γάμος", "beta-code"),
+      () => rejecting.convertGreekPassagesDetailed("see γάμος", "beta-code"),
+    ]
+  ) {
+    const error = assertThrows(run, CharacterScopeError);
+    assertEquals(error.diagnostics[0].offset, 4);
+  }
+  // Letters kept with their marks may not read back, though each does alone:
+  // checked passage by passage, as convertDetailed() checks a whole text.
+  // Under decimal numerals, `ōʹ` reads back as a numeral.
+  const noAlpha = createConverter({ exclude: ["alpha"] });
+  const decimal = { text: { numerals: "decimal" } } as const;
+  assertEquals(
+    noAlpha.convertGreekPassagesDetailed(
+      "voir ᾆωʹ ᾆ",
+      "transliteration",
+      decimal,
+    ).losses.map(({ code, offset }) => [code, offset]),
+    [["unrepresented-literal", 5], ["unrepresented-literal", 9]],
+  );
+  assertEquals(
+    noAlpha.convertGreekPassagesDetailed(
+      "voir ᾆω ᾆ",
+      "transliteration",
+      decimal,
+    )
+      .losses,
+    [],
+  );
+  // A text without Greek has nothing out of scope.
+  assertEquals(rejecting.convertGreekPassages("no Greek", "greek"), "no Greek");
+
+  // A bound preset writes the passages, and takes options prepared with it.
+  const sbl = createConverter({ preset: "sbl-general" });
+  assertEquals(
+    sbl.convertGreekPassages("cf. ψυχή", "transliteration"),
+    "cf. psychē",
+  );
+  assertEquals(
+    sbl.convertGreekPassages(
+      "cf. ψυχή",
+      "transliteration",
+      prepareOptions({ preset: "sbl-general", text: { letterCase: "title" } }),
+    ),
+    "cf. Psychē",
+  );
+  assertThrows(
+    () => sbl.convertGreekPassages("cf. ψυχή", "beta-code", prepareOptions({})),
+    RangeError,
+  );
+  const iso = createConverter({ preset: "iso-843-type-1" });
+  assertEquals(
+    iso.convertGreekPassagesDetailed("voir ϟ et Αθήνα", "transliteration")
+      .diagnostics.map(({ code, offset }) => [code, offset]),
+    [["undefined-preset-mapping", 5]],
+  );
 });
 
 test("bound presets apply their options and audited scope", () => {

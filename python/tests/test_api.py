@@ -259,6 +259,83 @@ def test_converter_reencode():
         strict.reencode("ϝάναξ", "greek")
 
 
+def test_converter_greek_passages():
+    san = gc.create_converter(
+        characters=[
+            {
+                "id": "san",
+                "forms": {
+                    "greek": {"lowercase": "ϻ", "uppercase": "Ϻ"},
+                    "beta-code": {"lowercase": "#9", "uppercase": "*#9"},
+                    "transliteration": {"lowercase": "š", "uppercase": "Š"},
+                },
+                "override": True,
+            }
+        ]
+    )
+    text = "\U0001F600 the letter ϻ; Ϻαν"
+    assert san.convert_greek_passages(text, "transliteration") == "\U0001F600 the letter š; Šan"
+    result = san.convert_greek_passages_detailed(text, "beta-code")
+    assert isinstance(result, gc.ConverterConversionResult)
+    assert result.output == "\U0001F600 the letter #9; *#9an"
+    # The span of the custom form, in code points.
+    span = result.spans[13]
+    assert text[span.input_start : span.input_end] == "ϻ"
+    assert result.output[span.output_start : span.output_end] == "#9"
+    # Without extensions, as the function does.
+    plain = gc.create_converter()
+    assert plain.convert_greek_passages(text, "transliteration") == gc.convert_greek_passages(
+        text, "transliteration"
+    )
+
+    lenient = gc.create_converter(exclude=["digamma"])
+    result = lenient.convert_greek_passages_detailed(text + " ϝάναξ", "transliteration")
+    (diagnostic,) = result.diagnostics
+    assert diagnostic.character == "digamma"
+    assert (text + " ϝάναξ")[diagnostic.offset] == "ϝ"
+    strict = gc.create_converter(exclude=["digamma"], out_of_scope_behavior="reject")
+    with pytest.raises(gc.CharacterScopeError):
+        strict.convert_greek_passages("voir ϝάναξ", "beta-code")
+
+
+def test_converter_many_variants_match_single_calls():
+    for configuration in ({}, {"preset": "iso-843-type-2"}, {"exclude": ["digamma"]}):
+        converter = gc.create_converter(**configuration)
+        texts = [*SAMPLE, "ϝάναξ"]
+        assert converter.convert_many(texts, "greek", "beta-code") == [
+            converter.convert(text, "greek", "beta-code") for text in texts
+        ]
+        assert converter.reencode_many(texts, "greek") == [
+            converter.reencode(text, "greek") for text in texts
+        ]
+        assert converter.convert_detailed_many(texts, "greek", "transliteration") == [
+            converter.convert_detailed(text, "greek", "transliteration") for text in texts
+        ]
+    sbl = gc.create_converter(preset="sbl-general")
+    prepared = gc.prepare_options(preset="sbl-general", text={"letter_case": "title"})
+    assert sbl.convert_many(["ψυχή"], "greek", "transliteration", prepared) == ["Psychē"]
+    for many in (sbl.convert_many, sbl.convert_detailed_many):
+        with pytest.raises(TypeError):
+            many("λόγος", "greek", "greek")
+    # A rejection gives the rank of the string rejected, and positions in it.
+    strict = gc.create_converter(exclude=["digamma"], out_of_scope_behavior="reject")
+    texts = ["\U0001F600 λόγος", "ϝ", "\U0001F600\U0001F600 ϝάναξ"]
+    for many in (strict.convert_many, strict.convert_detailed_many):
+        with pytest.raises(gc.CharacterScopeError) as caught:
+            many([texts[0], texts[2]], "greek", "beta-code")
+        assert caught.value.index == 1
+        assert caught.value.diagnostics[0].offset == 3
+    with pytest.raises(gc.CharacterScopeError) as caught:
+        strict.reencode_many(texts, "greek")
+    assert caught.value.index == 1
+    assert caught.value.diagnostics[0].offset == 0
+    # A single string has no rank.
+    with pytest.raises(gc.CharacterScopeError) as caught:
+        strict.convert(texts[2], "greek", "beta-code")
+    assert caught.value.index is None
+    assert caught.value.diagnostics[0].offset == 3
+
+
 def test_converter_scope_error_positions():
     strict = gc.create_converter(exclude=["digamma"], out_of_scope_behavior="reject")
     text = "\U0001F600 ϝάναξ"

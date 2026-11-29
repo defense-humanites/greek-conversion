@@ -66,7 +66,13 @@ const CONSTANTS = new Set([
 ]);
 
 /** The methods of a converter, whose last argument is options too. */
-const METHODS = new Set(["convert", "convertDetailed", "reencode"]);
+const METHODS = new Set([
+  "convert",
+  "convertDetailed",
+  "reencode",
+  "convertGreekPassages",
+  "convertGreekPassagesDetailed",
+]);
 
 /** What Python returns as dictionaries, or as a list of them. */
 const DICTIONARIES = new Set([

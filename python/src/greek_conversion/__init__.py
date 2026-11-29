@@ -524,19 +524,152 @@ class Converter(Handle):
         :raises CharacterScopeError: if the converter rejects characters
             outside its scope.
         """
-        value = self._call(
-            "converterConvertDetailed", (text, source, target), options, keywords
+        return _converter_result(
+            self._call(
+                "converterConvertDetailed", (text, source, target), options, keywords
+            )
         )
-        base = _result(value)
-        return ConverterConversionResult(
-            output=base.output,
-            lossy=base.lossy,
-            losses=base.losses,
-            spans=base.spans,
-            diagnostics=tuple(
-                CharacterScopeDiagnostic._from(item) for item in value["diagnostics"]
-            ),
+
+    def convert_greek_passages(
+        self,
+        text: str,
+        target: Format,
+        options: ConversionOptions | PreparedOptions | None = None,
+        /,
+        **keywords: Unpack[ConversionOptions],
+    ) -> str:
+        """Converts the Greek passages of a text in another language with this
+        converter's characters and scope, and copies the rest as it is: see
+        :func:`convert_greek_passages`. The converter's own Greek spellings
+        belong to the passages, whatever characters they are made of.
+
+        >>> no_digamma = create_converter(exclude=["digamma"])
+        >>> no_digamma.convert_greek_passages("voir ϝάναξ ;", "transliteration")
+        'voir ϝánax ;'
+
+        :raises ValueError: for options, or prepared options, of another
+            preset.
+        :raises CharacterScopeError: if the converter rejects characters
+            outside its scope.
+        """
+        return self._call(
+            "converterConvertGreekPassages", (text, target), options, keywords
         )
+
+    def convert_greek_passages_detailed(
+        self,
+        text: str,
+        target: Format,
+        options: ConversionOptions | PreparedOptions | None = None,
+        /,
+        **keywords: Unpack[ConversionOptions],
+    ) -> ConverterConversionResult:
+        """:meth:`convert_greek_passages`, with the losses, the spans, and the
+        diagnostics of :meth:`convert_detailed`.
+
+        >>> no_digamma = create_converter(exclude=["digamma"])
+        >>> result = no_digamma.convert_greek_passages_detailed(
+        ...     "voir ϝάναξ ;", "transliteration")
+        >>> result.output, result.diagnostics[0].offset
+        ('voir ϝánax ;', 5)
+        """
+        return _converter_result(
+            self._call(
+                "converterConvertGreekPassagesDetailed", (text, target), options, keywords
+            )
+        )
+
+    def convert_many(
+        self,
+        texts: Iterable[str],
+        source: Format,
+        target: Format,
+        options: ConversionOptions | PreparedOptions | None = None,
+        /,
+        **keywords: Unpack[ConversionOptions],
+    ) -> list[str]:
+        """Converts many strings in one call into the engine, as
+        :meth:`convert` converts each: see :func:`convert_many`.
+
+        >>> sbl = create_converter(preset="sbl-general")
+        >>> sbl.convert_many(["λόγος", "ψυχή"], "greek", "transliteration")
+        ['logos', 'psychē']
+
+        :raises TypeError: if ``texts`` is a string rather than strings.
+        :raises CharacterScopeError: if the converter rejects characters
+            outside its scope, in one of the strings: its ``index`` is the
+            rank of that string, and its diagnostics locate them in it.
+        """
+        return self._call(
+            "converterConvertMany", (_texts(texts), source, target), options, keywords
+        )
+
+    def reencode_many(
+        self,
+        texts: Iterable[str],
+        format: Format,
+        options: ConversionOptions | PreparedOptions | None = None,
+        /,
+        **keywords: Unpack[ConversionOptions],
+    ) -> list[str]:
+        """Parses and writes many strings again, in one call into the engine,
+        as :meth:`reencode` does each.
+
+        >>> thorn = create_converter(aliases=[{
+        ...     "letter": "theta",
+        ...     "format": "transliteration",
+        ...     "spellings": ["þ"],
+        ... }])
+        >>> thorn.reencode_many(["þeós", "þálassa"], "transliteration")
+        ['theós', 'thálassa']
+
+        :raises TypeError: if ``texts`` is a string rather than strings.
+        :raises CharacterScopeError: as :meth:`convert_many` does.
+        """
+        return self.convert_many(texts, format, format, options, **keywords)
+
+    def convert_detailed_many(
+        self,
+        texts: Iterable[str],
+        source: Format,
+        target: Format,
+        options: ConversionOptions | PreparedOptions | None = None,
+        /,
+        **keywords: Unpack[ConversionOptions],
+    ) -> list[ConverterConversionResult]:
+        """Converts many strings in one call into the engine, and reports for
+        each what :meth:`convert_detailed` reports. The positions of each
+        result are in its own string.
+
+        >>> no_digamma = create_converter(exclude=["digamma"])
+        >>> results = no_digamma.convert_detailed_many(
+        ...     ["ϝάναξ", "ἄναξ"], "greek", "transliteration")
+        >>> [len(result.diagnostics) for result in results]
+        [1, 0]
+
+        :raises TypeError: if ``texts`` is a string rather than strings.
+        :raises CharacterScopeError: as :meth:`convert_many` does.
+        """
+        values = self._call(
+            "converterConvertDetailedMany",
+            (_texts(texts), source, target),
+            options,
+            keywords,
+        )
+        return [_converter_result(value) for value in values]
+
+
+def _converter_result(value: dict[str, Any]) -> ConverterConversionResult:
+    base = _result(value)
+    return ConverterConversionResult(
+        output=base.output,
+        lossy=base.lossy,
+        losses=base.losses,
+        spans=base.spans,
+        diagnostics=tuple(
+            CharacterScopeDiagnostic._from(item) for item in value["diagnostics"]
+        ),
+    )
 
 
 def create_converter(

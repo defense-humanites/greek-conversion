@@ -83,8 +83,10 @@ yours.
   bound to another preset checks each letter against the preset's
   repertoire, and one with aliases or characters of its own looks for their
   spellings: a long text takes a fifth to a third longer. Create one for
-  these, and not to bind a preset alone: `convert()` given the preset's name
-  costs less.
+  its scope or its characters, not for a preset's options alone: `convert()`
+  given the preset's name costs less. Its `convertGreekPassages()` costs what the function does on
+  a long text, and about 1 µs more on a word: it keeps where it read each
+  token, for its own characters and scope.
 - **The first call.** Loading the package takes some tens of milliseconds
   in Node.js, and the first conversion one or two milliseconds more, while
   it builds the tables it needs. Later calls use them.

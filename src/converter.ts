@@ -4,6 +4,7 @@ import {
   encodeTracked,
   parse,
   parseResolved,
+  readerFor,
   writerFor,
 } from "./conversion.ts";
 import {
@@ -46,7 +47,7 @@ import {
   type Preset,
   type ResolvedConversionOptions,
 } from "./options.ts";
-import { betaSigma } from "./encode.ts";
+import { betaSigma, greekGlyphForm } from "./encode.ts";
 import { decimalNumeralTokens } from "./orthography.ts";
 import {
   conversionProfiles,
@@ -71,6 +72,16 @@ import {
   spansIn,
   type SpanTable,
 } from "./parsers/positions.ts";
+import {
+  conversionSpans,
+  convertPassages,
+  type DetailedPassages,
+  detailPassages,
+  documentPassages,
+  passageBounds,
+  type PassageFinish,
+  type ReadPassages,
+} from "./passages.ts";
 import { parsePunctuation } from "./punctuation.ts";
 
 /** Treatment of recognized characters outside this converter's repertoire. */
@@ -563,6 +574,209 @@ export class Converter {
       diagnostics: prepared.diagnostics,
       spans,
     };
+  }
+
+  /**
+   * Converts the Greek passages of a text, and copies the rest as it is:
+   * {@link convertGreekPassages} with this converter's characters and scope.
+   * The converter's own Greek spellings, those of its aliases and the Greek
+   * forms of its characters, belong to the passages, whatever characters
+   * they are made of. It takes options as {@link Converter.convert} does.
+   *
+   * @example
+   * ```ts
+   * import { createConverter } from "@humanities/greek-conversion";
+   *
+   * const converter = createConverter({
+   *   characters: [{
+   *     id: "san",
+   *     forms: {
+   *       greek: { lowercase: "ϻ", uppercase: "Ϻ" },
+   *       "beta-code": { lowercase: "#9", uppercase: "*#9" },
+   *       transliteration: { lowercase: "š", uppercase: "Š" },
+   *     },
+   *     override: true,
+   *   }],
+   * });
+   *
+   * converter.convertGreekPassages("the letter ϻ;", "transliteration");
+   * // → the letter š;
+   * ```
+   *
+   * @param to The format of the passages in the output.
+   * @throws {RangeError} For options, or prepared options, of another preset;
+   * a {@link CharacterScopeError} when the converter rejects a character.
+   */
+  convertGreekPassages(
+    input: string,
+    to: Format,
+    options: ConversionOptions | PreparedOptions = {},
+  ): string {
+    assertTextInput(input);
+    assertFormat(to);
+    const { reading, writing } = this.#resolveProfiles(options);
+    const preprocessed = this.#preprocess(input, "greek", reading);
+    const greekBounds = passageBounds(input, spellingRanges(preprocessed));
+    // Without Greek, the text is copied: it has nothing in scope or out.
+    if (greekBounds.length === 2) return input;
+    const { passages } = this.#readPassages(
+      preprocessed,
+      greekBounds,
+      to,
+      reading,
+      writing,
+    );
+    return convertPassages(
+      input,
+      writerFor(to),
+      reading,
+      writing,
+      passages,
+      this.#finishPassage(to),
+    );
+  }
+
+  /**
+   * {@link Converter.convertGreekPassages}, with the losses, the spans, and
+   * the diagnostics of {@link Converter.convertDetailed}: the text copied
+   * keeps what it has, and its spans in the output are those in the input,
+   * moved.
+   *
+   * @param to The format of the passages in the output.
+   * @throws {RangeError} For options, or prepared options, of another preset;
+   * a {@link CharacterScopeError} when the converter rejects a character.
+   */
+  convertGreekPassagesDetailed(
+    input: string,
+    to: Format,
+    options: ConversionOptions | PreparedOptions = {},
+  ): ConverterConversionResult {
+    assertTextInput(input);
+    assertFormat(to);
+    const { reading, writing } = this.#resolveProfiles(options);
+    const preprocessed = this.#preprocess(input, "greek", reading);
+    const { prepared, passages } = this.#readPassages(
+      preprocessed,
+      passageBounds(input, spellingRanges(preprocessed)),
+      to,
+      reading,
+      writing,
+    );
+    const detailed = detailPassages(
+      input,
+      passages,
+      writerFor(to),
+      readerFor(to),
+      writing,
+      this.#finishPassage(to),
+      (text) => {
+        const target = this.#prepareSource(
+          this.#preprocess(text, to, writing),
+          to,
+          writing,
+          writing,
+          undefined,
+          "spans",
+        );
+        return { document: target.document, spans: target.spans! };
+      },
+    );
+    const { output, source, inputSpans, outputSpans, target, targetSpans } =
+      detailed;
+    const lossesWith = (unreadKept?: ReadonlySet<number>) =>
+      findConversionLosses(
+        source,
+        target,
+        inputSpans,
+        () => ({ written: outputSpans, read: targetSpans }),
+        { glyphForm: greekGlyphForm, options: reading },
+        unreadKept,
+      );
+    // The letters kept as text, which may not read back, as in
+    // convertDetailed().
+    const kept = to === "greek" ? undefined : prepared.kept;
+    const conversion: Conversion = { from: "greek", to, reading, writing };
+    let losses = lossesWith(
+      kept === undefined ? undefined : this.#unreadKeptLetters(
+        kept,
+        prepared,
+        output,
+        outputSpans,
+        conversion,
+      ),
+    );
+    if (
+      kept !== undefined && prepared.keptMarks && losses.length === 0 &&
+      !this.#passagesConvertBack(input, detailed, conversion)
+    ) {
+      losses = lossesWith(new Set(kept));
+    }
+    return {
+      output,
+      lossy: losses.length > 0,
+      losses,
+      diagnostics: prepared.diagnostics,
+      spans: conversionSpans(inputSpans, outputSpans),
+    };
+  }
+
+  /**
+   * The source of a conversion of Greek passages, prepared as
+   * `convertDetailed()` prepares it, with the span of each token in the
+   * input as supplied, and its passages: those of `greekBounds`, in which
+   * the tokens that start in each go.
+   */
+  #readPassages(
+    input: PreprocessedInput,
+    greekBounds: readonly number[],
+    to: Format,
+    reading: ResolvedConversionOptions,
+    writing: ResolvedConversionOptions,
+  ): { prepared: PreparedSource; passages: ReadPassages } {
+    const prepared = this.#prepareSource(
+      input,
+      "greek",
+      reading,
+      writing,
+      to,
+      "spans",
+    );
+    this.#assertScope(prepared.diagnostics);
+    return {
+      prepared,
+      passages: documentPassages(
+        input.input,
+        greekBounds,
+        prepared.document,
+        prepared.spans!,
+      ),
+    };
+  }
+
+  /** What writes the forms of this converter's characters in a passage. */
+  #finishPassage(to: Format): PassageFinish | undefined {
+    if (this.#sentinels.size === 0) return undefined;
+    return (text, track) => this.#postprocess(text, to, track);
+  }
+
+  /**
+   * Whether each Greek passage of the output converts back to the canonical
+   * passage of the input, as {@link Converter.#convertsBack} checks a whole
+   * text.
+   */
+  #passagesConvertBack(
+    input: string,
+    { bounds, outputs }: DetailedPassages,
+    { to, reading, writing }: Conversion,
+  ): boolean {
+    for (let k = 1; k + 1 < bounds.length; k += 2) {
+      const passage = input.slice(bounds[k], bounds[k + 1]);
+      if (
+        this.#convertResolved(outputs[k], to, "greek", writing, reading) !==
+        this.#convertResolved(passage, "greek", "greek", reading, reading)
+      ) return false;
+    }
+    return true;
   }
 
   /**
@@ -1900,6 +2114,24 @@ function parsedInputSpans(
   return map === undefined
     ? inValue
     : spansIn(inValue.starts, inValue.ends, inValue.starts.length, map);
+}
+
+/**
+ * Where the converter's spellings were found in the input as supplied: the
+ * start and the end of each in turn. In Greek, they belong to the passages
+ * of `convertGreekPassages()`, whatever characters they are made of.
+ */
+function spellingRanges(input: PreprocessedInput): number[] {
+  if (input.matches.length === 0) return [];
+  const nfd = segmentMap(input.normalized, input.input, "to", "NFD");
+  const ranges: number[] = [];
+  for (const { normalizedStart: start, normalizedEnd: end } of input.matches) {
+    ranges.push(
+      nfd === undefined ? start : nfd.starts[start],
+      nfd === undefined ? end : nfd.ends[end - 1],
+    );
+  }
+  return ranges;
 }
 
 /**

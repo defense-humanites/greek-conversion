@@ -112,6 +112,27 @@ The implementation reserves private-use Unicode scalars internally while a
 conversion is running. Supplying one of those scalars as input is rejected
 instead of risking silent corruption.
 
+## Greek passages
+
+A converter's `convertGreekPassages()` and `convertGreekPassagesDetailed()`
+convert the Greek passages of a text in another language with its characters
+and scope, and copy the rest. Its Greek spellings, those of its aliases and of
+its characters, belong to the passages, whatever characters they are made of:
+
+```ts
+import { createConverter } from "@humanities/greek-conversion";
+
+const converter = createConverter({
+  aliases: [{ letter: "digamma", format: "greek", spellings: ["𝟋"] }],
+});
+
+converter.convertGreekPassages("voir 𝟋άναξ ;", "transliteration");
+// → voir wánax ;
+```
+
+The mathematical digamma `𝟋` (U+1D7CB) is outside the Greek blocks: without
+the alias, it would be copied with the French around it.
+
 ## Restricting the repertoire
 
 `repertoire` is an exact allow-list. Omitting it enables all built-in and

@@ -18,6 +18,9 @@ import type { ResolvedConversionOptions } from "./options.ts";
 import {
   type ReadPositions,
   readSpans,
+  type SegmentMap,
+  spansIn,
+  type SpanTable,
   type TokenTargets,
   type WrittenPositions,
   writtenSpans,
@@ -50,14 +53,21 @@ function continuesGreek(codePoint: number): boolean {
  * The boundaries of the passages of `input`, in UTF-16 code units: the
  * passages alternate, from a passage of other text, empty when the input
  * begins with Greek, and the last boundary is the length of the input.
+ * `ranges`, the start and the end of each in turn, in order, are Greek
+ * whatever they hold: the Greek spellings of a converter (`converter.ts`).
  */
-export function passageBounds(input: string): number[] {
+export function passageBounds(
+  input: string,
+  ranges: readonly number[] = [],
+): number[] {
   const bounds = [0];
   let greek = false;
+  let range = 0;
   for (let i = 0; i < input.length;) {
+    while (range < ranges.length && ranges[range + 1] <= i) range += 2;
     const codePoint = input.codePointAt(i)!;
-    const isGreek: boolean = isGreekSign(codePoint) ||
-      (greek && continuesGreek(codePoint));
+    const isGreek: boolean = (range < ranges.length && ranges[range] <= i) ||
+      isGreekSign(codePoint) || (greek && continuesGreek(codePoint));
     if (isGreek !== greek) {
       bounds.push(i);
       greek = isGreek;
@@ -75,7 +85,7 @@ export function passageBounds(input: string): number[] {
  * characters of the next one, the boundary moves to the next token, so that
  * no character is both converted and copied.
  */
-interface ReadPassages {
+export interface ReadPassages {
   /**
    * The start of each passage in the input, then its length: the passages
    * alternate, from a passage of other text, empty when the input begins
@@ -85,8 +95,11 @@ interface ReadPassages {
   readonly document: Document;
   /** The index of the first token of each passage, then the token count. */
   readonly firsts: readonly number[];
-  /** Where the reader read each token (see `parsers/positions.ts`). */
-  readonly read: ReadPositions;
+  /**
+   * The span of each token in the input, or where the reader read it, from
+   * which the spans are found when they are needed (`parsers/positions.ts`).
+   */
+  readonly spans: SpanTable | ReadPositions;
 }
 
 function readPassages(
@@ -125,8 +138,50 @@ function readPassages(
   }
   firsts.push(document.length);
   bounds.push(input.length);
-  return { bounds, document, firsts, read };
+  return { bounds, document, firsts, spans: read };
 }
+
+/**
+ * The passages of a document read from `input` by other means, a converter's
+ * (`converter.ts`): `spans` gives the span of each of its tokens in the
+ * input, and `greekBounds` the passages of the input (`passageBounds()`).
+ * The tokens of each passage are those that start in it, as in
+ * `readPassages()`.
+ */
+export function documentPassages(
+  input: string,
+  greekBounds: readonly number[],
+  document: Document,
+  spans: SpanTable,
+): ReadPassages {
+  const starts = spans.starts;
+  const bounds = [0];
+  const firsts = [0];
+  let passage = 0;
+  for (let i = 0; i < document.length; i++) {
+    while (
+      passage + 2 < greekBounds.length && starts[i] >= greekBounds[passage + 1]
+    ) passage++;
+    if (passage % 2 !== (firsts.length - 1) % 2) {
+      firsts.push(i);
+      bounds.push(starts[i]);
+    }
+  }
+  firsts.push(document.length);
+  bounds.push(input.length);
+  return { bounds, document, firsts, spans };
+}
+
+/**
+ * What a converter does to the text of a Greek passage once written: the
+ * forms of its own characters written in place of the scalars that stand
+ * for them, with, when `track` is set, the range in the result of each code
+ * unit of the text (`converter.ts`).
+ */
+export type PassageFinish = (
+  text: string,
+  track: boolean,
+) => { output: string; map?: SegmentMap };
 
 /**
  * The offset in `input` of the character at `target` in its decomposition,
@@ -158,8 +213,15 @@ interface WrittenPassages {
   readonly offsets: readonly number[];
   /** The text the writer assembled for each passage, before it finished it. */
   readonly assembled: readonly string[];
-  /** The text of each passage in the output. */
+  /** The text of each passage as the writer finished it. */
   readonly texts: readonly string[];
+  /** The text of each passage in the output: `texts`, or what `finish` made of them. */
+  readonly outputs: readonly string[];
+  /**
+   * Where each code unit of the text of a Greek passage went in its output,
+   * when `finish` changed it and was asked to track it.
+   */
+  readonly maps: readonly (SegmentMap | undefined)[];
   /** Where each token was rendered (`TokenTargets`), or the identity. */
   readonly map: readonly number[] | undefined;
   readonly written: WrittenPositions;
@@ -179,6 +241,8 @@ function writePassages(
   passages: ReadPassages,
   writer: WriterHooks,
   writing: ResolvedConversionOptions,
+  finish?: PassageFinish,
+  track = false,
 ): WrittenPassages {
   const { bounds, document, firsts } = passages;
   const targets: TokenTargets = {};
@@ -219,15 +283,24 @@ function writePassages(
   // and no passage writes, separates them.
   const finished = writer.finish(greek.join("\n"), writing).split("\n");
   const texts: string[] = [];
+  const outputs: string[] = [];
+  const maps: (SegmentMap | undefined)[] = [];
   const offsets: number[] = [];
   let output = "";
   for (let k = 0; k < count; k++) {
     const text = k % 2 === 0
       ? input.slice(bounds[k], bounds[k + 1])
       : finished[(k - 1) / 2];
+    let piece = text;
+    let pieceMap: SegmentMap | undefined;
+    if (k % 2 === 1 && finish !== undefined) {
+      ({ output: piece, map: pieceMap } = finish(text, track));
+    }
     offsets.push(output.length);
     texts.push(text);
-    output += text;
+    outputs.push(piece);
+    maps.push(pieceMap);
+    output += piece;
   }
   offsets.push(output.length);
   return {
@@ -235,6 +308,8 @@ function writePassages(
     offsets,
     assembled,
     texts,
+    outputs,
+    maps,
     map,
     written,
     assembledStarts,
@@ -243,42 +318,81 @@ function writePassages(
 
 /**
  * Converts the Greek passages of `input`, read as Greek, and copies the rest
- * as it is (`convertGreekPassages()`).
+ * as it is (`convertGreekPassages()`). A converter gives the passages it
+ * read, and what finishes their output.
  */
 export function convertPassages(
   input: string,
   writer: WriterHooks,
   reading: ResolvedConversionOptions,
   writing: ResolvedConversionOptions,
+  passages: ReadPassages = readPassages(input, reading),
+  finish?: PassageFinish,
 ): string {
-  const passages = readPassages(input, reading);
   if (passages.bounds.length === 2) return input;
-  return writePassages(input, passages, writer, writing).output;
+  return writePassages(input, passages, writer, writing, finish).output;
+}
+
+/** How a converter reads the output again: its tokens, with their spans. */
+export type PassageReader = (
+  text: string,
+) => { document: Document; spans: SpanTable };
+
+/**
+ * What {@link detailPassages} finds: the output, the source document with
+ * the span of each token in the input and in the output, and the target
+ * read back, with the span of each of its tokens in the output.
+ */
+export interface DetailedPassages {
+  readonly output: string;
+  readonly source: Document;
+  readonly inputSpans: SpanTable;
+  readonly outputSpans: SpanTable;
+  readonly target: Document;
+  readonly targetSpans: SpanTable;
+  /** The passages of the input, and the text of each in the output. */
+  readonly bounds: readonly number[];
+  readonly outputs: readonly string[];
 }
 
 /**
- * {@link convertPassages}, with the losses and the spans of
- * `convertDetailed()`. The text copied keeps what it has, and its spans in
- * the output are those in the input, moved. Greek output is read back as a
- * whole, as the input was; in another format, the text copied would be read
- * as Greek, and each Greek passage of the output is read back apart, the
- * text copied keeping its own tokens.
+ * The positions that the losses and the spans of
+ * `convertGreekPassagesDetailed()` are found from. The text copied keeps
+ * what it has, and its spans in the output are those in the input, moved.
+ * Greek output is read back as a whole, as the input was; in another
+ * format, the text copied would be read as Greek, and each Greek passage of
+ * the output is read back apart, the text copied keeping its own tokens. A
+ * converter gives the passages it read, what finishes their output, and how
+ * it reads the output again.
  */
-export function convertPassagesDetailed(
+export function detailPassages(
   input: string,
+  passages: ReadPassages,
   writer: WriterHooks,
   targetReader: ReaderHooks,
-  reading: ResolvedConversionOptions,
   writing: ResolvedConversionOptions,
-): ConversionResult {
-  const passages = readPassages(input, reading);
+  finish?: PassageFinish,
+  readTarget: PassageReader = (text) => {
+    const read: ReadPositions = { text: "", starts: [] };
+    const document = readWith(targetReader, text, writing, true, read);
+    return { document, spans: readSpans(text, read) };
+  },
+): DetailedPassages {
   const { bounds, document: source, firsts } = passages;
-  const { starts: inputStarts, ends: inputEnds } = readSpans(
+  const inputSpans = "ends" in passages.spans
+    ? passages.spans
+    : readSpans(input, passages.spans);
+  const { starts: inputStarts, ends: inputEnds } = inputSpans;
+  const passagesWritten = writePassages(
     input,
-    passages.read,
+    passages,
+    writer,
+    writing,
+    finish,
+    true,
   );
-  const passagesWritten = writePassages(input, passages, writer, writing);
-  const { output, offsets, assembled, texts, map, written } = passagesWritten;
+  const { output, offsets, assembled, texts, outputs, maps, map, written } =
+    passagesWritten;
   const form = writer.form(writing);
   const whole = targetReader.format === "greek";
 
@@ -303,7 +417,7 @@ export function convertPassagesDetailed(
       continue;
     }
     // The ranges of the passage's tokens in the text it assembled, mapped
-    // to the text it finished.
+    // to the text it finished, then to its output.
     const base = passagesWritten.assembledStarts[k];
     const indices: number[] = [];
     const starts: number[] = [];
@@ -325,7 +439,7 @@ export function convertPassagesDetailed(
         ),
       );
     }
-    const spans = writtenSpans(texts[k], {
+    let spans = writtenSpans(texts[k], {
       text: assembled[k],
       normalized: writer.format === "greek"
         ? assembled[k].normalize(form)
@@ -333,31 +447,29 @@ export function convertPassagesDetailed(
       starts,
       ends,
     }, form);
+    if (maps[k] !== undefined) {
+      spans = spansIn(spans.starts, spans.ends, indices.length, maps[k]);
+    }
     for (let j = 0; j < indices.length; j++) {
       outputStarts[indices[j]] = offsets[k] + spans.starts[j];
       outputEnds[indices[j]] = offsets[k] + spans.ends[j];
     }
     if (whole) continue;
-    const read: ReadPositions = { text: "", starts: [] };
-    const part = readWith(targetReader, texts[k], writing, true, read);
-    const partSpans = readSpans(texts[k], read);
-    for (let i = 0; i < part.length; i++) {
-      target.push(part[i]);
-      readStarts.push(offsets[k] + partSpans.starts[i]);
-      readEnds.push(offsets[k] + partSpans.ends[i]);
+    const part = readTarget(outputs[k]);
+    for (let i = 0; i < part.document.length; i++) {
+      target.push(part.document[i]);
+      readStarts.push(offsets[k] + part.spans.starts[i]);
+      readEnds.push(offsets[k] + part.spans.ends[i]);
     }
   }
   if (whole) {
-    const read: ReadPositions = { text: "", starts: [] };
-    for (const token of readWith(targetReader, output, writing, true, read)) {
-      target.push(token);
-    }
+    const read = readTarget(output);
+    for (const token of read.document) target.push(token);
     // One token at a time: spread into push(), the spans of a text of more
     // than about 120,000 tokens overflow the call stack.
-    const outputRead = readSpans(output, read);
-    for (let i = 0; i < outputRead.starts.length; i++) {
-      readStarts.push(outputRead.starts[i]);
-      readEnds.push(outputRead.ends[i]);
+    for (let i = 0; i < read.spans.starts.length; i++) {
+      readStarts.push(read.spans.starts[i]);
+      readEnds.push(read.spans.ends[i]);
     }
   }
   // A token the output dropped has an empty span where the output of the
@@ -367,26 +479,67 @@ export function convertPassagesDetailed(
     if (outputStarts[i] < 0) outputStarts[i] = outputEnds[i] = next;
     else next = outputStarts[i];
   }
+  return {
+    output,
+    source,
+    inputSpans,
+    outputSpans: { starts: outputStarts, ends: outputEnds },
+    target,
+    targetSpans: { starts: readStarts, ends: readEnds },
+    bounds,
+    outputs,
+  };
+}
 
-  const inputSpans = { starts: inputStarts, ends: inputEnds };
+/** The spans of a conversion, from those of its tokens in input and output. */
+export function conversionSpans(
+  inputSpans: SpanTable,
+  outputSpans: SpanTable,
+): ConversionSpan[] {
+  const count = inputSpans.starts.length;
+  const spans: ConversionSpan[] = new Array(count);
+  for (let index = 0; index < count; index++) {
+    spans[index] = {
+      inputStart: inputSpans.starts[index],
+      inputEnd: inputSpans.ends[index],
+      outputStart: outputSpans.starts[index],
+      outputEnd: outputSpans.ends[index],
+    };
+  }
+  return spans;
+}
+
+/**
+ * {@link convertPassages}, with the losses and the spans of
+ * `convertDetailed()` (see {@link detailPassages}).
+ */
+export function convertPassagesDetailed(
+  input: string,
+  writer: WriterHooks,
+  targetReader: ReaderHooks,
+  reading: ResolvedConversionOptions,
+  writing: ResolvedConversionOptions,
+): ConversionResult {
+  const detailed = detailPassages(
+    input,
+    readPassages(input, reading),
+    writer,
+    targetReader,
+    writing,
+  );
+  const { output, source, inputSpans, outputSpans, target, targetSpans } =
+    detailed;
   const losses = findConversionLosses(
     source,
     target,
     inputSpans,
-    () => ({
-      written: { starts: outputStarts, ends: outputEnds },
-      read: { starts: readStarts, ends: readEnds },
-    }),
+    () => ({ written: outputSpans, read: targetSpans }),
     { glyphForm: greekGlyphForm, options: reading },
   );
-  const spans: ConversionSpan[] = new Array(source.length);
-  for (let index = 0; index < source.length; index++) {
-    spans[index] = {
-      inputStart: inputStarts[index],
-      inputEnd: inputEnds[index],
-      outputStart: outputStarts[index],
-      outputEnd: outputEnds[index],
-    };
-  }
-  return { output, lossy: losses.length > 0, losses, spans };
+  return {
+    output,
+    lossy: losses.length > 0,
+    losses,
+    spans: conversionSpans(inputSpans, outputSpans),
+  };
 }

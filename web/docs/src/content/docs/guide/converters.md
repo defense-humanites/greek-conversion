@@ -90,6 +90,12 @@ const converter = createConverter({
 converter.convert("þeos", "transliteration", "greek"); // → θεος
 ```
 
+A converter has the conversion functions as methods, which take options as
+the functions do: `convert()`, `reencode()`, `convertDetailed()`,
+`convertGreekPassages()`, and `convertGreekPassagesDetailed()`. Its own Greek
+spellings, those of its aliases and of its characters, belong to the Greek
+passages, whatever characters they are made of.
+
 An alias inherits every rule of its built-in letter. A new character definition
 maps directly between formats and keeps its case, but does not join the
 contextual rules for diphthongs, breathings, or numerals. Excluded characters
