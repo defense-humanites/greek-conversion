@@ -394,6 +394,35 @@ export class Converter {
     return this.#run(input, from, to, options).output;
   }
 
+  /**
+   * Parses and writes text again in the same format, with this converter's
+   * characters and scope: {@link reencode} for a converter. It is
+   * `convert(input, format, format, options)`.
+   *
+   * @example
+   * ```ts
+   * import { createConverter } from "@humanities/greek-conversion";
+   *
+   * const converter = createConverter({
+   *   aliases: [{
+   *     letter: "theta",
+   *     format: "transliteration",
+   *     spellings: ["þ"],
+   *   }],
+   * });
+   *
+   * converter.reencode("þeós", "transliteration");
+   * // → theós
+   * ```
+   */
+  reencode(
+    input: string,
+    format: Format,
+    options: ConversionOptions = {},
+  ): string {
+    return this.convert(input, format, format, options);
+  }
+
   /** Converts text and reports both information loss and repertoire scope. */
   convertDetailed(
     input: string,

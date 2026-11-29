@@ -8,6 +8,7 @@ import {
   createConverter,
   type Format,
   OptionError,
+  reencode,
 } from "../src/mod.ts";
 
 const FORMATS: readonly Format[] = ["greek", "beta-code", "transliteration"];
@@ -36,6 +37,31 @@ test("the default converter preserves the functional contract", () => {
       convert(input, from, to),
     );
   }
+});
+
+test("reencode() writes the text again with the converter's characters", () => {
+  const converter = createConverter({
+    aliases: [{ letter: "theta", format: "transliteration", spellings: ["þ"] }],
+  });
+  assertEquals(converter.reencode("þeós", "transliteration"), "theós");
+  // The default converter reencodes as the function does, options included.
+  const options = { greek: { sigma: "standard" } } as const;
+  assertEquals(
+    createConverter().reencode("ϲοφίαϲ", "greek", options),
+    reencode("ϲοφίαϲ", "greek", options),
+  );
+  // Its scope holds too.
+  const strict = createConverter({
+    exclude: ["digamma"],
+    outOfScopeBehavior: "reject",
+  });
+  let error: unknown;
+  try {
+    strict.reencode("ϝάναξ", "greek");
+  } catch (caught) {
+    error = caught;
+  }
+  assertEquals(error instanceof CharacterScopeError, true);
 });
 
 test("bound presets apply their options and audited scope", () => {

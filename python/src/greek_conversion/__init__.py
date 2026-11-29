@@ -468,6 +468,30 @@ class Converter(Handle):
             "converterConvert", (text, source, target), options, keywords
         )
 
+    def reencode(
+        self,
+        text: str,
+        format: Format,
+        options: ConversionOptions | None = None,
+        /,
+        **keywords: Unpack[ConversionOptions],
+    ) -> str:
+        """Parses and writes text again in the same format, with this
+        converter's characters and scope: ``convert(text, format, format)``.
+
+        >>> thorn = create_converter(aliases=[{
+        ...     "letter": "theta",
+        ...     "format": "transliteration",
+        ...     "spellings": ["þ"],
+        ... }])
+        >>> thorn.reencode("þeós", "transliteration")
+        'theós'
+
+        :raises CharacterScopeError: if the converter rejects characters
+            outside its scope.
+        """
+        return self.convert(text, format, format, options, **keywords)
+
     def convert_detailed(
         self,
         text: str,
