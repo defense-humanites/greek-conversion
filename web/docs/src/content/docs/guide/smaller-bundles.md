@@ -128,12 +128,12 @@ of the same conversion imported from the main entry point: `convert()`
 
 | Conversions                                   | With a preset or the defaults | With `prepareOptions()`       |
 | --------------------------------------------- | ----------------------------- | ----------------------------- |
-| Greek to Beta Code                            | 34.2 kB, 12.2 kB gzip (−59 %) | 51.8 kB, 17.5 kB gzip (−41 %) |
-| Beta Code to Greek                            | 38.2 kB, 13.3 kB gzip (−55 %) | 54.0 kB, 18.0 kB gzip (−39 %) |
-| Greek to transliteration                      | 45.8 kB, 15.3 kB gzip (−49 %) | 63.8 kB, 20.7 kB gzip (−30 %) |
-| Greek and transliteration both ways           | 67.2 kB, 21.8 kB gzip (−26 %) | 83.0 kB, 26.9 kB gzip (−10 %) |
-| Every format both ways                        | 75.8 kB, 24.9 kB gzip (−16 %) | 91.7 kB, 29.8 kB gzip (+0 %)  |
-| `convertDetailed()`, Greek to transliteration | 77.1 kB, 25.2 kB gzip (−23 %) | 92.9 kB, 30.1 kB gzip (−8 %)  |
+| Greek to Beta Code                            | 34.4 kB, 12.2 kB gzip (−59 %) | 52.0 kB, 17.5 kB gzip (−41 %) |
+| Beta Code to Greek                            | 38.3 kB, 13.3 kB gzip (−55 %) | 54.1 kB, 18.1 kB gzip (−39 %) |
+| Greek to transliteration                      | 46.0 kB, 15.3 kB gzip (−48 %) | 63.9 kB, 20.7 kB gzip (−30 %) |
+| Greek and transliteration both ways           | 67.3 kB, 21.9 kB gzip (−26 %) | 83.2 kB, 26.9 kB gzip (−9 %)  |
+| Every format both ways                        | 76.0 kB, 24.9 kB gzip (−16 %) | 91.8 kB, 29.8 kB gzip (+1 %)  |
+| `convertDetailed()`, Greek to transliteration | 77.3 kB, 25.2 kB gzip (−23 %) | 93.0 kB, 30.1 kB gzip (−8 %)  |
 
 The `core` entry point is worth it with a preset or the defaults, the more so
 as the application reads and writes fewer formats. With `prepareOptions()`, it
