@@ -235,6 +235,19 @@ def test_converter():
     assert result.diagnostics == ()
 
 
+def test_converter_reencode():
+    thorn = gc.create_converter(
+        aliases=[{"letter": "theta", "format": "transliteration", "spellings": ["þ"]}]
+    )
+    assert thorn.reencode("þeós", "transliteration") == "theós"
+    assert gc.create_converter().reencode(
+        "ϲοφίαϲ", "greek", greek={"sigma": "standard"}
+    ) == gc.reencode("ϲοφίαϲ", "greek", greek={"sigma": "standard"})
+    strict = gc.create_converter(exclude=["digamma"], out_of_scope_behavior="reject")
+    with pytest.raises(gc.CharacterScopeError):
+        strict.reencode("ϝάναξ", "greek")
+
+
 def test_converter_scope_error_positions():
     strict = gc.create_converter(exclude=["digamma"], out_of_scope_behavior="reject")
     text = "\U0001F600 ϝάναξ"

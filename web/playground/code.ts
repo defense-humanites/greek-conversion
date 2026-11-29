@@ -57,18 +57,17 @@ function argumentsOf(call: Call): {
 }
 
 /**
- * The function that a conversion calls without a converter: `reencode()`
- * when the text stays in its format, which it reads and writes again, and
- * `convert()` between two formats. A converter has only `convert()`, which
- * also writes a format again.
+ * The function or the method that a conversion calls: `reencode()` when the
+ * text stays in its format, which it reads and writes again, naming it once;
+ * `convert()` between two formats.
  */
 function functionOf(call: Call): "convert" | "reencode" {
   return call.from === call.to ? "reencode" : "convert";
 }
 
 /** The formats that the call names: one for `reencode()`, else two. */
-function formatsOf(call: Call, bound: boolean): string[] {
-  return !bound && call.from === call.to
+function formatsOf(call: Call): string[] {
+  return call.from === call.to
     ? [JSON.stringify(call.from)]
     : [JSON.stringify(call.from), JSON.stringify(call.to)];
 }
@@ -90,17 +89,17 @@ function typescriptCode(call: Call): string {
     : "";
   if (configuration === undefined) {
     const name = functionOf(call);
-    const formats = formatsOf(call, false).join(", ");
+    const formats = formatsOf(call).join(", ");
     return `import { ${name} } from "@humanities/greek-conversion";\n\n` +
       text + `${name}(text, ${formats}${argument});` + comment;
   }
-  const formats = formatsOf(call, true).join(", ");
+  const formats = formatsOf(call).join(", ");
   return `import { createConverter } from "@humanities/greek-conversion";\n\n` +
     text +
     `const converter = createConverter(${
       typescriptLiteral(configuration)
     });\n` +
-    `converter.convert(text, ${formats}${argument});` + comment;
+    `converter.${functionOf(call)}(text, ${formats}${argument});` + comment;
 }
 
 /**
@@ -193,15 +192,16 @@ function pythonCode(call: Call): string {
   if (configuration === undefined) {
     const name = functionOf(call);
     return `from greek_conversion import ${name}\n\n` + text +
-      pythonCall(name, ["text", ...formatsOf(call, false)], options) +
+      pythonCall(name, ["text", ...formatsOf(call)], options) +
       comment;
   }
-  const positional = ["text", ...formatsOf(call, true)];
+  const positional = ["text", ...formatsOf(call)];
   return "from greek_conversion import create_converter\n\n" + text +
     `converter = ${
       pythonCall("create_converter", [], configuration, "converter = ")
     }\n` +
-    pythonCall("converter.convert", positional, options) + comment;
+    pythonCall(`converter.${functionOf(call)}`, positional, options) +
+    comment;
 }
 
 /** The code of a conversion, in a language. */

@@ -32,7 +32,11 @@ const converter = createConverter({
 });
 
 converter.convert("þeós", "transliteration", "greek"); // → θεός
+converter.reencode("þeós", "transliteration"); // → theós
 ```
+
+`reencode()` writes the text again in its format, as the function of the same
+name does: here it replaces the alias with the canonical spelling.
 
 The alias is replaced by the canonical source-format spelling before parsing.
 It therefore receives the ordinary case, diacritic, context, validation, and

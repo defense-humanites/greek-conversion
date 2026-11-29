@@ -118,11 +118,11 @@ test("a conversion within a format is written with reencode()", () => {
       'reencode(text, "greek", greek={"sigma": "standard"})\n' +
       '# → "σοφίας"',
   );
-  // A converter has no reencode(): its convert() names the format twice.
+  // A converter reencodes too.
   assertEquals(
     codeOf("python", { ...call, converter: { exclude: ["digamma"] } }).split(
       "\n",
     ).at(-2),
-    'converter.convert(text, "greek", "greek", greek={"sigma": "standard"})',
+    'converter.reencode(text, "greek", greek={"sigma": "standard"})',
   );
 });

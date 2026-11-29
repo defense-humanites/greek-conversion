@@ -356,6 +356,33 @@ add to its preset; prepared options are refused, as by the library.
 
 - **Raises** `CharacterScopeError`: if the converter rejects characters outside its scope.
 
+#### `Converter.reencode()`
+
+```python
+def reencode(
+    text: str,
+    format: Format,
+    options: ConversionOptions | None = None,
+    /,
+    **keywords: Unpack[ConversionOptions],
+) -> str
+```
+
+Parses and writes text again in the same format, with this
+converter's characters and scope: `convert(text, format, format)`.
+
+```python
+>>> thorn = create_converter(aliases=[{
+...     "letter": "theta",
+...     "format": "transliteration",
+...     "spellings": ["þ"],
+... }])
+>>> thorn.reencode("þeós", "transliteration")
+'theós'
+```
+
+- **Raises** `CharacterScopeError`: if the converter rejects characters outside its scope.
+
 #### `Converter.convert_detailed()`
 
 ```python

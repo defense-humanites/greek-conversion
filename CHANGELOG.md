@@ -9,6 +9,11 @@ change.
 
 ### Added
 
+- **`Converter.reencode()`.** A converter writes text again in its format
+  with its characters and scope, as `reencode()` does without one:
+  `converter.reencode(text, format, options)` is
+  `converter.convert(text, format, format, options)`. The Python package's
+  `Converter` has it too.
 - **Playground.** The *Code* tab gives the conversion in TypeScript or in
   Python, as a call to the Python package with its options in snake_case,
   and with `reencode()` when the text stays in its format;
