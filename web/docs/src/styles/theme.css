@@ -612,41 +612,12 @@ site-search dialog::backdrop {
   --sl-search-corners: var(--radius);
 }
 /*
- * The filters above the results at every width, rather than in a column of
- * their own beside them, which Pagefind makes where there is room: there is
- * one filter, the documentation, of two values, which take one line.
+ * The search looks in the documentation of the page, TypeScript or Python,
+ * and only there (`Search.astro`): its filter, which could widen it to the
+ * other, is not shown, and the results take the dialog's whole width.
  */
-#starlight__search .pagefind-ui__drawer {
-  flex-direction: column;
-  gap: 0;
-}
-#starlight__search :is(.pagefind-ui__filter-panel, .pagefind-ui__results-area) {
-  flex: none;
-  min-width: 0;
-}
-/*
- * The filter cannot be folded away: its title, a toggle, is hidden, and
- * names the line of its values instead. Pagefind opens a single filter of
- * few values, and its legend, hidden, still names the group to a screen
- * reader, which the title in the line is kept from repeating.
- */
-#starlight__search .pagefind-ui__filter-name {
+#starlight__search .pagefind-ui__filter-panel {
   display: none;
-}
-#starlight__search .pagefind-ui__filter-block {
-  padding-block: 12px;
-}
-#starlight__search .pagefind-ui__filter-group {
-  flex-flow: row wrap;
-  align-items: center;
-  gap: 8px 20px;
-  padding-top: 0;
-}
-#starlight__search .pagefind-ui__filter-group::before {
-  content: "Documentation";
-  content: "Documentation" / "";
-  font-size: calc(16px * var(--pagefind-ui-scale));
-  font-weight: 700;
 }
 #starlight__search input:focus {
   --pagefind-ui-border: var(--line);

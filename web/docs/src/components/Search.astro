@@ -17,10 +17,10 @@ import Default from "@astrojs/starlight/components/Search.astro";
   /*
    * The search looks in the documentation of the page, TypeScript or
    * Python, which each page gives as a filter of the index
-   * (`PageTitle.astro`); the filters of the dialog can widen it to both.
-   * Starlight makes the search's interface without handing it out: the
-   * filter is set as it is made, when it takes its component, before its
-   * first search. This script loads the interface before Starlight does,
+   * (`PageTitle.astro`), and only there: the reader is in one of the two,
+   * and the filter is not shown (theme.css). Starlight makes the search's
+   * interface without handing it out: the filter is set as it is made,
+   * when it takes its component, before its first search. This script loads the interface before Starlight does,
    * which waits for the browser to be idle, and so runs first. The site
    * depends on `@pagefind/default-ui` itself, at the version Starlight
    * resolves, for the import to resolve where packages are not hoisted
@@ -50,28 +50,6 @@ import Default from "@astrojs/starlight/components/Search.astro";
         },
       });
     });
-  }
-
-  /*
-   * TypeScript before Python, as in the header's selector, where Pagefind
-   * lists the values by name: the TypeScript box is moved in the page, for
-   * the keyboard and screen readers to meet it first too. Svelte keeps each
-   * box by reference, and updates its count wherever it stands.
-   */
-  const dialog = document.querySelector("site-search dialog");
-  if (dialog) {
-    new MutationObserver(() => {
-      const box = (value: string) =>
-        dialog.querySelector(`.pagefind-ui__filter-checkbox[value="${value}"]`)
-          ?.parentElement;
-      const typescript = box("TypeScript");
-      const python = box("Python");
-      if (
-        typescript && python && typescript.parentElement === python.parentElement &&
-        python.compareDocumentPosition(typescript) &
-          Node.DOCUMENT_POSITION_FOLLOWING
-      ) python.before(typescript);
-    }).observe(dialog, { childList: true, subtree: true });
   }
 
   const body = document.body;
