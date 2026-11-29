@@ -625,6 +625,39 @@ test("a converter bound to a preset refuses options prepared without it", () => 
     RangeError,
     "Converter is bound to preset sbl-general; received options prepared with preset iso-843-type-2.",
   );
+  // Anything but an object of options is refused, bound preset or not.
+  for (const options of [null, [], 3]) {
+    assertThrows(
+      () =>
+        converter.convert(
+          "χάος",
+          "greek",
+          "transliteration",
+          options as unknown as ConversionOptions,
+        ),
+      TypeError,
+      "Expected conversion options to be an object",
+    );
+  }
+  // Prepared options of another copy of the library, which this copy cannot
+  // read: the error says so, rather than that a converter refuses them.
+  const foreign = Object.freeze(
+    Object.assign(Object.create({}), {
+      [Symbol.for("@humanities/greek-conversion/prepared")]: "sbl-general",
+    }),
+  );
+  for (
+    const run of [
+      () => converter.convert("χάος", "greek", "transliteration", foreign),
+      () => convert("χάος", "greek", "transliteration", foreign),
+    ]
+  ) {
+    assertThrows(
+      run,
+      TypeError,
+      'Expected conversion options, received prepared options of another copy of the library, or a wrapper of them: prepare them with this copy\'s prepareOptions(), or name the preset instead, as in { preset: "sbl-general" }.',
+    );
+  }
 });
 
 test("bound preset options remain overridable but not replaceable", () => {

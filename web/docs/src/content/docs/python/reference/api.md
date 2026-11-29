@@ -356,7 +356,7 @@ then checked and resolved once.
 'en archē'
 ```
 
-- **Raises** `ValueError`: for options, or prepared options, of another preset.
+- **Raises** `ValueError`: for another preset named in the options, or for options prepared with another preset, or without one when the converter binds one.
 - **Raises** `CharacterScopeError`: if the converter rejects characters outside its scope.
 
 #### `Converter.reencode()`
@@ -384,6 +384,7 @@ converter's characters and scope: `convert(text, format, format)`.
 'theós'
 ```
 
+- **Raises** `ValueError`: for another preset named in the options, or for options prepared with another preset, or without one when the converter binds one.
 - **Raises** `CharacterScopeError`: if the converter rejects characters outside its scope.
 
 #### `Converter.convert_detailed()`
@@ -400,7 +401,7 @@ def convert_detailed(
 ```
 
 Converts text and reports the losses and the repertoire's
-diagnostics.
+diagnostics. It takes options as `convert()` does.
 
 ```python
 >>> no_digamma = create_converter(exclude=["digamma"])
@@ -409,6 +410,9 @@ diagnostics.
 >>> result.output, result.diagnostics[0].character
 ('ϝánax', 'digamma')
 ```
+
+- **Raises** `ValueError`: for another preset named in the options, or for options prepared with another preset, or without one when the converter binds one.
+- **Raises** `CharacterScopeError`: if the converter rejects characters outside its scope.
 
 ## Results
 
