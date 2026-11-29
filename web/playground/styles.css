@@ -701,6 +701,13 @@ h1 span {
 .targets {
   --accent: var(--to);
 }
+/*
+ * The controls of the conversion are 44px high, as its menus: a group of
+ * formats, its frame and padding included (36px a label), and the button
+ * that adds an option, with its pills. The groups of the panels (Code,
+ * Canonical document) follow. In the panel of the characters, the buttons
+ * and the pills are small (.small, 40px), as the buttons of the fields.
+ */
 .segments {
   display: inline-flex;
   flex-wrap: wrap;
@@ -714,7 +721,7 @@ h1 span {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 44px;
+  min-height: 36px;
   padding: 0 14px;
   border: 2px solid transparent;
   border-radius: var(--radius);
@@ -802,7 +809,7 @@ h1 span {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 4px 0 14px;
   border: 1.5px solid var(--line);
   border-radius: 999px;
@@ -880,7 +887,7 @@ h1 span {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 14px 0 10px;
   border: 1.5px dashed var(--to);
   border-radius: 999px;
@@ -889,6 +896,10 @@ h1 span {
   font-size: 15px;
   font-weight: 600;
   line-height: 1;
+}
+.add-option.small,
+.option-pill.small {
+  min-height: 40px;
 }
 .add-option[aria-expanded="true"] {
   border-style: solid;
