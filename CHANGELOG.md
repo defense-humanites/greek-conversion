@@ -50,11 +50,13 @@ change.
   reason to choose `core`: given the same prepared options, both entry points
   convert at the same speed, and what counts is preparing options. The guide
   on converters, options, and errors opens with what prepared options and a
-  converter each fix, and how they work together. It gives a section to the
-  two parts of a preset, a style when it is named in options, and a style and
-  a scope when a converter binds it, and one to prepared options in a
-  converter. The references on options and on character extensions say it
-  in a sentence each.
+  converter each fix, what each is for, and how they work together. It then
+  goes from checking and preparing options to creating a converter, binding
+  a preset, adding, restricting, or excluding characters, and prepared
+  options in a converter. Binding a preset gives the two parts of a preset in
+  one place: a style when it is named in options, and a style and a scope
+  when a converter binds it. The references on options and on character
+  extensions say it in a sentence each, and the glossary in its entry.
 
 ### Fixed
 

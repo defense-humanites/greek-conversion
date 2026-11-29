@@ -32,8 +32,10 @@ Linguae Graecae: `ἄνθρωπος` is `a)/nqrwpos`. See
 [Write Beta Code the TLG way](/guide/recipes/transliteration-and-beta-code/#write-beta-code-the-tlg-way).
 
 **Preset.** A named set of options that implements one published convention,
-such as `ala-lc-ancient` or `iso-843-type-2`. See
-[Choosing a preset](/guide/presets/).
+such as `ala-lc-ancient` or `iso-843-type-2`. Bound by a converter, it also
+holds the text to the characters of its standard. See
+[Choosing a preset](/guide/presets/) and
+[Bind a preset](/guide/converters/#bind-a-preset).
 
 ## Greek writing and its marks
 
@@ -109,7 +111,7 @@ reversible under the same options. See
 **Repertoire.** The characters a converter recognizes. `createConverter()` can
 restrict them, and a converter bound to a preset keeps to those of its standard:
 it copies the others as they are and reports them, or rejects the text. See
-[Restrict to a repertoire](/guide/converters/#restrict-to-a-repertoire).
+[Bind a preset](/guide/converters/#bind-a-preset).
 
 **Restyle.** To rewrite a text in its own format after another convention, such
 as a transliteration from the SBL style to ALA-LC; `source` names the convention
