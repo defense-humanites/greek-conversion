@@ -11,8 +11,31 @@
 import { languageOf } from "../documentations.ts";
 
 const root = import.meta.env.BASE_URL.replace(/\/$/, "");
-const python =
-  languageOf(Astro.url.pathname.slice(root.length) || "/") === "python";
+const path = Astro.url.pathname.slice(root.length) || "/";
+const python = languageOf(path) === "python";
+const title = Astro.locals.starlightRoute.entry.data.title;
+
+/*
+ * In the search, a declaration of an entry point other than the main one is
+ * named with it, after its name: `convert()` of `core` is "convert (core)",
+ * apart from `convert()` of the main entry point. The page keeps its title.
+ */
+const API = "/api/humanities/greek-conversion/";
+const KINDS = new Set([
+  "classes",
+  "enumerations",
+  "functions",
+  "interfaces",
+  "namespaces",
+  "type-aliases",
+  "variables",
+]);
+const [entryPoint, kind] = path.startsWith(API)
+  ? path.slice(API.length).split("/")
+  : [];
+const indexed = entryPoint && !KINDS.has(entryPoint) && KINDS.has(kind)
+  ? `title:${title} (${entryPoint})`
+  : undefined;
 ---
 
 {
@@ -22,7 +45,7 @@ const python =
     </p>
   ) : <span hidden data-pagefind-filter="Documentation:TypeScript" />
 }
-<h1 id="_top">{Astro.locals.starlightRoute.entry.data.title}</h1>
+<h1 id="_top" data-pagefind-meta={indexed}>{title}</h1>
 
 <style>
   .documentation-mark {
