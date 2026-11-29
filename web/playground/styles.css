@@ -676,10 +676,10 @@ h1 span {
   min-height: 44px;
   max-width: 100%;
   padding: 0 38px 0 14px;
-  border: 2px solid var(--line);
+  border: 1.5px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface);
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 700;
   text-overflow: ellipsis;
   appearance: none;
@@ -692,7 +692,6 @@ h1 span {
   opacity: 0.4;
 }
 .chip-select.standard select {
-  border-width: 1.5px;
   font-weight: 600;
 }
 .sources {
@@ -702,18 +701,22 @@ h1 span {
   --accent: var(--to);
 }
 /*
- * The controls of the conversion are 44px high, as its menus: a group of
- * formats, its frame and padding included (36px a label), and the button
- * that adds an option, with its pills. The groups of the panels (Code,
+ * The controls of the conversion are as its menus: 44px high, their text
+ * at 16px, their frame of 1.5px. So are a group of formats, its frame and
+ * padding included (35px a label), and the button that adds an option,
+ * with its pills, whose names are smaller. The groups of the panels (Code,
  * Canonical document) follow. In the panel of the characters, the buttons
- * and the pills are small (.small, 40px), as the buttons of the fields.
+ * and the pills are small (.small, 40px, at 15px), as the buttons of the
+ * fields.
  */
 .segments {
   display: inline-flex;
   flex-wrap: wrap;
   gap: 2px;
+  /* 44px whatever whole pixels the screen draws the frame on. */
+  min-height: 44px;
   padding: 3px;
-  border: 1px solid var(--line);
+  border: 1.5px solid var(--line);
   border-radius: 9px;
   background: var(--surface);
 }
@@ -721,7 +724,7 @@ h1 span {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 36px;
+  min-height: 35px;
   padding: 0 14px;
   border: 2px solid transparent;
   border-radius: var(--radius);
@@ -814,7 +817,7 @@ h1 span {
   border: 1.5px solid var(--line);
   border-radius: 999px;
   background: var(--surface);
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1;
   white-space: nowrap;
 }
@@ -824,6 +827,7 @@ h1 span {
 }
 .pill-name {
   color: var(--muted);
+  font-size: 15px;
 }
 .pill-value {
   position: relative;
@@ -893,13 +897,14 @@ h1 span {
   border-radius: 999px;
   background: transparent;
   color: var(--ink);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
   line-height: 1;
 }
 .add-option.small,
 .option-pill.small {
   min-height: 40px;
+  font-size: 15px;
 }
 .add-option[aria-expanded="true"] {
   border-style: solid;
@@ -2125,11 +2130,16 @@ footer strong {
     white-space: nowrap;
     justify-content: center;
     padding: 0 8px;
-    font-size: 15px;
   }
   /* No room for the square: the border marks the format. */
   .segments label::after {
     padding-left: 0;
+  }
+  /* Below 375px, the formats are smaller, to hold on one line. */
+  @media (max-width: 374px) {
+    .segments label {
+      font-size: 15px;
+    }
   }
   .segments label:has(input:checked) > span:first-of-type::before,
   .segments label.detected > span:first-of-type::before {
