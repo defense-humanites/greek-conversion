@@ -190,10 +190,10 @@ Its ownership, validation, and option boundaries are documented in
 
 Nothing changes in the output. A converter takes prepared options, which it
 refused with a `TypeError`, when they were prepared with its preset, or any
-when it binds none: code that caught that error to name the preset instead
-can pass the prepared options. Prepared options of another preset, or of none
-for a converter bound to one, now throw a `RangeError`, as another preset by
-name does.
+when it binds none. Code that gave a converter the options themselves, to
+avoid that error, can now give it the prepared options. Prepared options of
+another preset, or of none for a converter bound to one, now throw a
+`RangeError`, as another preset by name does.
 
 ### Updating from `1.0.0-rc.15`
 

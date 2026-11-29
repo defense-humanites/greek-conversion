@@ -23,7 +23,9 @@ change.
   and of its characters, belong to the passages, whatever characters they are
   made of. In the Python package, `Converter` has them, and the `_many` forms
   of `convert()`, `reencode()`, and `convert_detailed()`, which convert a list
-  of strings in one call into the engine.
+  of strings in one call into the engine. When the converter rejects one of
+  them, the `CharacterScopeError` gives its rank in the list (`index`), and
+  locates the characters in it.
 - **Playground.** The *Code* tab gives the conversion in TypeScript or in
   Python, as a call to the Python package with its options in snake_case,
   and with `reencode()` when the text stays in its format;
@@ -60,6 +62,14 @@ change.
   options more slowly than the main entry point, by 30 to 60 % on a word:
   they did not keep what they derived from the defaults between calls. They
   now convert as fast as it does, or a little faster.
+- **Options that are not an object, in a bound converter.** A converter
+  bound to a preset took an array as no option, and failed on `null` with an
+  error of JavaScript's own. It now throws the `TypeError` that the other
+  functions throw.
+- **Prepared options of another copy of the library.** The main entry point
+  and a converter refused them as if they did not take prepared options. The
+  error now says that they come from another copy, or a wrapper, and what to
+  write instead.
 
 ## [1.0.0-rc.16] - 2026-11-28
 

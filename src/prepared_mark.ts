@@ -10,8 +10,9 @@
  * `Symbol.for()`, so that a copy of the library also recognizes the prepared
  * options of another.
  *
- * Internal: in a module of its own, so that the main entry point, which
- * refuses prepared options, does not bring their class into a bundle.
+ * Internal: in a module of its own, so that the modules that only recognize
+ * the mark, such as the validation of options, do not bring the class of
+ * prepared options into a bundle.
  */
 export const PREPARED: unique symbol = /* @__PURE__ */ Symbol.for(
   "@humanities/greek-conversion/prepared",

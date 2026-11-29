@@ -356,7 +356,7 @@ then checked and resolved once.
 'en archē'
 ```
 
-- **Raises** `ValueError`: for options, or prepared options, of another preset.
+- **Raises** `ValueError`: for another preset named in the options, or for options prepared with another preset, or without one when the converter binds one.
 - **Raises** `CharacterScopeError`: if the converter rejects characters outside its scope.
 
 #### `Converter.reencode()`
@@ -384,6 +384,7 @@ converter's characters and scope: `convert(text, format, format)`.
 'theós'
 ```
 
+- **Raises** `ValueError`: for another preset named in the options, or for options prepared with another preset, or without one when the converter binds one.
 - **Raises** `CharacterScopeError`: if the converter rejects characters outside its scope.
 
 #### `Converter.convert_detailed()`
@@ -400,7 +401,7 @@ def convert_detailed(
 ```
 
 Converts text and reports the losses and the repertoire's
-diagnostics.
+diagnostics. It takes options as `convert()` does.
 
 ```python
 >>> no_digamma = create_converter(exclude=["digamma"])
@@ -409,6 +410,9 @@ diagnostics.
 >>> result.output, result.diagnostics[0].character
 ('ϝánax', 'digamma')
 ```
+
+- **Raises** `ValueError`: for another preset named in the options, or for options prepared with another preset, or without one when the converter binds one.
+- **Raises** `CharacterScopeError`: if the converter rejects characters outside its scope.
 
 #### `Converter.convert_greek_passages()`
 
@@ -482,7 +486,7 @@ Converts many strings in one call into the engine, as
 ```
 
 - **Raises** `TypeError`: if `texts` is a string rather than strings.
-- **Raises** `CharacterScopeError`: if the converter rejects characters outside its scope, in one of the strings.
+- **Raises** `CharacterScopeError`: if the converter rejects characters outside its scope, in one of the strings: its `index` is the rank of that string, and its diagnostics locate them in it.
 
 #### `Converter.reencode_many()`
 
@@ -510,6 +514,7 @@ as `reencode()` does each.
 ```
 
 - **Raises** `TypeError`: if `texts` is a string rather than strings.
+- **Raises** `CharacterScopeError`: as `convert_many()` does.
 
 #### `Converter.convert_detailed_many()`
 
@@ -537,6 +542,7 @@ result are in its own string.
 ```
 
 - **Raises** `TypeError`: if `texts` is a string rather than strings.
+- **Raises** `CharacterScopeError`: as `convert_many()` does.
 
 ## Results
 
@@ -656,7 +662,9 @@ class CharacterScopeError(ValueError)
 ```
 
 Raised when a converter created with `out_of_scope_behavior="reject"`
-meets recognized characters outside its scope.
+meets recognized characters outside its scope. `diagnostics` locates
+them in the string rejected; `index` is that string's rank in the list
+that a `_many` method was given, and `None` for a single string.
 
 ### `JavaScriptError`
 

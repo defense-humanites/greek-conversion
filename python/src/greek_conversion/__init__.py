@@ -463,8 +463,9 @@ class Converter(Handle):
         >>> sbl.convert("ἐν ἀρχῇ", "greek", "transliteration")
         'en archē'
 
-        :raises ValueError: for options, or prepared options, of another
-            preset.
+        :raises ValueError: for another preset named in the options, or for
+            options prepared with another preset, or without one when the
+            converter binds one.
         :raises CharacterScopeError: if the converter rejects characters
             outside its scope.
         """
@@ -491,6 +492,9 @@ class Converter(Handle):
         >>> thorn.reencode("þeós", "transliteration")
         'theós'
 
+        :raises ValueError: for another preset named in the options, or for
+            options prepared with another preset, or without one when the
+            converter binds one.
         :raises CharacterScopeError: if the converter rejects characters
             outside its scope.
         """
@@ -506,13 +510,19 @@ class Converter(Handle):
         **keywords: Unpack[ConversionOptions],
     ) -> ConverterConversionResult:
         """Converts text and reports the losses and the repertoire's
-        diagnostics.
+        diagnostics. It takes options as :meth:`convert` does.
 
         >>> no_digamma = create_converter(exclude=["digamma"])
         >>> result = no_digamma.convert_detailed("ϝάναξ", "greek",
         ...                                      "transliteration")
         >>> result.output, result.diagnostics[0].character
         ('ϝánax', 'digamma')
+
+        :raises ValueError: for another preset named in the options, or for
+            options prepared with another preset, or without one when the
+            converter binds one.
+        :raises CharacterScopeError: if the converter rejects characters
+            outside its scope.
         """
         return _converter_result(
             self._call(
@@ -587,7 +597,8 @@ class Converter(Handle):
 
         :raises TypeError: if ``texts`` is a string rather than strings.
         :raises CharacterScopeError: if the converter rejects characters
-            outside its scope, in one of the strings.
+            outside its scope, in one of the strings: its ``index`` is the
+            rank of that string, and its diagnostics locate them in it.
         """
         return self._call(
             "converterConvertMany", (_texts(texts), source, target), options, keywords
@@ -613,6 +624,7 @@ class Converter(Handle):
         ['theós', 'thálassa']
 
         :raises TypeError: if ``texts`` is a string rather than strings.
+        :raises CharacterScopeError: as :meth:`convert_many` does.
         """
         return self.convert_many(texts, format, format, options, **keywords)
 
@@ -636,6 +648,7 @@ class Converter(Handle):
         [1, 0]
 
         :raises TypeError: if ``texts`` is a string rather than strings.
+        :raises CharacterScopeError: as :meth:`convert_many` does.
         """
         values = self._call(
             "converterConvertDetailedMany",

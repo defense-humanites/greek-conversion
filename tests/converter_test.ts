@@ -163,6 +163,28 @@ test("a converter keeps its scope in the Greek passages of a text", () => {
     const error = assertThrows(run, CharacterScopeError);
     assertEquals(error.diagnostics[0].offset, 4);
   }
+  // Letters kept with their marks may not read back, though each does alone:
+  // checked passage by passage, as convertDetailed() checks a whole text.
+  // Under decimal numerals, `ōʹ` reads back as a numeral.
+  const noAlpha = createConverter({ exclude: ["alpha"] });
+  const decimal = { text: { numerals: "decimal" } } as const;
+  assertEquals(
+    noAlpha.convertGreekPassagesDetailed(
+      "voir ᾆωʹ ᾆ",
+      "transliteration",
+      decimal,
+    ).losses.map(({ code, offset }) => [code, offset]),
+    [["unrepresented-literal", 5], ["unrepresented-literal", 9]],
+  );
+  assertEquals(
+    noAlpha.convertGreekPassagesDetailed(
+      "voir ᾆω ᾆ",
+      "transliteration",
+      decimal,
+    )
+      .losses,
+    [],
+  );
   // A text without Greek has nothing out of scope.
   assertEquals(rejecting.convertGreekPassages("no Greek", "greek"), "no Greek");
 
@@ -751,6 +773,39 @@ test("a converter bound to a preset refuses options prepared without it", () => 
     RangeError,
     "Converter is bound to preset sbl-general; received options prepared with preset iso-843-type-2.",
   );
+  // Anything but an object of options is refused, bound preset or not.
+  for (const options of [null, [], 3]) {
+    assertThrows(
+      () =>
+        converter.convert(
+          "χάος",
+          "greek",
+          "transliteration",
+          options as unknown as ConversionOptions,
+        ),
+      TypeError,
+      "Expected conversion options to be an object",
+    );
+  }
+  // Prepared options of another copy of the library, which this copy cannot
+  // read: the error says so, rather than that a converter refuses them.
+  const foreign = Object.freeze(
+    Object.assign(Object.create({}), {
+      [Symbol.for("@humanities/greek-conversion/prepared")]: "sbl-general",
+    }),
+  );
+  for (
+    const run of [
+      () => converter.convert("χάος", "greek", "transliteration", foreign),
+      () => convert("χάος", "greek", "transliteration", foreign),
+    ]
+  ) {
+    assertThrows(
+      run,
+      TypeError,
+      'Expected conversion options, received prepared options of another copy of the library, or a wrapper of them: prepare them with this copy\'s prepareOptions(), or name the preset instead, as in { preset: "sbl-general" }.',
+    );
+  }
 });
 
 test("bound preset options remain overridable but not replaceable", () => {
