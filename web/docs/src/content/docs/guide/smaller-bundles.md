@@ -8,16 +8,19 @@ as values, which they read when they are called. A bundler cannot tell which
 of them an application will use: a bundle that imports `convert()` keeps
 every format, every preset, and the validation of options, about 91 kB
 minified (30 kB with gzip). On a server, this costs nothing that matters,
-and the main entry point is the one to use. The functions of `core`, which
-check no options when they are called, convert a single word up to 10 %
-faster with the defaults or a preset, and two to three times as fast with
-other options, which the main entry point checks and resolves at each call
-unless they are prepared; the difference fades on longer texts.
+and the main entry point is the one to use.
 
 For a web page, the `core` entry point converts with the same functions,
 given readers, writers, and options that the application imports. A bundle
 then keeps only those: a page that writes Greek in transliteration with one
 preset weighs 46 kB (15 kB with gzip).
+
+Speed is no reason to choose either: given the same options, prepared once,
+both convert at the same speed. What counts is preparing them. The main entry
+point checks and resolves options given as an object at each call, which
+makes a single word about a fifth slower with a preset by name, and twice as
+slow with options of one's own; the difference fades on longer texts.
+[Options](#options) shows how to prepare them, with either entry point.
 
 ## Readers and writers
 
@@ -128,12 +131,12 @@ of the same conversion imported from the main entry point: `convert()`
 
 | Conversions                                   | With a preset or the defaults | With `prepareOptions()`       |
 | --------------------------------------------- | ----------------------------- | ----------------------------- |
-| Greek to Beta Code                            | 34.2 kB, 12.2 kB gzip (−59 %) | 51.8 kB, 17.5 kB gzip (−41 %) |
-| Beta Code to Greek                            | 38.2 kB, 13.3 kB gzip (−55 %) | 54.0 kB, 18.0 kB gzip (−39 %) |
-| Greek to transliteration                      | 45.8 kB, 15.3 kB gzip (−49 %) | 63.8 kB, 20.7 kB gzip (−30 %) |
-| Greek and transliteration both ways           | 67.2 kB, 21.8 kB gzip (−26 %) | 83.0 kB, 26.9 kB gzip (−10 %) |
-| Every format both ways                        | 75.8 kB, 24.9 kB gzip (−16 %) | 91.7 kB, 29.8 kB gzip (+0 %)  |
-| `convertDetailed()`, Greek to transliteration | 77.1 kB, 25.2 kB gzip (−23 %) | 92.9 kB, 30.1 kB gzip (−8 %)  |
+| Greek to Beta Code                            | 34.4 kB, 12.2 kB gzip (−59 %) | 52.0 kB, 17.5 kB gzip (−41 %) |
+| Beta Code to Greek                            | 38.3 kB, 13.3 kB gzip (−55 %) | 54.1 kB, 18.1 kB gzip (−39 %) |
+| Greek to transliteration                      | 46.0 kB, 15.3 kB gzip (−48 %) | 63.9 kB, 20.7 kB gzip (−30 %) |
+| Greek and transliteration both ways           | 67.3 kB, 21.9 kB gzip (−26 %) | 83.2 kB, 26.9 kB gzip (−9 %)  |
+| Every format both ways                        | 76.0 kB, 24.9 kB gzip (−16 %) | 91.8 kB, 29.8 kB gzip (+1 %)  |
+| `convertDetailed()`, Greek to transliteration | 77.3 kB, 25.2 kB gzip (−23 %) | 93.0 kB, 30.1 kB gzip (−8 %)  |
 
 The `core` entry point is worth it with a preset or the defaults, the more so
 as the application reads and writes fewer formats. With `prepareOptions()`, it

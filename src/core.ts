@@ -44,6 +44,7 @@ import {
 } from "./losses.ts";
 import { assertTextInput } from "./model.ts";
 import { DEFAULT_CONVERSION_OPTIONS } from "./option_defaults.ts";
+import { sealProfile } from "./profile_cache.ts";
 import { type ReadPositions, readSpans } from "./parsers/positions.ts";
 import { convertPassages, convertPassagesDetailed } from "./passages.ts";
 import { readWith, writeTracked, writeWith } from "./pipeline.ts";
@@ -302,11 +303,23 @@ export function convertGreekPassagesDetailed(
 
 const PACKAGE = "@humanities/greek-conversion";
 
-/** The profiles of a conversion without options. */
-const DEFAULTS: Profiles = {
-  reading: DEFAULT_CONVERSION_OPTIONS,
-  writing: DEFAULT_CONVERSION_OPTIONS,
-};
+/**
+ * The profiles of a conversion without options: the defaults, sealed as the
+ * profiles of prepared options are, so that what the conversion derives
+ * from them (spellings, tries, steps) is kept between calls, as the main
+ * entry point keeps it for the defaults. A copy, since a sealed profile is
+ * one that nothing else holds.
+ */
+const DEFAULTS: Profiles = /* @__PURE__ */ (() => {
+  const defaults = sealProfile({
+    transliteration: { ...DEFAULT_CONVERSION_OPTIONS.transliteration },
+    greek: { ...DEFAULT_CONVERSION_OPTIONS.greek },
+    betaCode: { ...DEFAULT_CONVERSION_OPTIONS.betaCode },
+    text: { ...DEFAULT_CONVERSION_OPTIONS.text },
+    diacritics: { ...DEFAULT_CONVERSION_OPTIONS.diacritics },
+  });
+  return { reading: defaults, writing: defaults };
+})();
 
 // The errors name what to import: in JavaScript, nothing else tells a
 // format name or an options object from what the functions take. A value

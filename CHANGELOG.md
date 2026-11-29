@@ -25,6 +25,19 @@ change.
   and the two-way switches of the Code and Document tabs take the blue and
   the orange of the logo.
 
+### Changed
+
+- **Documentation.** The guide on smaller bundles no longer gives speed as a
+  reason to choose `core`: given the same prepared options, both entry points
+  convert at the same speed, and what counts is preparing options.
+
+### Fixed
+
+- **`core` without options.** The functions of `core` converted without
+  options more slowly than the main entry point, by 30 to 60 % on a word:
+  they did not keep what they derived from the defaults between calls. They
+  now convert as fast as it does, or a little faster.
+
 ## [1.0.0-rc.16] - 2026-11-28
 
 Sixteenth release candidate for `1.0.0`. It changes no output and no API.
