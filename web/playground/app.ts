@@ -1986,7 +1986,7 @@ function inventoryRow(field: InventoryField): HTMLElement {
 
 function pill(label: string, remove: () => void, removeLabel: string) {
   const item = document.createElement("li");
-  item.className = "option-pill";
+  item.className = "option-pill small";
   const name = document.createElement("span");
   name.className = "pill-text";
   name.textContent = label;
