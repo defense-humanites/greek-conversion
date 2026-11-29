@@ -56,6 +56,23 @@ function argumentsOf(call: Call): {
   };
 }
 
+/**
+ * The function that a conversion calls without a converter: `reencode()`
+ * when the text stays in its format, which it reads and writes again, and
+ * `convert()` between two formats. A converter has only `convert()`, which
+ * also writes a format again.
+ */
+function functionOf(call: Call): "convert" | "reencode" {
+  return call.from === call.to ? "reencode" : "convert";
+}
+
+/** The formats that the call names: one for `reencode()`, else two. */
+function formatsOf(call: Call, bound: boolean): string[] {
+  return !bound && call.from === call.to
+    ? [JSON.stringify(call.from)]
+    : [JSON.stringify(call.from), JSON.stringify(call.to)];
+}
+
 /** Writes a value as a TypeScript literal, with unquoted identifier keys. */
 function typescriptLiteral(value: unknown): string {
   return JSON.stringify(value, null, 2)
@@ -63,7 +80,6 @@ function typescriptLiteral(value: unknown): string {
 }
 
 function typescriptCode(call: Call): string {
-  const formats = `${JSON.stringify(call.from)}, ${JSON.stringify(call.to)}`;
   const text = `const text = ${JSON.stringify(call.text)};\n\n`;
   const comment = call.result === undefined
     ? ""
@@ -73,9 +89,12 @@ function typescriptCode(call: Call): string {
     ? `, ${typescriptLiteral(options)}`
     : "";
   if (configuration === undefined) {
-    return `import { convert } from "@humanities/greek-conversion";\n\n` +
-      text + `convert(text, ${formats}${argument});` + comment;
+    const name = functionOf(call);
+    const formats = formatsOf(call, false).join(", ");
+    return `import { ${name} } from "@humanities/greek-conversion";\n\n` +
+      text + `${name}(text, ${formats}${argument});` + comment;
   }
+  const formats = formatsOf(call, true).join(", ");
   return `import { createConverter } from "@humanities/greek-conversion";\n\n` +
     text +
     `const converter = createConverter(${
@@ -166,20 +185,18 @@ function pythonCall(
 }
 
 function pythonCode(call: Call): string {
-  const positional = [
-    "text",
-    JSON.stringify(call.from),
-    JSON.stringify(call.to),
-  ];
   const text = `text = ${JSON.stringify(call.text)}\n\n`;
   const comment = call.result === undefined
     ? ""
     : `\n# → ${preview(call.result)}`;
   const { options, configuration } = argumentsOf(call);
   if (configuration === undefined) {
-    return "from greek_conversion import convert\n\n" + text +
-      pythonCall("convert", positional, options) + comment;
+    const name = functionOf(call);
+    return `from greek_conversion import ${name}\n\n` + text +
+      pythonCall(name, ["text", ...formatsOf(call, false)], options) +
+      comment;
   }
+  const positional = ["text", ...formatsOf(call, true)];
   return "from greek_conversion import create_converter\n\n" + text +
     `converter = ${
       pythonCall("create_converter", [], configuration, "converter = ")

@@ -90,3 +90,39 @@ test("a converter is written as in TypeScript, its preset first", () => {
       'converter.convert(text, "greek", "transliteration");',
   );
 });
+
+test("a conversion within a format is written with reencode()", () => {
+  const call = {
+    text: "ϲοφίαϲ",
+    from: "greek",
+    to: "greek",
+    preset: "",
+    options: { greek: { sigma: "standard" } },
+    result: "σοφίας",
+  } as const;
+  assertEquals(
+    codeOf("typescript", call),
+    'import { reencode } from "@humanities/greek-conversion";\n\n' +
+      'const text = "ϲοφίαϲ";\n\n' +
+      'reencode(text, "greek", {\n' +
+      "  greek: {\n" +
+      '    sigma: "standard"\n' +
+      "  }\n" +
+      "});\n" +
+      '// → "σοφίας"',
+  );
+  assertEquals(
+    codeOf("python", call),
+    "from greek_conversion import reencode\n\n" +
+      'text = "ϲοφίαϲ"\n\n' +
+      'reencode(text, "greek", greek={"sigma": "standard"})\n' +
+      '# → "σοφίας"',
+  );
+  // A converter has no reencode(): its convert() names the format twice.
+  assertEquals(
+    codeOf("python", { ...call, converter: { exclude: ["digamma"] } }).split(
+      "\n",
+    ).at(-2),
+    'converter.convert(text, "greek", "greek", greek={"sigma": "standard"})',
+  );
+});

@@ -10,7 +10,8 @@ change.
 ### Added
 
 - **Playground.** The *Code* tab gives the conversion in TypeScript or in
-  Python, as a call to the Python package with its options in snake_case;
+  Python, as a call to the Python package with its options in snake_case,
+  and with `reencode()` when the text stays in its format;
   the reader's choice is remembered. The links of the Python documentation
   open the playground with `?docs=python`: its code is then in Python, and
   its link to the documentation leads back to the Python one. The masthead
