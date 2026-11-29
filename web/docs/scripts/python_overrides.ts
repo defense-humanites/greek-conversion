@@ -201,6 +201,17 @@ metadata or options.`,
       "such as `transliteration.longVowels` for\n`transliteration.long_vowels`.",
       "such as `transliteration.long_vowels` for `transliteration.long-vowels`.\nA key written in camelCase, as the TypeScript library spells it, is\nrefused with its snake_case spelling.",
     ],
+    // A dictionary cannot hold prepared options, and keywords cannot be
+    // added to them.
+    [
+      "Prepared options cannot be changed, nor spread into other options, which\nthey would leave empty: spread, or given as `source`, they throw a\n`TypeError` that says what to write instead.",
+      "Prepared options cannot be changed, nor be put in other options, as\n`source` or otherwise, nor be given with keywords: each raises a\n`TypeError`.",
+    ],
+    // The package has no module of prepared presets.
+    [
+      "\n\nEach preset imported from `@humanities/greek-conversion/presets` is options\nprepared with that preset, which a converter bound to the same preset takes.\n",
+      "\n",
+    ],
     // A converter's methods, with the forms that Python adds.
     [
       "`convertGreekPassages()`, and `convertGreekPassagesDetailed()`.",

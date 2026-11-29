@@ -346,7 +346,8 @@ perseus.convert("Ἄνθρωπος ϝ", "greek", "beta-code");
 ```
 
 Here digamma is recognized but preserved because it is outside the Perseus
-subset. `convertDetailed()` reports it as `out-of-scope-character`. Set
+subset. Named in options instead, as `convert()` takes it, a preset is its
+options alone, and holds the text to no scope. `convertDetailed()` reports it as `out-of-scope-character`. Set
 `outOfScopeBehavior: "reject"` on the converter to reject it instead. Per-call
 options may refine the bound preset, but selecting another preset is rejected
 because its options would no longer agree with the converter's fixed scope.
@@ -363,7 +364,7 @@ reports `unresolved-preset-mapping` because the single koppa named in the
 standard cannot be assigned unambiguously to the engine's two forms. In
 preservation mode they remain Greek text in the output; strict mode rejects
 them. Explicit decimal conversion of marked numerals still works. Other
-conversion targets and ordinary `convert(..., { preset: "iso-843-type-1" })`
+conversion targets, and conversions that name the preset in their options,
 retain the engine's behavior.
 
 Adding an alias or custom character never expands the documented scope of a
