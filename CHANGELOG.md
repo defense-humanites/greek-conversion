@@ -54,6 +54,14 @@ change.
   options more slowly than the main entry point, by 30 to 60 % on a word:
   they did not keep what they derived from the defaults between calls. They
   now convert as fast as it does, or a little faster.
+- **Options that are not an object, in a bound converter.** A converter
+  bound to a preset took an array as no option, and failed on `null` with an
+  error of JavaScript's own. It now throws the `TypeError` that the other
+  functions throw.
+- **Prepared options of another copy of the library.** The main entry point
+  and a converter refused them as if they did not take prepared options. The
+  error now says that they come from another copy, or a wrapper, and what to
+  write instead.
 
 ## [1.0.0-rc.16] - 2026-11-28
 

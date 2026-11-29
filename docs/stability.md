@@ -211,12 +211,12 @@ property and none of the options; the functions that validate options, such as
 `prepareOptions()`, the main entry point, and `createConverter()`, refuse an
 object that has it with a `TypeError`, rather than read it as no option at
 all, and refuse prepared options themselves as `source`, as a group, or as
-the configuration of a converter. A converter takes them as the options of a
-conversion when they were prepared with its preset, or with any when it binds
-none, and refuses others with a `RangeError`, as it refuses another preset by
-name. A copy that loses it,
-such as one made by `structuredClone()`, by JSON, or by a message to a worker,
-is an object without options.
+the configuration of a converter. A copy that loses the property, such as one
+made by `structuredClone()`, by JSON, or by a message to a worker, is an
+object without options. A converter takes prepared options as the options of
+a conversion when they were prepared with its preset, or with any when it
+binds none, and refuses others with a `RangeError`, as it refuses another
+preset by name.
 
 ## Readers and writers
 

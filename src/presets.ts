@@ -576,9 +576,13 @@ function validateConversionOptions(options: unknown, prefix: string): void {
   // Prepared options, and the copies that spreading makes of them, hold no
   // key: they would read as no option at all (see `prepared_mark.ts`).
   if (hasPreparedMark(options)) {
+    // The options of a conversion may be prepared, of this copy: those
+    // that reach here are of another.
     throw preparedOptionsError(
       options,
       `${prefix === "" ? "conversion" : prefix.slice(0, -1)} options`,
+      undefined,
+      prefix === "",
     );
   }
   const keys = prefix === "" ? TOP_LEVEL_KEYS : PROFILE_KEYS;
@@ -667,7 +671,9 @@ function validateConversionOptions(options: unknown, prefix: string): void {
  * is: its `source`, a group, or the options or the configuration of a
  * converter (`refusal` says why these do not take them). It says what to
  * write instead: the name of the preset, which the mark holds, or the
- * options that were prepared.
+ * options that were prepared. Where prepared options are taken
+ * (`takesPrepared`), the only ones refused are those of another copy of
+ * the library, or a wrapper of them, which this copy cannot read.
  *
  * Internal: `converter.ts` refuses them too.
  */
@@ -675,6 +681,7 @@ export function preparedOptionsError(
   options: object,
   expected: string,
   refusal = "which stand for all the options of a conversion",
+  takesPrepared = false,
 ): TypeError {
   const preset = (options as { [PREPARED]?: unknown })[PREPARED];
   const instead = typeof preset === "string"
@@ -684,6 +691,12 @@ export function preparedOptionsError(
     Object.getPrototypeOf(options) === Object.prototype
       ? `Expected ${expected}, received a copy of prepared options, ` +
         `which holds none of them: ${instead}.`
+      : takesPrepared && preparedProfiles(options) === undefined
+      // Prepared by another copy of the library (two versions installed,
+      // or one passed to a worker), or wrapped: this copy cannot read them.
+      ? `Expected ${expected}, received prepared options of another copy ` +
+        `of the library, or a wrapper of them: prepare them with this ` +
+        `copy's prepareOptions(), or ${instead}.`
       : `Expected ${expected}, received prepared options, ${refusal}: ` +
         `${instead}.`,
   );

@@ -406,7 +406,11 @@ export class Converter {
    * they were prepared with that preset, or with any when the converter
    * binds none: they are then checked and resolved once.
    *
-   * @throws {RangeError} For options, or prepared options, of another preset.
+   * @throws {RangeError} For another preset named in the options, or for
+   * options prepared with another preset, or without one when the converter
+   * binds one.
+   * @throws {CharacterScopeError} When the converter rejects characters
+   * outside its scope.
    */
   convert(
     input: string,
@@ -437,6 +441,12 @@ export class Converter {
    * converter.reencode("þeós", "transliteration");
    * // → theós
    * ```
+   *
+   * @throws {RangeError} For another preset named in the options, or for
+   * options prepared with another preset, or without one when the converter
+   * binds one.
+   * @throws {CharacterScopeError} When the converter rejects characters
+   * outside its scope.
    */
   reencode(
     input: string,
@@ -449,6 +459,12 @@ export class Converter {
   /**
    * Converts text and reports both information loss and repertoire scope.
    * It takes options as {@link Converter.convert} does.
+   *
+   * @throws {RangeError} For another preset named in the options, or for
+   * options prepared with another preset, or without one when the converter
+   * binds one.
+   * @throws {CharacterScopeError} When the converter rejects characters
+   * outside its scope.
    */
   convertDetailed(
     input: string,
@@ -1231,7 +1247,8 @@ export class Converter {
     }
     const options = given as ConversionOptions;
     if (
-      this.#preset !== undefined && options.preset !== undefined &&
+      this.#preset !== undefined && typeof options === "object" &&
+      options !== null && options.preset !== undefined &&
       options.preset !== this.#preset
     ) {
       throw new RangeError(
@@ -1244,10 +1261,18 @@ export class Converter {
       typeof options === "object" && options !== null &&
       hasPreparedMark(options)
     ) {
-      throw preparedOptionsError(options, "conversion options");
+      throw preparedOptionsError(
+        options,
+        "conversion options",
+        undefined,
+        true,
+      );
     }
+    // Anything but an object of options is refused as it is, rather than
+    // spread into the bound preset's.
     return conversionProfiles(
-      this.#preset === undefined
+      this.#preset === undefined || typeof options !== "object" ||
+        options === null || Array.isArray(options)
         ? options
         : { ...options, preset: this.#preset },
     );
