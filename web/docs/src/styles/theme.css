@@ -611,6 +611,12 @@ site-search dialog::backdrop {
   --pagefind-ui-border-radius: var(--radius);
   --sl-search-corners: var(--radius);
 }
+/* Pagefind sets the filters and the results side by side, 48px apart, and
+   wraps them on a narrow screen, where that gap fell between them, above
+   the results' own margin: one row needs none. */
+#starlight__search .pagefind-ui__drawer {
+  row-gap: 0;
+}
 #starlight__search input:focus {
   --pagefind-ui-border: var(--line);
 }
