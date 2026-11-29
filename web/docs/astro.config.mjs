@@ -323,7 +323,8 @@ function markExternal() {
  * whole signature, whose parameters have their own headings. The excerpt of
  * a result then begins with what the declaration does. The signature of a
  * type, a property, or a constant keeps the rest, its values, which a
- * search can look for (`"sbl-general"` finds `Preset`).
+ * search can look for (`"sbl-general"` finds `Preset`). The Python
+ * reference loses the signature of each function, likewise.
  */
 function indexApiPages() {
   const ignore = (/** @type {any} */ node) => {
@@ -360,12 +361,39 @@ function indexApiPages() {
     }
     for (const child of node.children ?? []) visit(child);
   };
+  /**
+   * The Python reference gives each function's signature in a block of
+   * code, which begins with `def`; the block of a type keeps its values.
+   * The block is marked in a box of its own: Expressive Code, which runs
+   * after, makes the block again, without the attributes it had.
+   * @param {any} node
+   */
+  const visitPython = (node) => {
+    node.children = (node.children ?? []).map((/** @type {any} */ child) => {
+      if (child.type === "element" && child.tagName === "pre") {
+        if (!/^\s*def\s/.test(text(child))) return child;
+        return {
+          type: "element",
+          tagName: "div",
+          properties: { dataPagefindIgnore: "" },
+          children: [child],
+        };
+      }
+      visitPython(child);
+      return child;
+    });
+  };
+  /** The text of a node. */
+  const text = (/** @type {any} */ node) =>
+    node.type === "text"
+      ? node.value
+      : (node.children ?? []).map(text).join("");
   return () => (/** @type {any} */ tree, /** @type {any} */ file) => {
-    if (
-      String(file?.path ?? "").replaceAll("\\", "/").includes(
-        "/src/content/docs/api/",
-      )
-    ) visit(tree);
+    const path = String(file?.path ?? "").replaceAll("\\", "/");
+    if (path.includes("/src/content/docs/api/")) visit(tree);
+    else if (path.endsWith("/src/content/docs/python/reference/api.md")) {
+      visitPython(tree);
+    }
   };
 }
 
