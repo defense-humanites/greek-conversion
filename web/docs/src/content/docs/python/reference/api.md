@@ -339,14 +339,16 @@ def convert(
     text: str,
     source: Format,
     target: Format,
-    options: ConversionOptions | None = None,
+    options: ConversionOptions | PreparedOptions | None = None,
     /,
     **keywords: Unpack[ConversionOptions],
 ) -> str
 ```
 
 Converts text with this converter's characters and scope. Options
-add to its preset; prepared options are refused, as by the library.
+add to its preset. Prepared options are taken when they were prepared
+with that preset, or with any when the converter binds none: they are
+then checked and resolved once.
 
 ```python
 >>> sbl = create_converter(preset="sbl-general")
@@ -354,6 +356,7 @@ add to its preset; prepared options are refused, as by the library.
 'en archē'
 ```
 
+- **Raises** `ValueError`: for another preset named in the options, or for options prepared with another preset, or without one when the converter binds one.
 - **Raises** `CharacterScopeError`: if the converter rejects characters outside its scope.
 
 #### `Converter.reencode()`
@@ -362,7 +365,7 @@ add to its preset; prepared options are refused, as by the library.
 def reencode(
     text: str,
     format: Format,
-    options: ConversionOptions | None = None,
+    options: ConversionOptions | PreparedOptions | None = None,
     /,
     **keywords: Unpack[ConversionOptions],
 ) -> str
@@ -381,6 +384,7 @@ converter's characters and scope: `convert(text, format, format)`.
 'theós'
 ```
 
+- **Raises** `ValueError`: for another preset named in the options, or for options prepared with another preset, or without one when the converter binds one.
 - **Raises** `CharacterScopeError`: if the converter rejects characters outside its scope.
 
 #### `Converter.convert_detailed()`
@@ -390,14 +394,14 @@ def convert_detailed(
     text: str,
     source: Format,
     target: Format,
-    options: ConversionOptions | None = None,
+    options: ConversionOptions | PreparedOptions | None = None,
     /,
     **keywords: Unpack[ConversionOptions],
 ) -> ConverterConversionResult
 ```
 
 Converts text and reports the losses and the repertoire's
-diagnostics.
+diagnostics. It takes options as `convert()` does.
 
 ```python
 >>> no_digamma = create_converter(exclude=["digamma"])
@@ -406,6 +410,9 @@ diagnostics.
 >>> result.output, result.diagnostics[0].character
 ('ϝánax', 'digamma')
 ```
+
+- **Raises** `ValueError`: for another preset named in the options, or for options prepared with another preset, or without one when the converter binds one.
+- **Raises** `CharacterScopeError`: if the converter rejects characters outside its scope.
 
 ## Results
 

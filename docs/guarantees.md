@@ -77,8 +77,11 @@ protects these behaviors.
   returns: given anything else, the name of a format or an object of options
   included, they throw a `TypeError`. The functions of the main and document
   entry points take prepared options in place of options. A copy made by
-  spreading them, or prepared options given as `source`, as a group, or to a
-  converter, throw a `TypeError`, which names the preset to write instead.
+  spreading them, or prepared options given as `source`, as a group, or as
+  the configuration of a converter, throw a `TypeError`, which names the
+  preset to write instead. A converter's methods take options prepared with
+  its preset, or any when it binds none, and throw a `RangeError` for
+  others.
   `FORMATS` and `CONVERSION_OPTION_VALUES` list everything that is accepted.
   Every option value is plain ASCII. The configuration of `createConverter()`
   is checked the same way: an unknown key, of the configuration, of an alias,

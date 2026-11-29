@@ -68,9 +68,9 @@ are checked and resolved at each call, which a word takes about twice as
 long to convert: prepare them where many short texts are converted, or
 where options come from a configuration file or a form, to check them once.
 Prepared options cannot be changed, nor spread into other options, which
-they would leave empty: spread, given as `source`, or given to a converter,
-which binds its own preset, they throw a `TypeError` that says what to
-write instead.
+they would leave empty: spread, or given as `source`, they throw a
+`TypeError` that says what to write instead. A converter takes them when they
+were prepared with its preset, or with any when it binds none.
 
 ## Add or exclude characters
 

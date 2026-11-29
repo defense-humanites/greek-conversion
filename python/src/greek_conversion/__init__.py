@@ -450,17 +450,22 @@ class Converter(Handle):
         text: str,
         source: Format,
         target: Format,
-        options: ConversionOptions | None = None,
+        options: ConversionOptions | PreparedOptions | None = None,
         /,
         **keywords: Unpack[ConversionOptions],
     ) -> str:
         """Converts text with this converter's characters and scope. Options
-        add to its preset; prepared options are refused, as by the library.
+        add to its preset. Prepared options are taken when they were prepared
+        with that preset, or with any when the converter binds none: they are
+        then checked and resolved once.
 
         >>> sbl = create_converter(preset="sbl-general")
         >>> sbl.convert("ἐν ἀρχῇ", "greek", "transliteration")
         'en archē'
 
+        :raises ValueError: for another preset named in the options, or for
+            options prepared with another preset, or without one when the
+            converter binds one.
         :raises CharacterScopeError: if the converter rejects characters
             outside its scope.
         """
@@ -472,7 +477,7 @@ class Converter(Handle):
         self,
         text: str,
         format: Format,
-        options: ConversionOptions | None = None,
+        options: ConversionOptions | PreparedOptions | None = None,
         /,
         **keywords: Unpack[ConversionOptions],
     ) -> str:
@@ -487,6 +492,9 @@ class Converter(Handle):
         >>> thorn.reencode("þeós", "transliteration")
         'theós'
 
+        :raises ValueError: for another preset named in the options, or for
+            options prepared with another preset, or without one when the
+            converter binds one.
         :raises CharacterScopeError: if the converter rejects characters
             outside its scope.
         """
@@ -497,18 +505,24 @@ class Converter(Handle):
         text: str,
         source: Format,
         target: Format,
-        options: ConversionOptions | None = None,
+        options: ConversionOptions | PreparedOptions | None = None,
         /,
         **keywords: Unpack[ConversionOptions],
     ) -> ConverterConversionResult:
         """Converts text and reports the losses and the repertoire's
-        diagnostics.
+        diagnostics. It takes options as :meth:`convert` does.
 
         >>> no_digamma = create_converter(exclude=["digamma"])
         >>> result = no_digamma.convert_detailed("ϝάναξ", "greek",
         ...                                      "transliteration")
         >>> result.output, result.diagnostics[0].character
         ('ϝánax', 'digamma')
+
+        :raises ValueError: for another preset named in the options, or for
+            options prepared with another preset, or without one when the
+            converter binds one.
+        :raises CharacterScopeError: if the converter rejects characters
+            outside its scope.
         """
         value = self._call(
             "converterConvertDetailed", (text, source, target), options, keywords

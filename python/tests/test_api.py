@@ -181,13 +181,24 @@ def test_handles_copy_and_pickle():
     assert restored.convert(word, "greek", "transliteration") == "Thessaloníki"
 
 
-def test_prepared_options_in_a_converter_are_refused():
-    prepared = gc.prepare_options(preset="sbl-general")
-    converter = gc.create_converter()
+def test_prepared_options_in_a_converter():
+    sbl = gc.prepare_options(preset="sbl-general", transliteration={"chi": "kh"})
+    # A converter without a preset takes any prepared options.
+    assert gc.create_converter().convert(
+        "χάος", "greek", "transliteration", sbl
+    ) == gc.convert("χάος", "greek", "transliteration", sbl)
+    # One bound to a preset takes options prepared with it, and no other.
+    bound = gc.create_converter(preset="sbl-general")
+    assert bound.convert("χάος", "greek", "transliteration", sbl) == bound.convert(
+        "χάος", "greek", "transliteration", transliteration={"chi": "kh"}
+    )
+    with pytest.raises(ValueError, match="prepared without a preset"):
+        bound.convert(
+            "χάος", "greek", "transliteration", gc.prepare_options(text={"letter_case": "title"})
+        )
+    # Prepared options are not a converter's configuration.
     with pytest.raises(TypeError):
-        converter.convert("λόγος", "greek", "transliteration", prepared)
-    with pytest.raises(TypeError):
-        gc.create_converter(prepared)
+        gc.create_converter(sbl)
 
 
 def test_a_mapping_is_never_a_handle():

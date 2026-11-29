@@ -70,5 +70,6 @@ export function prepareOptions(
   const { reading, writing } = resolveConversionProfiles(
     options as ConversionOptions,
   );
-  return makePrepared(writing, reading, null);
+  const preset = (options as ConversionOptions).preset;
+  return makePrepared(writing, reading, null, preset);
 }

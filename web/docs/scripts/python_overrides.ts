@@ -125,13 +125,17 @@ metadata or options.`,
   returns: given anything else, the name of a format or an object of options
   included, they throw a \`TypeError\`. The functions of the main and document
   entry points take prepared options in place of options. A copy made by
-  spreading them, or prepared options given as \`source\`, as a group, or to a
-  converter, throw a \`TypeError\`, which names the preset to write instead.
+  spreading them, or prepared options given as \`source\`, as a group, or as
+  the configuration of a converter, throw a \`TypeError\`, which names the
+  preset to write instead. A converter's methods take options prepared with
+  its preset, or any when it binds none, and throw a \`RangeError\` for
+  others.
 `,
       `  unknown format raises a plain \`ValueError\`, an option
   group of the wrong type or an input that is not a string a \`TypeError\`. The
-  functions take prepared options (\`prepare_options()\`) in place of options;
-  given to a converter, which takes options, they raise a \`TypeError\`.
+  functions take prepared options (\`prepare_options()\`) in place of options.
+  A converter's methods take options prepared with its preset, or any when it
+  binds none, and raise a \`ValueError\` for others.
 `,
     ],
     [

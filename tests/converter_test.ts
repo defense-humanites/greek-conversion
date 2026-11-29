@@ -1,5 +1,5 @@
 import { test } from "node:test";
-import { assertEquals, assertNfcEquals } from "./assertions.ts";
+import { assertEquals, assertNfcEquals, assertThrows } from "./assertions.ts";
 import {
   CharacterScopeError,
   type ConversionOptions,
@@ -8,8 +8,10 @@ import {
   createConverter,
   type Format,
   OptionError,
+  prepareOptions,
   reencode,
 } from "../src/mod.ts";
+import { sblGeneral } from "../src/prepared_presets.ts";
 
 const FORMATS: readonly Format[] = ["greek", "beta-code", "transliteration"];
 
@@ -555,6 +557,107 @@ test("strict repertoire rejection does not promise lossless conversion", () => {
   assertEquals(markedNumeral.diagnostics, []);
   assertEquals(markedNumeral.lossy, true);
   assertEquals(markedNumeral.losses.length > 0, true);
+});
+
+test("a converter takes options prepared with its preset, or with none", () => {
+  const texts = ["ἄνθρωπος", "Ἀθῆναι καὶ Ῥώμη", "χάος ψυχή ἄγγελος"];
+  const own: ConversionOptions = {
+    transliteration: { chi: "kh", longVowels: "circumflex" },
+  };
+  for (
+    const [converter, options] of [
+      [createConverter(), own],
+      [createConverter({ exclude: ["digamma"] }), own],
+      [createConverter({ preset: "sbl-general" }), {
+        preset: "sbl-general",
+        ...own,
+      }],
+      [createConverter({ preset: "sbl-general" }), { preset: "sbl-general" }],
+    ] as [ReturnType<typeof createConverter>, ConversionOptions][]
+  ) {
+    const prepared = prepareOptions(options);
+    for (const text of texts) {
+      // The same output, losses, positions, and diagnostics.
+      assertEquals(
+        converter.convertDetailed(text, "greek", "transliteration", prepared),
+        converter.convertDetailed(text, "greek", "transliteration", options),
+      );
+      assertEquals(
+        converter.reencode(text, "greek", prepared),
+        converter.reencode(text, "greek", options),
+      );
+    }
+  }
+  // A preset imported as prepared options, for a converter bound to it.
+  assertEquals(
+    createConverter({ preset: "sbl-general" }).convert(
+      "χάος",
+      "greek",
+      "transliteration",
+      sblGeneral,
+    ),
+    "chaos",
+  );
+});
+
+test("a converter bound to a preset refuses options prepared without it", () => {
+  const converter = createConverter({ preset: "sbl-general" });
+  // Resolved against the defaults, they would not hold the preset's options.
+  assertThrows(
+    () =>
+      converter.convert(
+        "χάος",
+        "greek",
+        "transliteration",
+        prepareOptions({ transliteration: { chi: "kh" } }),
+      ),
+    RangeError,
+    "Converter is bound to preset sbl-general; received options prepared without a preset.",
+  );
+  assertThrows(
+    () =>
+      converter.convert(
+        "χάος",
+        "greek",
+        "transliteration",
+        prepareOptions({ preset: "iso-843-type-2" }),
+      ),
+    RangeError,
+    "Converter is bound to preset sbl-general; received options prepared with preset iso-843-type-2.",
+  );
+  // Anything but an object of options is refused, bound preset or not.
+  for (const options of [null, [], 3]) {
+    assertThrows(
+      () =>
+        converter.convert(
+          "χάος",
+          "greek",
+          "transliteration",
+          options as unknown as ConversionOptions,
+        ),
+      TypeError,
+      "Expected conversion options to be an object",
+    );
+  }
+  // Prepared options of another copy of the library, which this copy cannot
+  // read: the error says so, rather than that a converter refuses them.
+  const foreign = Object.freeze(
+    Object.assign(Object.create({}), {
+      [Symbol.for("@humanities/greek-conversion/prepared")]: "sbl-general",
+    }),
+  );
+  for (
+    const run of [
+      () => converter.convert("χάος", "greek", "transliteration", foreign),
+      () => convert("χάος", "greek", "transliteration", foreign),
+    ]
+  ) {
+    assertThrows(
+      run,
+      TypeError,
+      'Expected conversion options, received prepared options of another copy of the library, or a wrapper of them: prepare them with this copy\'s prepareOptions(), or name the preset instead, as in { preset: "sbl-general" }.',
+    );
+  }
 });
 
 test("bound preset options remain overridable but not replaceable", () => {

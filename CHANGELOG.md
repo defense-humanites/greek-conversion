@@ -27,6 +27,13 @@ change.
 
 ### Changed
 
+- **Prepared options in a converter.** A converter's `convert()`,
+  `reencode()`, and `convertDetailed()` take prepared options, which it
+  refused: those prepared with its preset, or any when it binds none. They
+  are then checked and resolved once, which converts a word about twice as
+  fast with options of one's own. Options prepared without the converter's
+  preset, or with another, throw a `RangeError`, as another preset by name
+  does. The Python package's `Converter` takes them too.
 - **Documentation.** The guide on smaller bundles no longer gives speed as a
   reason to choose `core`: given the same prepared options, both entry points
   convert at the same speed, and what counts is preparing options.
@@ -37,6 +44,14 @@ change.
   options more slowly than the main entry point, by 30 to 60 % on a word:
   they did not keep what they derived from the defaults between calls. They
   now convert as fast as it does, or a little faster.
+- **Options that are not an object, in a bound converter.** A converter
+  bound to a preset took an array as no option, and failed on `null` with an
+  error of JavaScript's own. It now throws the `TypeError` that the other
+  functions throw.
+- **Prepared options of another copy of the library.** The main entry point
+  and a converter refused them as if they did not take prepared options. The
+  error now says that they come from another copy, or a wrapper, and what to
+  write instead.
 
 ## [1.0.0-rc.16] - 2026-11-28
 
