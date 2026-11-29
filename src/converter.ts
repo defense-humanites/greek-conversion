@@ -59,6 +59,11 @@ import {
 } from "./presets.ts";
 import { hasPreparedMark } from "./prepared_mark.ts";
 import {
+  preparedBase,
+  type PreparedOptions,
+  preparedProfiles,
+} from "./prepared.ts";
+import {
   type ReadPositions,
   readSpans,
   type SegmentMap,
@@ -384,12 +389,19 @@ export class Converter {
     Object.freeze(this);
   }
 
-  /** Converts text using this converter's immutable character registry. */
+  /**
+   * Converts text using this converter's immutable character registry. The
+   * options add to the converter's preset. Prepared options are taken when
+   * they were prepared with that preset, or with any when the converter
+   * binds none: they are then checked and resolved once.
+   *
+   * @throws {RangeError} For options, or prepared options, of another preset.
+   */
   convert(
     input: string,
     from: Format,
     to: Format,
-    options: ConversionOptions = {},
+    options: ConversionOptions | PreparedOptions = {},
   ): string {
     return this.#run(input, from, to, options).output;
   }
@@ -418,17 +430,20 @@ export class Converter {
   reencode(
     input: string,
     format: Format,
-    options: ConversionOptions = {},
+    options: ConversionOptions | PreparedOptions = {},
   ): string {
     return this.convert(input, format, format, options);
   }
 
-  /** Converts text and reports both information loss and repertoire scope. */
+  /**
+   * Converts text and reports both information loss and repertoire scope.
+   * It takes options as {@link Converter.convert} does.
+   */
   convertDetailed(
     input: string,
     from: Format,
     to: Format,
-    options: ConversionOptions = {},
+    options: ConversionOptions | PreparedOptions = {},
   ): ConverterConversionResult {
     assertTextInput(input);
     assertFormat(from);
@@ -590,7 +605,7 @@ export class Converter {
     input: string,
     from: Format,
     to: Format,
-    options: ConversionOptions,
+    options: ConversionOptions | PreparedOptions,
   ): { output: string } {
     assertTextInput(input);
     assertFormat(from);
@@ -979,11 +994,28 @@ export class Converter {
    * `source` is resolved on its own, and may name another preset.
    */
   #resolveProfiles(
-    options: ConversionOptions,
+    given: ConversionOptions | PreparedOptions,
   ): {
     reading: ResolvedConversionOptions;
     writing: ResolvedConversionOptions;
   } {
+    // Prepared options, resolved once, with the preset they start from: the
+    // converter's, or any when it has none. Options prepared from another
+    // preset, or from none, hold that preset's values, or the defaults', which
+    // cannot be replaced by the converter's after the fact.
+    const profiles = preparedProfiles(given);
+    if (profiles !== undefined) {
+      const base = preparedBase(given) ?? undefined;
+      if (this.#preset !== undefined && base !== this.#preset) {
+        throw new RangeError(
+          `Converter is bound to preset ${this.#preset}; received options prepared ${
+            base === undefined ? "without a preset" : `with preset ${base}`
+          }.`,
+        );
+      }
+      return profiles;
+    }
+    const options = given as ConversionOptions;
     if (
       this.#preset !== undefined && options.preset !== undefined &&
       options.preset !== this.#preset
@@ -992,16 +1024,13 @@ export class Converter {
         `Converter is bound to preset ${this.#preset}; received ${options.preset}.`,
       );
     }
-    // Checked before the spread below, which would make a copy of them.
+    // A copy of prepared options, made by spreading them, holds none of
+    // them: checked before the spread below, which would copy it again.
     if (
       typeof options === "object" && options !== null &&
       hasPreparedMark(options)
     ) {
-      throw preparedOptionsError(
-        options,
-        "conversion options",
-        "which a converter does not take",
-      );
+      throw preparedOptionsError(options, "conversion options");
     }
     return conversionProfiles(
       this.#preset === undefined

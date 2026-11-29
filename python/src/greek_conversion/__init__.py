@@ -450,17 +450,21 @@ class Converter(Handle):
         text: str,
         source: Format,
         target: Format,
-        options: ConversionOptions | None = None,
+        options: ConversionOptions | PreparedOptions | None = None,
         /,
         **keywords: Unpack[ConversionOptions],
     ) -> str:
         """Converts text with this converter's characters and scope. Options
-        add to its preset; prepared options are refused, as by the library.
+        add to its preset. Prepared options are taken when they were prepared
+        with that preset, or with any when the converter binds none: they are
+        then checked and resolved once.
 
         >>> sbl = create_converter(preset="sbl-general")
         >>> sbl.convert("ἐν ἀρχῇ", "greek", "transliteration")
         'en archē'
 
+        :raises ValueError: for options, or prepared options, of another
+            preset.
         :raises CharacterScopeError: if the converter rejects characters
             outside its scope.
         """
@@ -472,7 +476,7 @@ class Converter(Handle):
         self,
         text: str,
         format: Format,
-        options: ConversionOptions | None = None,
+        options: ConversionOptions | PreparedOptions | None = None,
         /,
         **keywords: Unpack[ConversionOptions],
     ) -> str:
@@ -497,7 +501,7 @@ class Converter(Handle):
         text: str,
         source: Format,
         target: Format,
-        options: ConversionOptions | None = None,
+        options: ConversionOptions | PreparedOptions | None = None,
         /,
         **keywords: Unpack[ConversionOptions],
     ) -> ConverterConversionResult:

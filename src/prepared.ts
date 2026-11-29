@@ -39,6 +39,10 @@ const MADE = Symbol();
 /** The profiles of prepared options, or `undefined` for any other value. */
 export let preparedProfiles: (value: unknown) => Profiles | undefined;
 
+/** The preset that prepared options start from, `undefined` for none, or
+ * `null` for a value that is not prepared options. */
+export let preparedBase: (value: unknown) => string | undefined | null;
+
 /**
  * The runtime class of prepared options, which the type above, declared
  * only, describes from outside. Nothing reaches the profiles but this
@@ -50,6 +54,7 @@ export let preparedProfiles: (value: unknown) => Profiles | undefined;
  */
 class Prepared {
   readonly #profiles: Profiles;
+  readonly #base: string | undefined;
   /**
    * The preset prepared, or `null`: the mark that a copy made by spreading
    * keeps, which the validation of options refuses (see
@@ -57,11 +62,17 @@ class Prepared {
    */
   readonly [PREPARED]: string | null;
 
-  constructor(made: symbol, profiles: Profiles, preset: string | null) {
+  constructor(
+    made: symbol,
+    profiles: Profiles,
+    preset: string | null,
+    base: string | undefined,
+  ) {
     if (made !== MADE) {
       throw new TypeError("Illegal constructor");
     }
     this.#profiles = profiles;
+    this.#base = base;
     this[PREPARED] = preset;
     Object.freeze(this);
   }
@@ -74,6 +85,10 @@ class Prepared {
       typeof value === "object" && value !== null && #profiles in value
         ? value.#profiles
         : undefined;
+    preparedBase = (value) =>
+      typeof value === "object" && value !== null && #profiles in value
+        ? value.#base
+        : null;
   })();
 }
 Object.freeze(Prepared.prototype);
@@ -89,6 +104,7 @@ export function makePrepared(
   writing: ResolvedConversionOptions,
   reading: ResolvedConversionOptions,
   preset: string | null,
+  base: string | undefined = preset ?? undefined,
 ): PreparedOptions {
   return new Prepared(
     MADE,
@@ -97,5 +113,6 @@ export function makePrepared(
       writing: sealProfile(writing),
     }),
     preset,
+    base,
   ) as unknown as PreparedOptions;
 }

@@ -358,16 +358,17 @@ test("the main entry point refuses readers and writers, and takes prepared optio
       'Expected source options, received prepared options, which stand for all the options of a conversion: name the preset instead, as in { preset: "sbl-general" }.',
     );
   }
-  assertThrows(
-    () =>
-      createConverter().convert(
-        "λόγος",
-        "greek",
-        "greek",
-        presets.sblGeneral as unknown as ConversionOptions,
-      ),
-    TypeError,
-    'Expected conversion options, received prepared options, which a converter does not take: name the preset instead, as in { preset: "sbl-general" }.',
+  // A converter takes them, as it takes the preset by name.
+  assertEquals(
+    createConverter().convert(
+      "Ἕλλησιν",
+      "greek",
+      "transliteration",
+      presets.sblGeneral,
+    ),
+    main.convert("Ἕλλησιν", "greek", "transliteration", {
+      preset: "sbl-general",
+    }),
   );
 });
 
@@ -478,16 +479,18 @@ test("prepared options spread into options are refused, with what to write", () 
       "Expected the converter configuration, received ",
     );
   }
+  // A converter bound to another preset refuses them, as it refuses that
+  // preset by name.
   assertThrows(
     () =>
       createConverter({ preset: "perseus" }).convert(
         "χάος",
         "greek",
         "transliteration",
-        presets.iso843Type2 as ConversionOptions,
+        presets.iso843Type2,
       ),
-    TypeError,
-    'Expected conversion options, received prepared options, which a converter does not take: name the preset instead, as in { preset: "iso-843-type-2" }.',
+    RangeError,
+    "Converter is bound to preset perseus; received options prepared with preset iso-843-type-2.",
   );
   // A preset object given for its name.
   assertThrows(

@@ -27,6 +27,13 @@ change.
 
 ### Changed
 
+- **Prepared options in a converter.** A converter's `convert()`,
+  `reencode()`, and `convertDetailed()` take prepared options, which it
+  refused: those prepared with its preset, or any when it binds none. They
+  are then checked and resolved once, which converts a word about twice as
+  fast with options of one's own. Options prepared without the converter's
+  preset, or with another, throw a `RangeError`, as another preset by name
+  does. The Python package's `Converter` takes them too.
 - **Documentation.** The guide on smaller bundles no longer gives speed as a
   reason to choose `core`: given the same prepared options, both entry points
   convert at the same speed, and what counts is preparing options.

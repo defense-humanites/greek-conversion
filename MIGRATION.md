@@ -186,6 +186,15 @@ Its ownership, validation, and option boundaries are documented in
 
 ## From a 1.0 prerelease
 
+### Updating from `1.0.0-rc.16`
+
+Nothing changes in the output. A converter takes prepared options, which it
+refused with a `TypeError`, when they were prepared with its preset, or any
+when it binds none: code that caught that error to name the preset instead
+can pass the prepared options. Prepared options of another preset, or of none
+for a converter bound to one, now throw a `RangeError`, as another preset by
+name does.
+
 ### Updating from `1.0.0-rc.15`
 
 Nothing changes in the output or in the API. The npm package asks for Node.js
