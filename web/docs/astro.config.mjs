@@ -317,6 +317,59 @@ function markExternal() {
 }
 
 /**
+ * What the search leaves out of the API reference, which repeats it at the
+ * head of each declaration: the line "Defined in", a link to the source;
+ * the name in the signature, which the heading above gives; and a call's
+ * whole signature, whose parameters have their own headings. The excerpt of
+ * a result then begins with what the declaration does. The signature of a
+ * type, a property, or a constant keeps the rest, its values, which a
+ * search can look for (`"sbl-general"` finds `Preset`).
+ */
+function indexApiPages() {
+  const ignore = (/** @type {any} */ node) => {
+    node.properties = { ...node.properties, dataPagefindIgnore: "" };
+  };
+  /** The text a node begins with, through its first children. */
+  const leading = (/** @type {any} */ node) => {
+    while (node?.type === "element") node = node.children?.[0];
+    return node?.type === "text" ? node.value : "";
+  };
+  /** @param {any} node */
+  const visit = (node) => {
+    if (node.type === "element" && node.tagName === "p") {
+      if (leading(node).startsWith("Defined in:")) ignore(node);
+      return;
+    }
+    if (node.type === "element" && node.tagName === "blockquote") {
+      // TypeDoc's signature: modifiers in code (`optional`, `readonly`),
+      // then the name in bold, then the call's parameters, or the type.
+      const line = node.children.find(
+        (/** @type {any} */ child) => child.type === "element",
+      );
+      if (line?.tagName !== "p") return;
+      const index = line.children.findIndex(
+        (/** @type {any} */ child) =>
+          !(child.type === "text" && child.value.trim() === "") &&
+          !(child.type === "element" && child.tagName === "code"),
+      );
+      const name = line.children[index];
+      if (name?.type !== "element" || name.tagName !== "strong") return;
+      if (/^\s*[(<]/.test(leading(line.children[index + 1]))) ignore(node);
+      else ignore(name);
+      return;
+    }
+    for (const child of node.children ?? []) visit(child);
+  };
+  return () => (/** @type {any} */ tree, /** @type {any} */ file) => {
+    if (
+      String(file?.path ?? "").replaceAll("\\", "/").includes(
+        "/src/content/docs/api/",
+      )
+    ) visit(tree);
+  };
+}
+
+/**
  * The playground used to be served at the site's root, and its shared links
  * carry their state in the fragment (`#from=greek&to=…`), which never reaches
  * the server. Such a link now opens the home page: send it on to the
@@ -497,6 +550,7 @@ export default defineConfig({
         breakTableCode(),
         alignNumbers(),
         frameTables(),
+        indexApiPages(),
       ],
     }),
   },
