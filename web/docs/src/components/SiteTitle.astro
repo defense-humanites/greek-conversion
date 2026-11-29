@@ -155,14 +155,16 @@ const home = `${root}${language === "python" ? "/python/" : "/"}`;
   /* The selector: a bordered label with a chevron, the documentation in
      ink, its version after it in the muted ink; on a Python page, in
      orange, on a tint of it. The select covers it, transparent, and its
-     focus is drawn on the label. */
+     focus is drawn on the label. It is as high as the search field beside
+     it (theme.css), 44px. */
   .picker {
     position: relative;
     flex: none;
     display: flex;
     align-items: center;
+    min-height: 2.75rem;
     margin-inline-start: 14px;
-    padding: 6px 24px 6px 8px;
+    padding: 0 24px 0 8px;
     border: 1.5px solid var(--line);
     border-radius: var(--radius);
     color: var(--ink);
