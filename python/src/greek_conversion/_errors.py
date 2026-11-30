@@ -17,8 +17,8 @@ from ._engine import JavaScriptError
 class CharacterScopeDiagnostic:
     """One recognized character outside the scope of the character options:
     excluded, out of their repertoire, or lacking a mapping in the preset
-    whose scope they hold the text to. ``offset`` and ``length`` are in code points of the
-    input, as Python indexes strings."""
+    whose scope they hold the text to. ``offset`` and ``length`` are in code
+    points of the input, as Python indexes strings."""
 
     code: str
     index: int

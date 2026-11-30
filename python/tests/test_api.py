@@ -330,6 +330,9 @@ def test_many_variants_with_character_options():
         assert gc.convert_detailed_many(texts, "greek", "transliteration", options) == [
             gc.convert_detailed(text, "greek", "transliteration", options) for text in texts
         ]
+    # The formats are checked before the character options, as in one call.
+    with pytest.raises(ValueError, match="Unknown format"):
+        gc.convert_many(["a"], "klingon", "greek", characters={"exclude": ["nope"]})
     # A rejection gives the rank of the string rejected, and positions in it,
     # with options and with options prepared.
     texts = ["\U0001F600 λόγος", "ϝ", "\U0001F600\U0001F600 ϝάναξ"]

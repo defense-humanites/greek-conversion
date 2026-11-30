@@ -10,7 +10,8 @@
  * preset, a value outside the accepted ones, or two values that cannot be
  * combined. A `RangeError`, with the option named by `path` and what was
  * received, what is accepted, and the replacement of a key or value that a
- * release candidate of `1.0.0` knew, when there is one. The message is for
+ * release candidate of `1.0.0` knew, or of a character option given outside
+ * `characters`, when there is one. The message is for
  * humans.
  */
 export class OptionError extends RangeError {
@@ -30,7 +31,8 @@ export class OptionError extends RangeError {
   readonly accepted: readonly string[];
   /**
    * The current path of a removed key, or the current spelling of a renamed
-   * value, for the names of the release candidates of `1.0.0`: a migration
+   * value, for the names of the release candidates of `1.0.0`, and the path
+   * in `characters` of a character option given outside it: a migration
    * aid, which a minor release after `1.0.0` may stop giving
    * (docs/stability.md). A property of the error only when there is one:
    * declared without a field, which would set it to `undefined` on every

@@ -57,6 +57,11 @@ import {
 import { hasPreparedMark } from "./prepared_mark.ts";
 
 export type { Reader, ReaderWriter, Writer } from "./codec.ts";
+// The type of the diagnostics of a result, always empty here.
+export type {
+  CharacterScopeDiagnostic,
+  CharacterScopeDiagnosticCode,
+} from "./converter.ts";
 export type {
   ConversionLoss,
   ConversionLossCode,

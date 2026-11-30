@@ -46,6 +46,8 @@ import {
   type StyleOptions,
 } from "../../src/mod.ts";
 
+import { assertFormat } from "../../src/model.ts";
+
 declare const __VERSION__: string;
 
 const handles = new Map<number, PreparedOptions>();
@@ -79,17 +81,23 @@ function options(opts: Options | null, prepared: number | null): Options {
  * The options of a call over `inputs`: options with character options are
  * prepared once, as their converter is made once, when there is a string to
  * convert; without one, they are checked no more than other options are.
+ * The formats are checked first, as a call on one string checks them.
  */
 function many(
   inputs: readonly string[],
+  formats: readonly Format[],
   opts: Options | null,
   prepared: number | null,
 ): Options {
   const given = options(opts, prepared);
-  return inputs.length > 0 && prepared === null && opts !== null &&
-      (opts as ConversionOptions).characters !== undefined
-    ? prepareOptions(opts as ConversionOptions)
-    : given;
+  if (
+    inputs.length === 0 || prepared !== null || opts === null ||
+    (opts as ConversionOptions).characters === undefined
+  ) {
+    return given;
+  }
+  for (const format of formats) assertFormat(format);
+  return prepareOptions(opts as ConversionOptions);
 }
 
 const SURROGATE = /[\uD800-\uDFFF]/;
@@ -319,7 +327,7 @@ const OPERATIONS: Record<string, Operation> = {
     opts: Options | null,
     prepared: number | null,
   ) => {
-    const resolved = many(inputs, opts, prepared);
+    const resolved = many(inputs, [from, to], opts, prepared);
     return inputs.map((input, index) =>
       scoped(input, () => convert(input, from, to, resolved), index)
     );
@@ -330,7 +338,7 @@ const OPERATIONS: Record<string, Operation> = {
     opts: Options | null,
     prepared: number | null,
   ) => {
-    const resolved = many(inputs, opts, prepared);
+    const resolved = many(inputs, [format], opts, prepared);
     return inputs.map((input, index) =>
       scoped(input, () => reencode(input, format, resolved), index)
     );
@@ -342,7 +350,7 @@ const OPERATIONS: Record<string, Operation> = {
     opts: Options | null,
     prepared: number | null,
   ) => {
-    const resolved = many(inputs, opts, prepared);
+    const resolved = many(inputs, [from, to], opts, prepared);
     return inputs.map((input, index) =>
       scoped(
         input,

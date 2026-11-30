@@ -388,12 +388,39 @@ test("checks the keys of character options, as the other options are checked", (
     "aliases",
     "custom",
   ]);
-  // The names of the converters of rc.16 are not those of the group.
+  // The names of the converters of rc.16 are not those of the group: the
+  // error gives the current one.
+  const behavior = unknown({ outOfScopeBehavior: "reject" });
+  assertEquals(behavior.path, "characters.outOfScopeBehavior");
+  assertEquals(behavior.replacement, "characters.outOfScope");
+  const custom = unknown({ characters: [SAN] });
+  assertEquals(custom.path, "characters.characters");
+  assertEquals(custom.replacement, "characters.custom");
   assertEquals(
-    unknown({ outOfScopeBehavior: "reject" }).path,
-    "characters.outOfScopeBehavior",
+    unknown({ preset: "sbl-general" }).message,
+    'Unknown conversion option: characters.preset (the preset is named in the options, and characters.scope: "preset" holds the text to its characters)',
   );
-  assertEquals(unknown({ characters: [SAN] }).path, "characters.characters");
+  // Given at the top level, as a converter's configuration was, a key of the
+  // group points to its path in it.
+  for (const [key, path] of [
+    ["exclude", "characters.exclude"],
+    ["scope", "characters.scope"],
+    ["outOfScopeBehavior", "characters.outOfScope"],
+  ]) {
+    try {
+      convert("α", "greek", "greek", { [key]: [] } as ConversionOptions);
+      throw new Error(`${key} was accepted.`);
+    } catch (error) {
+      if (!(error instanceof OptionError)) throw error;
+      assertEquals(error.replacement, path);
+    }
+  }
+  // An alias's format is a value of a known set.
+  const latin = unknown({
+    aliases: [{ letter: "theta", format: "latin", spellings: ["þ"] }],
+  });
+  assertEquals(latin.path, "characters.aliases[0].format");
+  assertEquals(latin.accepted, ["greek", "beta-code", "transliteration"]);
 
   const alias = unknown({
     aliases: [

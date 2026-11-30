@@ -364,7 +364,7 @@ test("the main entry point refuses readers and writers, and takes prepared optio
         characters: presets.sblGeneral,
       } as unknown as StyleOptions),
     TypeError,
-    "Expected character options to be an object, received prepared options.",
+    'Expected character options to be an object, received prepared options, which stand for all the options of a conversion: give the character options as an object, as in { characters: { scope: "preset" } }.',
   );
 });
 

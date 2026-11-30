@@ -225,7 +225,7 @@ def convert(
     text: str,
     source: Format,
     target: Format,
-    options: ConversionOptions | PreparedOptions | None = None,
+    options: ConversionOptions | StyleOptions | PreparedOptions | None = None,
     /,
     **keywords: Unpack[ConversionOptions],
 ) -> str:
@@ -272,7 +272,7 @@ def convert(
 def reencode(
     text: str,
     format: Format,
-    options: ConversionOptions | PreparedOptions | None = None,
+    options: ConversionOptions | StyleOptions | PreparedOptions | None = None,
     /,
     **keywords: Unpack[ConversionOptions],
 ) -> str:
@@ -289,7 +289,7 @@ def convert_detailed(
     text: str,
     source: Format,
     target: Format,
-    options: ConversionOptions | PreparedOptions | None = None,
+    options: ConversionOptions | StyleOptions | PreparedOptions | None = None,
     /,
     **keywords: Unpack[ConversionOptions],
 ) -> ConversionResult:
@@ -309,7 +309,7 @@ def convert_detailed(
 def convert_greek_passages(
     text: str,
     target: Format,
-    options: ConversionOptions | PreparedOptions | None = None,
+    options: ConversionOptions | StyleOptions | PreparedOptions | None = None,
     /,
     **keywords: Unpack[ConversionOptions],
 ) -> str:
@@ -325,7 +325,7 @@ def convert_greek_passages(
 def convert_greek_passages_detailed(
     text: str,
     target: Format,
-    options: ConversionOptions | PreparedOptions | None = None,
+    options: ConversionOptions | StyleOptions | PreparedOptions | None = None,
     /,
     **keywords: Unpack[ConversionOptions],
 ) -> ConversionResult:
@@ -347,7 +347,7 @@ def convert_many(
     texts: Iterable[str],
     source: Format,
     target: Format,
-    options: ConversionOptions | PreparedOptions | None = None,
+    options: ConversionOptions | StyleOptions | PreparedOptions | None = None,
     /,
     **keywords: Unpack[ConversionOptions],
 ) -> list[str]:
@@ -370,7 +370,7 @@ def convert_many(
 def reencode_many(
     texts: Iterable[str],
     format: Format,
-    options: ConversionOptions | PreparedOptions | None = None,
+    options: ConversionOptions | StyleOptions | PreparedOptions | None = None,
     /,
     **keywords: Unpack[ConversionOptions],
 ) -> list[str]:
@@ -389,7 +389,7 @@ def convert_detailed_many(
     texts: Iterable[str],
     source: Format,
     target: Format,
-    options: ConversionOptions | PreparedOptions | None = None,
+    options: ConversionOptions | StyleOptions | PreparedOptions | None = None,
     /,
     **keywords: Unpack[ConversionOptions],
 ) -> list[ConversionResult]:
@@ -419,7 +419,7 @@ def _texts(texts: Iterable[str]) -> list[str]:
 
 
 def prepare_options(
-    options: ConversionOptions | PreparedOptions | None = None,
+    options: ConversionOptions | StyleOptions | PreparedOptions | None = None,
     /,
     **keywords: Unpack[ConversionOptions],
 ) -> PreparedOptions:

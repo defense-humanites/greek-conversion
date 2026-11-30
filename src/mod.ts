@@ -512,8 +512,8 @@ function givenCharacters(options: unknown): unknown {
  * The functions resolve the defaults and each preset once anyway; other
  * options, they check and resolve at each call, which a short text, such
  * as a word, takes about twice as long to convert, and character options,
- * whose spellings and scope they make again, several times as long. Options
- * that are prepared already are returned as they are.
+ * whose spellings and scope they make again, two to three times as long.
+ * Options that are prepared already are returned as they are.
  *
  * A preset with no custom option is also exported as prepared options, by
  * the `./presets` entry point, which brings neither the validation nor the

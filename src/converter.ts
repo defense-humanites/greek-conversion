@@ -563,8 +563,8 @@ export class Converter {
       output,
       lossy: losses.length > 0,
       losses,
-      diagnostics: prepared.diagnostics,
       spans,
+      diagnostics: prepared.diagnostics,
     };
   }
 
@@ -685,8 +685,8 @@ export class Converter {
       output,
       lossy: losses.length > 0,
       losses,
-      diagnostics: prepared.diagnostics,
       spans: conversionSpans(inputSpans, outputSpans),
+      diagnostics: prepared.diagnostics,
     };
   }
 
@@ -1330,10 +1330,16 @@ function characterConfiguration(
   (aliases as unknown[] | undefined)?.forEach((alias, index) => {
     const path = `characters.aliases[${index}]`;
     assertKeys(alias, ALIAS_KEYS, path);
-    const { letter, spellings, uppercase, override } = alias as Record<
+    const { letter, format, spellings, uppercase, override } = alias as Record<
       string,
       unknown
     >;
+    if (!(FORMATS as readonly unknown[]).includes(format)) {
+      throw new OptionError(
+        `Unknown format in ${path}.format: ${JSON.stringify(format)}.`,
+        { path: `${path}.format`, received: format, accepted: FORMATS },
+      );
+    }
     if (typeof letter !== "string" || !BUILTIN_LETTERS.has(letter)) {
       throw new OptionError(
         `Unknown letter in ${path}.letter: ${JSON.stringify(letter)}.`,
@@ -1399,6 +1405,15 @@ function assertType(
   );
 }
 
+/**
+ * The keys of a converter's configuration in rc.16 that the character
+ * options name otherwise, by their path in them.
+ */
+const REPLACED_CHARACTER_KEYS: Readonly<Record<string, string>> = {
+  "characters.characters": "characters.custom",
+  "characters.outOfScopeBehavior": "characters.outOfScope",
+};
+
 /** Checks that `value` is an object with no key outside `keys`. */
 function assertKeys(
   value: unknown,
@@ -1409,20 +1424,36 @@ function assertKeys(
     value === null || typeof value !== "object" || Array.isArray(value) ||
     hasPreparedMark(value)
   ) {
+    const name = path === "characters" ? "character options" : path;
     throw new TypeError(
-      `Expected ${
-        path === "characters" ? "character options" : path
-      } to be an object, received ${typeName(value)}.`,
+      typeof value === "object" && value !== null && hasPreparedMark(value)
+        ? `Expected ${name} to be an object, received ${typeName(value)}, ` +
+          "which stand for all the options of a conversion: give the " +
+          'character options as an object, as in { characters: { scope: "preset" } }.'
+        : `Expected ${name} to be an object, received ${typeName(value)}.`,
     );
   }
   for (const [key, entry] of Object.entries(value)) {
     if (entry === undefined || keys.includes(key)) continue;
     const option = `${path}.${key}`;
-    throw new OptionError(`Unknown conversion option: ${option}`, {
-      path: option,
-      received: undefined,
-      accepted: keys,
-    });
+    const replacement = Object.hasOwn(REPLACED_CHARACTER_KEYS, option)
+      ? REPLACED_CHARACTER_KEYS[option]
+      : undefined;
+    throw new OptionError(
+      `Unknown conversion option: ${option}${
+        replacement !== undefined
+          ? ` (${option} is now ${replacement})`
+          : option === "characters.preset"
+          ? ' (the preset is named in the options, and characters.scope: "preset" holds the text to its characters)'
+          : ""
+      }`,
+      {
+        path: option,
+        received: undefined,
+        accepted: keys,
+        ...(replacement === undefined ? {} : { replacement }),
+      },
+    );
   }
 }
 

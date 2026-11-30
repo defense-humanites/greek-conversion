@@ -77,7 +77,11 @@ def to_js(value: Any, path: str = "") -> Any:
                     accepted=tuple(constants()["formats"]),
                     replacement=f"{path}.beta-code",
                 )
-            if isinstance(key, str) and key in camel_keys:
+            # At the top level, a character option is misplaced before it is
+            # misspelled: the library gives its path in `characters`.
+            if isinstance(key, str) and key in camel_keys and not (
+                path == "" and key == "outOfScope"
+            ):
                 written = f"{path}.{snake(key)}" if path else snake(key)
                 raise OptionError(
                     f"Unknown option: {where}; options are written in "

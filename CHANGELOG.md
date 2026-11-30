@@ -10,29 +10,32 @@ change.
 ### Changed
 
 - **Character options replace converters.** `createConverter()`, the
-  `Converter` interface, and the converter's own types are removed. The
-  conversion functions of the main entry point, `convert()`, `reencode()`,
-  `convertDetailed()`, `convertGreekPassages()`, and
+  `Converter` type of what it returned, and the converter's own types are
+  removed. The conversion functions of the main entry point, `convert()`,
+  `reencode()`, `convertDetailed()`, `convertGreekPassages()`, and
   `convertGreekPassagesDetailed()`, take the same definitions as a group of
   their options, `characters`: `aliases`, `custom` (a converter's
   `characters`), `repertoire`, `exclude`, `outOfScope` (its
-  `outOfScopeBehavior`), and `scope`. A preset named in the options is
-  still its style alone; `scope: "preset"` also holds the text to its
-  characters, as a converter that bound it did, and refuses to be given
-  without a preset. `prepareOptions()` prepares character options with the
-  others, and makes what they look for in the text once, as
-  `createConverter()` did. One object now carries what a conversion does,
-  and the combinations that a converter refused, its preset with options
-  prepared otherwise, have no counterpart. `ConversionResult` has
-  `diagnostics` always, empty without character options. The errors name
-  the options by their path (`characters.exclude[0]`), and the diagnostics
-  of a character out of scope, and the loss of a letter kept out of it, say
-  "the scope of the character options". Character options apply to reading
-  and writing alike: `source.characters` is refused. The functions of the
-  `core` and `document` entry points, and `resolveConversionOptions()`,
+  `outOfScopeBehavior`), and `scope`. A preset named in the options is still
+  its style alone; `scope: "preset"` also holds the text to its characters, as
+  a converter that bound it did, and refuses to be given without a preset.
+  `prepareOptions()` prepares character options with the others, and makes
+  what they look for in the text once, as `createConverter()` did. One object
+  now carries what a conversion does, and the combinations that a converter
+  refused, its preset with options prepared otherwise, have no counterpart.
+  `ConversionResult` has `diagnostics` always, empty without character
+  options. The errors name the options by their path
+  (`characters.exclude[0]`); a key of the group given at the top level, as a
+  converter's configuration took it, or a key of that configuration renamed in
+  the group, gives its path in `replacement` (`exclude` →
+  `characters.exclude`, `characters.characters` → `characters.custom`). The
+  diagnostics of a character out of scope, and the loss of a letter kept out
+  of it, say "the scope of the character options". Character options apply to
+  reading and writing alike: `source.characters` is refused. The functions of
+  the `core` and `document` entry points, and `resolveConversionOptions()`,
   refuse them, and options prepared with them, so that a bundle of `core`
-  stays without them; a bundle of `convert()` from the main entry point
-  holds them, about 34 kB (11 kB with gzip). Their types say so: they take
+  stays without them; a bundle of `convert()` from the main entry point holds
+  them, about 34 kB (11 kB with gzip). Their types say so: they take
   `StyleOptions`, the options without `characters`, which `core` and
   `document` export in place of `ConversionOptions`. The preset metadata's
   `outOfScopeBehavior` is now `outOfScope`, as the option, and the export
@@ -40,9 +43,8 @@ change.
   Python package follows: `characters=` in place of `create_converter()`,
   `Converter`, and `ConverterConversionResult`, with the types
   `CharacterOptions` and `StyleOptions`, which `resolve_conversion_options()`
-  takes, and
-  `ConversionResult.diagnostics`. See the
-  [migration guide](MIGRATION.md#updating-from-100-rc16).
+  takes, and `ConversionResult.diagnostics`. See the [migration
+  guide](MIGRATION.md#updating-from-100-rc16).
 - **Documentation.** The guide on converters, options, and errors is now
   the guide on options, characters, and errors (`/guide/options/`): it goes
   from checking and preparing options to a preset's style and its scope,

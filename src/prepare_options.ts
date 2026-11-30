@@ -23,13 +23,13 @@ import { resolveConversionProfiles } from "./presets.ts";
  * custom options that override it, and a `source` profile for reading the
  * input. They are validated as strictly as the functions of the main entry
  * point validate them, with the same errors. Character options, which the
- * main entry point's `prepareOptions()` takes, are refused. Prepare options once, outside a loop: the result can be used for
- * any number of conversions, and cannot be changed. The main entry point
- * resolves the defaults and each preset once anyway; other options, it
- * checks and resolves at each call, which a short text, such as a word,
- * takes about twice as long to convert. Options that are prepared already
- * are returned as they are, unless they were prepared with character
- * options.
+ * main entry point's `prepareOptions()` takes, are refused. Prepare options
+ * once, outside a loop: the result can be used for any number of conversions,
+ * and cannot be changed. The main entry point resolves the defaults and each
+ * preset once anyway; other options, it checks and resolves at each call,
+ * which a short text, such as a word, takes about twice as long to convert.
+ * Options that are prepared already are returned as they are, unless they
+ * were prepared with character options.
  *
  * A preset with no custom option is also exported as prepared options, by
  * the `./presets` entry point, which brings neither the validation nor the
@@ -59,8 +59,8 @@ import { resolveConversionProfiles } from "./presets.ts";
  * ```
  *
  * @throws {OptionError} If a preset, an option key, or an option value is
- * unknown, two values are incompatible, or for character options. An `OptionError` is a
- * `RangeError`.
+ * unknown, two values are incompatible, or for character options. An
+ * `OptionError` is a `RangeError`.
  * @throws {TypeError} If `options`, `source`, or an option group has the
  * wrong type, or for options prepared with character options.
  */

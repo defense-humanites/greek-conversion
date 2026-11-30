@@ -18,7 +18,9 @@ def convert(
     text: str,
     source: Format,
     target: Format,
-    options: ConversionOptions | PreparedOptions | None = None,
+    options: (
+        ConversionOptions | StyleOptions | PreparedOptions | None
+    ) = None,
     /,
     **keywords: Unpack[ConversionOptions],
 ) -> str
@@ -70,7 +72,9 @@ def convert_many(
     texts: Iterable[str],
     source: Format,
     target: Format,
-    options: ConversionOptions | PreparedOptions | None = None,
+    options: (
+        ConversionOptions | StyleOptions | PreparedOptions | None
+    ) = None,
     /,
     **keywords: Unpack[ConversionOptions],
 ) -> list[str]
@@ -94,7 +98,9 @@ convert the lines of a corpus or the cells of a column.
 def reencode(
     text: str,
     format: Format,
-    options: ConversionOptions | PreparedOptions | None = None,
+    options: (
+        ConversionOptions | StyleOptions | PreparedOptions | None
+    ) = None,
     /,
     **keywords: Unpack[ConversionOptions],
 ) -> str
@@ -114,7 +120,9 @@ restyles it after other options.
 def reencode_many(
     texts: Iterable[str],
     format: Format,
-    options: ConversionOptions | PreparedOptions | None = None,
+    options: (
+        ConversionOptions | StyleOptions | PreparedOptions | None
+    ) = None,
     /,
     **keywords: Unpack[ConversionOptions],
 ) -> list[str]
@@ -137,7 +145,9 @@ def convert_detailed(
     text: str,
     source: Format,
     target: Format,
-    options: ConversionOptions | PreparedOptions | None = None,
+    options: (
+        ConversionOptions | StyleOptions | PreparedOptions | None
+    ) = None,
     /,
     **keywords: Unpack[ConversionOptions],
 ) -> ConversionResult
@@ -160,7 +170,9 @@ def convert_detailed_many(
     texts: Iterable[str],
     source: Format,
     target: Format,
-    options: ConversionOptions | PreparedOptions | None = None,
+    options: (
+        ConversionOptions | StyleOptions | PreparedOptions | None
+    ) = None,
     /,
     **keywords: Unpack[ConversionOptions],
 ) -> list[ConversionResult]
@@ -186,7 +198,9 @@ went. The positions of each result are in its own string.
 def convert_greek_passages(
     text: str,
     target: Format,
-    options: ConversionOptions | PreparedOptions | None = None,
+    options: (
+        ConversionOptions | StyleOptions | PreparedOptions | None
+    ) = None,
     /,
     **keywords: Unpack[ConversionOptions],
 ) -> str
@@ -206,7 +220,9 @@ the rest as it is.
 def convert_greek_passages_detailed(
     text: str,
     target: Format,
-    options: ConversionOptions | PreparedOptions | None = None,
+    options: (
+        ConversionOptions | StyleOptions | PreparedOptions | None
+    ) = None,
     /,
     **keywords: Unpack[ConversionOptions],
 ) -> ConversionResult
@@ -227,7 +243,9 @@ def convert_greek_passages_detailed(
 
 ```python
 def prepare_options(
-    options: ConversionOptions | PreparedOptions | None = None,
+    options: (
+        ConversionOptions | StyleOptions | PreparedOptions | None
+    ) = None,
     /,
     **keywords: Unpack[ConversionOptions],
 ) -> PreparedOptions
@@ -397,8 +415,8 @@ class CharacterScopeDiagnostic
 
 One recognized character outside the scope of the character options:
 excluded, out of their repertoire, or lacking a mapping in the preset
-whose scope they hold the text to. `offset` and `length` are in code points of the
-input, as Python indexes strings.
+whose scope they hold the text to. `offset` and `length` are in code
+points of the input, as Python indexes strings.
 
 | Field | Type |
 | --- | --- |

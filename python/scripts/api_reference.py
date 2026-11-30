@@ -156,23 +156,40 @@ def signature(name: str, function: object, prefix: str = "") -> str:
         text = parameter.name
         if parameter.kind is parameter.VAR_KEYWORD:
             text = "**" + text
+        hint = ""
         if parameter.annotation is not parameter.empty:
-            text += f": {annotation(parameter.annotation)}"
+            hint = annotation(parameter.annotation)
+        default = ""
         if parameter.default is not parameter.empty:
-            text += f" = {parameter.default!r}"
-        parameters.append(text)
+            default = f" = {parameter.default!r}"
+        parameters.append((text, hint, default))
     if positional_only:
         parameters.append("/")
+    flat = [
+        item if isinstance(item, str) else f"{item[0]}{': ' + item[1] if item[1] else ''}{item[2]}"
+        for item in parameters
+    ]
     returns = (
         ""
         if sig.return_annotation is sig.empty
         else f" -> {annotation(sig.return_annotation)}"
     )
-    one_line = f"{prefix}{name}({', '.join(parameters)}){returns}"
+    one_line = f"{prefix}{name}({', '.join(flat)}){returns}"
     if len(one_line) <= 79:
         return one_line
-    body = "".join(f"\n    {parameter}," for parameter in parameters)
-    return f"{prefix}{name}({body}\n){returns}"
+    lines = []
+    for item, text in zip(parameters, flat):
+        # An annotation too long for its line goes on a line of its own, in
+        # parentheses, as Black writes it, within the site's code width.
+        if len(f"    {text},") > WIDTH and not isinstance(item, str) and item[1]:
+            lines.append(f"\n    {item[0]}: (\n        {item[1]}\n    ){item[2]},")
+        else:
+            lines.append(f"\n    {text},")
+    return f"{prefix}{name}({''.join(lines)}\n){returns}"
+
+
+# The columns of a code block of the site (scripts/check_code_width.ts).
+WIDTH = 76
 
 
 def entry(name: str) -> list[str]:

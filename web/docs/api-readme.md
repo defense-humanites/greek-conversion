@@ -1,7 +1,7 @@
 Most programs need only the first of the package's two main entry points:
 
-- `@humanities/greek-conversion`: the conversion functions, converters,
-  options, presets, and their types;
+- `@humanities/greek-conversion`: the conversion functions, options
+  (character options included), presets, and their types;
 - `@humanities/greek-conversion/document`: the canonical document, to parse
   once, inspect or edit it, validate it, and encode it in any format.
 

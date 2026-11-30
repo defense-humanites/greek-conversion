@@ -480,8 +480,24 @@ function assertCompatibleOptions(
 }
 
 /** The current path of each option `1.0.0-rc.5` knew under another key. */
+/**
+ * The keys of the character options, which a converter of rc.16 took at the
+ * top level of its configuration, or that may be given there by mistake:
+ * named at the top level, they point to their path in `characters`.
+ */
+const CHARACTER_KEYS: readonly string[] = [
+  "scope",
+  "outOfScope",
+  "repertoire",
+  "exclude",
+  "aliases",
+  "custom",
+];
+
 const REPLACED_KEYS: Readonly<Record<string, string>> = {
   removeDiacritics: "diacritics.all",
+  // The key of a converter's configuration in rc.16.
+  outOfScopeBehavior: "characters.outOfScope",
   "orthography.modernDigraphs":
     "transliteration.muPi, transliteration.nuTau, and transliteration.nasalGamma",
   "orthography.betaCodeCase": "betaCode.case",
@@ -738,6 +754,8 @@ function typeName(value: unknown): string {
 function unknownKey(key: string, prefix: string): OptionError {
   const replaced = Object.hasOwn(REPLACED_KEYS, key)
     ? REPLACED_KEYS[key]
+    : prefix === "" && CHARACTER_KEYS.includes(key)
+    ? `characters.${key}`
     : undefined;
   const path = prefix + key;
   // The keys of rc.5 were never accepted in `source`, which is newer: they
@@ -750,7 +768,9 @@ function unknownKey(key: string, prefix: string): OptionError {
           prefix,
           replaced === undefined ? suggestKey(key) : undefined,
         )
-        : ` (${path} is now ${replacement})`
+        : Object.hasOwn(REPLACED_KEYS, key)
+        ? ` (${path} is now ${replacement})`
+        : ` (${path} is a character option: ${replacement})`
     }`,
     {
       path,

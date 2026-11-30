@@ -6,7 +6,7 @@ import pytest
 api = pytest.importorskip("mypy.api")
 
 ACCEPTED = """
-from greek_conversion import CharacterOptions, ConversionOptions, convert
+from greek_conversion import CharacterOptions, ConversionOptions, StyleOptions, convert
 from greek_conversion import resolve_conversion_options
 
 convert("λόγος", "greek", "transliteration", preset="sbl-general")
@@ -14,6 +14,8 @@ convert("λόγος", "greek", "transliteration", transliteration={"long_vowels"
 options: ConversionOptions = {"diacritics": {"all": "remove"}}
 convert("λόγος", "greek", "beta-code", options)
 convert("λόγος", "greek", "beta-code", resolve_conversion_options(preset="tlg-core"))
+style: StyleOptions = {"preset": "tlg-core"}
+convert("λόγος", "greek", "beta-code", style)
 characters: CharacterOptions = {"out_of_scope": "reject", "exclude": ["digamma"]}
 convert("λόγος", "greek", "beta-code", characters=characters)
 convert("λόγος", "greek", "beta-code", preset="tlg-core", characters={"scope": "preset"})

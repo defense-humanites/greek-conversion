@@ -48,6 +48,11 @@ def test_camel_case_keys_are_refused():
     with pytest.raises(gc.OptionError) as caught:
         gc.convert("λόγος", "greek", "greek", characters={"outOfScope": "reject"})
     assert caught.value.replacement == "characters.out_of_scope"
+    # A character option at the top level points to its path in characters.
+    for key in ("out_of_scope", "outOfScope"):
+        with pytest.raises(gc.OptionError) as caught:
+            gc.convert("λόγος", "greek", "greek", **{key: "reject"})
+        assert caught.value.replacement == "characters.out_of_scope"
 
 
 def test_other_keys_reach_the_library_unchanged():
