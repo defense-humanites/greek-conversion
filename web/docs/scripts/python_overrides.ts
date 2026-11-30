@@ -94,6 +94,10 @@ for Greek forms,`,
   ],
   "docs/stability.md": [
     [
+      "`ConversionOptions` is the input type, and `StyleOptions` the same without\n`characters`, for the functions that refuse them: every field optional,",
+      "`ConversionOptions` is the input type: every field optional,",
+    ],
+    [
       `The library follows [Semantic Versioning]`,
       `:::note
 This policy is the library's, and names its TypeScript API. How it applies
@@ -219,6 +223,9 @@ metadata or options.`,
   ],
   // For the maintainers of the TypeScript library.
   "docs/options.md": [[
+    "`ConversionOptions`; those of the\n`core` and `document` entry points take `StyleOptions`, the same options\nwithout `characters`.",
+    "`ConversionOptions`.",
+  ], [
     " Run `npm run docs:options`\nafter changing an option, its documentation, or a preset.",
     "",
   ]],

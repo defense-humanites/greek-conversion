@@ -222,6 +222,7 @@ convert(text, "greek", "transliteration", sbl);
 | `ConverterConversionResult`                | `ConversionResult`, whose `diagnostics` is empty without them   |
 | `ConverterConfiguration`                   | `CharacterOptions`, and `preset` in the options                 |
 | `ConverterOutOfScopeBehavior`              | `OutOfScopeBehavior`                                            |
+| `outOfScopeBehavior` of the preset metadata | `outOfScope`                                                  |
 
 A converter's preset was both its style and its scope. In the options, the
 preset is the style, and `scope: "preset"` adds its scope; without
@@ -229,6 +230,17 @@ preset is the style, and `scope: "preset"` adds its scope; without
 converter without a preset did. For many conversions, prepare the options
 once, as a converter was made once: given as an object, the character
 options are checked, and what they look for in the text made, at each call.
+
+The main entry point holds what converts character options: a bundle of
+`convert()` imported from it weighs about 125 kB minified (41 kB with
+gzip), against 91 kB (30 kB) before, whether or not it uses them. A web page
+that needs neither characters nor the validation of options can import
+from `core` instead (see
+[smaller bundles](https://greek-conversion.humanites.fr/guide/smaller-bundles/)).
+The types say which functions take character options: `core` and
+`document` export `StyleOptions`, the options without `characters`, in
+place of `ConversionOptions`, which the main entry point exports for its
+conversion functions.
 
 The errors name the options by their path: `characters.exclude[0]`, not
 `exclude[0]`. The diagnostics of a character out of scope say "outside the

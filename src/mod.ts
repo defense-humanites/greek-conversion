@@ -45,6 +45,7 @@ import {
 import type {
   ConversionOptions,
   ResolvedConversionOptions,
+  StyleOptions,
 } from "./options.ts";
 import { type ReadPositions, readSpans } from "./parsers/positions.ts";
 import { convertPassages, convertPassagesDetailed } from "./passages.ts";
@@ -55,6 +56,7 @@ import {
   type PreparedOptions,
   preparedProfiles,
 } from "./prepared.ts";
+import { hasPreparedMark } from "./prepared_mark.ts";
 import { conversionProfiles, resolveConversionProfiles } from "./presets.ts";
 
 export { FORMATS } from "./model.ts";
@@ -125,6 +127,7 @@ export type {
   SmoothBreathingTransliteration,
   SourceOptions,
   StigmaReading,
+  StyleOptions,
   SymbolFormOrthography,
   TextOptions,
   TransliterationOptions,
@@ -175,9 +178,14 @@ export type { PresetOptions } from "./presets.ts";
  * // → Thessaloníki
  * ```
  *
- * @throws {TypeError} If `input` is not a string.
+ * @throws {TypeError} If `input` is not a string, or holds one of the
+ * private-use characters that custom characters reserve; if a definition of
+ * `characters` has the wrong type, or is invalid.
  * @throws {RangeError} If a format is unknown; an {@link OptionError} (a
- * `RangeError`) if a preset, an option key, or an option value is.
+ * `RangeError`) if a preset, an option key, an option value, or a character
+ * identifier is.
+ * @throws {CharacterScopeError} If the character options reject a
+ * character outside their scope (`outOfScope: "reject"`).
  */
 export function convert(
   input: string,
@@ -217,6 +225,8 @@ export function convert(
  * });
  * // → fílos
  * ```
+ *
+ * @throws As {@link convert}.
  */
 export function reencode(
   input: string,
@@ -254,9 +264,14 @@ export function reencode(
  * // → ["smooth","smooth","circumflex","iota-subscript"]
  * ```
  *
- * @throws {TypeError} If `input` is not a string.
+ * @throws {TypeError} If `input` is not a string, or holds one of the
+ * private-use characters that custom characters reserve; if a definition of
+ * `characters` has the wrong type, or is invalid.
  * @throws {RangeError} If a format is unknown; an {@link OptionError} (a
- * `RangeError`) if a preset, an option key, or an option value is.
+ * `RangeError`) if a preset, an option key, an option value, or a character
+ * identifier is.
+ * @throws {CharacterScopeError} If the character options reject a
+ * character outside their scope (`outOfScope: "reject"`).
  */
 export function convertDetailed(
   input: string,
@@ -344,9 +359,14 @@ export function convertDetailed(
  * ```
  *
  * @param to The format of the passages in the output.
- * @throws {TypeError} If `input` is not a string.
+ * @throws {TypeError} If `input` is not a string, or holds one of the
+ * private-use characters that custom characters reserve; if a definition of
+ * `characters` has the wrong type, or is invalid.
  * @throws {RangeError} If the format is unknown; an {@link OptionError} (a
- * `RangeError`) if a preset, an option key, or an option value is.
+ * `RangeError`) if a preset, an option key, an option value, or a character
+ * identifier is.
+ * @throws {CharacterScopeError} If the character options reject a
+ * character outside their scope (`outOfScope: "reject"`).
  */
 export function convertGreekPassages(
   input: string,
@@ -383,9 +403,14 @@ export function convertGreekPassages(
  * ```
  *
  * @param to The format of the passages in the output.
- * @throws {TypeError} If `input` is not a string.
+ * @throws {TypeError} If `input` is not a string, or holds one of the
+ * private-use characters that custom characters reserve; if a definition of
+ * `characters` has the wrong type, or is invalid.
  * @throws {RangeError} If the format is unknown; an {@link OptionError} (a
- * `RangeError`) if a preset, an option key, or an option value is.
+ * `RangeError`) if a preset, an option key, an option value, or a character
+ * identifier is.
+ * @throws {CharacterScopeError} If the character options reject a
+ * character outside their scope (`outOfScope: "reject"`).
  */
 export function convertGreekPassagesDetailed(
   input: string,
@@ -442,11 +467,27 @@ function charactersOf(
   if (prepared !== undefined) {
     return { converter: prepared as Converter, options };
   }
-  if (typeof options !== "object" || options === null) return undefined;
-  const characters = (options as ConversionOptions).characters;
+  const characters = givenCharacters(options);
   if (characters === undefined) return undefined;
   const { characters: _, ...style } = options as ConversionOptions;
   return { converter: converterOf(characters, style.preset), options: style };
+}
+
+/**
+ * The character options given in `options`, as the validation reads options:
+ * an own enumerable property of an object, which a copy of prepared options
+ * spread into it is not, whose own error the validation of the other options
+ * gives. `undefined` without them.
+ */
+function givenCharacters(options: unknown): unknown {
+  if (
+    typeof options !== "object" || options === null ||
+    hasPreparedMark(options) ||
+    !Object.prototype.propertyIsEnumerable.call(options, "characters")
+  ) {
+    return undefined;
+  }
+  return (options as ConversionOptions).characters;
 }
 
 /**
@@ -504,17 +545,13 @@ export function prepareOptions(
   if (preparedProfiles(options) !== undefined) {
     return options as PreparedOptions;
   }
-  const characters = typeof options === "object" && options !== null
-    ? (options as ConversionOptions).characters
-    : undefined;
-  if (characters === undefined) return prepareProfiles(options);
+  const characters = givenCharacters(options);
+  if (characters === undefined) {
+    return prepareProfiles(options as StyleOptions | PreparedOptions);
+  }
   const { characters: _, ...style } = options as ConversionOptions;
+  // The character options first, as a conversion checks them.
+  const converter = converterOf(characters, style.preset);
   const { reading, writing } = resolveConversionProfiles(style);
-  return makePrepared(
-    writing,
-    reading,
-    null,
-    style.preset,
-    converterOf(characters, style.preset),
-  );
+  return makePrepared(writing, reading, null, converter);
 }

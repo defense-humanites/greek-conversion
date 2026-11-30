@@ -308,9 +308,9 @@ test("conversion cost grows linearly with the input", () => {
   }
 });
 
-test("a converter checks the scope of a long word in linear time", () => {
-  // A converter bound to ALA-LC asked, for each stigma, sampi, or koppa,
-  // whether it stood in a numeral, and one bound to ISO 843 did for every
+test("the scope of a long word is checked in linear time", () => {
+  // The scope of ALA-LC asked, for each stigma, sampi, or koppa, whether
+  // it stood in a numeral, and that of ISO 843 did for every
   // letter under decimal numerals: reading the rest of the word each time,
   // until 1.0.0-rc.15.
   const ala = converterFor({ preset: "ala-lc-ancient" });

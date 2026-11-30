@@ -133,7 +133,7 @@ Lunate sigma is not an independent `Letter`; the parser records it as
 ## Consequence for automatic enforcement
 
 A preset named in `ConversionOptions` is a style alone, and its metadata
-reports `outOfScopeBehavior: "engine-default"`. Character options with
+reports `outOfScope: "engine-default"`. Character options with
 `scope: "preset"` opt into the audited boundary: excluded characters are
 preserved and reported separately from information loss by default.
 `characters: { scope: "preset", outOfScope: "reject" }` instead throws

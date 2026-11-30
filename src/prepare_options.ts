@@ -5,7 +5,7 @@
  *
  * Internal: exported by the main and the `./core` entry points.
  */
-import type { ConversionOptions } from "./options.ts";
+import type { StyleOptions } from "./options.ts";
 import {
   makePrepared,
   type PreparedOptions,
@@ -63,15 +63,14 @@ import { resolveConversionProfiles } from "./presets.ts";
  * wrong type.
  */
 export function prepareOptions(
-  options: ConversionOptions | PreparedOptions = {},
+  options: StyleOptions | PreparedOptions = {},
 ): PreparedOptions {
   if (preparedProfiles(options) !== undefined) {
     refusePreparedCharacters(options);
     return options as PreparedOptions;
   }
   const { reading, writing } = resolveConversionProfiles(
-    options as ConversionOptions,
+    options as StyleOptions,
   );
-  const preset = (options as ConversionOptions).preset;
-  return makePrepared(writing, reading, null, preset);
+  return makePrepared(writing, reading, null);
 }

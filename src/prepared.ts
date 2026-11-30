@@ -39,10 +39,6 @@ const MADE = Symbol();
 /** The profiles of prepared options, or `undefined` for any other value. */
 export let preparedProfiles: (value: unknown) => Profiles | undefined;
 
-/** The preset that prepared options start from, `undefined` for none, or
- * `null` for a value that is not prepared options. */
-export let preparedBase: (value: unknown) => string | undefined | null;
-
 /**
  * The converter of the character options that prepared options were
  * prepared with (`characters`), made once by the main entry point's
@@ -79,7 +75,6 @@ export function refusePreparedCharacters(value: unknown): void {
  */
 class Prepared {
   readonly #profiles: Profiles;
-  readonly #base: string | undefined;
   readonly #characters: object | undefined;
   /**
    * The preset prepared, or `null`: the mark that a copy made by spreading
@@ -92,14 +87,12 @@ class Prepared {
     made: symbol,
     profiles: Profiles,
     preset: string | null,
-    base: string | undefined,
     characters: object | undefined,
   ) {
     if (made !== MADE) {
       throw new TypeError("Illegal constructor");
     }
     this.#profiles = profiles;
-    this.#base = base;
     this.#characters = characters;
     this[PREPARED] = preset;
     Object.freeze(this);
@@ -113,10 +106,6 @@ class Prepared {
       typeof value === "object" && value !== null && #profiles in value
         ? value.#profiles
         : undefined;
-    preparedBase = (value) =>
-      typeof value === "object" && value !== null && #profiles in value
-        ? value.#base
-        : null;
     preparedCharacters = (value) =>
       typeof value === "object" && value !== null && #profiles in value
         ? value.#characters
@@ -137,7 +126,6 @@ export function makePrepared(
   writing: ResolvedConversionOptions,
   reading: ResolvedConversionOptions,
   preset: string | null,
-  base: string | undefined = preset ?? undefined,
   characters?: object,
 ): PreparedOptions {
   return new Prepared(
@@ -147,7 +135,6 @@ export function makePrepared(
       writing: sealProfile(writing),
     }),
     preset,
-    base,
     characters,
   ) as unknown as PreparedOptions;
 }

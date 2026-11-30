@@ -52,17 +52,12 @@ import { perProfile, sealProfile } from "./profile_cache.ts";
 import {
   conversionProfiles,
   isCharacterInPresetScope,
-  preparedOptionsError,
   presetChecksLetters,
   presetMappingIssue,
   withSteps,
 } from "./presets.ts";
 import { hasPreparedMark } from "./prepared_mark.ts";
-import {
-  preparedBase,
-  type PreparedOptions,
-  preparedProfiles,
-} from "./prepared.ts";
+import { type PreparedOptions, preparedProfiles } from "./prepared.ts";
 import {
   type ReadPositions,
   readSpans,
@@ -192,20 +187,24 @@ interface ConverterConfiguration extends CharacterRepertoireDefinition {
    * word: of the conversion's options, only `text` changes it, as it changes
    * the whole text.
    */
-  outOfScopeBehavior?: OutOfScopeBehavior;
+  outOfScope?: OutOfScopeBehavior;
   /** Additional spellings of built-in semantic letters. */
   aliases?: readonly CharacterAliasDefinition[];
   /** Opaque characters converted only through their declared direct forms. */
   characters?: readonly CustomCharacterDefinition[];
 }
 
-/** Stable diagnostic codes emitted by an extensible converter. */
+/** Stable codes of the diagnostics of character options (`characters`). */
 export type CharacterScopeDiagnosticCode =
   | "out-of-scope-character"
   | "undefined-preset-mapping"
   | "unresolved-preset-mapping";
 
-/** One recognized character excluded or lacking a defined preset mapping. */
+/**
+ * One recognized character outside the scope of the character options:
+ * excluded, outside their repertoire, or lacking a defined mapping in the
+ * preset whose scope they hold the text to.
+ */
 export interface CharacterScopeDiagnostic {
   /** Stable category suitable for programmatic handling. */
   code: CharacterScopeDiagnosticCode;
@@ -218,8 +217,8 @@ export interface CharacterScopeDiagnostic {
   index: number;
   /**
    * Offset, in UTF-16 code units, of the character in the input as supplied:
-   * the spelling the converter recognized (an alias, a custom form, or the
-   * built-in spelling).
+   * the spelling recognized (an alias, a custom form, or the built-in
+   * spelling).
    */
   offset: number;
   /** Length of that spelling in the input, in UTF-16 code units. */
@@ -230,7 +229,10 @@ export interface CharacterScopeDiagnostic {
   message: string;
 }
 
-/** Error raised when a converter rejects recognized unsupported input. */
+/**
+ * Error thrown when character options with `outOfScope: "reject"` meet
+ * recognized characters outside their scope: `diagnostics` locates each.
+ */
 export class CharacterScopeError extends RangeError {
   /** Every rejected occurrence, indexed in the parsed source document. */
   readonly diagnostics: readonly CharacterScopeDiagnostic[];
@@ -374,14 +376,14 @@ export class Converter {
   readonly #repertoire?: ReadonlySet<string>;
   readonly #excluded: ReadonlySet<string>;
   readonly #preset?: Preset;
-  readonly #outOfScopeBehavior: OutOfScopeBehavior;
+  readonly #outOfScope: OutOfScopeBehavior;
   /** Whether a recognized letter can fall outside this converter's scope. */
   readonly #keepsLetters: boolean;
 
   /** Creates an isolated converter from copied and validated definitions. */
   constructor(configuration: ConverterConfiguration = {}) {
     this.#preset = configuration.preset;
-    this.#outOfScopeBehavior = configuration.outOfScopeBehavior ?? "preserve";
+    this.#outOfScope = configuration.outOfScope ?? "preserve";
 
     const characters = normalizeCharacters(configuration.characters ?? []);
     this.#characters = new Map(characters.map((value) => [value.id, value]));
@@ -839,7 +841,7 @@ export class Converter {
       reading,
       resolved,
       to,
-      this.#outOfScopeBehavior === "reject" ? "diagnostics" : "none",
+      this.#outOfScope === "reject" ? "diagnostics" : "none",
     );
     this.#assertScope(prepared.diagnostics);
     const encoded = encodeResolved(prepared.document, to, resolved);
@@ -1089,7 +1091,7 @@ export class Converter {
           scopeDiagnostic(
             index,
             token.letter,
-            this.#outOfScopeBehavior,
+            this.#outOfScope,
             numeral,
           ),
         );
@@ -1113,7 +1115,7 @@ export class Converter {
           index,
           token.letter,
           issue,
-          this.#outOfScopeBehavior,
+          this.#outOfScope,
           numeral,
         ),
       );
@@ -1129,7 +1131,7 @@ export class Converter {
     }
 
     diagnostics.push(
-      scopeDiagnostic(index, custom.character.id, this.#outOfScopeBehavior),
+      scopeDiagnostic(index, custom.character.id, this.#outOfScope),
     );
     const occurrence = occurrences.get(token.value) ?? 0;
     occurrences.set(token.value, occurrence + 1);
@@ -1196,9 +1198,9 @@ export class Converter {
   }
 
   /**
-   * The profiles of one conversion. The bound preset applies to the options
-   * that write the output, and to the input unless `source` describes it:
-   * `source` is resolved on its own, and may name another preset.
+   * The profiles of one conversion: those of prepared options, which hold
+   * this converter, or of the options given without their characters, which
+   * name the preset of the converter's scope, if any (`mod.ts`).
    */
   #resolveProfiles(
     given: ConversionOptions | PreparedOptions,
@@ -1206,57 +1208,11 @@ export class Converter {
     reading: ResolvedConversionOptions;
     writing: ResolvedConversionOptions;
   } {
-    // Prepared options, resolved once, with the preset they start from: the
-    // converter's, or any when it has none. Options prepared from another
-    // preset, or from none, hold that preset's values, or the defaults', which
-    // cannot be replaced by the converter's after the fact.
-    const profiles = preparedProfiles(given);
-    if (profiles !== undefined) {
-      const base = preparedBase(given) ?? undefined;
-      if (this.#preset !== undefined && base !== this.#preset) {
-        throw new RangeError(
-          `Converter is bound to preset ${this.#preset}; received options prepared ${
-            base === undefined ? "without a preset" : `with preset ${base}`
-          }.`,
-        );
-      }
-      return profiles;
-    }
-    const options = given as ConversionOptions;
-    if (
-      this.#preset !== undefined && typeof options === "object" &&
-      options !== null && options.preset !== undefined &&
-      options.preset !== this.#preset
-    ) {
-      throw new RangeError(
-        `Converter is bound to preset ${this.#preset}; received ${options.preset}.`,
-      );
-    }
-    // A copy of prepared options, made by spreading them, holds none of
-    // them: checked before the spread below, which would copy it again.
-    if (
-      typeof options === "object" && options !== null &&
-      hasPreparedMark(options)
-    ) {
-      throw preparedOptionsError(
-        options,
-        "conversion options",
-        undefined,
-        true,
-      );
-    }
-    // Anything but an object of options is refused as it is, rather than
-    // spread into the bound preset's.
-    return conversionProfiles(
-      this.#preset === undefined || typeof options !== "object" ||
-        options === null || Array.isArray(options)
-        ? options
-        : { ...options, preset: this.#preset },
-    );
+    return preparedProfiles(given) ?? conversionProfiles(given);
   }
 
   #assertScope(diagnostics: readonly CharacterScopeDiagnostic[]): void {
-    if (this.#outOfScopeBehavior === "reject" && diagnostics.length > 0) {
+    if (this.#outOfScope === "reject" && diagnostics.length > 0) {
       throw new CharacterScopeError(diagnostics);
     }
   }
@@ -1428,7 +1384,7 @@ function characterConfiguration(
   });
   return {
     preset: scope === "preset" ? preset : undefined,
-    outOfScopeBehavior: outOfScope as OutOfScopeBehavior | undefined,
+    outOfScope: outOfScope as OutOfScopeBehavior | undefined,
     aliases: aliases as readonly CharacterAliasDefinition[] | undefined,
     characters: custom as readonly CustomCharacterDefinition[] | undefined,
     repertoire: repertoire as readonly string[] | undefined,
@@ -1485,7 +1441,9 @@ function typeName(value: unknown): string {
     : Array.isArray(value)
     ? "array"
     : typeof value === "object" && hasPreparedMark(value)
-    ? "prepared options"
+    ? preparedProfiles(value) === undefined
+      ? "a copy of prepared options"
+      : "prepared options"
     : typeof value;
 }
 

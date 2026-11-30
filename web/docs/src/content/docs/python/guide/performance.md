@@ -45,7 +45,7 @@ One word, `Ἕλλησιν`, a call, where Node.js takes 1 to 5 µs:
 | `convert()` into transliteration, with other options    | **99 µs**  | 420 µs |
 | `convert()` into transliteration, with prepared options | **65 µs**  | 410 µs |
 | `convert_detailed()` into transliteration               | **200 µs** | 430 µs |
-| `convert()` into transliteration, in a preset's scope    | **130 µs** | 460 µs |
+| `convert()` into transliteration, in a preset's scope   | **130 µs** | 460 µs |
 | …with the character options prepared                    | **90 µs**  | 400 µs |
 
 The 1,671 words of the text, Greek → transliteration:

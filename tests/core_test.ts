@@ -469,8 +469,12 @@ test("prepared options spread into options are refused, with what to write", () 
   const withCharacters = main.prepareOptions({ characters });
   for (
     const refuse of [
+      // The types refuse them too.
+      // @ts-expect-error: core's options have no characters.
       () => core.prepareOptions({ characters }),
+      // @ts-expect-error: the document's options have no characters.
       () => parse("χάος", "greek", { characters }),
+      // @ts-expect-error: resolved options have no characters.
       () => main.resolveConversionOptions({ characters }),
     ]
   ) {

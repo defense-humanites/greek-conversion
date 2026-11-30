@@ -11,10 +11,7 @@ import {
   type Document,
   type Format,
 } from "./model.ts";
-import type {
-  ConversionOptions,
-  ResolvedConversionOptions,
-} from "./options.ts";
+import type { ResolvedConversionOptions, StyleOptions } from "./options.ts";
 import {
   type ReadPositions,
   readSpans,
@@ -100,7 +97,7 @@ export interface ParseResult {
 export function parse(
   input: string,
   format: Format,
-  options: ConversionOptions | PreparedOptions = {},
+  options: StyleOptions | PreparedOptions = {},
 ): Document {
   assertTextInput(input);
   assertFormat(format);
@@ -125,7 +122,7 @@ export function parse(
 export function parseDetailed(
   input: string,
   format: Format,
-  options: ConversionOptions | PreparedOptions = {},
+  options: StyleOptions | PreparedOptions = {},
 ): ParseResult {
   assertTextInput(input);
   assertFormat(format);
@@ -181,7 +178,7 @@ export function parseResolved(
 export function encode(
   document: Document,
   format: Format,
-  options: ConversionOptions | PreparedOptions = {},
+  options: StyleOptions | PreparedOptions = {},
 ): string {
   assertFormat(format);
   return encodeResolved(document, format, conversionProfiles(options).writing);

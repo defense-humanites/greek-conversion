@@ -86,7 +86,7 @@ shows how to move from it.
 | Normalize or restyle a string without changing its format                | `reencode(input, format, options?)`                                   |
 | Know whether the conversion loses information, and where each token went | `convertDetailed(input, from, to, options?)`                          |
 | Convert only the Greek of a text in another language                     | `convertGreekPassages(input, to, options?)`                           |
-| Add characters, restrict them, or hold them to a preset's                | the `characters` option of the functions above                        |
+| Add characters, or restrict them to a list or to a preset's              | the `characters` option of the functions above                        |
 | Inspect or edit the parsed text itself                                   | `parse()` and `encode()` from `@humanities/greek-conversion/document` |
 | Bundle only the formats and presets a web page uses                      | `convert()` from `@humanities/greek-conversion/core`                  |
 

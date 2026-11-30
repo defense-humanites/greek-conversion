@@ -197,10 +197,22 @@ def test_prepared_options_with_characters():
     # Prepared options are not character options.
     with pytest.raises(TypeError):
         gc.prepare_options(characters=gc.prepare_options())
-    # Nor are character options given to resolve_conversion_options().
-    for refused in (prepared, options):
-        with pytest.raises((TypeError, gc.OptionError)):
-            gc.resolve_conversion_options(refused)
+    # Nor are character options given to resolve_conversion_options(), whose
+    # message names the Python functions.
+    with pytest.raises(TypeError, match="resolve_conversion_options"):
+        gc.resolve_conversion_options(prepared)
+    with pytest.raises(gc.OptionError, match="prepare_options") as caught:
+        gc.resolve_conversion_options(options)
+    assert caught.value.path == "characters"
+    # Prepared options within options, and the forms of a custom character
+    # keyed in snake_case.
+    with pytest.raises(TypeError, match="Expected source options"):
+        gc.convert("λ", "greek", "greek", source=gc.prepare_options())
+    with pytest.raises(gc.OptionError) as caught:
+        gc.convert("λ", "greek", "greek", characters={"custom": [
+            {"id": "x", "forms": {"beta_code": {"lowercase": "#7"}}}
+        ]})
+    assert caught.value.replacement == "characters.custom[0].forms.beta-code"
 
 
 def test_a_mapping_is_never_a_handle():
@@ -358,7 +370,7 @@ def test_presets_and_constants():
     resolved = gc.resolve_conversion_options(preset="sbl-general")
     assert set(resolved) >= {"greek", "transliteration", "diacritics", "beta_code"}
     assert "long_vowels" in resolved["transliteration"]
-    assert gc.get_preset_metadata("iso-843-type-2")["out_of_scope_behavior"]
+    assert gc.get_preset_metadata("iso-843-type-2")["out_of_scope"]
     defaults = gc.DEFAULT_CONVERSION_OPTIONS
     defaults["greek"] = None  # a copy: the module's value is unchanged
     assert gc.DEFAULT_CONVERSION_OPTIONS["greek"] is not None

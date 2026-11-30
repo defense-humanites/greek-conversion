@@ -464,10 +464,34 @@ def resolve_conversion_options(
     >>> options = resolve_conversion_options(preset="sbl-general")
     >>> options["transliteration"]["long_vowels"]
     'macron'
+
+    :raises OptionError: as :func:`convert` would; for character options
+        (``characters``) too, which the result does not hold.
+    :raises TypeError: for options prepared with character options.
     """
-    return from_js(
-        _call("resolveConversionOptions", options=options, keywords=keywords)
-    )
+    mapping, prepared = _options(options, keywords)
+    if prepared is not None and "characters" in prepared._payload:
+        raise TypeError(_CHARACTERS_REFUSED)
+    try:
+        value = _engine.call("resolveConversionOptions", mapping, handles=(prepared,))
+    except OptionError as error:
+        if error.path != "characters":
+            raise
+        # The library's message names its TypeScript entry points.
+        raise OptionError(
+            _CHARACTERS_REFUSED,
+            path=error.path,
+            received=error.received,
+            accepted=error.accepted,
+        ) from None
+    return from_js(value)
+
+
+_CHARACTERS_REFUSED = (
+    "Character options are taken by the conversion functions and "
+    "prepare_options(), not by resolve_conversion_options(), whose result "
+    "holds none."
+)
 
 
 def get_preset_options(preset: Preset) -> ConversionOptions:

@@ -580,7 +580,7 @@ test("bound preset scopes match the audited additional-letter matrix", () => {
   }
 });
 
-test("a converter bound to bnf-ancient or tlg-core converts as convert() does", () => {
+test("the scope of bnf-ancient or tlg-core converts as convert() does", () => {
   // Their scopes hold every character and they report no mapping, so that
   // the converter reads the source as convert() does, without checking its
   // letters.

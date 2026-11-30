@@ -54,11 +54,29 @@ def to_js(value: Any, path: str = "") -> Any:
 
     :raises OptionError: for a key of the library written in camelCase.
     """
+    if isinstance(value, _engine.Handle):
+        # Prepared options stand for all the options of a call, and cannot
+        # be sent within others.
+        raise TypeError(
+            f"Expected {path} options, received prepared options, which stand "
+            "for all the options of a call: give them alone, or the options "
+            "they were prepared from."
+        )
     if isinstance(value, Mapping):
         to_camel, camel_keys = _tables()
         converted = {}
         for key, item in value.items():
             where = f"{path}.{key}" if path else str(key)
+            if key == "beta_code" and path.endswith(".forms"):
+                # The forms of a custom character are keyed by format.
+                raise OptionError(
+                    f'Unknown option: {where}; the forms of a custom character '
+                    f'are keyed by format: "beta-code"',
+                    path=where,
+                    received=None,
+                    accepted=tuple(constants()["formats"]),
+                    replacement=f"{path}.beta-code",
+                )
             if isinstance(key, str) and key in camel_keys:
                 written = f"{path}.{snake(key)}" if path else snake(key)
                 raise OptionError(

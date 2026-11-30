@@ -539,7 +539,10 @@ export interface TextOptions {
 }
 
 /**
- * Options shared by the conversion functions and converters.
+ * The options that say how a text is written: a preset, the groups that
+ * refine it, and `source`, how the input is written. Every function that
+ * takes options takes them; the conversion functions of the main entry point
+ * also take character options ({@link ConversionOptions}).
  *
  * The groups are named after what they describe: `transliteration` is the
  * Latin writing system (how each letter and mark is spelled, written and
@@ -553,7 +556,7 @@ export interface TextOptions {
  *
  * Every accepted value is ASCII; see {@link CONVERSION_OPTION_VALUES}.
  */
-export interface ConversionOptions {
+export interface StyleOptions {
   /** Named configuration applied before custom fields. */
   preset?: Preset;
   /** The Latin writing system. */
@@ -566,27 +569,6 @@ export interface ConversionOptions {
   text?: TextOptions;
   /** Which semantic diacritics are kept. */
   diacritics?: DiacriticOptions;
-  /**
-   * The characters of the conversion: spellings and characters it adds, the
-   * characters it holds the text to, and what it does with the others. They
-   * apply to reading and writing alike, and `source` does not take them.
-   * The main entry point takes them; the `./core` entry point refuses them.
-   *
-   * @example
-   * ```ts
-   * import { convert } from "@humanities/greek-conversion";
-   *
-   * convert("þeos", "transliteration", "greek", {
-   *   characters: {
-   *     aliases: [
-   *       { letter: "theta", format: "transliteration", spellings: ["þ"] },
-   *     ],
-   *   },
-   * });
-   * // → θεος
-   * ```
-   */
-  characters?: CharacterOptions;
   /**
    * How the input is written, when it is not written as the output: the
    * input is read with these options, resolved on their own, and the output
@@ -621,12 +603,42 @@ export interface ConversionOptions {
 }
 
 /**
- * The options that describe how the input of a conversion is written (see
- * {@link ConversionOptions.source}): the options of a conversion, without a
- * `source` of their own, nor `characters`, which apply to reading and
- * writing alike.
+ * The options of a conversion by the functions of the main entry point: the
+ * style options ({@link StyleOptions}), and the character options,
+ * `characters`.
  */
-export type SourceOptions = Omit<ConversionOptions, "source" | "characters">;
+export interface ConversionOptions extends StyleOptions {
+  /**
+   * The characters of the conversion: spellings and characters it adds, the
+   * characters it holds the text to, and what it does with the others. They
+   * apply to reading and writing alike, and `source` does not take them.
+   * The conversion functions and `prepareOptions()` of the main entry point
+   * take them; the `./core` and `./document` entry points and
+   * `resolveConversionOptions()` refuse them.
+   *
+   * @example
+   * ```ts
+   * import { convert } from "@humanities/greek-conversion";
+   *
+   * convert("þeos", "transliteration", "greek", {
+   *   characters: {
+   *     aliases: [
+   *       { letter: "theta", format: "transliteration", spellings: ["þ"] },
+   *     ],
+   *   },
+   * });
+   * // → θεος
+   * ```
+   */
+  characters?: CharacterOptions;
+}
+
+/**
+ * The options that describe how the input of a conversion is written (see
+ * {@link StyleOptions.source}): the style options, without a `source` of
+ * their own.
+ */
+export type SourceOptions = Omit<StyleOptions, "source">;
 
 /**
  * Every effective option after defaults, a preset, and custom overrides.

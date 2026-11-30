@@ -1016,7 +1016,7 @@ test("span invariants hold across fixtures, formats and options", () => {
   }
 });
 
-test("span invariants hold for bound converters", () => {
+test("span invariants hold in the scope of a preset", () => {
   const converters = [
     converterFor(),
     CUSTOM,

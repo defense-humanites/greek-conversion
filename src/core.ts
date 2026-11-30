@@ -64,7 +64,7 @@ export type {
   ConversionSpan,
 } from "./losses.ts";
 export type { Format } from "./model.ts";
-export type { ConversionOptions, Preset, SourceOptions } from "./options.ts";
+export type { Preset, SourceOptions, StyleOptions } from "./options.ts";
 export { OptionError } from "./option_error.ts";
 export { prepareOptions } from "./prepare_options.ts";
 export type { PreparedOptions } from "./prepared.ts";

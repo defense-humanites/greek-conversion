@@ -41,7 +41,7 @@ export interface PresetMetadata {
   /** Relationship between this implementation and the cited reference. */
   coverage: PresetCoverage;
   /** Treatment of recognized content outside the cited reference's scope. */
-  outOfScopeBehavior: PresetOutOfScopeBehavior;
+  outOfScope: PresetOutOfScopeBehavior;
   /** Normative or explanatory sources used to define the preset. */
   references: readonly PresetReference[];
   /** Known deviations, unsupported rules, and interpretation cautions. */
@@ -57,7 +57,7 @@ const PRESET_METADATA = {
       "Romanization profile for Ancient and Medieval Greek before 1454.",
     scope: ["Ancient Greek", "Medieval Greek before 1454"],
     coverage: "partial",
-    outOfScopeBehavior: "engine-default",
+    outOfScope: "engine-default",
     references: [{
       title: "ALA-LC Romanization Tables: Greek (Ancient and Medieval)",
       url: "https://www.loc.gov/catdir/cpso/romanization/greeka.pdf",
@@ -77,7 +77,7 @@ const PRESET_METADATA = {
     description: "Romanization profile for Modern Greek after 1453.",
     scope: ["Modern Greek after 1453"],
     coverage: "partial",
-    outOfScopeBehavior: "engine-default",
+    outOfScope: "engine-default",
     references: [{
       title: "ALA-LC Romanization Tables: Greek (Modern)",
       url: "https://www.loc.gov/catdir/cpso/romanization/greekm.pdf",
@@ -98,7 +98,7 @@ const PRESET_METADATA = {
       "BnF adaptation of ISO 843 for Ancient Greek, with its variant letters.",
     scope: ["Ancient Greek", "French library cataloguing"],
     coverage: "partial",
-    outOfScopeBehavior: "engine-default",
+    outOfScope: "engine-default",
     references: [{
       title: "Translittération du grec — Kitcat BnF",
       url:
@@ -122,7 +122,7 @@ const PRESET_METADATA = {
       "Type 1 transliteration of Greek characters into Latin characters, also that of ELOT 743, the Greek national standard, since its 2001 edition.",
     scope: ["Ancient Greek", "Modern Greek"],
     coverage: "partial",
-    outOfScopeBehavior: "engine-default",
+    outOfScope: "engine-default",
     references: [{
       title: "ISO 843:1997",
       url:
@@ -144,7 +144,7 @@ const PRESET_METADATA = {
       "Type 2 transcription of Greek characters into Latin characters, favouring pronunciation over reversibility: the transcription of ELOT 743, the Greek national standard, for identity documents, road signs, and maps, which the United Nations and BGN/PCGN adopted for geographical names.",
     scope: ["Modern Greek", "Ancient Greek"],
     coverage: "partial",
-    outOfScopeBehavior: "engine-default",
+    outOfScope: "engine-default",
     references: [
       {
         title: "ISO 843:1997",
@@ -183,7 +183,7 @@ const PRESET_METADATA = {
       "Lowercase-ASCII subset of TLG Beta Code used by the Perseus Digital Library project.",
     scope: ["Polytonic Greek", "Perseus and Morpheus interchange"],
     coverage: "complete",
-    outOfScopeBehavior: "engine-default",
+    outOfScope: "engine-default",
     references: [
       {
         title: "The Care and Feeding of Morpheus",
@@ -213,7 +213,7 @@ const PRESET_METADATA = {
       "The Greek transliteration of the SBL Handbook: η and ω with a macron, h for the rough breathing, and no accent, iota subscript, or diaeresis.",
     scope: ["Ancient Greek", "Biblical studies", "General readers"],
     coverage: "complete",
-    outOfScopeBehavior: "engine-default",
+    outOfScope: "engine-default",
     references: [{
       title: "The SBL Handbook of Style, second edition, §5.3 (Greek)",
       url: "https://archive.org/details/sblhandbookofsty0000unse_g7i4/",
@@ -231,7 +231,7 @@ const PRESET_METADATA = {
       "Canonical Beta Code together with the TLG characters implemented by the engine.",
     scope: ["Polytonic Greek", "Beta Code interchange"],
     coverage: "partial",
-    outOfScopeBehavior: "engine-default",
+    outOfScope: "engine-default",
     references: [{
       title: "TLG Beta Code Quick Reference Guide",
       url: "https://stephanus.tlg.uci.edu/encoding/quickbeta.pdf",

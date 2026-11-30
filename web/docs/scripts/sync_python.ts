@@ -58,7 +58,7 @@ const NAMES = new Set<string>([
   ...Object.values(CONVERSION_OPTION_VALUES).flatMap((group) =>
     Object.keys(group)
   ),
-  "outOfScopeBehavior",
+  "outOfScope",
   "glyphVariant",
   "inputStart",
   "inputEnd",

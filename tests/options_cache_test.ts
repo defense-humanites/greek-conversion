@@ -196,7 +196,7 @@ test("only registered names are keys, read one way only", () => {
   }
 });
 
-test("a converter bound to a preset converts as the preset", () => {
+test("the scope of a preset converts as the preset", () => {
   const converter = converterFor({ preset: "sbl-general" });
   for (let attempt = 0; attempt < 2; attempt++) {
     assertEquals(

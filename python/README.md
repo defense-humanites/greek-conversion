@@ -79,7 +79,7 @@ them (`ConversionOptions`, `Preset`, `Format`).
 | Know whether the conversion loses information, and where each token went | `convert_detailed(text, source, target, options)` |
 | …for many strings at once                                                | `convert_detailed_many(texts, source, target, options)` |
 | Convert only the Greek of a text in another language                     | `convert_greek_passages(text, target, options)` |
-| Add characters, restrict them, or hold them to a preset's                | `characters=` of the functions above         |
+| Add characters, or restrict them to a list or to a preset's              | `characters=` of the functions above         |
 
 Options are given as a mapping, as keyword arguments, or both.
 

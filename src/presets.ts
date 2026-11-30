@@ -7,6 +7,7 @@ import {
   OptionError,
   type Preset,
   type ResolvedConversionOptions,
+  type StyleOptions,
 } from "./options.ts";
 import { type DocumentContext, isGreekNumeralContext } from "./context.ts";
 import { supplyKaiAccents } from "./kai_accent.ts";
@@ -27,7 +28,7 @@ import { sealProfile } from "./profile_cache.ts";
 import { linkSteps, type Steps } from "./steps.ts";
 
 /** Partial option fields contributed by one registered preset. */
-export type PresetOptions = Omit<ConversionOptions, "preset" | "source">;
+export type PresetOptions = Omit<StyleOptions, "preset" | "source">;
 
 const ADDITIONAL_LETTERS = new Set<Letter>([
   "digamma",
@@ -47,11 +48,11 @@ const ALA_LC_NUMERAL_ONLY = new Set<Letter>([
 ]);
 
 /**
- * Whether a converter bound to a preset checks the letters it reads: whether
- * {@link isCharacterInPresetScope} may leave one out, or
- * {@link presetMappingIssue} report one. The scopes of BnF and of the TLG
- * hold every character, and neither preset reports a mapping: a converter
- * bound to one keeps no letter, and reads as `convert()` does. Both
+ * Whether the scope of a preset (`characters.scope: "preset"`) checks the
+ * letters read: whether {@link isCharacterInPresetScope} may leave one out,
+ * or {@link presetMappingIssue} report one. The scopes of BnF and of the TLG
+ * hold every character, and neither preset reports a mapping: in their
+ * scope, no letter is kept, and the text reads as without it. Both
  * functions answer for these presets by this one.
  */
 export function presetChecksLetters(preset: Preset): boolean {
@@ -197,7 +198,7 @@ export function getPresetOptions(preset: Preset): PresetOptions {
  * @throws {TypeError} If `options` or an option group has the wrong type.
  */
 export function resolveConversionOptions(
-  options: ConversionOptions | PreparedOptions = {},
+  options: StyleOptions | PreparedOptions = {},
 ): ResolvedConversionOptions {
   const prepared = preparedProfiles(options);
   refusePreparedCharacters(options);

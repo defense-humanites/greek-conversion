@@ -285,6 +285,9 @@ mapping, which can be given back as options.
 'macron'
 ```
 
+- **Raises** `OptionError`: as `convert()` would; for character options (`characters`) too, which the result does not hold.
+- **Raises** `TypeError`: for options prepared with character options.
+
 ### `get_preset_options()`
 
 ```python

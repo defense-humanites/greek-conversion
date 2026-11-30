@@ -374,7 +374,7 @@ test("BnF chi digram wins over standalone lunate sigma", () => {
   );
 });
 
-test("ISO undefined archaic mappings are rejected by a bound converter", () => {
+test("ISO undefined archaic mappings are rejected in the scope of the preset", () => {
   const converter = converterFor({
     preset: "iso-843-type-1",
     outOfScopeBehavior: "reject",

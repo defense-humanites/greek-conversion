@@ -50,7 +50,7 @@ independent certification of conformity. In particular, accepting characters
 beyond a reference's repertoire does not make an otherwise complete preset
 partial.
 
-`outOfScopeBehavior` states what happens to recognized content beyond the
+`outOfScope` states what happens to recognized content beyond the
 cited repertoire. `engine-default` applies the ordinary conversion rules and
 therefore does not enforce the reference as a strict validator; `preserve` and
 `reject` describe profiles that respectively retain or refuse such content.

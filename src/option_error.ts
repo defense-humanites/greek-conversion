@@ -14,7 +14,11 @@
  * humans.
  */
 export class OptionError extends RangeError {
-  /** Dotted path of the option, such as `"transliteration.eta"` or `"preset"`; for a key of a converter's configuration, such as `"exclude"` or `"aliases[0].spellings"`. */
+  /**
+   * Dotted path of the option, such as `"transliteration.eta"`, `"preset"`,
+   * or, in the character options, `"characters.exclude[0]"` or
+   * `"characters.aliases[0].spellings"`.
+   */
   readonly path: string;
   /** The value received, or undefined for an unknown key. */
   readonly received: unknown;

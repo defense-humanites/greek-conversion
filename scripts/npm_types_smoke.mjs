@@ -41,13 +41,13 @@ import {
   grapheme,
   parse,
   validateDocument,
-  type ConversionOptions,
+  type StyleOptions,
   type Document,
   type Grapheme,
   type ValidationCode,
 } from "@humanities/greek-conversion/document";
 
-const options: ConversionOptions = { preset: "ala-lc-modern" };
+const options: StyleOptions = { preset: "ala-lc-modern" };
 const document: Document = parse("ἄ", "greek", options);
 const view: Document = applyGreekOrthography(document, options);
 const letter: Grapheme = grapheme("alpha", false, ["acute"]);

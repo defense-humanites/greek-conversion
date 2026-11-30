@@ -185,8 +185,9 @@ names of the previous major, under the same rule.
 
 ## Options
 
-`ConversionOptions` is the input type: every field optional, unknown keys and
-values rejected at runtime. Adding a key or a value is a minor change; the
+`ConversionOptions` is the input type, and `StyleOptions` the same without
+`characters`, for the functions that refuse them: every field optional,
+unknown keys and values rejected at runtime. Adding a key or a value is a minor change; the
 default behavior of an existing call never changes in a minor release. The
 default transliteration is the library's own: the letters of the SBL Handbook
 of Style, which `sbl-general` writes, with the marks that the Handbook leaves
@@ -277,7 +278,7 @@ with:
 - as its public API, what the `greek_conversion` module exports: its
   functions, classes, constants, and error classes, with their documented
   fields, and the option keys, written in snake_case
-  (`out_of_scope_behavior`), with the library's values;
+  (`long_vowels`, `out_of_scope`), with the library's values;
 - the same output, losses, positions, and diagnostics as the library of the
   same version, positions counted in characters as Python counts them;
 - as its runtimes, the Python versions that `requires-python` declares and

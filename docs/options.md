@@ -1,8 +1,10 @@
 # Conversion options
 
-Every conversion function takes the same `ConversionOptions`. This document
-lists each option with its values, its default, an example of what each
-value writes, and the presets that select it.
+Every conversion function takes the same `ConversionOptions`; those of the
+`core` and `document` entry points take `StyleOptions`, the same options
+without `characters`. This document lists each option with its values, its
+default, an example of what each value writes, and the presets that select
+it.
 
 Options come in five groups, named after what they describe: `transliteration`
 is the Latin writing system, `greek` the Greek one, `betaCode` the Beta Code

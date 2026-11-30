@@ -26,13 +26,16 @@ change.
   prepared otherwise, have no counterpart. `ConversionResult` has
   `diagnostics` always, empty without character options. The errors name
   the options by their path (`characters.exclude[0]`), and the diagnostics
-  of a character out of scope say "outside the scope of the character
-  options". Character options apply to reading and writing alike:
-  `source.characters` is refused. The functions of the `core` and
-  `document` entry points, and `resolveConversionOptions()`, refuse them,
-  and options prepared with them, so that a bundle of `core` stays without
-  them; a bundle of `convert()` from the main entry point holds them, about
-  34 kB (11 kB with gzip). The Python package follows: `characters=` in
+  of a character out of scope, and the loss of a letter kept out of it, say
+  "the scope of the character options". Character options apply to reading
+  and writing alike: `source.characters` is refused. The functions of the
+  `core` and `document` entry points, and `resolveConversionOptions()`,
+  refuse them, and options prepared with them, so that a bundle of `core`
+  stays without them; a bundle of `convert()` from the main entry point
+  holds them, about 34 kB (11 kB with gzip). Their types say so: they take
+  `StyleOptions`, the options without `characters`, which `core` and
+  `document` export in place of `ConversionOptions`. The preset metadata's
+  `outOfScopeBehavior` is now `outOfScope`, as the option. The Python package follows: `characters=` in
   place of `create_converter()`, `Converter`, and
   `ConverterConversionResult`, with a `CharacterOptions` type, and
   `ConversionResult.diagnostics`. See the

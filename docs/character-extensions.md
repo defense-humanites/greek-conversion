@@ -352,6 +352,12 @@ every such occurrence, with the same source token indices as
 `convertDetailed().diagnostics` in preservation mode. Unknown literals remain
 literal: strict mode checks recognized characters, not arbitrary text.
 
+Rejection needs a scope narrower than the library's: `scope: "preset"`, a
+`repertoire`, or an `exclude`. Without one, every recognized character is
+in scope, and nothing is rejected: a preset named with
+`outOfScope: "reject"`, but without `scope: "preset"`, is a style alone, and
+holds the text to none of its characters.
+
 Rejection checks a recognized character against the effective repertoire
 and the known missing mappings of the preset whose scope the options hold
 the text to, for the target. It does not guarantee a reversible or fully

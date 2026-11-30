@@ -91,8 +91,9 @@ export function optionsFor(
 /**
  * The conversion functions with the options of `configuration`, and of each
  * call, which add to them: a configuration's preset, when it has one,
- * replaces the call's. Prepared options are given as they are, for an empty
- * configuration only.
+ * replaces the call's, where a converter of rc.16 threw a `RangeError` for
+ * another preset (no test here gives one). Prepared options are given as
+ * they are, for an empty configuration only.
  */
 export function converterFor(
   configuration: ConverterConfiguration = {},

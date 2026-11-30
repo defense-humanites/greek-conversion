@@ -27,7 +27,7 @@ def keys_of(value, found):
 
 def test_every_key_of_the_library_converts_both_ways():
     keys = constants()["keys"]
-    assert {"longVowels", "betaCode", "outOfScopeBehavior", "repertoire"} <= set(keys)
+    assert {"longVowels", "betaCode", "outOfScope", "repertoire"} <= set(keys)
     for key in keys:
         # A new key with an acronym or a digit (`useTLG`, `iso843`) would
         # have no unambiguous snake_case: it fails here first.
@@ -109,7 +109,7 @@ def test_returned_options_can_be_given_back():
     assert "long_vowels" in gc.DEFAULT_CONVERSION_OPTIONS["transliteration"]
     assert "letter_case" in gc.CONVERSION_OPTION_VALUES["text"]
     metadata = gc.get_preset_metadata("iso-843-type-2")
-    assert "out_of_scope_behavior" in metadata
+    assert "out_of_scope" in metadata
 
 
 def test_character_options():
