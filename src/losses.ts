@@ -1,4 +1,5 @@
 import type { WriterHooks } from "./codec.ts";
+import type { CharacterScopeDiagnostic } from "./converter.ts";
 import { type DocumentContext, isTonosKeraia, isVowel } from "./context.ts";
 import { preservesDiacritic } from "./diacritics.ts";
 import { ACCENTS } from "./kai_accent.ts";
@@ -97,9 +98,21 @@ export interface ConversionResult {
   losses: readonly ConversionLoss[];
   /**
    * One span per token of the parsed source, in token order: where it was
-   * read and where its output was written.
+   * read and where its output was written. With character options, the
+   * source is prepared: the characters outside the scope are kept as
+   * literals, but the letters of a decimal numeral, and the positions are
+   * in the input as supplied, before the options' own spellings are
+   * substituted, and in the output as returned, after the custom forms are
+   * written.
    */
   spans: readonly ConversionSpan[];
+  /**
+   * The characters outside the scope of the character options, and those
+   * that their preset does not map: none without character options. They
+   * are not losses: a character kept is kept, and a preset that maps a
+   * character in no standard way still writes it.
+   */
+  diagnostics: readonly CharacterScopeDiagnostic[];
 }
 
 const BREATHINGS: readonly Diacritic[] = ["smooth", "rough"];

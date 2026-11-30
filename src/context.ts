@@ -99,7 +99,7 @@ const DENTALS = new Set<Letter>(["tau", "delta", "theta"]);
 
 /**
  * The literals that write a letter a converter keeps as it was, outside its
- * scope (see `createConverter()`), and whether that letter is a capital in
+ * scope (see `characters.scope`), and whether that letter is a capital in
  * the output. They are letters of their word, so that the letters around
  * them keep their place in it: `σο`, with omicron kept, keeps its medial
  * sigma, and a capital among them is among capitals. No rule reads which

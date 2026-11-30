@@ -5,7 +5,6 @@ import {
   convert,
   convertGreekPassages,
   convertGreekPassagesDetailed,
-  createConverter,
   FORMATS,
   OptionError,
   prepareOptions,
@@ -21,6 +20,7 @@ import {
   transliterationFormat,
   transliterationWriter,
 } from "../src/formats/transliteration.ts";
+import { converterFor } from "./characters.ts";
 
 test("converts the Greek passages of a text and copies the rest", () => {
   const cases: [string, string][] = [
@@ -256,7 +256,7 @@ test("a converter converts the passages as the function, and as convertDetailed(
   // them as the function does.
   const converters = CONVERTER_CONFIGURATIONS.filter(({ label }) =>
     label === "no extension" || label === "an alias"
-  ).map(({ configuration }) => createConverter(configuration));
+  ).map(({ configuration }) => converterFor(configuration));
   for (const text of greek) {
     const input = `voir ${text} ; cf. ‘${text}’, p. 3`;
     for (const to of FORMATS) {
@@ -290,7 +290,7 @@ test("a converter converts the passages as the function, and as convertDetailed(
     ),
   );
   for (const { configuration } of CONVERTER_CONFIGURATIONS) {
-    const converter = createConverter(configuration);
+    const converter = converterFor(configuration);
     const attempt = (run: () => unknown) => {
       try {
         return run();

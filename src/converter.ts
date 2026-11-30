@@ -8,7 +8,6 @@ import {
   writerFor,
 } from "./conversion.ts";
 import {
-  type ConversionLoss,
   type ConversionResult,
   type ConversionSpan,
   findConversionLosses,
@@ -56,7 +55,6 @@ import {
   preparedOptionsError,
   presetChecksLetters,
   presetMappingIssue,
-  resolveConversionOptions,
   withSteps,
 } from "./presets.ts";
 import { hasPreparedMark } from "./prepared_mark.ts";
@@ -85,8 +83,18 @@ import {
 } from "./passages.ts";
 import { parsePunctuation } from "./punctuation.ts";
 
-/** Treatment of recognized characters outside this converter's repertoire. */
-export type ConverterOutOfScopeBehavior = "preserve" | "reject";
+/**
+ * What a conversion does with a recognized character outside its scope:
+ * keeps it as the source writes it, and reports it, or rejects the text.
+ */
+export type OutOfScopeBehavior = "preserve" | "reject";
+
+/**
+ * The characters a conversion holds the text to: every character the
+ * library knows, or those that the preset of the options provides for, as
+ * the preset repertoire audit records them.
+ */
+export type CharacterScope = "library" | "preset";
 
 /** One additional input spelling that resolves to a built-in Greek letter. */
 export interface CharacterAliasDefinition {
@@ -125,16 +133,53 @@ export interface CustomCharacterDefinition {
   override?: boolean;
 }
 
-/** Character inventory applied by one converter instance. */
-export interface CharacterRepertoireDefinition {
+/**
+ * The characters of a conversion (`characters` in its options): the
+ * spellings and characters it adds, the characters it holds the text to,
+ * and what it does with the others. The main entry point takes them; the
+ * `./core` entry point does not.
+ */
+export interface CharacterOptions {
+  /**
+   * The characters the text is held to: every character the library knows
+   * (`"library"`, the default), or those that the preset of the options
+   * provides for (`"preset"`), which needs a preset.
+   */
+  scope?: CharacterScope;
+  /**
+   * What the conversion does with a recognized character outside its scope:
+   * keeps it (`"preserve"`, the default), written as the source writes it
+   * in its word, of the options only `text` changing it, and reports it; or
+   * rejects the text (`"reject"`) with a {@link CharacterScopeError}.
+   */
+  outOfScope?: OutOfScopeBehavior;
+  /**
+   * The only characters converted, by identifier: built-in letters and
+   * custom characters. Without it, every character is.
+   */
+  repertoire?: readonly string[];
+  /** Characters left out, after `repertoire`. */
+  exclude?: readonly string[];
+  /** Additional spellings of built-in letters. */
+  aliases?: readonly CharacterAliasDefinition[];
+  /** Opaque characters converted only through their declared forms. */
+  custom?: readonly CustomCharacterDefinition[];
+}
+
+/** The character inventory of a converter. */
+interface CharacterRepertoireDefinition {
   /** Exact allow-list. Omitting it enables every registered character. */
   repertoire?: readonly string[];
   /** Characters removed after the allow-list is resolved. */
   exclude?: readonly string[];
 }
 
-/** Immutable configuration used to create an isolated converter. */
-export interface ConverterConfiguration extends CharacterRepertoireDefinition {
+/**
+ * The configuration of the internal converter that runs a conversion with
+ * {@link CharacterOptions}: `preset` is the preset whose scope it holds the
+ * text to, which the options name too.
+ */
+interface ConverterConfiguration extends CharacterRepertoireDefinition {
   /**
    * Preset options and audited built-in scope bound to every conversion. The
    * preset writes the output, and reads the input unless `source` describes
@@ -147,7 +192,7 @@ export interface ConverterConfiguration extends CharacterRepertoireDefinition {
    * word: of the conversion's options, only `text` changes it, as it changes
    * the whole text.
    */
-  outOfScopeBehavior?: ConverterOutOfScopeBehavior;
+  outOfScopeBehavior?: OutOfScopeBehavior;
   /** Additional spellings of built-in semantic letters. */
   aliases?: readonly CharacterAliasDefinition[];
   /** Opaque characters converted only through their declared direct forms. */
@@ -207,22 +252,8 @@ export class CharacterScopeError extends RangeError {
   }
 }
 
-/** Detailed conversion result with character diagnostics kept separate. */
-export interface ConverterConversionResult extends ConversionResult {
-  /** Non-lossy repertoire and preset-mapping diagnostics from the source. */
-  diagnostics: readonly CharacterScopeDiagnostic[];
-  /** Information losses inherited from the ordinary conversion contract. */
-  losses: readonly ConversionLoss[];
-  /**
-   * One span per token of the prepared source document (the parsed input,
-   * with out-of-scope characters preserved as literals, except the letters
-   * of a decimal numeral), as in
-   * `convertDetailed()`: positions are in the input as supplied, before the
-   * converter's own spellings are substituted, and in the output as
-   * returned, after the custom forms are written.
-   */
-  spans: readonly ConversionSpan[];
-}
+/** A detailed result, its diagnostics included (`losses.ts`). */
+type ConverterConversionResult = ConversionResult;
 
 interface AliasEntry {
   kind: "alias";
@@ -323,8 +354,9 @@ const aliasOptions = perProfile((options) =>
 ) as (options: ResolvedConversionOptions) => ResolvedConversionOptions;
 
 /**
- * An immutable conversion engine with isolated character extensions. Create
- * one with `createConverter()`: the class is exported as a type only.
+ * The conversion of a text with character options (`characters`): the main
+ * entry point's functions make one from the options, or take the one that
+ * `prepareOptions()` made, and hand it the conversion (`mod.ts`). Internal.
  *
  * Aliases resolve to built-in letters and therefore receive the complete
  * contextual behavior of those letters. New characters are deliberately
@@ -342,35 +374,14 @@ export class Converter {
   readonly #repertoire?: ReadonlySet<string>;
   readonly #excluded: ReadonlySet<string>;
   readonly #preset?: Preset;
-  readonly #outOfScopeBehavior: ConverterOutOfScopeBehavior;
+  readonly #outOfScopeBehavior: OutOfScopeBehavior;
   /** Whether a recognized letter can fall outside this converter's scope. */
   readonly #keepsLetters: boolean;
 
   /** Creates an isolated converter from copied and validated definitions. */
   constructor(configuration: ConverterConfiguration = {}) {
-    assertConfiguration(configuration);
-    if (configuration.preset !== undefined) {
-      resolveConversionOptions({ preset: configuration.preset });
-    }
     this.#preset = configuration.preset;
-    const behavior = configuration.outOfScopeBehavior ?? "preserve";
-    if (!OUT_OF_SCOPE_BEHAVIORS.includes(behavior)) {
-      throw new OptionError(
-        `Invalid value for outOfScopeBehavior: ${
-          JSON.stringify(behavior)
-        }; expected one of ${
-          OUT_OF_SCOPE_BEHAVIORS.map((value) => JSON.stringify(value)).join(
-            ", ",
-          )
-        }.`,
-        {
-          path: "outOfScopeBehavior",
-          received: behavior,
-          accepted: OUT_OF_SCOPE_BEHAVIORS,
-        },
-      );
-    }
-    this.#outOfScopeBehavior = behavior;
+    this.#outOfScopeBehavior = configuration.outOfScopeBehavior ?? "preserve";
 
     const characters = normalizeCharacters(configuration.characters ?? []);
     this.#characters = new Map(characters.map((value) => [value.id, value]));
@@ -440,41 +451,6 @@ export class Converter {
     options: ConversionOptions | PreparedOptions = {},
   ): string {
     return this.#run(input, from, to, options).output;
-  }
-
-  /**
-   * Parses and writes text again in the same format, with this converter's
-   * characters and scope: {@link reencode} for a converter. It is
-   * `convert(input, format, format, options)`.
-   *
-   * @example
-   * ```ts
-   * import { createConverter } from "@humanities/greek-conversion";
-   *
-   * const converter = createConverter({
-   *   aliases: [{
-   *     letter: "theta",
-   *     format: "transliteration",
-   *     spellings: ["þ"],
-   *   }],
-   * });
-   *
-   * converter.reencode("þeós", "transliteration");
-   * // → theós
-   * ```
-   *
-   * @throws {RangeError} For another preset named in the options, or for
-   * options prepared with another preset, or without one when the converter
-   * binds one.
-   * @throws {CharacterScopeError} When the converter rejects characters
-   * outside its scope.
-   */
-  reencode(
-    input: string,
-    format: Format,
-    options: ConversionOptions | PreparedOptions = {},
-  ): string {
-    return this.convert(input, format, format, options);
   }
 
   /**
@@ -603,26 +579,6 @@ export class Converter {
    * The converter's own Greek spellings, those of its aliases and the Greek
    * forms of its characters, belong to the passages, whatever characters
    * they are made of. It takes options as {@link Converter.convert} does.
-   *
-   * @example
-   * ```ts
-   * import { createConverter } from "@humanities/greek-conversion";
-   *
-   * const converter = createConverter({
-   *   characters: [{
-   *     id: "san",
-   *     forms: {
-   *       greek: { lowercase: "ϻ", uppercase: "Ϻ" },
-   *       "beta-code": { lowercase: "#9", uppercase: "*#9" },
-   *       transliteration: { lowercase: "š", uppercase: "Š" },
-   *     },
-   *     override: true,
-   *   }],
-   * });
-   *
-   * converter.convertGreekPassages("the letter ϻ;", "transliteration");
-   * // → the letter š;
-   * ```
    *
    * @param to The format of the passages in the output.
    * @throws {RangeError} For options, or prepared options, of another preset;
@@ -1330,99 +1286,102 @@ export class Converter {
 }
 
 /**
- * Creates an immutable converter with isolated character extensions.
+ * The converter of a conversion with character options: `group` is
+ * `characters`, checked as the other options are, and `preset` the preset
+ * of the options, whose scope `scope: "preset"` holds the text to.
  *
- * The configuration is checked as conversion options are: a misspelled key
- * never falls back to a default.
- *
- * @example
- * ```ts
- * import { createConverter } from "@humanities/greek-conversion";
- *
- * const iso = createConverter({
- *   preset: "iso-843-type-1",
- *   outOfScopeBehavior: "reject",
- * });
- * iso.convert("Αθήνα", "greek", "transliteration"); // → Athī́na
- * iso.convert("ϟ", "greek", "transliteration");
- * // throws CharacterScopeError: Conversion rejected: 1 unsupported character.
- * ```
- *
- * @throws {RangeError} An {@link OptionError} if a key of the configuration,
- * of an alias, or of a custom character is unknown (its `path` is the key,
- * such as `"exclude"` or `"aliases[0].spellings"`), if the preset or the
- * out-of-scope behavior is, or if `repertoire` or `exclude` names no
- * character (its `path` is the identifier's place, such as `"exclude[0]"`).
- * @throws {TypeError} If the configuration, one of its lists, or one of its
- * definitions has the wrong type, or if a definition is invalid: an empty or
- * ambiguous spelling, a duplicate identifier, or a spelling that already has
- * a meaning without `override`.
+ * A misspelled key never falls back to a default: an unknown key, at any
+ * depth, an alias of no built-in letter, a value of `scope` or `outOfScope`
+ * that is not accepted, or an identifier of `repertoire` or `exclude` that
+ * names no character, throws an {@link OptionError} whose `path` names it
+ * (`"characters.exclude[0]"`). A list, a definition, or a field of the
+ * wrong type, or an invalid definition (an empty or ambiguous spelling, a
+ * duplicate identifier, a spelling that already has a meaning without
+ * `override`), throws a `TypeError`.
  */
-export function createConverter(
-  configuration: ConverterConfiguration = {},
+export function converterOf(
+  group: unknown,
+  preset: Preset | undefined,
 ): Converter {
-  return new Converter(configuration);
+  return new Converter(characterConfiguration(group, preset));
 }
 
-/** The accepted values of `outOfScopeBehavior`. */
-const OUT_OF_SCOPE_BEHAVIORS: readonly ConverterOutOfScopeBehavior[] = [
+/** The accepted values of `characters.outOfScope`. */
+const OUT_OF_SCOPE_BEHAVIORS: readonly OutOfScopeBehavior[] = [
   "preserve",
   "reject",
 ];
+/** The accepted values of `characters.scope`. */
+const CHARACTER_SCOPES: readonly CharacterScope[] = ["library", "preset"];
 
-const CONFIGURATION_KEYS = [
-  "preset",
-  "outOfScopeBehavior",
-  "aliases",
-  "characters",
+const GROUP_KEYS = [
+  "scope",
+  "outOfScope",
   "repertoire",
   "exclude",
+  "aliases",
+  "custom",
 ];
 const ALIAS_KEYS = ["letter", "format", "spellings", "uppercase", "override"];
 const CHARACTER_KEYS = ["id", "forms", "override"];
 const FORM_KEYS = ["lowercase", "uppercase"];
 
 /**
- * Checks the shape of a configuration, as conversion options are checked: a
- * misspelled key never falls back to a default. An unknown key, at any depth,
- * or an alias of no built-in letter, throws an `OptionError` that names it; a
- * list, a definition, or a field of the wrong type, a `TypeError`. The other
- * values are checked where they are read.
+ * Checks the character options and makes the configuration of their
+ * converter (see {@link converterOf}). The other values are checked where
+ * the converter reads them.
  */
-function assertConfiguration(configuration: unknown): void {
-  // Prepared options, and their copies, have no key: they would read as an
-  // empty configuration (see `prepared_mark.ts`).
-  if (
-    typeof configuration === "object" && configuration !== null &&
-    hasPreparedMark(configuration)
+function characterConfiguration(
+  group: unknown,
+  preset: Preset | undefined,
+): ConverterConfiguration {
+  assertKeys(group, GROUP_KEYS, "characters");
+  const { scope, outOfScope, aliases, custom, repertoire, exclude } =
+    group as Record<string, unknown>;
+  for (
+    const [name, value, accepted] of [
+      ["scope", scope, CHARACTER_SCOPES],
+      ["outOfScope", outOfScope, OUT_OF_SCOPE_BEHAVIORS],
+    ] as const
   ) {
-    throw preparedOptionsError(
-      configuration,
-      "the converter configuration",
-      "which a converter does not take",
+    if (
+      value === undefined || (accepted as readonly unknown[]).includes(value)
+    ) {
+      continue;
+    }
+    throw new OptionError(
+      `Invalid value for characters.${name}: ${JSON.stringify(value)}; ` +
+        `expected one of ${
+          accepted.map((item) => JSON.stringify(item)).join(", ")
+        }.`,
+      { path: `characters.${name}`, received: value, accepted },
     );
   }
-  assertKeys(configuration, CONFIGURATION_KEYS, "");
-  const { aliases, characters, repertoire, exclude } = configuration as Record<
-    string,
-    unknown
-  >;
+  if (scope === "preset" && preset === undefined) {
+    throw new OptionError(
+      'characters.scope "preset" holds the text to the characters of the ' +
+        "preset of the options, which name none.",
+      { path: "characters.scope", received: scope, accepted: ["library"] },
+    );
+  }
   for (
     const [name, list] of Object.entries({
       aliases,
-      characters,
+      custom,
       repertoire,
       exclude,
     })
   ) {
     if (list !== undefined && !Array.isArray(list)) {
       throw new TypeError(
-        `Expected ${name} to be an array, received ${typeName(list)}.`,
+        `Expected characters.${name} to be an array, received ${
+          typeName(list)
+        }.`,
       );
     }
   }
   (aliases as unknown[] | undefined)?.forEach((alias, index) => {
-    const path = `aliases[${index}]`;
+    const path = `characters.aliases[${index}]`;
     assertKeys(alias, ALIAS_KEYS, path);
     const { letter, spellings, uppercase, override } = alias as Record<
       string,
@@ -1451,8 +1410,8 @@ function assertConfiguration(configuration: unknown): void {
     assertType(uppercase, "boolean", `${path}.uppercase`, true);
     assertType(override, "boolean", `${path}.override`, true);
   });
-  (characters as unknown[] | undefined)?.forEach((character, index) => {
-    const path = `characters[${index}]`;
+  (custom as unknown[] | undefined)?.forEach((character, index) => {
+    const path = `characters.custom[${index}]`;
     assertKeys(character, CHARACTER_KEYS, path);
     const { id, forms, override } = character as Record<string, unknown>;
     assertType(id, "string", `${path}.id`);
@@ -1467,6 +1426,14 @@ function assertConfiguration(configuration: unknown): void {
       assertType(uppercase, "string", `${formsPath}.uppercase`, true);
     }
   });
+  return {
+    preset: scope === "preset" ? preset : undefined,
+    outOfScopeBehavior: outOfScope as OutOfScopeBehavior | undefined,
+    aliases: aliases as readonly CharacterAliasDefinition[] | undefined,
+    characters: custom as readonly CustomCharacterDefinition[] | undefined,
+    repertoire: repertoire as readonly string[] | undefined,
+    exclude: exclude as readonly string[] | undefined,
+  };
 }
 
 /**
@@ -1491,17 +1458,20 @@ function assertKeys(
   keys: readonly string[],
   path: string,
 ): void {
-  if (value === null || typeof value !== "object" || Array.isArray(value)) {
+  if (
+    value === null || typeof value !== "object" || Array.isArray(value) ||
+    hasPreparedMark(value)
+  ) {
     throw new TypeError(
       `Expected ${
-        path === "" ? "the converter configuration" : path
+        path === "characters" ? "character options" : path
       } to be an object, received ${typeName(value)}.`,
     );
   }
   for (const [key, entry] of Object.entries(value)) {
     if (entry === undefined || keys.includes(key)) continue;
-    const option = path === "" ? key : `${path}.${key}`;
-    throw new OptionError(`Unknown converter option: ${option}`, {
+    const option = `${path}.${key}`;
+    throw new OptionError(`Unknown conversion option: ${option}`, {
       path: option,
       received: undefined,
       accepted: keys,
@@ -1514,6 +1484,8 @@ function typeName(value: unknown): string {
     ? "null"
     : Array.isArray(value)
     ? "array"
+    : typeof value === "object" && hasPreparedMark(value)
+    ? "prepared options"
     : typeof value;
 }
 
@@ -1684,7 +1656,7 @@ function validateCharacterIds(
 ): readonly string[] {
   return values.map((value, index) => {
     if (!known.has(value)) {
-      const path = `${name}[${index}]`;
+      const path = `characters.${name}[${index}]`;
       throw new OptionError(
         `Unknown character identifier in ${path}: ${JSON.stringify(value)}.`,
         { path, received: value, accepted: [...known] },
@@ -1743,7 +1715,7 @@ function customForm(
 function scopeDiagnostic(
   index: number,
   character: string,
-  behavior: ConverterOutOfScopeBehavior,
+  behavior: OutOfScopeBehavior,
   numeral = false,
 ): CharacterScopeDiagnostic {
   return {
@@ -1764,7 +1736,7 @@ function scopeDiagnostic(
  * letter of a numeral is written in the number.
  */
 function outcome(
-  behavior: ConverterOutOfScopeBehavior,
+  behavior: OutOfScopeBehavior,
   numeral: boolean,
 ): string {
   if (behavior === "reject") return "rejected";
@@ -1775,7 +1747,7 @@ function mappingDiagnostic(
   index: number,
   character: string,
   code: "undefined-preset-mapping" | "unresolved-preset-mapping",
-  behavior: ConverterOutOfScopeBehavior,
+  behavior: OutOfScopeBehavior,
   numeral = false,
 ): CharacterScopeDiagnostic {
   const reason = code === "undefined-preset-mapping"

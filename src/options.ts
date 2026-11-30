@@ -1,3 +1,4 @@
+import type { CharacterOptions } from "./converter.ts";
 import { DEFAULT_CONVERSION_OPTIONS } from "./option_defaults.ts";
 
 /** Controls marks added to a pair of consecutive rho in Greek output. */
@@ -566,6 +567,27 @@ export interface ConversionOptions {
   /** Which semantic diacritics are kept. */
   diacritics?: DiacriticOptions;
   /**
+   * The characters of the conversion: spellings and characters it adds, the
+   * characters it holds the text to, and what it does with the others. They
+   * apply to reading and writing alike, and `source` does not take them.
+   * The main entry point takes them; the `./core` entry point refuses them.
+   *
+   * @example
+   * ```ts
+   * import { convert } from "@humanities/greek-conversion";
+   *
+   * convert("þeos", "transliteration", "greek", {
+   *   characters: {
+   *     aliases: [
+   *       { letter: "theta", format: "transliteration", spellings: ["þ"] },
+   *     ],
+   *   },
+   * });
+   * // → θεος
+   * ```
+   */
+  characters?: CharacterOptions;
+  /**
    * How the input is written, when it is not written as the output: the
    * input is read with these options, resolved on their own, and the output
    * written with the others. `source` replaces the options for reading and
@@ -601,9 +623,10 @@ export interface ConversionOptions {
 /**
  * The options that describe how the input of a conversion is written (see
  * {@link ConversionOptions.source}): the options of a conversion, without a
- * `source` of their own.
+ * `source` of their own, nor `characters`, which apply to reading and
+ * writing alike.
  */
-export type SourceOptions = Omit<ConversionOptions, "source">;
+export type SourceOptions = Omit<ConversionOptions, "source" | "characters">;
 
 /**
  * Every effective option after defaults, a preset, and custom overrides.

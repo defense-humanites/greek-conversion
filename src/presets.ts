@@ -18,7 +18,11 @@ import {
   applyWhitespaceOrthography,
 } from "./orthography.ts";
 import { hasPreparedMark, PREPARED } from "./prepared_mark.ts";
-import { type PreparedOptions, preparedProfiles } from "./prepared.ts";
+import {
+  type PreparedOptions,
+  preparedProfiles,
+  refusePreparedCharacters,
+} from "./prepared.ts";
 import { sealProfile } from "./profile_cache.ts";
 import { linkSteps, type Steps } from "./steps.ts";
 
@@ -196,6 +200,7 @@ export function resolveConversionOptions(
   options: ConversionOptions | PreparedOptions = {},
 ): ResolvedConversionOptions {
   const prepared = preparedProfiles(options);
+  refusePreparedCharacters(options);
   return copyProfile(
     prepared === undefined
       ? resolveConversionProfiles(options as ConversionOptions).writing
@@ -294,7 +299,10 @@ export function conversionProfiles(
 ): Profiles {
   // Prepared options hold their profiles, resolved once.
   const prepared = preparedProfiles(options);
-  if (prepared !== undefined) return prepared;
+  if (prepared !== undefined) {
+    refusePreparedCharacters(options);
+    return prepared;
+  }
   const key = simpleOptionsKey(options, true);
   if (key === undefined) {
     return resolveConversionProfiles(options as ConversionOptions);
@@ -589,6 +597,10 @@ function validateConversionOptions(options: unknown, prefix: string): void {
   for (const [key, value] of Object.entries(options)) {
     if (value === undefined) continue;
     if (keys.includes(key)) continue;
+    // The conversion functions of the main entry point take `characters`
+    // apart (`mod.ts`): the options that reach here with it are given to a
+    // function that does not take it, or as `source`.
+    if (key === "characters") throw charactersRefused(prefix, keys);
     if (
       REPLACED_GROUPS.has(key) && value !== null && typeof value === "object"
     ) {
@@ -738,6 +750,23 @@ function unknownKey(key: string, prefix: string): OptionError {
       accepted: prefix === "" ? TOP_LEVEL_KEYS : PROFILE_KEYS,
       ...(replacement === undefined ? {} : { replacement }),
     },
+  );
+}
+
+/** The error for `characters` where it is not taken. */
+function charactersRefused(
+  prefix: string,
+  keys: readonly string[],
+): OptionError {
+  return new OptionError(
+    prefix === ""
+      ? "Character options are taken by the conversion functions and " +
+        'prepareOptions() of "@humanities/greek-conversion" only: not by ' +
+        "its ./core and ./document entry points, nor by " +
+        "resolveConversionOptions()."
+      : `Character options apply to reading and writing alike: give them ` +
+        `at the top level of the options, not as ${prefix}characters.`,
+    { path: `${prefix}characters`, received: undefined, accepted: keys },
   );
 }
 

@@ -10,6 +10,7 @@ import {
   makePrepared,
   type PreparedOptions,
   preparedProfiles,
+  refusePreparedCharacters,
 } from "./prepared.ts";
 import { resolveConversionProfiles } from "./presets.ts";
 
@@ -65,6 +66,7 @@ export function prepareOptions(
   options: ConversionOptions | PreparedOptions = {},
 ): PreparedOptions {
   if (preparedProfiles(options) !== undefined) {
+    refusePreparedCharacters(options);
     return options as PreparedOptions;
   }
   const { reading, writing } = resolveConversionProfiles(

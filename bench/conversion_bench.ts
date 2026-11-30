@@ -9,14 +9,17 @@
  * gave timings about 10 to 30 % lower: its 19 words fill every cache at once.
  * Compare runs made on the same input only.
  */
-import { convert, convertDetailed, createConverter } from "../src/mod.ts";
+import { convert, convertDetailed, prepareOptions } from "../src/mod.ts";
 import { bench } from "./harness.ts";
 import { THUCYDIDES_1_1_10 } from "./thucydides.ts";
 
 const GREEK = THUCYDIDES_1_1_10;
 const BETA = convert(GREEK, "greek", "beta-code");
 const LATIN = convert(GREEK, "greek", "transliteration");
-const tlg = createConverter({ preset: "tlg-core" });
+const tlg = prepareOptions({
+  preset: "tlg-core",
+  characters: { scope: "preset" },
+});
 
 bench(
   "greek → transliteration",
@@ -43,6 +46,6 @@ bench(
   { group: "detailed" },
   () => convertDetailed(GREEK, "greek", "transliteration"),
 );
-bench("greek → beta-code, bound tlg-core converter", {
-  group: "converter",
-}, () => tlg.convert(GREEK, "greek", "beta-code"));
+bench("greek → beta-code, tlg-core's scope", {
+  group: "characters",
+}, () => convert(GREEK, "greek", "beta-code", tlg));

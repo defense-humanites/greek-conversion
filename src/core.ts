@@ -52,6 +52,7 @@ import {
   type PreparedOptions,
   preparedProfiles,
   type Profiles,
+  refusePreparedCharacters,
 } from "./prepared.ts";
 import { hasPreparedMark } from "./prepared_mark.ts";
 
@@ -229,7 +230,7 @@ export function convertDetailed(
     };
   }
 
-  return { output, lossy: losses.length > 0, losses, spans };
+  return { output, lossy: losses.length > 0, losses, spans, diagnostics: [] };
 }
 
 /**
@@ -329,7 +330,10 @@ const DEFAULTS: Profiles = /* @__PURE__ */ (() => {
 function profilesOf(options: unknown): Profiles {
   if (options === undefined) return DEFAULTS;
   const profiles = preparedProfiles(options);
-  if (profiles !== undefined) return profiles;
+  if (profiles !== undefined) {
+    refusePreparedCharacters(options);
+    return profiles;
+  }
   throw new TypeError(
     `Expected prepared options, received ${kind(options)}: import a preset ` +
       `from "${PACKAGE}/presets", or prepare options with prepareOptions(), ` +

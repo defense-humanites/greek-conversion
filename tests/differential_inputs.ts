@@ -113,7 +113,10 @@ export function differentialInputs(): Record<Format, string[]> {
   return result;
 }
 
-/** The configurations of `createConverter()` compared. */
+/**
+ * The configurations of the reference's converters (`createConverter()`),
+ * compared with the same character options (`tests/characters.ts`).
+ */
 export const CONVERTER_CONFIGURATIONS: readonly {
   label: string;
   configuration: object;

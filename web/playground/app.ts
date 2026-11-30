@@ -1,6 +1,7 @@
 import {
   CharacterScopeError,
-  createConverter,
+  convert,
+  convertDetailed,
   FORMATS,
   getPresetOptions,
   listPresetMetadata,
@@ -8,10 +9,9 @@ import {
 } from "../../src/mod.ts";
 import type {
   CharacterAliasDefinition,
+  CharacterOptions,
   ConversionLoss,
   ConversionOptions,
-  Converter,
-  ConverterConfiguration,
   CustomCharacterDefinition,
   Format,
   Preset,
@@ -29,6 +29,7 @@ import {
   aliasSummary,
   characterChoices,
   characterName,
+  characterOptions,
   customSummary,
   FORMAT_LABELS,
   knownInventory,
@@ -1269,23 +1270,16 @@ function showCode(
   to: Format,
   preset: Preset | "",
   options: ConversionOptions,
-  inventory: ConverterConfiguration,
+  characters: CharacterOptions | undefined,
   result: string | undefined,
 ): void {
-  const bound = Object.keys(inventory).length > 0 || strict.checked;
   codeText = codeOf(codeLanguage(), {
     // The input itself, so that the copied code reproduces this conversion.
     text: source.value,
     from,
     to,
     preset,
-    options,
-    converter: bound
-      ? {
-        ...inventory,
-        ...(strict.checked ? { outOfScopeBehavior: "reject" } : {}),
-      }
-      : undefined,
+    options: characters === undefined ? options : { ...options, characters },
     result,
   });
   showHighlighted(code, CODE_TOKENS[codeLanguage()], codeText);
@@ -1534,8 +1528,14 @@ function showOptions(from: Format, to: Format): void {
 let preview: { entry: OptionEntry; value: string } | undefined;
 /** The output before the preview, which the highlights compare with. */
 let previewBase = "";
-/** The conversion last run, which the examples of values reuse. */
-let conversion: { converter: Converter; from: Format; to: Format } | undefined;
+/**
+ * The conversion last run, which the examples of values reuse: its formats,
+ * and what its options hold besides the settings, the preset and the
+ * characters.
+ */
+let conversion:
+  | { base: ConversionOptions; from: Format; to: Format }
+  | undefined;
 
 function setPreview(next: typeof preview): void {
   if (preview === undefined && next !== undefined) previewBase = output.value;
@@ -1585,7 +1585,7 @@ function valueExample(
   value: string,
 ): { word: string; before: string; after: string } | undefined {
   if (conversion === undefined) return undefined;
-  const { converter, from, to } = conversion;
+  const { base, from, to } = conversion;
   const chosen = withSetting(conversionOptions, entry.group, entry.key, value);
   // A value that requires another is shown with it, and what it changes
   // against the settings with that other alone.
@@ -1594,7 +1594,7 @@ function valueExample(
   const alternative = withSettings(chosen, required);
   const write = (text: string, options: ConversionOptions) => {
     try {
-      return converter.convert(text, from, to, options);
+      return convert(text, from, to, { ...options, ...base });
     } catch {
       return undefined;
     }
@@ -1603,7 +1603,7 @@ function valueExample(
   try {
     sample = from === "greek"
       ? PROBE_GREEK
-      : converter.convert(PROBE_GREEK, "greek", from);
+      : convert(PROBE_GREEK, "greek", from, base);
   } catch {
     sample = undefined;
   }
@@ -2492,6 +2492,7 @@ function update(): void {
   if (!preset) showPreset();
   showOptions(from, to);
   let options: ConversionOptions = {};
+  let characters: CharacterOptions | undefined;
   showInventory();
   try {
     options = effectiveOptions();
@@ -2500,13 +2501,20 @@ function update(): void {
     const withPreset = { ...options, ...(preset ? { preset } : {}) };
     resolveConversionOptions(withPreset);
     inspectDocument(withPreset, from);
-    const converter = createConverter({
-      ...inventory,
+    characters = characterOptions(
+      inventory,
+      preset !== "",
+      strict.checked ? "reject" : "preserve",
+    );
+    const base: ConversionOptions = {
       ...(preset ? { preset } : {}),
-      outOfScopeBehavior: strict.checked ? "reject" : "preserve",
+      characters,
+    };
+    const result = convertDetailed(source.value, from, to, {
+      ...options,
+      ...base,
     });
-    const result = converter.convertDetailed(source.value, from, to, options);
-    conversion = { converter, from, to };
+    conversion = { base, from, to };
     // The reader keeps every mark it reads; validation says which ones Greek
     // does not allow, at the place of their token in the input.
     const read = parseDetailed(source.value, from, withPreset);
@@ -2574,7 +2582,19 @@ function update(): void {
     }
     showMarks(result.losses, invalid);
     showIssues(result.losses, result.diagnostics, from, invalid);
-    showCode(from, to, preset, options, inventory, result.output);
+    // The code names the characters where they change the conversion: an
+    // inventory, a rejection, or a character outside the preset's scope.
+    showCode(
+      from,
+      to,
+      preset,
+      options,
+      Object.keys(inventory).length || strict.checked ||
+        result.diagnostics.length
+        ? characters
+        : undefined,
+      result.output,
+    );
   } catch (error) {
     output.value = "";
     showOutputMarks([]);
@@ -2591,7 +2611,7 @@ function update(): void {
       error instanceof CharacterScopeError ? error.diagnostics : [],
       from,
     );
-    showCode(from, to, preset, options, inventory, undefined);
+    showCode(from, to, preset, options, characters, undefined);
   }
   fitHeights();
   markActiveExample();

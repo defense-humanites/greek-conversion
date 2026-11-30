@@ -7,7 +7,10 @@ import type { ConversionOptions, Format, Preset } from "../../src/mod.ts";
 import { OPTION_RELEVANCE } from "./option_relevance.ts";
 
 /** A field of `ConversionOptions` that holds options. */
-export type OptionGroup = Exclude<keyof ConversionOptions, "preset" | "source">;
+export type OptionGroup = Exclude<
+  keyof ConversionOptions,
+  "preset" | "source" | "characters"
+>;
 
 /** One conversion option, as the playground offers it. */
 export interface OptionEntry {

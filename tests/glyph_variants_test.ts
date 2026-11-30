@@ -4,7 +4,6 @@ import {
   type ConversionOptions,
   convert,
   convertDetailed,
-  createConverter,
   type Format,
   type GlyphVariant,
   reencode,
@@ -18,6 +17,7 @@ import {
 } from "../src/document.ts";
 import { parseResolved } from "../src/conversion.ts";
 import { resolveConversionOptions } from "../src/presets.ts";
+import { converterFor } from "./characters.ts";
 
 /** The losses of a conversion, as `code:glyphVariant@index`. */
 function glyphLosses(
@@ -296,7 +296,7 @@ test("Beta Code reads s1 and s2, and writes them where the shape contradicts the
   assertEquals(convert("s2/a", "beta-code", "beta-code"), "s2/a");
   // A kept sigma takes its code from its place in the whole source: here, a
   // quotation opened two words before.
-  const keepSigma = createConverter({ exclude: ["sigma"] });
+  const keepSigma = converterFor({ exclude: ["sigma"] });
   for (
     const [text, expected] of [
       ["‘a)ei\\ lo/gos1' ", "‘aeì lógos1’ "],

@@ -13,6 +13,7 @@
 import * as reference from "greek-conversion-previous";
 import * as current from "../src/mod.ts";
 import { MEANT } from "./meant.ts";
+import { type ConverterConfiguration, converterFor } from "./characters.ts";
 import type { ConversionOptions, Format } from "../src/mod.ts";
 import * as core from "../src/core.ts";
 import { betaCodeReader, betaCodeWriter } from "../src/formats/beta_code.ts";
@@ -228,7 +229,17 @@ export function pick<T>(draw: () => number, items: readonly T[]): T {
 /** What a call gives, or the error it throws, as a string to compare. */
 function outcome(call: () => unknown): string {
   try {
-    return JSON.stringify(call());
+    const value = call();
+    // A detailed result has diagnostics since 1.0.0-rc.17, none without
+    // character options: the reference has no field for them.
+    if (
+      typeof value === "object" && value !== null && "diagnostics" in value &&
+      Array.isArray(value.diagnostics) && value.diagnostics.length === 0
+    ) {
+      const { diagnostics: _, ...rest } = value;
+      return JSON.stringify(rest);
+    }
+    return JSON.stringify(value);
   } catch (error) {
     return `${(error as Error).constructor.name}: ${(error as Error).message}`;
   }
@@ -351,8 +362,9 @@ export function compareConversions(
 }
 
 /**
- * Compares the conversions, plain and in detail, of converters made with the
- * same configuration by both releases.
+ * Compares the conversions, plain and in detail, of converters made with a
+ * configuration by the reference, with those of the current release given
+ * the same configuration as character options (`characters.ts`).
  */
 export function compareConverters(
   inputs: readonly string[],
@@ -363,22 +375,26 @@ export function compareConverters(
   const differences: Difference[] = [];
   let compared = 0;
   for (const { label, configuration } of configurations) {
-    const made = [reference, current].map((library) =>
-      (library.createConverter as (configuration: object) => {
-        convert(
-          input: string,
-          from: Format,
-          to: Format,
-          options?: ConversionOptions,
-        ): unknown;
-        convertDetailed(
-          input: string,
-          from: Format,
-          to: Format,
-          options?: ConversionOptions,
-        ): unknown;
-      })(configuration)
-    );
+    type Made = {
+      convert(
+        input: string,
+        from: Format,
+        to: Format,
+        options?: ConversionOptions,
+      ): unknown;
+      convertDetailed(
+        input: string,
+        from: Format,
+        to: Format,
+        options?: ConversionOptions,
+      ): unknown;
+    };
+    const made: Made[] = [
+      (reference as unknown as {
+        createConverter(configuration: object): Made;
+      }).createConverter(configuration),
+      converterFor(configuration as ConverterConfiguration),
+    ];
     for (const input of inputs) {
       for (const to of DIFFERENTIAL_FORMATS) {
         for (const method of ["convert", "convertDetailed"] as const) {

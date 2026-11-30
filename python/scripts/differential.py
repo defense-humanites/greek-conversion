@@ -5,7 +5,7 @@
 
 Every case of the dump is run again through the package: ``convert()`` and
 ``convert_detailed()``, ``reencode()``, prepared options, Greek passages,
-and converters. The outputs, the losses, the spans, the diagnostics, and the
+and character options. The outputs, the losses, the spans, the diagnostics, and the
 errors must be the same. Positions are converted here, from the UTF-16 code
 units of Node to code points, independently of the bridge. The options of
 the dump are given in snake_case, as a Python user writes them, and the
@@ -61,9 +61,8 @@ def expected_detailed(input_: str, value: dict[str, Any]) -> dict[str, Any]:
             (at(s["inputStart"]), at(s["inputEnd"]), out(s["outputStart"]), out(s["outputEnd"]))
             for s in value["spans"]
         ],
+        "diagnostics": located(value["diagnostics"], at, DIAGNOSTIC),
     }
-    if "diagnostics" in value:
-        expected["diagnostics"] = located(value["diagnostics"], at, DIAGNOSTIC)
     return expected
 
 
@@ -78,9 +77,8 @@ def actual_detailed(result: Any) -> dict[str, Any]:
         "spans": [
             (s.input_start, s.input_end, s.output_start, s.output_end) for s in result.spans
         ],
+        "diagnostics": diagnostics(result.diagnostics),
     }
-    if isinstance(result, gc.ConverterConversionResult):
-        actual["diagnostics"] = diagnostics(result.diagnostics)
     return actual
 
 
@@ -158,15 +156,12 @@ def checks(case: dict[str, Any]):
                 actual_detailed,
             ),
         )
-    elif op == "converter":
-        configuration = from_js(case["configuration"])
+    elif op == "characters":
         yield (
-            "converter",
+            "characters",
             expected_of(input_, case["detailed"], True),
             attempt(
-                lambda: gc.create_converter(configuration).convert_detailed(
-                    input_, case["from"], case["to"]
-                ),
+                lambda: gc.convert_detailed(input_, case["from"], case["to"], options),
                 actual_detailed,
             ),
         )

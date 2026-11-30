@@ -14,21 +14,20 @@
 //   formats, and option set; then again for inputs with characters outside
 //   the BMP inserted, which take two UTF-16 code units and one Python
 //   character, under the first six option sets.
-// - `reencode`, `prepared`, `passages`, and `converter`: `reencode()`,
+// - `reencode`, `prepared`, `passages`, and `characters`: `reencode()`,
 //   `convert()` with prepared options, `convertGreekPassages()` and its
-//   detailed form, and converters' `convertDetailed()`, for one input in
-//   fifteen, with and without characters outside the BMP.
+//   detailed form, and `convertDetailed()` with character options, for one
+//   input in fifteen, with and without characters outside the BMP.
 
 import { DIFFERENTIAL_FORMATS, optionSets } from "../../tests/differential.ts";
 import { differentialInputs } from "../../tests/differential_inputs.ts";
 import {
   CharacterScopeError,
+  type ConversionOptions,
   convert,
   convertDetailed,
-  type ConverterConfiguration,
   convertGreekPassages,
   convertGreekPassagesDetailed,
-  createConverter,
   prepareOptions,
   reencode,
 } from "../../src/mod.ts";
@@ -105,20 +104,25 @@ for (const from of DIFFERENTIAL_FORMATS) {
   }
 }
 
-const CONFIGURATIONS: ConverterConfiguration[] = [
-  { exclude: ["alpha", "omega"] },
-  { preset: "iso-843-type-2", outOfScopeBehavior: "reject" },
-  { preset: "ala-lc-ancient" },
+const CHARACTER_OPTIONS: ConversionOptions[] = [
+  { characters: { exclude: ["alpha", "omega"] } },
   {
-    aliases: [{ letter: "sigma", format: "greek", spellings: ["c"] }],
-    characters: [{
-      id: "x-heta",
-      forms: {
-        greek: { lowercase: "ͱ", uppercase: "Ͱ" },
-        "beta-code": { lowercase: "#7" },
-        transliteration: { lowercase: "ẖ" },
-      },
-    }],
+    preset: "iso-843-type-2",
+    characters: { scope: "preset", outOfScope: "reject" },
+  },
+  { preset: "ala-lc-ancient", characters: { scope: "preset" } },
+  {
+    characters: {
+      aliases: [{ letter: "sigma", format: "greek", spellings: ["c"] }],
+      custom: [{
+        id: "x-heta",
+        forms: {
+          greek: { lowercase: "ͱ", uppercase: "Ͱ" },
+          "beta-code": { lowercase: "#7" },
+          transliteration: { lowercase: "ẖ" },
+        },
+      }],
+    },
   },
 ];
 
@@ -158,17 +162,15 @@ for (const from of DIFFERENTIAL_FORMATS) {
           });
         }
       }
-      for (const configuration of CONFIGURATIONS) {
+      for (const options of CHARACTER_OPTIONS) {
         for (const to of DIFFERENTIAL_FORMATS) {
           write({
-            op: "converter",
-            configuration,
+            op: "characters",
+            options,
             from,
             to,
             input,
-            detailed: attempt(() =>
-              createConverter(configuration).convertDetailed(input, from, to)
-            ),
+            detailed: attempt(() => convertDetailed(input, from, to, options)),
           });
         }
       }

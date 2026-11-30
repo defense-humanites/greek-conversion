@@ -4,10 +4,10 @@ import {
   type ConversionOptions,
   convert,
   convertDetailed,
-  createConverter,
 } from "../src/mod.ts";
 import { parse } from "../src/document.ts";
 import { MEDIAL_BETA_SYMBOL, SMOOTH_ROUGH_DOUBLE_RHO } from "./fixtures.ts";
+import { converterFor } from "./characters.ts";
 
 /** The position decides the shape of every sigma. */
 const CONTEXTUAL = { greek: { finalSigma: "contextual" } } as const;
@@ -180,7 +180,7 @@ test("finds the case of a capital on its own as the output reads back", () => {
       latin,
     );
   }
-  const noOmicron = createConverter({ exclude: ["omicron"] });
+  const noOmicron = converterFor({ exclude: ["omicron"] });
   const options = { preset: "iso-843-type-2" } as const;
   const latin = noOmicron.convert("ΓΩ\nΘ", "greek", "transliteration", options);
   assertNfcEquals(latin, "GO\nTH");
@@ -1322,7 +1322,7 @@ test("reads a numeral on its letters as the output writes them", () => {
   // A thousands sign alone makes a numeral, without a right keraia.
   assertNfcEquals(convert("͵αωκα", "greek", "greek", decimal), "1821");
   assertNfcEquals(
-    createConverter({ exclude: ["stigma"] }).convert(
+    converterFor({ exclude: ["stigma"] }).convert(
       "͵ϛ",
       "greek",
       "greek",
@@ -1330,7 +1330,7 @@ test("reads a numeral on its letters as the output writes them", () => {
     ),
     "6000",
   );
-  const noAlpha = createConverter({ exclude: ["alpha"] });
+  const noAlpha = converterFor({ exclude: ["alpha"] });
   assertNfcEquals(noAlpha.convert("ᾱʹ", "greek", "transliteration", omit), "1");
   assertNfcEquals(noAlpha.convert("ᾱʹ", "greek", "greek", omit), "ᾱʹ");
 });

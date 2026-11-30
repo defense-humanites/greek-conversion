@@ -10,7 +10,6 @@ import * as presets from "../src/prepared_presets.ts";
 import * as main from "../src/mod.ts";
 import {
   type ConversionOptions,
-  createConverter,
   type Format,
   FORMATS,
   listPresetMetadata,
@@ -344,7 +343,7 @@ test("the main entry point refuses readers and writers, and takes prepared optio
     'Unknown format: [object Object]; readers and writers go to "@humanities/greek-conversion/core"',
   );
   // Prepared options stand for all the options of a conversion: not for its
-  // source, nor for the options of a converter, which binds its own preset.
+  // source, nor for its character options.
   const source = { source: presets.sblGeneral } as unknown as ConversionOptions;
   for (
     const refuse of [
@@ -358,22 +357,20 @@ test("the main entry point refuses readers and writers, and takes prepared optio
       'Expected source options, received prepared options, which stand for all the options of a conversion: name the preset instead, as in { preset: "sbl-general" }.',
     );
   }
-  // A converter takes them, as it takes the preset by name.
-  assertEquals(
-    createConverter().convert(
-      "Ἕλλησιν",
-      "greek",
-      "transliteration",
-      presets.sblGeneral,
-    ),
-    main.convert("Ἕλλησιν", "greek", "transliteration", {
-      preset: "sbl-general",
-    }),
+  // Nor as character options.
+  assertThrows(
+    () =>
+      main.convert("χάος", "greek", "transliteration", {
+        characters: presets.sblGeneral,
+      } as unknown as ConversionOptions),
+    TypeError,
+    "Expected character options to be an object, received prepared options.",
   );
 });
 
 test("the main entry point converts with prepared options as with the options prepared", () => {
-  assert(main.prepareOptions === core.prepareOptions);
+  // The main entry point's prepareOptions() takes character options too;
+  // without them, it prepares as core's does, and the two take each other's.
   const text = THUCYDIDES_1_1_10.slice(0, 200);
   for (
     const options of [
@@ -466,32 +463,43 @@ test("prepared options spread into options are refused, with what to write", () 
       'Expected source.transliteration options, received prepared options, which stand for all the options of a conversion: name the preset instead, as in { preset: "iso-843-type-2" }.',
     );
   }
-  // The configuration of a converter, and the options of a bound one.
+  // Character options belong to the conversion functions of the main entry
+  // point: the others refuse them, and options prepared with them.
+  const characters = { exclude: ["digamma"] };
+  const withCharacters = main.prepareOptions({ characters });
   for (
-    const configuration of [
-      presets.sblGeneral,
-      { ...presets.sblGeneral, outOfScopeBehavior: "reject" },
+    const refuse of [
+      () => core.prepareOptions({ characters }),
+      () => parse("χάος", "greek", { characters }),
+      () => main.resolveConversionOptions({ characters }),
     ]
   ) {
     assertThrows(
-      () => createConverter(configuration as never),
-      TypeError,
-      "Expected the converter configuration, received ",
+      refuse,
+      RangeError,
+      "Character options are taken by the conversion functions",
     );
   }
-  // A converter bound to another preset refuses them, as it refuses that
-  // preset by name.
-  assertThrows(
-    () =>
-      createConverter({ preset: "perseus" }).convert(
-        "χάος",
-        "greek",
-        "transliteration",
-        presets.iso843Type2,
-      ),
-    RangeError,
-    "Converter is bound to preset perseus; received options prepared with preset iso-843-type-2.",
-  );
+  for (
+    const refuse of [
+      () =>
+        core.convert(
+          "χάος",
+          greek.greekReader,
+          transliteration.transliterationWriter,
+          withCharacters,
+        ),
+      () => core.prepareOptions(withCharacters),
+      () => parse("χάος", "greek", withCharacters),
+      () => main.resolveConversionOptions(withCharacters),
+    ]
+  ) {
+    assertThrows(
+      refuse,
+      TypeError,
+      "Expected prepared options without character options",
+    );
+  }
   // A preset object given for its name.
   assertThrows(
     () =>

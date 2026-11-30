@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { convert, convertDetailed, createConverter } from "../npm/esm/mod.js";
+import { convert, convertDetailed } from "../npm/esm/mod.js";
 import { encode, parse, validateDocument } from "../npm/esm/document.js";
 import * as core from "../npm/esm/core.js";
 import { betaCodeReader } from "../npm/esm/formats/beta_code.js";
@@ -32,9 +32,10 @@ const detailed = convertDetailed("ἄνθρωπος", "greek", "greek", {
 });
 assert.equal(detailed.lossy, true);
 
-const restricted = createConverter({ exclude: ["stigma"] });
 assert.equal(
-  restricted.convert("αϛβ", "greek", "transliteration"),
+  convert("αϛβ", "greek", "transliteration", {
+    characters: { exclude: ["stigma"] },
+  }),
   "aϛb",
 );
 

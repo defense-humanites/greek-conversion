@@ -4,7 +4,7 @@ import { codeOf, pythonKey, pythonLiteral } from "../web/playground/code.ts";
 
 test("the Python code writes the library's keys in snake_case", () => {
   assertEquals(pythonKey("longVowels"), "long_vowels");
-  assertEquals(pythonKey("outOfScopeBehavior"), "out_of_scope_behavior");
+  assertEquals(pythonKey("outOfScope"), "out_of_scope");
   assertEquals(pythonKey("chi"), "chi");
   // A format keys a custom character's forms, and stays as it is.
   assertEquals(pythonKey("beta-code"), "beta-code");
@@ -56,38 +56,50 @@ test("the Python code gives the options as keyword arguments", () => {
   );
 });
 
-test("a converter is written as in TypeScript, its preset first", () => {
+test("character options are written as the other options", () => {
   const call = {
     text: "ϝάναξ",
     from: "greek",
     to: "transliteration",
     preset: "sbl-general",
-    options: {},
-    converter: { exclude: ["digamma"], outOfScopeBehavior: "reject" },
+    options: {
+      characters: {
+        scope: "preset",
+        exclude: ["digamma"],
+        outOfScope: "reject",
+      },
+    },
   } as const;
   assertEquals(
     codeOf("python", call),
-    "from greek_conversion import create_converter\n\n" +
+    "from greek_conversion import convert\n\n" +
       'text = "ϝάναξ"\n\n' +
-      "converter = create_converter(\n" +
+      "convert(\n" +
+      "    text,\n" +
+      '    "greek",\n' +
+      '    "transliteration",\n' +
       '    preset="sbl-general",\n' +
-      '    exclude=["digamma"],\n' +
-      '    out_of_scope_behavior="reject",\n' +
-      ")\n" +
-      'converter.convert(text, "greek", "transliteration")',
+      "    characters={\n" +
+      '        "scope": "preset",\n' +
+      '        "exclude": ["digamma"],\n' +
+      '        "out_of_scope": "reject",\n' +
+      "    },\n" +
+      ")",
   );
   assertEquals(
     codeOf("typescript", call),
-    'import { createConverter } from "@humanities/greek-conversion";\n\n' +
+    'import { convert } from "@humanities/greek-conversion";\n\n' +
       'const text = "ϝάναξ";\n\n' +
-      "const converter = createConverter({\n" +
+      'convert(text, "greek", "transliteration", {\n' +
       '  preset: "sbl-general",\n' +
-      "  exclude: [\n" +
-      '    "digamma"\n' +
-      "  ],\n" +
-      '  outOfScopeBehavior: "reject"\n' +
-      "});\n" +
-      'converter.convert(text, "greek", "transliteration");',
+      "  characters: {\n" +
+      '    scope: "preset",\n' +
+      "    exclude: [\n" +
+      '      "digamma"\n' +
+      "    ],\n" +
+      '    outOfScope: "reject"\n' +
+      "  }\n" +
+      "});",
   );
 });
 
@@ -117,12 +129,5 @@ test("a conversion within a format is written with reencode()", () => {
       'text = "ϲοφίαϲ"\n\n' +
       'reencode(text, "greek", greek={"sigma": "standard"})\n' +
       '# → "σοφίας"',
-  );
-  // A converter reencodes too.
-  assertEquals(
-    codeOf("python", { ...call, converter: { exclude: ["digamma"] } }).split(
-      "\n",
-    ).at(-2),
-    'converter.reencode(text, "greek", greek={"sigma": "standard"})',
   );
 });
