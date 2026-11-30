@@ -58,16 +58,16 @@ def to_js(value: Any, path: str = "") -> Any:
         # Prepared options stand for all the options of a call, and cannot
         # be sent within others.
         raise TypeError(
-            f"Expected {path} options, received prepared options, which stand "
-            "for all the options of a call: give them alone, or the options "
-            "they were prepared from."
+            f"Received prepared options as {path}: they stand for all the "
+            "options of a call; give them alone, or the options they were "
+            "prepared from."
         )
     if isinstance(value, Mapping):
         to_camel, camel_keys = _tables()
         converted = {}
         for key, item in value.items():
             where = f"{path}.{key}" if path else str(key)
-            if key == "beta_code" and path.endswith(".forms"):
+            if key in ("beta_code", "betaCode") and path.endswith(".forms"):
                 # The forms of a custom character are keyed by format.
                 raise OptionError(
                     f'Unknown option: {where}; the forms of a custom character '

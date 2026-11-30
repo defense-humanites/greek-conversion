@@ -88,6 +88,7 @@ TYPES = [
     "Format",
     "Preset",
     "ConversionOptions",
+    "StyleOptions",
     "SourceOptions",
     "TransliterationOptions",
     "GreekOptions",

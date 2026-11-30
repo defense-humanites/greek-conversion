@@ -115,17 +115,22 @@ export function optionTypes(): string {
     "    custom: Sequence[CustomCharacter]",
     "",
     "",
-    "class ConversionOptions(TypedDict, total=False):",
+    "class StyleOptions(TypedDict, total=False):",
     `    ${
       quote(
-        "A preset, the groups of options that refine it, `source`, and " +
-          "`characters`.",
+        "A preset, the groups of options that refine it, and `source`: " +
+          "the options without `characters`.",
       )
     }`,
     "",
     "    preset: Preset",
     ...groupFields,
     "    source: SourceOptions",
+    "",
+    "",
+    "class ConversionOptions(StyleOptions, total=False):",
+    `    ${quote("The style options, and the character options.")}`,
+    "",
     "    characters: CharacterOptions",
     "",
   ].join("\n");

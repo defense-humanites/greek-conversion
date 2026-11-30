@@ -3,12 +3,12 @@ import { assert, assertEquals, assertThrows } from "./assertions.ts";
 import {
   CharacterScopeError,
   CONVERSION_OPTION_VALUES,
-  type ConversionOptions,
   type ConversionResult,
   convert,
   convertDetailed,
   type Format,
   listPresetMetadata,
+  type StyleOptions,
 } from "../src/mod.ts";
 import { parse, parseDetailed, type TokenSpan } from "../src/document.ts";
 import {
@@ -31,7 +31,7 @@ function detailed(
   input: string,
   from: Format,
   to: Format,
-  options: ConversionOptions = {},
+  options: StyleOptions = {},
 ): ConversionResult & { input: string } {
   return { ...convertDetailed(input, from, to, options), input };
 }
@@ -672,7 +672,7 @@ function detailedBy(
   input: string,
   from: Format,
   to: Format,
-  options: ConversionOptions = {},
+  options: StyleOptions = {},
 ) {
   return { ...converter.convertDetailed(input, from, to, options), input };
 }
@@ -855,7 +855,7 @@ function checkInvariants(
   input: string,
   from: Format,
   to: Format,
-  options: ConversionOptions,
+  options: StyleOptions,
 ): void {
   const where = `${JSON.stringify(input)} ${from} → ${to} ${
     JSON.stringify(options)
@@ -878,7 +878,7 @@ function checkConverterInvariants(
   input: string,
   from: Format,
   to: Format,
-  options: ConversionOptions = {},
+  options: StyleOptions = {},
 ): void {
   const where = `converter ${JSON.stringify(input)} ${from} → ${to} ${
     JSON.stringify(options)
@@ -966,7 +966,7 @@ const EDGE_CASES = [
   "a\u{1E000}\u{323} λ",
 ];
 
-const OPTION_SETS: ConversionOptions[] = [
+const OPTION_SETS: StyleOptions[] = [
   {},
   ...listPresetMetadata().map(({ id }) => ({ preset: id })),
   { diacritics: { all: "remove" } },
@@ -1031,7 +1031,7 @@ test("span invariants hold in the scope of a preset", () => {
     "aś Ś þ",
     "Θουκυδίδης Ἀθηναῖος ξυνέγραψε, ιβʹ ἔτη·",
   ];
-  const optionSets: ConversionOptions[] = [
+  const optionSets: StyleOptions[] = [
     {},
     { text: { whitespace: "collapse", numerals: "decimal" } },
     { betaCode: { case: "uppercase" } },
@@ -1080,7 +1080,7 @@ test("span invariants hold for every value of every option", () => {
           ...(value === "grave-circumflex"
             ? { diacritics: { accents: "remove" } }
             : {}),
-        } as ConversionOptions;
+        } as StyleOptions;
         for (const [index, from] of FORMATS.entries()) {
           for (const to of FORMATS) {
             checkInvariants(inputs[index], from, to, options);

@@ -270,14 +270,15 @@ another process or after `set_engine()`.
 
 ```python
 def resolve_conversion_options(
-    options: ConversionOptions | PreparedOptions | None = None,
+    options: StyleOptions | PreparedOptions | None = None,
     /,
-    **keywords: Unpack[ConversionOptions],
+    **keywords: Unpack[StyleOptions],
 ) -> ConversionOptions
 ```
 
 The complete options that the given ones resolve to, as a fresh
-mapping, which can be given back as options.
+mapping, which can be given back as options. They take no character
+options (`characters`): `StyleOptions` types them.
 
 ```python
 >>> options = resolve_conversion_options(preset="sbl-general")
@@ -488,4 +489,4 @@ True
 
 ## Types
 
-Generated from the library's options and values, to annotate code and let a type checker check options: `Format`, `Preset`, `ConversionOptions`, `SourceOptions`, `TransliterationOptions`, `GreekOptions`, `BetaCodeOptions`, `TextOptions`, `DiacriticsOptions`, `CharacterOptions`, `CharacterAlias`, `CustomCharacter`. `ConversionOptions` and its groups are `TypedDict`s whose values are `Literal`s; `Format` and `Preset` are `Literal`s.
+Generated from the library's options and values, to annotate code and let a type checker check options: `Format`, `Preset`, `ConversionOptions`, `StyleOptions`, `SourceOptions`, `TransliterationOptions`, `GreekOptions`, `BetaCodeOptions`, `TextOptions`, `DiacriticsOptions`, `CharacterOptions`, `CharacterAlias`, `CustomCharacter`. `ConversionOptions` and its groups are `TypedDict`s whose values are `Literal`s; `Format` and `Preset` are `Literal`s.

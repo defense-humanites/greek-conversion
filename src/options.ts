@@ -600,6 +600,12 @@ export interface StyleOptions {
    * ```
    */
   source?: SourceOptions;
+  /**
+   * Not taken: character options belong to the conversion functions of the
+   * main entry point ({@link ConversionOptions.characters}). Declared so
+   * that options which may hold them are not taken for style options.
+   */
+  characters?: undefined;
 }
 
 /**
@@ -607,7 +613,7 @@ export interface StyleOptions {
  * style options ({@link StyleOptions}), and the character options,
  * `characters`.
  */
-export interface ConversionOptions extends StyleOptions {
+export interface ConversionOptions extends Omit<StyleOptions, "characters"> {
   /**
    * The characters of the conversion: spellings and characters it adds, the
    * characters it holds the text to, and what it does with the others. They
@@ -638,7 +644,7 @@ export interface ConversionOptions extends StyleOptions {
  * {@link StyleOptions.source}): the style options, without a `source` of
  * their own.
  */
-export type SourceOptions = Omit<StyleOptions, "source">;
+export type SourceOptions = Omit<StyleOptions, "source" | "characters">;
 
 /**
  * Every effective option after defaults, a preset, and custom overrides.

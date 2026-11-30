@@ -25,6 +25,7 @@ REFUSED = [
     'convert("λόγος", "greek", "transliteration", transliteration={"long_vowels": "x"})',
     'convert("λόγος", "greek", "transliteration", transliteration={"longVowels": "omit"})',
     'convert("λόγος", "greek", "greek", characters={"out_of_scope": "ignore"})',
+    "resolve_conversion_options(characters={})",
 ]
 
 
@@ -43,7 +44,7 @@ def test_accepted(tmp_path):
 
 
 def test_refused(tmp_path):
-    source = "from greek_conversion import convert\n" + "\n".join(REFUSED)
+    source = "from greek_conversion import convert, resolve_conversion_options\n" + "\n".join(REFUSED)
     status, stdout = check(source, tmp_path)
     assert status == 1
     assert stdout.count("error:") == len(REFUSED), stdout

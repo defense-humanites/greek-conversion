@@ -35,9 +35,12 @@ change.
   holds them, about 34 kB (11 kB with gzip). Their types say so: they take
   `StyleOptions`, the options without `characters`, which `core` and
   `document` export in place of `ConversionOptions`. The preset metadata's
-  `outOfScopeBehavior` is now `outOfScope`, as the option. The Python package follows: `characters=` in
-  place of `create_converter()`, `Converter`, and
-  `ConverterConversionResult`, with a `CharacterOptions` type, and
+  `outOfScopeBehavior` is now `outOfScope`, as the option, and the export
+  `CharacterRepertoireDefinition` is removed with the converter's types. The
+  Python package follows: `characters=` in place of `create_converter()`,
+  `Converter`, and `ConverterConversionResult`, with the types
+  `CharacterOptions` and `StyleOptions`, which `resolve_conversion_options()`
+  takes, and
   `ConversionResult.diagnostics`. See the
   [migration guide](MIGRATION.md#updating-from-100-rc16).
 - **Documentation.** The guide on converters, options, and errors is now

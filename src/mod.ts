@@ -193,7 +193,7 @@ export function convert(
   to: Format,
   options: ConversionOptions | PreparedOptions = {},
 ): string {
-  const characters = charactersOf(options);
+  const characters = charactersOf(options, input, from, to);
   if (characters !== undefined) {
     return characters.converter.convert(input, from, to, characters.options);
   }
@@ -279,7 +279,7 @@ export function convertDetailed(
   to: Format,
   options: ConversionOptions | PreparedOptions = {},
 ): ConversionResult {
-  const characters = charactersOf(options);
+  const characters = charactersOf(options, input, from, to);
   if (characters !== undefined) {
     return characters.converter.convertDetailed(
       input,
@@ -373,7 +373,7 @@ export function convertGreekPassages(
   to: Format,
   options: ConversionOptions | PreparedOptions = {},
 ): string {
-  const characters = charactersOf(options);
+  const characters = charactersOf(options, input, to);
   if (characters !== undefined) {
     return characters.converter.convertGreekPassages(
       input,
@@ -417,7 +417,7 @@ export function convertGreekPassagesDetailed(
   to: Format,
   options: ConversionOptions | PreparedOptions = {},
 ): ConversionResult {
-  const characters = charactersOf(options);
+  const characters = charactersOf(options, input, to);
   if (characters !== undefined) {
     return characters.converter.convertGreekPassagesDetailed(
       input,
@@ -455,11 +455,15 @@ function runConversion(
  * The converter of the character options of `options`, and the options it
  * converts with, without them: the converter that `prepareOptions()` made,
  * and the prepared options themselves; or one made from `characters`, which
- * a conversion with these options makes again at each call. `undefined`
- * without character options, the conversion's own path then.
+ * a conversion with these options makes again at each call, after it has
+ * checked `input` and the formats. `undefined` without character options,
+ * the conversion's own path then.
  */
 function charactersOf(
   options: ConversionOptions | PreparedOptions,
+  input: string,
+  from: Format,
+  to?: Format,
 ):
   | { converter: Converter; options: ConversionOptions | PreparedOptions }
   | undefined {
@@ -469,6 +473,11 @@ function charactersOf(
   }
   const characters = givenCharacters(options);
   if (characters === undefined) return undefined;
+  // The input and the formats first, as a conversion without characters
+  // checks them before the options.
+  assertTextInput(input);
+  assertFormat(from);
+  if (to !== undefined) assertFormat(to);
   const { characters: _, ...style } = options as ConversionOptions;
   return { converter: converterOf(characters, style.preset), options: style };
 }
@@ -482,7 +491,7 @@ function charactersOf(
 function givenCharacters(options: unknown): unknown {
   if (
     typeof options !== "object" || options === null ||
-    hasPreparedMark(options) ||
+    Array.isArray(options) || hasPreparedMark(options) ||
     !Object.prototype.propertyIsEnumerable.call(options, "characters")
   ) {
     return undefined;

@@ -206,11 +206,16 @@ def test_prepared_options_with_characters():
     assert caught.value.path == "characters"
     # Prepared options within options, and the forms of a custom character
     # keyed in snake_case.
-    with pytest.raises(TypeError, match="Expected source options"):
+    with pytest.raises(TypeError, match="as source"):
         gc.convert("λ", "greek", "greek", source=gc.prepare_options())
     with pytest.raises(gc.OptionError) as caught:
         gc.convert("λ", "greek", "greek", characters={"custom": [
             {"id": "x", "forms": {"beta_code": {"lowercase": "#7"}}}
+        ]})
+    assert caught.value.replacement == "characters.custom[0].forms.beta-code"
+    with pytest.raises(gc.OptionError) as caught:
+        gc.convert("λ", "greek", "greek", characters={"custom": [
+            {"id": "x", "forms": {"betaCode": {"lowercase": "#7"}}}
         ]})
     assert caught.value.replacement == "characters.custom[0].forms.beta-code"
 

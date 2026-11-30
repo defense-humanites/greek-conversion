@@ -1,10 +1,10 @@
 import { test } from "node:test";
 import { assertEquals } from "./assertions.ts";
 import {
-  type ConversionOptions,
   convert,
   convertDetailed,
   type Format,
+  type StyleOptions,
 } from "../src/mod.ts";
 import { parse } from "../src/document.ts";
 import { converterFor } from "./characters.ts";
@@ -142,7 +142,7 @@ function fastest(run: () => unknown): number {
 const CASES: readonly {
   format: Format;
   target: Format;
-  options: ConversionOptions;
+  options: StyleOptions;
   passage?: string;
   name?: string;
 }[] = [

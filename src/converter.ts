@@ -435,14 +435,10 @@ export class Converter {
   }
 
   /**
-   * Converts text using this converter's immutable character registry. The
-   * options add to the converter's preset. Prepared options are taken when
-   * they were prepared with that preset, or with any when the converter
-   * binds none: they are then checked and resolved once.
+   * Converts text using this converter's immutable character registry,
+   * with the options without their characters, or the prepared options that
+   * hold this converter (`mod.ts`).
    *
-   * @throws {RangeError} For another preset named in the options, or for
-   * options prepared with another preset, or without one when the converter
-   * binds one.
    * @throws {CharacterScopeError} When the converter rejects characters
    * outside its scope.
    */
@@ -459,9 +455,6 @@ export class Converter {
    * Converts text and reports both information loss and repertoire scope.
    * It takes options as {@link Converter.convert} does.
    *
-   * @throws {RangeError} For another preset named in the options, or for
-   * options prepared with another preset, or without one when the converter
-   * binds one.
    * @throws {CharacterScopeError} When the converter rejects characters
    * outside its scope.
    */
@@ -583,8 +576,7 @@ export class Converter {
    * they are made of. It takes options as {@link Converter.convert} does.
    *
    * @param to The format of the passages in the output.
-   * @throws {RangeError} For options, or prepared options, of another preset;
-   * a {@link CharacterScopeError} when the converter rejects a character.
+   * @throws {CharacterScopeError} When the converter rejects a character.
    */
   convertGreekPassages(
     input: string,
@@ -622,8 +614,7 @@ export class Converter {
    * moved.
    *
    * @param to The format of the passages in the output.
-   * @throws {RangeError} For options, or prepared options, of another preset;
-   * a {@link CharacterScopeError} when the converter rejects a character.
+   * @throws {CharacterScopeError} When the converter rejects a character.
    */
   convertGreekPassagesDetailed(
     input: string,

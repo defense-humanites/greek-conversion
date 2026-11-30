@@ -43,6 +43,7 @@ import {
   type Preset,
   reencode,
   resolveConversionOptions,
+  type StyleOptions,
 } from "../../src/mod.ts";
 
 declare const __VERSION__: string;
@@ -75,12 +76,17 @@ function options(opts: Options | null, prepared: number | null): Options {
 }
 
 /**
- * The options of a call over many strings: options with character options
- * are prepared once, as their converter is made once.
+ * The options of a call over `inputs`: options with character options are
+ * prepared once, as their converter is made once, when there is a string to
+ * convert; without one, they are checked no more than other options are.
  */
-function many(opts: Options | null, prepared: number | null): Options {
+function many(
+  inputs: readonly string[],
+  opts: Options | null,
+  prepared: number | null,
+): Options {
   const given = options(opts, prepared);
-  return prepared === null && opts !== null &&
+  return inputs.length > 0 && prepared === null && opts !== null &&
       (opts as ConversionOptions).characters !== undefined
     ? prepareOptions(opts as ConversionOptions)
     : given;
@@ -313,7 +319,7 @@ const OPERATIONS: Record<string, Operation> = {
     opts: Options | null,
     prepared: number | null,
   ) => {
-    const resolved = many(opts, prepared);
+    const resolved = many(inputs, opts, prepared);
     return inputs.map((input, index) =>
       scoped(input, () => convert(input, from, to, resolved), index)
     );
@@ -324,7 +330,7 @@ const OPERATIONS: Record<string, Operation> = {
     opts: Options | null,
     prepared: number | null,
   ) => {
-    const resolved = many(opts, prepared);
+    const resolved = many(inputs, opts, prepared);
     return inputs.map((input, index) =>
       scoped(input, () => reencode(input, format, resolved), index)
     );
@@ -336,7 +342,7 @@ const OPERATIONS: Record<string, Operation> = {
     opts: Options | null,
     prepared: number | null,
   ) => {
-    const resolved = many(opts, prepared);
+    const resolved = many(inputs, opts, prepared);
     return inputs.map((input, index) =>
       scoped(
         input,
@@ -351,8 +357,12 @@ const OPERATIONS: Record<string, Operation> = {
     for (const id of ids) handles.delete(id);
     return null;
   },
+  // Character options are refused by the library, with its message, which
+  // the Python side words for Python.
   resolveConversionOptions: (opts: Options | null, prepared: number | null) =>
-    resolveConversionOptions(options(opts, prepared)),
+    resolveConversionOptions(
+      options(opts, prepared) as StyleOptions | PreparedOptions,
+    ),
   getPresetOptions: (preset: Preset) => getPresetOptions(preset),
   getPresetMetadata: (preset: Preset) => getPresetMetadata(preset),
   listPresetMetadata: () => listPresetMetadata(),

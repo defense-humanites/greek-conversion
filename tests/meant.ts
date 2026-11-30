@@ -5,7 +5,7 @@
  * change and that the list does not have yet.
  */
 
-import type { ConversionOptions } from "../src/mod.ts";
+import type { StyleOptions } from "../src/mod.ts";
 
 /**
  * A change of output that is meant: the input, and, where it changes under
@@ -23,7 +23,7 @@ export interface MeantChange {
   input?: string | RegExp;
   label?: string | RegExp;
   call?: string;
-  undoneBy?: ConversionOptions;
+  undoneBy?: StyleOptions;
   reason: string;
 }
 

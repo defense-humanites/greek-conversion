@@ -28,7 +28,10 @@ import { sealProfile } from "./profile_cache.ts";
 import { linkSteps, type Steps } from "./steps.ts";
 
 /** Partial option fields contributed by one registered preset. */
-export type PresetOptions = Omit<StyleOptions, "preset" | "source">;
+export type PresetOptions = Omit<
+  StyleOptions,
+  "preset" | "source" | "characters"
+>;
 
 const ADDITIONAL_LETTERS = new Set<Letter>([
   "digamma",
@@ -192,10 +195,14 @@ export function getPresetOptions(preset: Preset): PresetOptions {
  * options that write the output. Prepared options give a copy of the options
  * they write with.
  *
+ * Character options are refused, and options prepared with them: what this
+ * function returns, the options that write the output, holds none.
+ *
  * @throws {OptionError} If `options.preset` is not registered at runtime, if
- * an option key or value is unknown, or if two values are incompatible. An
- * `OptionError` is a `RangeError`.
- * @throws {TypeError} If `options` or an option group has the wrong type.
+ * an option key or value is unknown, if two values are incompatible, or for
+ * character options. An `OptionError` is a `RangeError`.
+ * @throws {TypeError} If `options` or an option group has the wrong type,
+ * or for options prepared with character options.
  */
 export function resolveConversionOptions(
   options: StyleOptions | PreparedOptions = {},

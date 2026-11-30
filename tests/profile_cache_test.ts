@@ -1,10 +1,10 @@
 import { test } from "node:test";
 import { assert, assertEquals } from "./assertions.ts";
 import {
-  type ConversionOptions,
   convert,
   type Format,
   listPresetMetadata,
+  type StyleOptions,
 } from "../src/mod.ts";
 import * as core from "../src/core.ts";
 import { betaCodeReader, betaCodeWriter } from "../src/formats/beta_code.ts";
@@ -32,11 +32,11 @@ const PRESETS = listPresetMetadata().map(({ id }) => id);
 
 // Each form of options twice: the form that conversions share, and one with
 // an empty group, which is resolved at each call and shares nothing.
-const SHARED: readonly (ConversionOptions | undefined)[] = [
+const SHARED: readonly (StyleOptions | undefined)[] = [
   undefined,
   ...PRESETS.map((preset) => ({ preset })),
 ];
-const unshared = (options: ConversionOptions | undefined) => ({
+const unshared = (options: StyleOptions | undefined) => ({
   ...options,
   text: {},
 });
@@ -70,7 +70,7 @@ test("profiles that write other marks write them in turn", () => {
   // would not catch a cache shared by every profile otherwise, which the
   // outputs compared above would share too.
   const text = "ᾌδης ἀνὴρ ᾠδῇ θ̅ς̅ ἆ̆";
-  const variants: (ConversionOptions | undefined)[] = [
+  const variants: (StyleOptions | undefined)[] = [
     undefined,
     { diacritics: { accents: "remove" } },
     { diacritics: { all: "remove", roughBreathing: "preserve" } },
@@ -125,7 +125,7 @@ test("prepared options keep their marks apart", () => {
     "beta-code": [betaCodeReader, betaCodeWriter],
     "transliteration": [transliterationReader, transliterationWriter],
   } as const;
-  const variants: ConversionOptions[] = [
+  const variants: StyleOptions[] = [
     {},
     { diacritics: { accents: "remove" } },
     { diacritics: { all: "remove", roughBreathing: "preserve" } },
@@ -162,7 +162,7 @@ test("the transliteration reader keeps the spellings of each profile", () => {
   // `ch`, which the lunate sigma written `c` makes `ϲ` with a rough
   // breathing.
   const text = "Ví fos phos ksénos khóra chóra dīmos aftós dîmos";
-  const variants: ConversionOptions[] = [
+  const variants: StyleOptions[] = [
     {},
     { preset: "iso-843-type-1" },
     { preset: "ala-lc-modern" },
@@ -266,7 +266,7 @@ test("a profile keeps the marks of each format apart", () => {
     "greek": greekWriter,
     "beta-code": betaCodeWriter,
   } as const;
-  const cases: [ConversionOptions, Record<Format, string>][] = [
+  const cases: [StyleOptions, Record<Format, string>][] = [
     [
       {},
       {
@@ -335,7 +335,7 @@ test("the Latin mark strings are kept by every option they depend on", () => {
   // one part of the key must not share them. The coronis is one part; the
   // omitted length is another, under which a circumflex on epsilon is an
   // accent and not the length of eta. Outputs of 1.0.0-rc.12.
-  const cases: [string, ConversionOptions, string][] = [
+  const cases: [string, StyleOptions, string][] = [
     [
       "κἀγὼ τοὔνομα χἠ",
       { transliteration: { coronis: "apostrophe" } },

@@ -9,12 +9,12 @@ import * as transliteration from "../src/formats/transliteration.ts";
 import * as presets from "../src/prepared_presets.ts";
 import * as main from "../src/mod.ts";
 import {
-  type ConversionOptions,
   type Format,
   FORMATS,
   listPresetMetadata,
   OptionError,
   type Preset,
+  type StyleOptions,
 } from "../src/mod.ts";
 import { readerHooks, writerHooks } from "../src/codec.ts";
 import { parse } from "../src/document.ts";
@@ -55,7 +55,7 @@ const SAMPLES = [
 /** Options as the main entry point takes them, and their prepared form. */
 const OPTION_SETS: readonly {
   name: string;
-  options: ConversionOptions | undefined;
+  options: StyleOptions | undefined;
   prepared: core.PreparedOptions | undefined;
 }[] = [
   { name: "defaults", options: undefined, prepared: undefined },
@@ -71,7 +71,7 @@ const OPTION_SETS: readonly {
     { text: { numerals: "decimal", whitespace: "collapse" } },
     { diacritics: { all: "remove" }, transliteration: { eta: "i" } },
     { preset: "bnf-ancient", greek: { ligatures: "standard" }, source: {} },
-  ] satisfies ConversionOptions[]).map((options) => ({
+  ] satisfies StyleOptions[]).map((options) => ({
     name: JSON.stringify(options),
     options,
     prepared: core.prepareOptions(options),
@@ -344,7 +344,7 @@ test("the main entry point refuses readers and writers, and takes prepared optio
   );
   // Prepared options stand for all the options of a conversion: not for its
   // source, nor for its character options.
-  const source = { source: presets.sblGeneral } as unknown as ConversionOptions;
+  const source = { source: presets.sblGeneral } as unknown as StyleOptions;
   for (
     const refuse of [
       () => main.convert("λόγος", "greek", "transliteration", source),
@@ -362,7 +362,7 @@ test("the main entry point refuses readers and writers, and takes prepared optio
     () =>
       main.convert("χάος", "greek", "transliteration", {
         characters: presets.sblGeneral,
-      } as unknown as ConversionOptions),
+      } as unknown as StyleOptions),
     TypeError,
     "Expected character options to be an object, received prepared options.",
   );
@@ -379,7 +379,7 @@ test("the main entry point converts with prepared options as with the options pr
       { transliteration: { chi: "kh" }, diacritics: { accents: "remove" } },
       { preset: "iso-843-type-2", greek: { accentuation: "monotonic" } },
       { preset: "tlg-core", source: { preset: "perseus" } },
-    ] as ConversionOptions[]
+    ] as StyleOptions[]
   ) {
     const prepared = main.prepareOptions(options);
     // Prepared options are prepared already.
@@ -425,11 +425,11 @@ test("prepared options spread into options are refused, with what to write", () 
   const spread = {
     ...presets.sblGeneral,
     transliteration: { chi: "kh" },
-  } as ConversionOptions;
+  } as StyleOptions;
   for (
     const prepare of [
-      (options: ConversionOptions) => core.prepareOptions(options),
-      (options: ConversionOptions) =>
+      (options: StyleOptions) => core.prepareOptions(options),
+      (options: StyleOptions) =>
         main.convert("χάος", "greek", "transliteration", options),
     ]
   ) {
@@ -439,15 +439,14 @@ test("prepared options spread into options are refused, with what to write", () 
       'Expected conversion options, received a copy of prepared options, which holds none of them: name the preset instead, as in { preset: "sbl-general" }.',
     );
     assertThrows(
-      () =>
-        prepare({ source: { ...presets.iso843Type2 } } as ConversionOptions),
+      () => prepare({ source: { ...presets.iso843Type2 } } as StyleOptions),
       TypeError,
       'Expected source options, received a copy of prepared options, which holds none of them: name the preset instead, as in { preset: "iso-843-type-2" }.',
     );
     assertThrows(
       () =>
         prepare(
-          { ...core.prepareOptions({ greek: {} }) } as ConversionOptions,
+          { ...core.prepareOptions({ greek: {} }) } as StyleOptions,
         ),
       TypeError,
       "received a copy of prepared options, which holds none of them: give the options that were prepared instead.",
@@ -457,7 +456,7 @@ test("prepared options spread into options are refused, with what to write", () 
         prepare(
           {
             source: { transliteration: presets.iso843Type2 },
-          } as unknown as ConversionOptions,
+          } as unknown as StyleOptions,
         ),
       TypeError,
       'Expected source.transliteration options, received prepared options, which stand for all the options of a conversion: name the preset instead, as in { preset: "iso-843-type-2" }.',
@@ -467,6 +466,7 @@ test("prepared options spread into options are refused, with what to write", () 
   // point: the others refuse them, and options prepared with them.
   const characters = { exclude: ["digamma"] };
   const withCharacters = main.prepareOptions({ characters });
+  const held: main.ConversionOptions = { characters };
   for (
     const refuse of [
       // The types refuse them too.
@@ -476,6 +476,10 @@ test("prepared options spread into options are refused, with what to write", () 
       () => parse("χάος", "greek", { characters }),
       // @ts-expect-error: resolved options have no characters.
       () => main.resolveConversionOptions({ characters }),
+      // Nor options typed as those of the main entry point, which may hold
+      // them.
+      // @ts-expect-error: core's options have no characters.
+      () => core.prepareOptions(held),
     ]
   ) {
     assertThrows(

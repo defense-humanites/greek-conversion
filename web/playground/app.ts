@@ -15,6 +15,7 @@ import type {
   CustomCharacterDefinition,
   Format,
   Preset,
+  StyleOptions,
   Token,
 } from "../../src/mod.ts";
 import { parseDetailed, validateDocument } from "../../src/document.ts";
@@ -386,8 +387,8 @@ function syncSourceStyle(from: Format, to: Format): void {
 function sourceOption(
   from: Format,
   to: Format,
-  options: ConversionOptions,
-): ConversionOptions["source"] {
+  options: StyleOptions,
+): StyleOptions["source"] {
   if (!readsStyle(from, to)) return undefined;
   const style = sourceOf(sourceStyle);
   if (style === undefined || to === "transliteration") return style;
@@ -1036,7 +1037,7 @@ function documentView(): "table" | "json" {
     : "table";
 }
 
-function inspectDocument(options: ConversionOptions, from: Format): void {
+function inspectDocument(options: StyleOptions, from: Format): void {
   if (selectedTab() !== "tab-document") return;
   const read = parseDetailed(source.value, from, options);
   const parsed = read.document;
@@ -1269,7 +1270,7 @@ function showCode(
   from: Format,
   to: Format,
   preset: Preset | "",
-  options: ConversionOptions,
+  options: StyleOptions,
   characters: CharacterOptions | undefined,
   result: string | undefined,
 ): void {
@@ -1402,7 +1403,7 @@ addEventListener("pointercancel", () => {
  * departs from the standard, its value a menu, and a picker to add one.
  */
 
-let conversionOptions: ConversionOptions = {};
+let conversionOptions: StyleOptions = {};
 
 function setOption(
   entry: OptionEntry,
@@ -1545,7 +1546,7 @@ function setPreview(next: typeof preview): void {
 }
 
 /** The options in effect: the reader's, with the value under preview. */
-function effectiveOptions(): ConversionOptions {
+function effectiveOptions(): StyleOptions {
   if (!preview) return conversionOptions;
   const next = withSetting(
     conversionOptions,
@@ -1592,7 +1593,7 @@ function valueExample(
   const required = requiredSettings(chosen);
   const settings = withSettings(conversionOptions, required);
   const alternative = withSettings(chosen, required);
-  const write = (text: string, options: ConversionOptions) => {
+  const write = (text: string, options: StyleOptions) => {
     try {
       return convert(text, from, to, { ...options, ...base });
     } catch {
@@ -2491,7 +2492,7 @@ function update(): void {
   // The defaults' line names the formats in use.
   if (!preset) showPreset();
   showOptions(from, to);
-  let options: ConversionOptions = {};
+  let options: StyleOptions = {};
   let characters: CharacterOptions | undefined;
   showInventory();
   try {

@@ -14,7 +14,7 @@ import * as reference from "greek-conversion-previous";
 import * as current from "../src/mod.ts";
 import { MEANT } from "./meant.ts";
 import { type ConverterConfiguration, converterFor } from "./characters.ts";
-import type { ConversionOptions, Format } from "../src/mod.ts";
+import type { Format, StyleOptions } from "../src/mod.ts";
 import * as core from "../src/core.ts";
 import { betaCodeReader, betaCodeWriter } from "../src/formats/beta_code.ts";
 import { greekReader, greekWriter } from "../src/formats/greek.ts";
@@ -42,7 +42,7 @@ export const DIFFERENTIAL_FORMATS: readonly Format[] = [
 /** Options under a label, as both releases take them. */
 export interface OptionSet {
   label: string;
-  options: ConversionOptions;
+  options: StyleOptions;
 }
 
 /**
@@ -68,7 +68,7 @@ function isMeant(
   label: string,
   call: string,
   input: string,
-  undone: (options: ConversionOptions) => boolean,
+  undone: (options: StyleOptions) => boolean,
 ): boolean {
   return MEANT.some((meant) =>
     matches(meant.input, input) && matches(meant.label, label) &&
@@ -92,7 +92,7 @@ function currentPreset(preset: unknown): unknown {
 }
 
 /** `options`, with the current names of the presets that they name. */
-function currentOptions(options: ConversionOptions): ConversionOptions {
+function currentOptions(options: StyleOptions): StyleOptions {
   const { preset, source } = options as {
     preset?: unknown;
     source?: { preset?: unknown };
@@ -107,7 +107,7 @@ function currentOptions(options: ConversionOptions): ConversionOptions {
     renamed.source = { ...source, preset: currentPreset(source?.preset) };
     changed = true;
   }
-  return changed ? renamed as ConversionOptions : options;
+  return changed ? renamed as StyleOptions : options;
 }
 
 /**
@@ -115,9 +115,9 @@ function currentOptions(options: ConversionOptions): ConversionOptions {
  * `more` merged into theirs.
  */
 function withOptions(
-  options: ConversionOptions,
-  more: ConversionOptions | undefined,
-): ConversionOptions {
+  options: StyleOptions,
+  more: StyleOptions | undefined,
+): StyleOptions {
   options = currentOptions(options);
   if (more === undefined) return options;
   const merged: Record<string, unknown> = { ...options };
@@ -126,7 +126,7 @@ function withOptions(
       ? { ...(merged[group] as object | undefined), ...values }
       : values;
   }
-  return merged as ConversionOptions;
+  return merged as StyleOptions;
 }
 
 /** Whether a value is the one, or matches the pattern, that `MEANT` gives. */
@@ -145,7 +145,7 @@ export function optionSets(random = 12): OptionSet[] {
     { label: "defaults", options: {} },
     ...reference.listPresetMetadata().map(({ id }) => ({
       label: id,
-      options: { preset: id } as ConversionOptions,
+      options: { preset: id } as StyleOptions,
     })),
     {
       label: "source",
@@ -203,7 +203,7 @@ export function optionSets(random = 12): OptionSet[] {
     }
     sets.push({
       label: `random ${index + 1}: ${JSON.stringify(options)}`,
-      options: options as ConversionOptions,
+      options: options as StyleOptions,
     });
   }
   return sets;
@@ -265,7 +265,7 @@ export function compareConversions(
     call: string,
     input: string,
     expected: string,
-    run: (more?: ConversionOptions) => unknown,
+    run: (more?: StyleOptions) => unknown,
   ) => {
     compared++;
     const actual = outcome(() => run());
@@ -380,13 +380,13 @@ export function compareConverters(
         input: string,
         from: Format,
         to: Format,
-        options?: ConversionOptions,
+        options?: StyleOptions,
       ): unknown;
       convertDetailed(
         input: string,
         from: Format,
         to: Format,
-        options?: ConversionOptions,
+        options?: StyleOptions,
       ): unknown;
     };
     const made: Made[] = [

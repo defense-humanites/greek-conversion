@@ -47,6 +47,7 @@ try:
         GreekOptions,
         Preset,
         SourceOptions,
+        StyleOptions,
         TextOptions,
         TransliterationOptions,
     )
@@ -84,6 +85,7 @@ __all__ = [
     "PreparedOptions",
     "Preset",
     "SourceOptions",
+    "StyleOptions",
     "TextOptions",
     "TransliterationOptions",
     "convert",
@@ -454,12 +456,13 @@ def prepare_options(
 
 
 def resolve_conversion_options(
-    options: ConversionOptions | PreparedOptions | None = None,
+    options: StyleOptions | PreparedOptions | None = None,
     /,
-    **keywords: Unpack[ConversionOptions],
+    **keywords: Unpack[StyleOptions],
 ) -> ConversionOptions:
     """The complete options that the given ones resolve to, as a fresh
-    mapping, which can be given back as options.
+    mapping, which can be given back as options. They take no character
+    options (``characters``): :class:`StyleOptions` types them.
 
     >>> options = resolve_conversion_options(preset="sbl-general")
     >>> options["transliteration"]["long_vowels"]
