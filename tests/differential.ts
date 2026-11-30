@@ -13,7 +13,7 @@
 import * as reference from "greek-conversion-previous";
 import * as current from "../src/mod.ts";
 import { MEANT } from "./meant.ts";
-import { type ConverterConfiguration, converterFor } from "./characters.ts";
+import { type ConverterConfiguration, optionsFor } from "./characters.ts";
 import type { Format, StyleOptions } from "../src/mod.ts";
 import * as core from "../src/core.ts";
 import { betaCodeReader, betaCodeWriter } from "../src/formats/beta_code.ts";
@@ -229,17 +229,7 @@ export function pick<T>(draw: () => number, items: readonly T[]): T {
 /** What a call gives, or the error it throws, as a string to compare. */
 function outcome(call: () => unknown): string {
   try {
-    const value = call();
-    // A detailed result has diagnostics since 1.0.0-rc.17, none without
-    // character options: the reference has no field for them.
-    if (
-      typeof value === "object" && value !== null && "diagnostics" in value &&
-      Array.isArray(value.diagnostics) && value.diagnostics.length === 0
-    ) {
-      const { diagnostics: _, ...rest } = value;
-      return JSON.stringify(rest);
-    }
-    return JSON.stringify(value);
+    return JSON.stringify(call());
   } catch (error) {
     return `${(error as Error).constructor.name}: ${(error as Error).message}`;
   }
@@ -362,11 +352,11 @@ export function compareConversions(
 }
 
 /**
- * Compares the conversions, plain and in detail, of converters made with a
- * configuration by the reference, with those of the current release given
- * the same configuration as character options (`characters.ts`).
+ * Compares the conversions, plain and in detail, of the reference and of the
+ * current release, with the character options of each configuration, written
+ * as a converter's of rc.16 (`characters.ts`).
  */
-export function compareConverters(
+export function compareCharacters(
   inputs: readonly string[],
   from: Format,
   configurations: readonly { label: string; configuration: object }[],
@@ -375,34 +365,29 @@ export function compareConverters(
   const differences: Difference[] = [];
   let compared = 0;
   for (const { label, configuration } of configurations) {
-    type Made = {
+    const options = optionsFor(configuration as ConverterConfiguration);
+    const releases = [reference, current] as unknown as {
       convert(
         input: string,
         from: Format,
         to: Format,
-        options?: StyleOptions,
+        options: object,
       ): unknown;
       convertDetailed(
         input: string,
         from: Format,
         to: Format,
-        options?: StyleOptions,
+        options: object,
       ): unknown;
-    };
-    const made: Made[] = [
-      (reference as unknown as {
-        createConverter(configuration: object): Made;
-      }).createConverter(configuration),
-      converterFor(configuration as ConverterConfiguration),
-    ];
+    }[];
     for (const input of inputs) {
       for (const to of DIFFERENTIAL_FORMATS) {
         for (const method of ["convert", "convertDetailed"] as const) {
           compared++;
-          const [expected, actual] = made.map((converter) =>
-            outcome(() => converter[method](input, from, to))
+          const [expected, actual] = releases.map((release) =>
+            outcome(() => release[method](input, from, to, options))
           );
-          const call = `createConverter().${method}(${from} → ${to})`;
+          const call = `${method}(${from} → ${to}), with characters`;
           if (
             expected !== actual && differences.length < limit &&
             !isMeant(
@@ -410,8 +395,9 @@ export function compareConverters(
               call,
               input,
               (more) =>
-                outcome(() => made[1][method](input, from, to, more)) ===
-                expected,
+                outcome(() =>
+                  releases[1][method](input, from, to, { ...more, ...options })
+                ) === expected,
             )
           ) {
             differences.push({

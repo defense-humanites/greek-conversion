@@ -11,8 +11,8 @@
 import { parseArgs } from "node:util";
 import type { Format } from "../src/mod.ts";
 import {
+  compareCharacters,
   compareConversions,
-  compareConverters,
   type Difference,
   DIFFERENTIAL_FORMATS,
   optionSets,
@@ -45,7 +45,7 @@ let total = 0;
 for (const from of formats) {
   const differences: Difference[] = [
     ...compareConversions(inputs[from], from, sets, Infinity).differences,
-    ...compareConverters(
+    ...compareCharacters(
       converterInputs(from),
       from,
       CONVERTER_CONFIGURATIONS,

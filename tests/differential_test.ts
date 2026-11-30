@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import {
+  compareCharacters,
   compareConversions,
-  compareConverters,
   describeDifference,
   type Difference,
   DIFFERENTIAL_FORMATS,
@@ -42,11 +42,11 @@ for (const from of DIFFERENTIAL_FORMATS) {
   });
 }
 
-test("converters convert as those of the previous release", () => {
+test("character options convert as those of the previous release", () => {
   const differences: Difference[] = [];
   for (const from of DIFFERENTIAL_FORMATS) {
     differences.push(
-      ...compareConverters(
+      ...compareCharacters(
         converterInputs(from),
         from,
         CONVERTER_CONFIGURATIONS,
