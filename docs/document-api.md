@@ -148,7 +148,7 @@ ones. A clean result does not certify the syntax of the source string: malformed
 sequences such as an incomplete Beta Code `*(` may be preserved as literals.
 Use `convertDetailed()` when information loss matters.
 
-The main `createConverter()` API has a separate registry for aliases, custom
-characters, and repertoire checks. `parse()` and `encode()` here operate on
-the built-in semantic alphabet; they do not inherit a converter instance's
-custom characters or exclusions.
+The character options of the main entry point (`characters`) hold aliases,
+custom characters, and repertoire checks apart. `parse()` and `encode()`
+here operate on the built-in semantic alphabet, and refuse character
+options, and options prepared with them.

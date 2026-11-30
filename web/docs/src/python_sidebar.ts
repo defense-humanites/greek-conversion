@@ -91,7 +91,7 @@ export const PYTHON_SIDEBAR: readonly Group[] = [
     label: "Going further",
     items: [
       ["The Python package", "/python/package/"],
-      ["Converters, options, and errors", "/python/guide/converters/"],
+      ["Options, characters, and errors", "/python/guide/options/"],
       ["Performance", "/python/guide/performance/"],
     ],
   },

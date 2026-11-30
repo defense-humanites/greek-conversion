@@ -32,10 +32,10 @@ Linguae Graecae: `ἄνθρωπος` is `a)/nqrwpos`. See
 [Write Beta Code the TLG way](/guide/recipes/transliteration-and-beta-code/#write-beta-code-the-tlg-way).
 
 **Preset.** A named set of options that implements one published convention,
-such as `ala-lc-ancient` or `iso-843-type-2`. Bound by a converter, it also
-holds the text to the characters of its standard. See
-[Choosing a preset](/guide/presets/) and
-[Bind a preset](/guide/converters/#bind-a-preset).
+such as `ala-lc-ancient` or `iso-843-type-2`. With
+`characters: { scope: "preset" }`, it also holds the text to the characters
+of its standard. See [Choosing a preset](/guide/presets/) and
+[A preset's style, and its scope](/guide/options/#a-presets-style-and-its-scope).
 
 ## Greek writing and its marks
 
@@ -108,10 +108,11 @@ converting back does not give the same text. A conversion without loss is
 reversible under the same options. See
 [Knowing what a conversion loses](/guide/losses/).
 
-**Repertoire.** The characters a converter recognizes. `createConverter()` can
-restrict them, and a converter bound to a preset keeps to those of its standard:
-it copies the others as they are and reports them, or rejects the text. See
-[Bind a preset](/guide/converters/#bind-a-preset).
+**Repertoire.** The characters a conversion converts. Character options
+(`characters`) can restrict them, or hold them to those of the preset's
+standard: the others are copied as they are and reported, or the text
+rejected. See
+[A preset's style, and its scope](/guide/options/#a-presets-style-and-its-scope).
 
 **Restyle.** To rewrite a text in its own format after another convention, such
 as a transliteration from the SBL style to ALA-LC; `source` names the convention

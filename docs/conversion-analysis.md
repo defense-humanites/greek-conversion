@@ -78,7 +78,7 @@ the text the loss is about.
 | `added-diacritic` | The target writes a diacritic the source token did not have, which reads back: the diaeresis on a contextual `y` that keeps a hiatus the reader would otherwise lose (`ἀἑυ` → `aheÿ` → `ἀἑϋ`), the diaeresis that `greek.capitalMarks: "omit"` writes in capitals where an accent showed a hiatus (`ΜΆΙΟΣ` → `ΜΑΪΟΣ`), the accent of `καί` that `greek.kaiAccent` writes where `ϗ` is written as letters, or a breathing that `greek.doubleRho: "smooth-rough"` writes on a double rho read from a transliteration that writes it (`rr` → `ῤῥ` under `rho: "marked"`, which converts back to `rrh`); `diacritic` is `"diaeresis"`, `"acute"`, `"grave"`, `"smooth"`, or `"rough"` |
 | `inferred-breathing` | The target does not distinguish an unmarked initial vowel from one with a smooth breathing, so the reparsed target carries a smooth breathing the source did not have; `index` is the vowel that acquires it (the second element of an initial diphthong), and `diacritic` is `"smooth"` |
 | `unrepresented-grapheme` | A source letter or its position cannot be recovered from the target document |
-| `unrepresented-literal` | A source literal token cannot be recovered from the target document, a letter that a converter keeps out of its scope included, when its output does not convert back to its spelling in the source |
+| `unrepresented-literal` | A source literal token cannot be recovered from the target document, a letter that character options keep out of their scope included, when its output does not convert back to its spelling in the source |
 
 The codes describe observable information loss rather than the implementation
 rule that caused it. A dental assimilation and an elision-induced consonant
@@ -141,17 +141,17 @@ These positions describe one conversion. The loss analysis compares
 documents, not positions, so `spans` is also returned when `lossy` is
 `false`.
 
-A bound converter (`createConverter()`) reports the same positions. Its input
-spans are in the input as supplied, before the converter substitutes its own
-spellings: the span of a token read from an alias or a custom character is
-that of the spelling written in the input (`#711` for a custom character
-spelled so in Beta Code), and the literals that preserve an out-of-scope
-character share the span of its spelling. Its output spans are in the output
-as returned, after the custom characters' forms are written. The converter's
-`diagnostics` carry the `offset` and `length` of the character they report,
-in the same input, both in `convertDetailed()` and in a `CharacterScopeError`;
-their `index`, like the losses', is in the prepared document, so
-`spans[diagnostic.index]` is where the character was read.
+A conversion with character options (`characters`) reports the same
+positions. Its input spans are in the input as supplied, before the
+spellings of the options are substituted: the span of a token read from an
+alias or a custom character is that of the spelling written in the input
+(`#711` for a custom character spelled so in Beta Code), and the literals
+that preserve an out-of-scope character share the span of its spelling. Its
+output spans are in the output as returned, after the custom characters'
+forms are written. The `diagnostics` carry the `offset` and `length` of the
+character they report, in the same input, both in `convertDetailed()` and in
+a `CharacterScopeError`; their `index`, like the losses', is in the prepared
+document, so `spans[diagnostic.index]` is where the character was read.
 
 ## Static and dynamic questions
 

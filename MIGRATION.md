@@ -188,12 +188,60 @@ Its ownership, validation, and option boundaries are documented in
 
 ### Updating from `1.0.0-rc.16`
 
-Nothing changes in the output. A converter takes prepared options, which it
-refused with a `TypeError`, when they were prepared with its preset, or any
-when it binds none. Code that gave a converter the options themselves, to
-avoid that error, can now give it the prepared options. Prepared options of
-another preset, or of none for a converter bound to one, now throw a
-`RangeError`, as another preset by name does.
+Nothing changes in the output. `createConverter()` is removed: its
+configuration is now the `characters` group of the options, which every
+conversion function of the main entry point takes, and `prepareOptions()`
+prepares with the others.
+
+```ts
+// 1.0.0-rc.16
+const sbl = createConverter({
+  preset: "sbl-general",
+  outOfScopeBehavior: "reject",
+  exclude: ["koppa"],
+});
+sbl.convert(text, "greek", "transliteration", { text: { letterCase: "title" } });
+
+// 1.0.0-rc.17
+const sbl = prepareOptions({
+  preset: "sbl-general",
+  text: { letterCase: "title" },
+  characters: { scope: "preset", outOfScope: "reject", exclude: ["koppa"] },
+});
+convert(text, "greek", "transliteration", sbl);
+```
+
+| 1.0.0-rc.16                                | 1.0.0-rc.17                                                     |
+| ------------------------------------------ | --------------------------------------------------------------- |
+| `createConverter({ preset })`              | `{ preset, characters: { scope: "preset" } }`                   |
+| `outOfScopeBehavior`                       | `characters.outOfScope`                                         |
+| `aliases`, `repertoire`, `exclude`         | `characters.aliases`, `characters.repertoire`, `characters.exclude` |
+| `characters` (custom characters)           | `characters.custom`                                             |
+| `converter.convert(text, from, to, opts)`  | `convert(text, from, to, { ...opts, characters })`              |
+| `converter.convertDetailed()` and the others | the function of the same name, with `characters`              |
+| `ConverterConversionResult`                | `ConversionResult`, whose `diagnostics` is empty without them   |
+| `ConverterConfiguration`                   | `CharacterOptions`, and `preset` in the options                 |
+| `ConverterOutOfScopeBehavior`              | `OutOfScopeBehavior`                                            |
+
+A converter's preset was both its style and its scope. In the options, the
+preset is the style, and `scope: "preset"` adds its scope; without
+`scope`, the character options convert in the library's scope, as a
+converter without a preset did. For many conversions, prepare the options
+once, as a converter was made once: given as an object, the character
+options are checked, and what they look for in the text made, at each call.
+
+The errors name the options by their path: `characters.exclude[0]`, not
+`exclude[0]`. The diagnostics of a character out of scope say "outside the
+scope of the character options", not "outside this converter's repertoire".
+`source.characters` is refused: character options apply to reading and
+writing alike. The functions of `core` and `document`, and
+`resolveConversionOptions()`, refuse character options, and options
+prepared with them.
+
+In Python, `create_converter()`, `Converter`, and
+`ConverterConversionResult` are removed in the same way: give
+`characters={...}`, with `out_of_scope` for `out_of_scope_behavior` and
+`custom` for `characters`, to the functions or to `prepare_options()`.
 
 ### Updating from `1.0.0-rc.15`
 

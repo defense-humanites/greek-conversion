@@ -126,17 +126,20 @@ metadata or options.`,
   included, they throw a \`TypeError\`. The functions of the main and document
   entry points take prepared options in place of options. A copy made by
   spreading them, or prepared options given as \`source\`, as a group, or as
-  the configuration of a converter, throw a \`TypeError\`, which names the
-  preset to write instead. A converter's methods take options prepared with
-  its preset, or any when it binds none, and throw a \`RangeError\` for
-  others.
+  character options, throw a \`TypeError\`, which names the preset to write
+  instead.
 `,
       `  unknown format raises a plain \`ValueError\`, an option
   group of the wrong type or an input that is not a string a \`TypeError\`. The
   functions take prepared options (\`prepare_options()\`) in place of options.
-  A converter's methods take options prepared with its preset, or any when it
-  binds none, and raise a \`ValueError\` for others.
 `,
+    ],
+    [
+      `The functions of the \`core\` and \`document\` entry
+  points and \`resolveConversionOptions()\` refuse them, and options prepared
+  with them: an \`OptionError\` or a \`TypeError\`.`,
+      `\`resolve_conversion_options()\` refuses them, and
+  options prepared with them.`,
     ],
     [
       `code unit by code unit`,
@@ -196,7 +199,7 @@ metadata or options.`,
   ],
   // The library suggests the camelCase key for a snake_case one; Python
   // refuses the camelCase key and gives its snake_case spelling.
-  "guide/converters.md": [
+  "guide/options.md": [
     [
       "such as `transliteration.longVowels` for\n`transliteration.long_vowels`.",
       "such as `transliteration.long_vowels` for `transliteration.long-vowels`.\nA key written in camelCase, as the TypeScript library spells it, is\nrefused with its snake_case spelling.",
@@ -204,18 +207,14 @@ metadata or options.`,
     // A dictionary cannot hold prepared options, and keywords cannot be
     // added to them.
     [
-      "Prepared options cannot be changed, nor spread into other options, which\nthey would leave empty: spread, or given as `source`, they throw a\n`TypeError` that says what to write instead.",
-      "Prepared options cannot be changed, nor be put in other options, as\n`source` or otherwise, nor be given with keywords: each raises a\n`TypeError`.",
+      "Prepared options cannot be changed, nor\nspread into other options, which they would leave empty: spread, or given\nas `source` or `characters`, they throw a `TypeError` that says what to\nwrite instead.",
+      "Prepared options cannot be changed, nor\nbe put in other options, as `source`, `characters`, or otherwise, nor be\ngiven with keywords: each raises a `TypeError`.",
     ],
-    // The package has no module of prepared presets.
+    // The package has no other entry point, and no module of prepared
+    // presets; its `_many` forms prepare the options once.
     [
-      "\n\nEach preset imported from `@humanities/greek-conversion/presets` is options\nprepared with that preset, which a converter bound to the same preset takes.\n",
-      "\n",
-    ],
-    // A converter's methods, with the forms that Python adds.
-    [
-      "`convertGreekPassages()`, and `convertGreekPassagesDetailed()`.",
-      "`convertGreekPassages()`, `convertGreekPassagesDetailed()`, and the\n`_many` forms of the first three.",
+      'They belong to the conversion functions of the main entry point: those of\nthe `./core` and `./document` entry points, which leave their code out of a\nbundle, refuse them, and options prepared with them (see\n[smaller bundles](/guide/smaller-bundles/)). Each preset imported from\n`@humanities/greek-conversion/presets` is options prepared with that preset,\nas a style: to hold a text to its scope, prepare\n`{ preset, characters: { scope: "preset" } }`.\n',
+      "Every conversion function takes them, the `_many` forms included, which\nprepare them once for all their strings. `resolve_conversion_options()`\nrefuses them, and options prepared with them: what it returns holds no\ncharacter options.\n",
     ],
   ],
   // For the maintainers of the TypeScript library.
@@ -282,7 +281,7 @@ detailed.output[span.output_start : span.output_end]  # → th
 \`\`\``,
   },
   // An exception, caught.
-  "guide/converters.md#0": {
+  "guide/options.md#0": {
     source: "e1ada350043a",
     markdown: `\`\`\`python
 import json
@@ -423,14 +422,17 @@ result.spans[1]
   },
   // An exception caught.
   "docs/character-extensions.md#6": {
-    source: "4eda047063ad",
+    source: "02f4a070832c",
     markdown: `\`\`\`python
-from greek_conversion import CharacterScopeError, create_converter
+from greek_conversion import CharacterScopeError, convert, prepare_options
 
-strict = create_converter(preset="perseus", out_of_scope_behavior="reject")
+strict = prepare_options(
+    preset="perseus",
+    characters={"scope": "preset", "out_of_scope": "reject"},
+)
 
 try:
-    strict.convert("αϝ", "greek", "beta-code")
+    convert("αϝ", "greek", "beta-code", strict)
 except CharacterScopeError as error:
     problem = error
 

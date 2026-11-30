@@ -55,15 +55,15 @@ cited repertoire. `engine-default` applies the ordinary conversion rules and
 therefore does not enforce the reference as a strict validator; `preserve` and
 `reject` describe profiles that respectively retain or refuse such content.
 
-These values describe presets supplied as ordinary `ConversionOptions`. A
-preset bound through `createConverter({ preset })` additionally enforces every
-scope boundary established by the repertoire audit. Its converter preserves
-excluded characters by default and reports them through
-`convertDetailed().diagnostics`. Set `outOfScopeBehavior: "reject"` on the
-converter to throw `CharacterScopeError` with those diagnostics instead. A
-bound ISO Type 1 converter also preserves or rejects Greek letters whose
-transliteration is undefined or unresolved by the cited table, using distinct
-diagnostic codes; this applies only when transliteration is the target.
+These values describe presets supplied as ordinary `ConversionOptions`. With
+`characters: { scope: "preset" }`, a preset additionally enforces every scope
+boundary established by the repertoire audit. Excluded characters are then
+preserved by default and reported through `convertDetailed().diagnostics`.
+Set `characters.outOfScope: "reject"` to throw `CharacterScopeError` with
+those diagnostics instead. In the scope of ISO 843 Type 1, Greek letters
+whose transliteration is undefined or unresolved by the cited table are also
+preserved or rejected, with distinct diagnostic codes; this applies only
+when transliteration is the target.
 
 ## Available presets
 
@@ -260,8 +260,8 @@ Type 1 transliteration of Greek characters into Latin characters, also that of E
 - The preset implements mechanically expressible Type 1 mappings, not every contextual provision of the standard.
 - The apostrophe of the smooth breathing reads back as one before the vowel group of a word, and that of the coronis between its vowel and a letter, in a crasis; elsewhere an apostrophe is punctuation, so that a coronis at the end of a word is reported lost. As the h of a rough breathing, the apostrophe precedes the whole vowel group: a breathing on the first vowel of a pair that could form a diphthong (Ἀίδης) reads back on the second, and the detailed conversion reports it displaced.
 - Note 2 reads a Latin s followed by a hyphen as medial sigma, for a word divided at the end of a line; the parser treats a hyphen as a word boundary and reads final sigma there.
-- ISO 843 names stigma, koppa, and sampi in its Greek repertoire but does not assign them Type 1 conversions; bound converters preserve or reject them for transliteration, while ordinary preset use retains engine defaults.
-- The standard's single named koppa cannot be identified unambiguously with the engine's separate archaic-koppa entry; bound transliteration reports this unresolved mapping.
+- ISO 843 names stigma, koppa, and sampi in its Greek repertoire but does not assign them Type 1 conversions; in the scope of the preset (characters.scope: preset), transliteration preserves or rejects them, while the preset named alone retains engine defaults.
+- The standard's single named koppa cannot be identified unambiguously with the engine's separate archaic-koppa entry; transliteration in the scope of the preset reports this unresolved mapping.
 
 ### `iso-843-type-2` — ISO 843:1997 — Type 2 (transcription)
 
@@ -307,8 +307,8 @@ Type 2 transcription of Greek characters into Latin characters, favouring pronun
 - Notes 3 and 4 list the letters of the modern alphabet; before an archaic letter, the upsilon of αυ, ευ, ηυ follows that letter's sound (f before stigma, koppa, sampi; v before digamma and yot), and any non-letter after it counts as the end of the word.
 - The apostrophe of the smooth breathing reads back as one before the vowel group of a word, and that of the coronis between its vowel and a letter, in a crasis; elsewhere an apostrophe is punctuation, so that a coronis at the end of a word is reported lost. As the h of a rough breathing, the apostrophe precedes the whole vowel group: a breathing on the first vowel of a pair that could form a diphthong (Ἀίδης) reads back on the second, and the detailed conversion reports it displaced.
 - Note 2 reads a Latin s followed by a hyphen as medial sigma, for a word divided at the end of a line; the parser treats a hyphen as a word boundary and reads final sigma there.
-- ISO 843 names stigma, koppa, and sampi in its Greek repertoire but does not assign them Type 2 conversions; bound converters preserve or reject them for transliteration, while ordinary preset use retains engine defaults.
-- The standard's single named koppa cannot be identified unambiguously with the engine's separate archaic-koppa entry; bound transliteration reports this unresolved mapping.
+- ISO 843 names stigma, koppa, and sampi in its Greek repertoire but does not assign them Type 2 conversions; in the scope of the preset (characters.scope: preset), transliteration preserves or rejects them, while the preset named alone retains engine defaults.
+- The standard's single named koppa cannot be identified unambiguously with the engine's separate archaic-koppa entry; transliteration in the scope of the preset reports this unresolved mapping.
 
 ### `perseus` — Perseus Beta Code — Letters and diacritics
 
@@ -377,7 +377,7 @@ The Greek transliteration of the SBL Handbook: η and ω with a macron, h for th
 **Known limitations:**
 
 - The Handbook gives one style for Greek, the general-purpose one: for academic readers, it asks for Greek characters.
-- The Handbook makes no provision for the digamma or the other archaic letters, and asks for Greek characters where they matter: a converter bound to the preset keeps them in Greek, while convert() writes the engine's spellings.
+- The Handbook makes no provision for the digamma or the other archaic letters, and asks for Greek characters where they matter: in the scope of the preset (characters.scope: preset), they are kept in Greek, while the preset named alone writes the engine's spellings.
 
 ### `tlg-core` — TLG Beta Code — Core subset
 

@@ -53,7 +53,7 @@ its default, an example, and the presets that select it.
 | Convert a string                                                                           | `convert(input, from, to, options?)`                                  |
 | Normalize or restyle a string without changing its format                                  | `reencode(input, format, options?)`                                   |
 | [Know whether the conversion loses information, and where each token went](/guide/losses/) | `convertDetailed(input, from, to, options?)`                          |
-| [Bind a preset, add characters, or restrict the repertoire](/guide/converters/)            | `createConverter(configuration)`                                      |
+| [Add characters, restrict them, or hold them to a preset's](/guide/options/)               | The `characters` option of the conversion functions                   |
 | [Inspect or edit the parsed text itself](/guide/document/)                                 | `parse()` and `encode()` from `@humanities/greek-conversion/document` |
 | [Bundle only the formats and presets a web page uses](/guide/smaller-bundles/)             | `convert()` from `@humanities/greek-conversion/core`                  |
 

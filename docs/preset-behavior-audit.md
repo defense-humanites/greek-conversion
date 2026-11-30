@@ -48,7 +48,8 @@ Latin input is not sufficient evidence for reconstructing that mark.
 The enotikon renders as `-` under both ISO 843 types. The inverse parser reads
 that glyph as an ordinary hyphen and reports the lost distinction.
 
-The bound converter's `outOfScopeBehavior: "reject"` rejects **recognized**
+In the scope of a preset (`characters: { scope: "preset" }`),
+`outOfScope: "reject"` rejects **recognized**
 source characters outside the audited repertoire and known missing ISO 843
 letter mappings. It does not reject arbitrary unknown literals, all
 information loss, or every unimplemented contextual rule. Inspect

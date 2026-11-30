@@ -7,63 +7,76 @@ change.
 
 ## [Unreleased]
 
-### Added
-
-- **`Converter.reencode()`.** A converter writes text again in its format
-  with its characters and scope, as `reencode()` does without one:
-  `converter.reencode(text, format, options)` is
-  `converter.convert(text, format, format, options)`. The Python package's
-  `Converter` has it too.
-- **The Greek passages of a text, with a converter.**
-  `Converter.convertGreekPassages()` and
-  `Converter.convertGreekPassagesDetailed()` convert the Greek passages of a
-  text with the converter's characters and scope, as the functions of the
-  same name do without one; the detailed form reports the diagnostics of the
-  converter too. The converter's own Greek spellings, those of its aliases
-  and of its characters, belong to the passages, whatever characters they are
-  made of. In the Python package, `Converter` has them, and the `_many` forms
-  of `convert()`, `reencode()`, and `convert_detailed()`, which convert a list
-  of strings in one call into the engine. When the converter rejects one of
-  them, the `CharacterScopeError` gives its rank in the list (`index`), and
-  locates the characters in it.
-- **Playground.** The *Code* tab gives the conversion in TypeScript or in
-  Python, as a call to the Python package with its options in snake_case,
-  and with `reencode()` when the text stays in its format;
-  the reader's choice is remembered. The links of the Python documentation
-  open the playground with `?docs=python`: its code is then in Python, and
-  its link to the documentation leads back to the Python one. The masthead
-  and the footer name the Python package on PyPI, beside npm and JSR. The
-  code's Copy is an icon in its top right corner, as in the documentation,
-  and the two-way switches of the Code and Document tabs take the blue and
-  the orange of the logo.
-
 ### Changed
 
-- **Prepared options in a converter.** A converter's `convert()`,
-  `reencode()`, and `convertDetailed()` take prepared options, which it
-  refused: those prepared with its preset, or any when it binds none. They
-  are then checked and resolved once, which converts a word about twice as
-  fast with options of one's own. Options prepared without the converter's
-  preset, or with another, throw a `RangeError`, as another preset by name
-  does. The Python package's `Converter` takes them too.
-- **Documentation.** The guide on smaller bundles no longer gives speed as a
+- **Character options replace converters.** `createConverter()`, the
+  `Converter` interface, and the converter's own types are removed. The
+  conversion functions of the main entry point, `convert()`, `reencode()`,
+  `convertDetailed()`, `convertGreekPassages()`, and
+  `convertGreekPassagesDetailed()`, take the same definitions as a group of
+  their options, `characters`: `aliases`, `custom` (a converter's
+  `characters`), `repertoire`, `exclude`, `outOfScope` (its
+  `outOfScopeBehavior`), and `scope`. A preset named in the options is
+  still its style alone; `scope: "preset"` also holds the text to its
+  characters, as a converter that bound it did, and refuses to be given
+  without a preset. `prepareOptions()` prepares character options with the
+  others, and makes what they look for in the text once, as
+  `createConverter()` did. One object now carries what a conversion does,
+  and the combinations that a converter refused, its preset with options
+  prepared otherwise, have no counterpart. `ConversionResult` has
+  `diagnostics` always, empty without character options. The errors name
+  the options by their path (`characters.exclude[0]`), and the diagnostics
+  of a character out of scope say "outside the scope of the character
+  options". Character options apply to reading and writing alike:
+  `source.characters` is refused. The functions of the `core` and
+  `document` entry points, and `resolveConversionOptions()`, refuse them,
+  and options prepared with them, so that a bundle of `core` stays without
+  them; a bundle of `convert()` from the main entry point holds them, about
+  34 kB (11 kB with gzip). The Python package follows: `characters=` in
+  place of `create_converter()`, `Converter`, and
+  `ConverterConversionResult`, with a `CharacterOptions` type, and
+  `ConversionResult.diagnostics`. See the
+  [migration guide](MIGRATION.md#updating-from-100-rc16).
+- **Documentation.** The guide on converters, options, and errors is now
+  the guide on options, characters, and errors (`/guide/options/`): it goes
+  from checking and preparing options to a preset's style and its scope,
+  adding, restricting, or excluding characters, and preparing character
+  options once. The guide on smaller bundles no longer gives speed as a
   reason to choose `core`: given the same prepared options, both entry points
-  convert at the same speed, and what counts is preparing options. The guide
-  on converters, options, and errors opens with what prepared options and a
-  converter each fix, what each is for, and how they work together. It then
-  goes from checking and preparing options to creating a converter, binding
-  a preset, adding, restricting, or excluding characters, and prepared
-  options in a converter. Binding a preset gives the two parts of a preset in
-  one place: a style when it is named in options, and a style and a scope
-  when a converter binds it. The references on options and on character
-  extensions say it in a sentence each, and the glossary in its entry.
+  convert at the same speed, and what counts is preparing options. The
+  reference on character extensions opens with a table of the character
+  options.
+
+### Added
+
+- **The Greek passages of a text, with character options.**
+  `convertGreekPassages()` and `convertGreekPassagesDetailed()` convert the
+  Greek passages of a text with the characters and scope of the character
+  options; the detailed form reports their diagnostics. Their Greek
+  spellings, those of the aliases and of the custom characters, belong to
+  the passages, whatever characters they are made of. In the Python package,
+  the `_many` forms of `convert()`, `reencode()`, and `convert_detailed()`
+  take character options and prepare them once for all their strings. When
+  one of the strings is rejected, the `CharacterScopeError` gives its rank in
+  the list (`index`), and locates the characters in it.
+- **Playground.** The *Code* tab gives the conversion in TypeScript or in
+  Python, as a call to the Python package with its options in snake_case,
+  and with `reencode()` when the text stays in its format; the character
+  options of the *Characters* tab are written as the `characters` of the
+  call. The reader's choice of language is remembered. The links of the
+  Python documentation open the playground with `?docs=python`: its code is
+  then in Python, and its link to the documentation leads back to the Python
+  one. The masthead and the footer name the Python package on PyPI, beside
+  npm and JSR. The code's Copy is an icon in its top right corner, as in the
+  documentation, and the two-way switches of the Code and Document tabs take
+  the blue and the orange of the logo.
 
 ### Fixed
 
-- **An alias in capitals under `text.letterCase`.** A converter wrote an
-  alias's letter with the letter case of the whole text before reading it,
-  so that the reader never saw the capital, and the change of case went
-  unreported: `Þ`, an alias of `Th`, converted in lowercase gave `θα` without
+- **An alias in capitals under `text.letterCase`.** An alias's letter was
+  written with the letter case of the whole text before it was read, so that
+  the reader never saw the capital, and the change of case went unreported:
+  `Þ`, an alias of `Th`, converted in lowercase gave `θα` without
   `changed-case`, where `Tha` reports it. The letter is now written in its
   own case, and the output's case is applied by the writer, as for the
   letter itself.
@@ -71,14 +84,9 @@ change.
   options more slowly than the main entry point, by 30 to 60 % on a word:
   they did not keep what they derived from the defaults between calls. They
   now convert as fast as it does, or a little faster.
-- **Options that are not an object, in a bound converter.** A converter
-  bound to a preset took an array as no option, and failed on `null` with an
-  error of JavaScript's own. It now throws the `TypeError` that the other
-  functions throw.
 - **Prepared options of another copy of the library.** The main entry point
-  and a converter refused them as if they did not take prepared options. The
-  error now says that they come from another copy, or a wrapper, and what to
-  write instead.
+  refused them as if it did not take prepared options. The error now says
+  that they come from another copy, or a wrapper, and what to write instead.
 
 ## [1.0.0-rc.16] - 2026-11-28
 

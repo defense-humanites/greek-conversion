@@ -49,8 +49,10 @@ scope of a preset or of a list, out of which characters are kept, or the
 text rejected.
 
 ```python
->>> thorn = {"letter": "theta", "format": "transliteration", "spellings": ["þ"]}
->>> convert("þeos", "transliteration", "greek", characters={"aliases": [thorn]})
+>>> thorn = {"letter": "theta", "format": "transliteration",
+...          "spellings": ["þ"]}
+>>> convert("þeos", "transliteration", "greek",
+...         characters={"aliases": [thorn]})
 'θεος'
 >>> convert("ὁ ϝάναξ", "greek", "transliteration", preset="sbl-general",
 ...         characters={"scope": "preset"})
@@ -246,7 +248,8 @@ Character options are checked once too, and what they look for in a text
 made once.
 
 ```python
->>> sbl = prepare_options(preset="sbl-general", characters={"scope": "preset"})
+>>> sbl = prepare_options(preset="sbl-general",
+...                       characters={"scope": "preset"})
 >>> convert("ὁ ϝάναξ", "greek", "transliteration", sbl)
 'ho ϝanax'
 ```

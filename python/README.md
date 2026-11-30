@@ -79,7 +79,7 @@ them (`ConversionOptions`, `Preset`, `Format`).
 | Know whether the conversion loses information, and where each token went | `convert_detailed(text, source, target, options)` |
 | …for many strings at once                                                | `convert_detailed_many(texts, source, target, options)` |
 | Convert only the Greek of a text in another language                     | `convert_greek_passages(text, target, options)` |
-| Bind a preset, add characters, or restrict the repertoire                | `create_converter(configuration)`            |
+| Add characters, restrict them, or hold them to a preset's                | `characters=` of the functions above         |
 
 Options are given as a mapping, as keyword arguments, or both.
 
@@ -220,7 +220,7 @@ installation:
   [Python documentation](https://greek-conversion.humanites.fr/python/) is
   the library's, written in Python. In Python:
   - functions and option keys are written in snake_case (`convert_detailed`,
-    `long_vowels`, `beta_code`, `out_of_scope_behavior`), as are the keys of
+    `long_vowels`, `beta_code`, `out_of_scope`), as are the keys of
     the options and metadata returned, and the option names in errors;
     option values do not change (`"grave-circumflex"`, `"iso-843-type-2"`);
   - positions (`offset`, `length`, `input_start`…) count characters as
@@ -228,9 +228,8 @@ installation:
     the token;
   - results are frozen dataclasses; `OptionError` and `CharacterScopeError`
     are `ValueError`s, with their details.
-- **Prepared options and converters** (`prepare_options()`,
-  `create_converter()`) can be pickled and used in other processes, for
-  instance with `multiprocessing`.
+- **Prepared options** (`prepare_options()`) can be pickled and used in
+  other processes, for instance with `multiprocessing`.
 
 ### Engines
 
