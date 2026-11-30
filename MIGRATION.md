@@ -7,13 +7,13 @@ a 1.0 prerelease.
 
 ## Installation
 
-The release candidate `1.0.0-rc.16` is published on JSR, and on npm under the
+The release candidate `1.0.0-rc.17` is published on JSR, and on npm under the
 `next` distribution tag; the stable `1.0.0` will follow with the same content
 unless a problem is found:
 
 ```sh
 npm install @humanities/greek-conversion@next
-npx jsr add @humanities/greek-conversion@1.0.0-rc.16
+npx jsr add @humanities/greek-conversion@1.0.0-rc.17
 ```
 
 The package is ESM-only. CommonJS code loads it with `require()`, as Node.js
@@ -239,7 +239,7 @@ once, as a converter was made once: given as an object, the character
 options are checked, and what they look for in the text made, at each call.
 
 The main entry point holds what converts character options: a bundle of
-`convert()` imported from it weighs about 125 kB minified (41 kB with
+`convert()` imported from it weighs about 126 kB minified (41 kB with
 gzip), against 92 kB (30 kB) before, whether or not it uses them. A web page
 that needs neither characters nor the validation of options can import
 from `core` instead (see

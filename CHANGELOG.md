@@ -7,6 +7,22 @@ change.
 
 ## [Unreleased]
 
+## [1.0.0-rc.17] - 2026-11-30
+
+Seventeenth release candidate for `1.0.0`. It changes the API: converters
+are gone, and their configuration is now a group of the conversion options,
+`characters`, which the conversion functions of the main entry point take
+and `prepareOptions()` prepares once; a preset holds a text to its
+characters with `characters: { scope: "preset" }`. `StyleOptions`, the
+options without that group, types the `core` and `document` entry points,
+which refuse it. The output is unchanged, except two messages, which name
+the scope of the character options instead of a converter's repertoire. The
+Greek passages of a text convert with character options too; the playground
+gives its code in Python as well as in TypeScript; and the search of the
+documentation site keeps to the documentation of the page, TypeScript or
+Python. The [migration guide](MIGRATION.md#updating-from-100-rc16) gives the
+counterpart of each name of rc.16.
+
 ### Changed
 
 - **Character options replace converters.** `createConverter()`, the
@@ -54,6 +70,24 @@ change.
   convert at the same speed, and what counts is preparing options. The
   reference on character extensions opens with a table of the character
   options.
+
+- **The documentation site.** Its search keeps to the documentation of the
+  page, TypeScript or Python, and leaves out the choice between them; its
+  results name the entry point of a function (`convert() (core)`), and leave
+  out the lines that say where a declaration is defined and the signatures
+  of the Python reference, which repeated the page. On a phone, the results
+  start under the field, without a gap; between 800 and 1100 px, the field
+  no longer shows a Cancel beside its cross. The selector of the
+  documentation, TypeScript or Python, has the height of the search field,
+  and keeps a neutral frame on a Python page, with its name in orange. The
+  site no longer takes a tag of the `0.x` series for the release it serves:
+  the tag `v0.14.5`, set on a commit of `main`, had made it show the
+  documentation of `main` as `0.x`.
+- **Playground.** Its conversion controls, segments, menus, and buttons,
+  have one height, one size of text, and one width of frame; on a phone,
+  every block keeps the same inner margin. The masthead's link to the
+  documentation reads *Docs*. The Python package is "a Python package", not
+  "a Python library", wherever the site and the READMEs name it.
 
 ### Added
 
@@ -2407,7 +2441,8 @@ This prerelease is a complete rewrite of the `0.14.x` conversion engine.
   legacy API.
 - Parcel, Jest, and the legacy prebuilt distribution pipeline.
 
-[Unreleased]: https://github.com/defense-humanites/greek-conversion/compare/v1.0.0-rc.16...HEAD
+[Unreleased]: https://github.com/defense-humanites/greek-conversion/compare/v1.0.0-rc.17...HEAD
+[1.0.0-rc.17]: https://github.com/defense-humanites/greek-conversion/compare/v1.0.0-rc.16...v1.0.0-rc.17
 [1.0.0-rc.16]: https://github.com/defense-humanites/greek-conversion/compare/v1.0.0-rc.15...v1.0.0-rc.16
 [1.0.0-rc.15]: https://github.com/defense-humanites/greek-conversion/compare/v1.0.0-rc.14...v1.0.0-rc.15
 [1.0.0-rc.14]: https://github.com/defense-humanites/greek-conversion/compare/v1.0.0-rc.13...v1.0.0-rc.14
