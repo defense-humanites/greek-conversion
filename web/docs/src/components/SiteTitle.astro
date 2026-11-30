@@ -153,10 +153,11 @@ const home = `${root}${language === "python" ? "/python/" : "/"}`;
     color: var(--to);
   }
   /* The selector: a bordered label with a chevron, the documentation in
-     ink, its version after it in the muted ink; on a Python page, in
-     orange, on a tint of it. The select covers it, transparent, and its
-     focus is drawn on the label. It is as high as the search field beside
-     it (theme.css), 44px. */
+     ink, its version after it in the muted ink; on a Python page, its
+     text in orange, in the same frame, which turns orange on hover: the
+     selector does not outweigh the search field beside it. The select
+     covers it, transparent, and its focus is drawn on the label. It is as
+     high as the search field beside it (theme.css), 44px. */
   .picker {
     position: relative;
     flex: none;
@@ -208,8 +209,6 @@ const home = `${root}${language === "python" ? "/python/" : "/"}`;
     pointer-events: none;
   }
   .picker.python {
-    border-color: color-mix(in oklab, var(--to) 55%, var(--line));
-    background: color-mix(in oklab, var(--to) 10%, transparent);
     color: var(--to-strong);
   }
   .picker.python .version {
