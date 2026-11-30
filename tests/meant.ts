@@ -28,4 +28,11 @@ export interface MeantChange {
 }
 
 /** The changes of output that are meant. */
-export const MEANT: readonly MeantChange[] = [];
+export const MEANT: readonly MeantChange[] = [
+  {
+    label: /^scope of /,
+    reason: "The message of an out-of-scope character names the scope of " +
+      "the character options, which replace converters, and no longer a " +
+      "converter's repertoire.",
+  },
+];

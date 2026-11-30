@@ -3,7 +3,7 @@ library.
 
 The library's keys are converted mechanically, both ways: ``long_vowels`` ↔
 ``longVowels``, ``beta_code`` ↔ ``betaCode``. The bridge lists them: the keys
-of options, of a converter's configuration, and of preset metadata
+of options, of their character options, and of preset metadata
 (``python/js/entry.ts``). Anything else is left as it is: values
 (``"grave-circumflex"``, ``"myPreset"``), the formats that key a custom
 character's forms (``"beta-code"``), and unknown keys, which the library then

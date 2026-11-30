@@ -46,8 +46,8 @@ def test_camel_case_keys_are_refused():
     with pytest.raises(gc.OptionError):
         gc.reencode("a", "beta-code", betaCode={"case": "uppercase"})
     with pytest.raises(gc.OptionError) as caught:
-        gc.create_converter(outOfScopeBehavior="reject")
-    assert caught.value.replacement == "out_of_scope_behavior"
+        gc.convert("λόγος", "greek", "greek", characters={"outOfScope": "reject"})
+    assert caught.value.replacement == "characters.out_of_scope"
 
 
 def test_other_keys_reach_the_library_unchanged():
@@ -112,10 +112,10 @@ def test_returned_options_can_be_given_back():
     assert "out_of_scope_behavior" in metadata
 
 
-def test_converter_configuration():
-    converter = gc.create_converter(
-        out_of_scope_behavior="preserve",
-        characters=[{
+def test_character_options():
+    characters = {
+        "out_of_scope": "preserve",
+        "custom": [{
             "id": "test-letter",
             "override": True,
             "forms": {
@@ -124,5 +124,5 @@ def test_converter_configuration():
                 "transliteration": {"lowercase": "j"},
             },
         }],
-    )
-    assert converter.convert("ϳα", "greek", "beta-code") == "ja"
+    }
+    assert gc.convert("ϳα", "greek", "beta-code", characters=characters) == "ja"

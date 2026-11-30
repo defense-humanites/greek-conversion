@@ -95,8 +95,8 @@ _lock = threading.RLock()
 _backend: _Backend | None = None
 _requested: str | None = None
 # Incremented each time the engine is closed or left behind by a fork: the
-# objects made in an engine (prepared options, converters) belong to one
-# process and one generation, and are made again in any other.
+# prepared options made in an engine belong to one process and one
+# generation, and are made again in any other.
 generation = 0
 # Engines left behind in a forked child, kept from being collected: closing
 # one would wait for a thread that only exists in the parent.
@@ -113,8 +113,8 @@ def _owner() -> tuple[int, int]:
 
 def set_engine(name: str | None) -> None:
     """Chooses the engine, ``"v8"`` or ``"quickjs"``, or ``None`` for the
-    default. The current engine, if any, is closed; prepared options and
-    converters are made again in the next one when they are next used.
+    default. The current engine, if any, is closed; prepared options are
+    made again in the next one when they are next used.
 
     >>> set_engine("quickjs")
     >>> engine_name()

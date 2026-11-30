@@ -854,7 +854,7 @@ export class Converter {
     for (const sentinel of this.#sentinels.keys()) {
       if (input.includes(sentinel)) {
         throw new TypeError(
-          "Input contains a private-use scalar reserved by this converter.",
+          "Input contains a private-use scalar reserved for the custom characters of the options.",
         );
       }
     }
@@ -1725,7 +1725,7 @@ function scopeDiagnostic(
     length: 0,
     character,
     message:
-      `Character ${character} is outside this converter's repertoire and was ${
+      `Character ${character} is outside the scope of the character options and was ${
         outcome(behavior, numeral)
       }.`,
   };

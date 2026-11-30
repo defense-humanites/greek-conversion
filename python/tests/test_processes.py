@@ -1,4 +1,4 @@
-"""Prepared options, converters, and the engine across processes, forks, and
+"""Prepared options and the engine across processes, forks, and
 the garbage collector. Each case runs in a subprocess with a time limit: a
 regression would otherwise hang the test suite."""
 
@@ -38,7 +38,9 @@ def test_collected_handles_do_not_block(engine):
             def __init__(self):
                 self.me = self
                 self.prepared = gc.prepare_options(preset="iso-843-type-2")
-                self.converter = gc.create_converter(preset="sbl-general")
+                self.scoped = gc.prepare_options(
+                    preset="sbl-general", characters={"scope": "preset"}
+                )
 
         for _ in range(1500):
             Cycle()
@@ -94,7 +96,9 @@ def test_multiprocessing(engine, method):
 
         if __name__ == "__main__":
             prepared = gc.prepare_options(preset="iso-843-type-2")
-            converter = gc.create_converter(preset="iso-843-type-2")
+            scoped = gc.prepare_options(
+                preset="iso-843-type-2", characters={{"scope": "preset"}}
+            )
             gc.convert("λ", "greek", "beta-code")
             other = gc.prepare_options(preset="tlg-core")
             with multiprocessing.get_context({method!r}).Pool(2) as pool:
@@ -103,7 +107,8 @@ def test_multiprocessing(engine, method):
                     [("Θεσσαλονίκη", "greek", "transliteration", prepared)] * 4,
                 )
                 outputs += pool.starmap(
-                    converter.convert, [("Θεσσαλονίκη", "greek", "transliteration")] * 2
+                    gc.convert,
+                    [("Θεσσαλονίκη", "greek", "transliteration", scoped)] * 2,
                 )
             print(" ".join(sorted(set(outputs))))
         """,

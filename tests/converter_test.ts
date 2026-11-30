@@ -278,14 +278,14 @@ test("rejects all out-of-scope source characters with structured diagnostics", (
           index: 1,
           character: "digamma",
           message:
-            "Character digamma is outside this converter's repertoire and was rejected.",
+            "Character digamma is outside the scope of the character options and was rejected.",
         },
         {
           code: "out-of-scope-character",
           index: 2,
           character: "yot",
           message:
-            "Character yot is outside this converter's repertoire and was rejected.",
+            "Character yot is outside the scope of the character options and was rejected.",
         },
       ],
     );
@@ -902,7 +902,7 @@ test("character exclusions preserve source-format spelling", () => {
     length: 1,
     character: "stigma",
     message:
-      "Character stigma is outside this converter's repertoire and was preserved literally.",
+      "Character stigma is outside the scope of the character options and was preserved literally.",
   }]);
 });
 
@@ -1222,7 +1222,7 @@ test("the transformations of the whole text reach an excluded letter", () => {
     [[
       1,
       "stigma",
-      "Character stigma is outside this converter's repertoire and was written in a decimal numeral.",
+      "Character stigma is outside the scope of the character options and was written in a decimal numeral.",
     ]],
   );
   // Its spans and losses are those of the same conversion without exclusion.

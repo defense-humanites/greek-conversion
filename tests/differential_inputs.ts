@@ -121,12 +121,18 @@ export const CONVERTER_CONFIGURATIONS: readonly {
   label: string;
   configuration: object;
 }[] = [
-  { label: "iso-843-type-1", configuration: { preset: "iso-843-type-1" } },
   {
-    label: "sbl-general, reject",
+    label: "scope of iso-843-type-1",
+    configuration: { preset: "iso-843-type-1" },
+  },
+  {
+    label: "scope of sbl-general, reject",
     configuration: { preset: "sbl-general", outOfScopeBehavior: "reject" },
   },
-  { label: "ala-lc-ancient", configuration: { preset: "ala-lc-ancient" } },
+  {
+    label: "scope of ala-lc-ancient",
+    configuration: { preset: "ala-lc-ancient" },
+  },
   // A converter with nothing to look for, and one with an alias only, which
   // prepare the tokens as they were read.
   { label: "no extension", configuration: {} },

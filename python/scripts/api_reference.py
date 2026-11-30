@@ -55,7 +55,6 @@ SECTIONS: list[tuple[str, str, list[str]]] = [
             "list_preset_metadata",
         ],
     ),
-    ("Converters", "", ["create_converter", "Converter"]),
     (
         "Results",
         (
@@ -64,7 +63,6 @@ SECTIONS: list[tuple[str, str, list[str]]] = [
         ),
         [
             "ConversionResult",
-            "ConverterConversionResult",
             "ConversionLoss",
             "ConversionSpan",
             "CharacterScopeDiagnostic",
@@ -96,7 +94,7 @@ TYPES = [
     "BetaCodeOptions",
     "TextOptions",
     "DiacriticsOptions",
-    "ConverterConfiguration",
+    "CharacterOptions",
     "CharacterAlias",
     "CustomCharacter",
 ]
