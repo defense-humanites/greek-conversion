@@ -7,8 +7,7 @@ The functions of the main entry point take the names of formats and options
 as values, which they read when they are called. A bundler cannot tell which
 of them an application will use: a bundle that imports `convert()` keeps
 every format, every preset, the validation of options, and the character
-options (`characters`), about 126 kB
-minified (41 kB with gzip). On a server, this costs nothing that matters,
+options (`characters`), about 126 kB minified (41 kB with gzip). On a server, this costs nothing that matters,
 and the main entry point is the one to use.
 
 For a web page, the `core` entry point converts with the same functions,
@@ -139,10 +138,15 @@ of the same conversion imported from the main entry point: `convert()`
 | Every format both ways                        | 76.4 kB, 25.0 kB gzip (−39 %) | 93.0 kB, 30.3 kB gzip (−26 %) |
 | `convertDetailed()`, Greek to transliteration | 77.6 kB, 25.3 kB gzip (−39 %) | 94.3 kB, 30.6 kB gzip (−26 %) |
 
-The `core` entry point is worth it with a preset or the defaults, the more so
-as the application reads and writes fewer formats. With `prepareOptions()`, it
-is worth it when transliteration is written or read, not both. An application
-whose users choose the formats needs them all, and gains little.
+The `core` entry point is worth it in every case above: it leaves out the
+character options, about 11 kB with gzip, which a bundle of the main entry
+point keeps whether it uses them or not. It gains the most with a preset or
+the defaults, the more so as the application reads and writes fewer formats.
+With `prepareOptions()`, which brings in the validation of options, it still
+gains a quarter to a half: an application whose users choose the formats
+and the options, and needs them all, gains a quarter. One that adds
+characters, or holds a text to the characters of a preset, needs the main
+entry point.
 
 An application whose users choose among the presets imports those it
 offers. If it imports them all, which adds 1.5 kB (0.4 kB with gzip) to a
