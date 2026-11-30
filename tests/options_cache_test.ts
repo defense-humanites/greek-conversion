@@ -3,7 +3,6 @@ import { assert, assertEquals, assertThrows } from "./assertions.ts";
 import {
   type ConversionOptions,
   convert,
-  createConverter,
   listPresetMetadata,
   OptionError,
   type Preset,
@@ -11,6 +10,7 @@ import {
 } from "../src/mod.ts";
 import { conversionProfiles } from "../src/presets.ts";
 import { sblGeneral } from "../src/prepared_presets.ts";
+import { converterFor } from "./characters.ts";
 
 /**
  * The profiles of the options that conversions take most often are resolved
@@ -196,8 +196,8 @@ test("only registered names are keys, read one way only", () => {
   }
 });
 
-test("a converter bound to a preset converts as the preset", () => {
-  const converter = createConverter({ preset: "sbl-general" });
+test("the scope of a preset converts as the preset", () => {
+  const converter = converterFor({ preset: "sbl-general" });
   for (let attempt = 0; attempt < 2; attempt++) {
     assertEquals(
       converter.convert("χάος", "greek", "transliteration"),

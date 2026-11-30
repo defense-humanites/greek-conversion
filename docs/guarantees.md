@@ -23,7 +23,7 @@ protects these behaviors.
     the letters and words around it, when one of them reads back otherwise
     after a loss (under `bnf-ancient`, an acute on a consonant reads back as
     a keraia: `Λ́Θ` gives `ĹTH`, then `ĹTh`);
-  - letters that a converter keeps out of its scope, in the cases that
+  - letters that character options keep out of their scope, in the cases that
     [Character extensions](character-extensions.md#restricting-the-repertoire)
     lists, frequent between Beta Code and transliteration;
   - a vowel with both a coronis and a breathing or an upsilon with an iota
@@ -48,8 +48,8 @@ protects these behaviors.
     `letterCase: "title"`, `κἀ̇’ψ` gives `Ka’̇’ps`, then `Ka’̇’Ps`).
 - **A lossless conversion is reversible.** When `convertDetailed()` reports
   `lossy: false`, converting the output back with the same options gives the
-  same canonical text, a letter that a converter keeps out of its scope
-  included (see
+  same canonical text, a letter that character options keep out of their
+  scope included (see
   [Character extensions](character-extensions.md#restricting-the-repertoire)).
   After a restyle, swap `source` and the other options.
   The [information-loss contract](information-loss.md) lists what each format
@@ -78,16 +78,16 @@ protects these behaviors.
   included, they throw a `TypeError`. The functions of the main and document
   entry points take prepared options in place of options. A copy made by
   spreading them, or prepared options given as `source`, as a group, or as
-  the configuration of a converter, throw a `TypeError`, which names the
-  preset to write instead. A converter's methods take options prepared with
-  its preset, or any when it binds none, and throw a `RangeError` for
-  others.
+  character options, throw a `TypeError`, which names the preset to write
+  instead.
   `FORMATS` and `CONVERSION_OPTION_VALUES` list everything that is accepted.
-  Every option value is plain ASCII. The configuration of `createConverter()`
-  is checked the same way: an unknown key, of the configuration, of an alias,
-  or of a custom character, throws an `OptionError`, as does a value outside a
-  known set (an out-of-scope behavior, the letter of an alias, a character
-  identifier).
+  Every option value is plain ASCII. Character options (`characters`) are
+  checked the same way: an unknown key, of the group, of an alias, or of a
+  custom character, throws an `OptionError`, as does a value outside a known
+  set (a scope, an out-of-scope behavior, the letter of an alias, a
+  character identifier). The functions of the `core` and `document` entry
+  points and `resolveConversionOptions()` refuse them, and options prepared
+  with them: an `OptionError` or a `TypeError`.
 
 The first three properties are checked for every preset and every format pair
 on each change, over a corpus of difficult forms
@@ -187,9 +187,9 @@ letter in another language (`β-carotène`, `π`, a siglum) is converted too.
 `convertGreekPassagesDetailed()` reads back the Greek passages of the
 output, and reports no loss for the text copied, whose spans in the output
 are those in the input, moved. Into Greek, the passages are normalized in
-the style of the options. A converter (`createConverter()`) converts the
-passages with its characters and scope; its own Greek spellings belong to
-them, whatever characters they are made of.
+the style of the options. With character options, the passages are
+converted with their characters and scope, and their Greek spellings belong
+to them, whatever characters they are made of.
 
 ### Characters of another format
 

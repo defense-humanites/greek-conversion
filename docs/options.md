@@ -1,21 +1,27 @@
 # Conversion options
 
-Every conversion function takes the same `ConversionOptions`. This document
-lists each option with its values, its default, an example of what each
-value writes, and the presets that select it.
+Every conversion function takes the same `ConversionOptions`; those of the
+`core` and `document` entry points take `StyleOptions`, the same options
+without `characters`. This document lists each option with its values, its
+default, an example of what each value writes, and the presets that select
+it.
 
 Options come in five groups, named after what they describe: `transliteration`
 is the Latin writing system, `greek` the Greek one, `betaCode` the Beta Code
 conventions, `text` the transformations of the whole text, and `diacritics`
-which classes of marks are kept. Two more keys stand beside the groups:
+which classes of marks are kept. Three more keys stand beside the groups:
 
 - `preset` names a [preset](presets.md), a set of these same options. The
   defaults apply first, then the preset, then the options given with it.
-  Named here, a preset is these options alone; bound by a converter, it is
-  also a scope, the characters of its standard
-  (see [Preset boundary](character-extensions.md#preset-boundary)).
+  Named here, a preset is these options alone; with
+  `characters: { scope: "preset" }`, it is also a scope, the characters of
+  its standard (see [Preset scope](character-extensions.md#preset-scope)).
 - `source` gives the options the input is written with, when they are not
   those of the output (see [Reading](stability.md#reading)).
+- `characters` adds spellings and characters, restricts the characters
+  converted, or holds them to the scope of the preset, for the conversion
+  functions of the main entry point (see
+  [Character extensions and repertoires](character-extensions.md)).
 
 An option acts where what it describes is written or read: the options of
 `transliteration` when transliteration is written or read, those of `greek`

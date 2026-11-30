@@ -23,7 +23,7 @@ export {
 import { isTonosKeraia, tonosKeraia } from "./context.ts";
 import { sharedDiacritics } from "./model.ts";
 import type { Document } from "./model.ts";
-import type { ConversionOptions } from "./options.ts";
+import type { StyleOptions } from "./options.ts";
 import type { PreparedOptions } from "./prepared.ts";
 import { applyGreekOrthography as applyResolvedGreekOrthography } from "./orthography.ts";
 import { conversionProfiles } from "./presets.ts";
@@ -38,7 +38,7 @@ import { conversionProfiles } from "./presets.ts";
  */
 export function applyGreekOrthography(
   document: Document,
-  options: ConversionOptions | PreparedOptions = {},
+  options: StyleOptions | PreparedOptions = {},
 ): Document {
   // The profile that writes, with the steps it takes (see `steps.ts`),
   // which a copy of the options would not carry.
@@ -66,7 +66,7 @@ export {
   literal,
   type Token,
 } from "./model.ts";
-export type { ConversionOptions } from "./options.ts";
+export type { SourceOptions, StyleOptions } from "./options.ts";
 export {
   validateDocument,
   type ValidationCode,

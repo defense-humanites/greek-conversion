@@ -35,7 +35,7 @@ export const PYTHON_PAGES: readonly (readonly [string, string])[] = [
   ["guide/presets.md", "guide/presets"],
   ["guide/format-and-option-losses.md", "guide/format-and-option-losses"],
   ["guide/losses.md", "guide/losses"],
-  ["guide/converters.md", "guide/converters"],
+  ["guide/options.md", "guide/options"],
   [
     "guide/recipes/transliteration-and-beta-code.md",
     "guide/recipes/transliteration-and-beta-code",

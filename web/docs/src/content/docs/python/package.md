@@ -69,7 +69,8 @@ text[loss.offset : loss.offset + loss.length]  # → ϐ
 ```
 
 **Errors are Python's.** An unknown preset, option key, or value raises an
-`OptionError`, and characters a converter rejects a `CharacterScopeError`;
+`OptionError`, and characters that character options reject a
+`CharacterScopeError`;
 both are `ValueError`s, and keep their details (`path`, `received`,
 `accepted`, `replacement`; `diagnostics`). An unknown format raises a plain
 `ValueError`, and a value of the wrong type a `TypeError`. The
@@ -97,13 +98,12 @@ keep conversions fast.
 
 ## Processes and threads
 
-Prepared options and converters keep, on the Python side, what they were
-made from, and are made in the engine of each process when first used
-there. They can be pickled and copied, and so given to the processes of
-`multiprocessing` or `concurrent.futures`, with every start method, `fork`
-included. Calls from several threads are safe, and run one at a time: the
-engine runs one call at once, so that threads bring no speed, where
-processes do.
+Prepared options keep, on the Python side, what they were made from, and are
+made in the engine of each process when first used there. They can be pickled
+and copied, and so given to the processes of `multiprocessing` or
+`concurrent.futures`, with every start method, `fork` included. Calls from
+several threads are safe, and run one at a time: the engine runs one call at
+once, so that threads bring no speed, where processes do.
 
 ## Types
 

@@ -19,18 +19,17 @@ import {
   readerFor,
   writerFor,
 } from "./conversion.ts";
-export { CharacterScopeError, createConverter } from "./converter.ts";
+import { type Converter, converterOf } from "./converter.ts";
+export { CharacterScopeError } from "./converter.ts";
 export type {
   CharacterAliasDefinition,
-  CharacterRepertoireDefinition,
+  CharacterOptions,
+  CharacterScope,
   CharacterScopeDiagnostic,
   CharacterScopeDiagnosticCode,
-  Converter,
-  ConverterConfiguration,
-  ConverterConversionResult,
-  ConverterOutOfScopeBehavior,
   CustomCharacterDefinition,
   CustomCharacterForms,
+  OutOfScopeBehavior,
 } from "./converter.ts";
 import {
   type ConversionResult,
@@ -46,11 +45,19 @@ import {
 import type {
   ConversionOptions,
   ResolvedConversionOptions,
+  StyleOptions,
 } from "./options.ts";
 import { type ReadPositions, readSpans } from "./parsers/positions.ts";
 import { convertPassages, convertPassagesDetailed } from "./passages.ts";
-import type { PreparedOptions } from "./prepared.ts";
-import { conversionProfiles } from "./presets.ts";
+import { prepareOptions as prepareProfiles } from "./prepare_options.ts";
+import {
+  makePrepared,
+  preparedCharacters,
+  type PreparedOptions,
+  preparedProfiles,
+} from "./prepared.ts";
+import { hasPreparedMark } from "./prepared_mark.ts";
+import { conversionProfiles, resolveConversionProfiles } from "./presets.ts";
 
 export { FORMATS } from "./model.ts";
 export type {
@@ -120,6 +127,7 @@ export type {
   SmoothBreathingTransliteration,
   SourceOptions,
   StigmaReading,
+  StyleOptions,
   SymbolFormOrthography,
   TextOptions,
   TransliterationOptions,
@@ -141,7 +149,6 @@ export type {
   PresetReference,
 } from "./preset_metadata.ts";
 export { getPresetOptions, resolveConversionOptions } from "./presets.ts";
-export { prepareOptions } from "./prepare_options.ts";
 export type { PreparedOptions } from "./prepared.ts";
 export type { PresetOptions } from "./presets.ts";
 
@@ -171,9 +178,14 @@ export type { PresetOptions } from "./presets.ts";
  * // → Thessaloníki
  * ```
  *
- * @throws {TypeError} If `input` is not a string.
+ * @throws {TypeError} If `input` is not a string, or holds one of the
+ * private-use characters that custom characters reserve; if a definition of
+ * `characters` has the wrong type, or is invalid.
  * @throws {RangeError} If a format is unknown; an {@link OptionError} (a
- * `RangeError`) if a preset, an option key, or an option value is.
+ * `RangeError`) if a preset, an option key, an option value, or a character
+ * identifier is.
+ * @throws {CharacterScopeError} If the character options reject a
+ * character outside their scope (`outOfScope: "reject"`).
  */
 export function convert(
   input: string,
@@ -181,6 +193,10 @@ export function convert(
   to: Format,
   options: ConversionOptions | PreparedOptions = {},
 ): string {
+  const characters = charactersOf(options, input, from, to);
+  if (characters !== undefined) {
+    return characters.converter.convert(input, from, to, characters.options);
+  }
   return runConversion(input, from, to, options).output;
 }
 
@@ -209,6 +225,8 @@ export function convert(
  * });
  * // → fílos
  * ```
+ *
+ * @throws As {@link convert}.
  */
 export function reencode(
   input: string,
@@ -246,9 +264,14 @@ export function reencode(
  * // → ["smooth","smooth","circumflex","iota-subscript"]
  * ```
  *
- * @throws {TypeError} If `input` is not a string.
+ * @throws {TypeError} If `input` is not a string, or holds one of the
+ * private-use characters that custom characters reserve; if a definition of
+ * `characters` has the wrong type, or is invalid.
  * @throws {RangeError} If a format is unknown; an {@link OptionError} (a
- * `RangeError`) if a preset, an option key, or an option value is.
+ * `RangeError`) if a preset, an option key, an option value, or a character
+ * identifier is.
+ * @throws {CharacterScopeError} If the character options reject a
+ * character outside their scope (`outOfScope: "reject"`).
  */
 export function convertDetailed(
   input: string,
@@ -256,6 +279,15 @@ export function convertDetailed(
   to: Format,
   options: ConversionOptions | PreparedOptions = {},
 ): ConversionResult {
+  const characters = charactersOf(options, input, from, to);
+  if (characters !== undefined) {
+    return characters.converter.convertDetailed(
+      input,
+      from,
+      to,
+      characters.options,
+    );
+  }
   assertTextInput(input);
   assertFormat(from);
   assertFormat(to);
@@ -299,7 +331,7 @@ export function convertDetailed(
     };
   }
 
-  return { output, lossy: losses.length > 0, losses, spans };
+  return { output, lossy: losses.length > 0, losses, spans, diagnostics: [] };
 }
 
 /**
@@ -327,15 +359,28 @@ export function convertDetailed(
  * ```
  *
  * @param to The format of the passages in the output.
- * @throws {TypeError} If `input` is not a string.
+ * @throws {TypeError} If `input` is not a string, or holds one of the
+ * private-use characters that custom characters reserve; if a definition of
+ * `characters` has the wrong type, or is invalid.
  * @throws {RangeError} If the format is unknown; an {@link OptionError} (a
- * `RangeError`) if a preset, an option key, or an option value is.
+ * `RangeError`) if a preset, an option key, an option value, or a character
+ * identifier is.
+ * @throws {CharacterScopeError} If the character options reject a
+ * character outside their scope (`outOfScope: "reject"`).
  */
 export function convertGreekPassages(
   input: string,
   to: Format,
   options: ConversionOptions | PreparedOptions = {},
 ): string {
+  const characters = charactersOf(options, input, to);
+  if (characters !== undefined) {
+    return characters.converter.convertGreekPassages(
+      input,
+      to,
+      characters.options,
+    );
+  }
   assertTextInput(input);
   assertFormat(to);
   const { reading, writing } = conversionProfiles(options);
@@ -358,15 +403,28 @@ export function convertGreekPassages(
  * ```
  *
  * @param to The format of the passages in the output.
- * @throws {TypeError} If `input` is not a string.
+ * @throws {TypeError} If `input` is not a string, or holds one of the
+ * private-use characters that custom characters reserve; if a definition of
+ * `characters` has the wrong type, or is invalid.
  * @throws {RangeError} If the format is unknown; an {@link OptionError} (a
- * `RangeError`) if a preset, an option key, or an option value is.
+ * `RangeError`) if a preset, an option key, an option value, or a character
+ * identifier is.
+ * @throws {CharacterScopeError} If the character options reject a
+ * character outside their scope (`outOfScope: "reject"`).
  */
 export function convertGreekPassagesDetailed(
   input: string,
   to: Format,
   options: ConversionOptions | PreparedOptions = {},
 ): ConversionResult {
+  const characters = charactersOf(options, input, to);
+  if (characters !== undefined) {
+    return characters.converter.convertGreekPassagesDetailed(
+      input,
+      to,
+      characters.options,
+    );
+  }
   assertTextInput(input);
   assertFormat(to);
   const { reading, writing } = conversionProfiles(options);
@@ -391,4 +449,118 @@ function runConversion(
   const { reading, writing: resolved } = conversionProfiles(options);
   const source = parseResolved(input, from, reading, true);
   return { source, output: encodeResolved(source, to, resolved), resolved };
+}
+
+/**
+ * The converter of the character options of `options`, and the options it
+ * converts with, without them: the converter that `prepareOptions()` made,
+ * and the prepared options themselves; or one made from `characters`, which
+ * a conversion with these options makes again at each call, after it has
+ * checked `input` and the formats. `undefined` without character options,
+ * the conversion's own path then.
+ */
+function charactersOf(
+  options: ConversionOptions | PreparedOptions,
+  input: string,
+  from: Format,
+  to?: Format,
+):
+  | { converter: Converter; options: ConversionOptions | PreparedOptions }
+  | undefined {
+  const prepared = preparedCharacters(options);
+  if (prepared !== undefined) {
+    return { converter: prepared as Converter, options };
+  }
+  const characters = givenCharacters(options);
+  if (characters === undefined) return undefined;
+  // The input and the formats first, as a conversion without characters
+  // checks them before the options.
+  assertTextInput(input);
+  assertFormat(from);
+  if (to !== undefined) assertFormat(to);
+  const { characters: _, ...style } = options as ConversionOptions;
+  return { converter: converterOf(characters, style.preset), options: style };
+}
+
+/**
+ * The character options given in `options`, as the validation reads options:
+ * an own enumerable property of an object, which a copy of prepared options
+ * spread into it is not, whose own error the validation of the other options
+ * gives. `undefined` without them.
+ */
+function givenCharacters(options: unknown): unknown {
+  if (
+    typeof options !== "object" || options === null ||
+    Array.isArray(options) || hasPreparedMark(options) ||
+    !Object.prototype.propertyIsEnumerable.call(options, "characters")
+  ) {
+    return undefined;
+  }
+  return (options as ConversionOptions).characters;
+}
+
+/**
+ * Checks and resolves conversion options once, for any number of
+ * conversions: the functions of this entry point take prepared options in
+ * place of options.
+ *
+ * The options are those that the functions take: a preset by name, custom
+ * options that override it, a `source` profile for reading the input, and
+ * the characters of the conversion (`characters`). They are validated as
+ * strictly, with the same errors. Prepare options once, outside a loop: the
+ * result can be used for any number of conversions, and cannot be changed.
+ * The functions resolve the defaults and each preset once anyway; other
+ * options, they check and resolve at each call, which a short text, such
+ * as a word, takes about twice as long to convert, and character options,
+ * whose spellings and scope they make again, two to three times as long.
+ * Options that are prepared already are returned as they are.
+ *
+ * A preset with no custom option is also exported as prepared options, by
+ * the `./presets` entry point, which brings neither the validation nor the
+ * table of the presets into a bundle. The `./core` entry point has a
+ * `prepareOptions()` of its own, which refuses character options.
+ *
+ * @example
+ * ```ts
+ * import { convert, prepareOptions } from "@humanities/greek-conversion";
+ *
+ * const options = prepareOptions({ transliteration: { chi: "kh" } });
+ * const words = ["χάος", "ψυχή"];
+ * words.map((word) => convert(word, "greek", "transliteration", options));
+ * // → ["kháos","psykhḗ"]
+ * ```
+ *
+ * @example
+ * ```ts
+ * import { convert, prepareOptions } from "@humanities/greek-conversion";
+ *
+ * const sbl = prepareOptions({
+ *   preset: "sbl-general",
+ *   characters: { scope: "preset" },
+ * });
+ * convert("ὁ ϝάναξ", "greek", "transliteration", sbl); // → ho ϝanax
+ * ```
+ *
+ * @throws {OptionError} If a preset, an option key, an option value, or a
+ * character identifier is unknown, or two values are incompatible. An
+ * `OptionError` is a `RangeError`.
+ * @throws {TypeError} If `options`, `source`, an option group, or a
+ * definition of `characters` has the wrong type, or such a definition is
+ * invalid.
+ */
+export function prepareOptions(
+  options: ConversionOptions | PreparedOptions = {},
+): PreparedOptions {
+  if (preparedProfiles(options) !== undefined) {
+    return options as PreparedOptions;
+  }
+  const characters = givenCharacters(options);
+  if (characters === undefined) {
+    return prepareProfiles(options as StyleOptions | PreparedOptions);
+  }
+  const { characters: _, ...style } = options as ConversionOptions;
+  // The character options first, as a conversion checks them.
+  const converter = converterOf(characters, style.preset);
+  const { reading, writing } = resolveConversionProfiles(style);
+  return makePrepared(writing, reading, null, converter);
 }

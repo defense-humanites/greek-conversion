@@ -8,9 +8,9 @@
  * `{"error": {...}}`. Everything crosses the boundary as one JSON string each
  * way, which every engine binding passes cheaply and identically.
  *
- * Prepared options and converters stay here, under a number. They travel as
- * arguments of their own, never inside options, so that no mapping of the
- * caller can be taken for one. The Python side keeps what they were made
+ * Prepared options stay here, under a number. They travel as an argument of
+ * their own, never inside options, so that no mapping of the caller can be
+ * taken for them. The Python side keeps what they were made
  * from, and makes them again in another engine or process.
  *
  * Positions are converted here from UTF-16 code units, the unit of
@@ -19,6 +19,7 @@
 
 import {
   type CharacterAliasDefinition,
+  type CharacterOptions,
   CharacterScopeError,
   CONVERSION_OPTION_VALUES,
   type ConversionOptions,
@@ -26,12 +27,8 @@ import {
   type ConversionSpan,
   convert,
   convertDetailed,
-  type Converter,
-  type ConverterConfiguration,
-  type ConverterConversionResult,
   convertGreekPassages,
   convertGreekPassagesDetailed,
-  createConverter,
   type CustomCharacterDefinition,
   type CustomCharacterForms,
   DEFAULT_CONVERSION_OPTIONS,
@@ -46,37 +43,61 @@ import {
   type Preset,
   reencode,
   resolveConversionOptions,
+  type StyleOptions,
 } from "../../src/mod.ts";
+
+import { assertFormat } from "../../src/model.ts";
 
 declare const __VERSION__: string;
 
-const handles = new Map<number, Converter | PreparedOptions>();
+const handles = new Map<number, PreparedOptions>();
 let nextHandle = 1;
 
-function store(value: Converter | PreparedOptions): number {
+function store(value: PreparedOptions): number {
   const id = nextHandle++;
   handles.set(id, value);
   return id;
 }
 
-function load(id: number, kind: string): Converter | PreparedOptions {
+function load(id: number): PreparedOptions {
   const value = handles.get(id);
-  if (value === undefined) throw new Error(`Unknown or released ${kind}.`);
+  if (value === undefined) {
+    throw new Error("Unknown or released prepared options.");
+  }
   return value;
 }
 
 type Options = ConversionOptions | PreparedOptions;
 
-function loadConverter(id: number): Converter {
-  return load(id, "converter") as Converter;
-}
-
 /** The options of a call: the prepared options given, or the mapping. */
 function options(opts: Options | null, prepared: number | null): Options {
   if (prepared !== null) {
-    return load(prepared, "prepared options") as PreparedOptions;
+    return load(prepared);
   }
   return opts ?? {};
+}
+
+/**
+ * The options of a call over `inputs`: options with character options are
+ * prepared once, as their converter is made once, when there is a string to
+ * convert; without one, they are checked no more than other options are.
+ * The formats are checked first, as a call on one string checks them.
+ */
+function many(
+  inputs: readonly string[],
+  formats: readonly Format[],
+  opts: Options | null,
+  prepared: number | null,
+): Options {
+  const given = options(opts, prepared);
+  if (
+    inputs.length === 0 || prepared !== null || opts === null ||
+    (opts as ConversionOptions).characters === undefined
+  ) {
+    return given;
+  }
+  for (const format of formats) assertFormat(format);
+  return prepareOptions(opts as ConversionOptions);
 }
 
 const SURROGATE = /[\uD800-\uDFFF]/;
@@ -140,20 +161,17 @@ function flatSpans(
 
 function detailed(
   input: string,
-  result: ConversionResult | ConverterConversionResult,
+  result: ConversionResult,
 ): Record<string, unknown> {
   const inputMap = codePoints(input);
   const outputMap = codePoints(result.output);
-  const out: Record<string, unknown> = {
+  return {
     output: result.output,
     lossy: result.lossy,
     losses: locate(result.losses, inputMap),
     spans: flatSpans(result.spans, inputMap, outputMap),
+    diagnostics: locate(result.diagnostics, inputMap),
   };
-  if ("diagnostics" in result) {
-    out.diagnostics = locate(result.diagnostics, inputMap);
-  }
-  return out;
 }
 
 /** A CharacterScopeError, with its positions in code points. */
@@ -190,7 +208,7 @@ function scoped<T>(input: string, run: () => T, index?: number): T {
   }
 }
 
-// Every key that options, a converter's configuration, or preset metadata
+// Every key that options, their character options, or preset metadata
 // can have, which the Python side writes in snake_case. A record of each
 // type's keys makes the compiler check that none is missing; the keys of the
 // option groups are those of CONVERSION_OPTION_VALUES, which its type checks.
@@ -207,17 +225,18 @@ const DECLARED_KEYS = [
     text: true,
     diacritics: true,
     source: true,
+    characters: true,
   }),
   ...Object.values(CONVERSION_OPTION_VALUES).flatMap((group) =>
     Object.keys(group)
   ),
-  ...keysOf<ConverterConfiguration>({
-    preset: true,
-    outOfScopeBehavior: true,
-    aliases: true,
-    characters: true,
+  ...keysOf<CharacterOptions>({
+    scope: true,
+    outOfScope: true,
     repertoire: true,
     exclude: true,
+    aliases: true,
+    custom: true,
   }),
   ...keysOf<CharacterAliasDefinition>({
     letter: true,
@@ -247,8 +266,9 @@ function collectKeys(value: unknown, keys: Set<string>): Set<string> {
 }
 
 // The arguments come from JSON, as the Python side sends them; the library
-// checks the types and values it is given. `prepared` and `converter` are
-// handles, or null.
+// checks the types and values it is given. `prepared` is a handle, or null.
+// Character options can reject a text (CharacterScopeError): `scoped()`
+// gives its positions in code points, and its rank in a list.
 type Operation = (...args: never[]) => unknown;
 
 const OPERATIONS: Record<string, Operation> = {
@@ -258,13 +278,13 @@ const OPERATIONS: Record<string, Operation> = {
     to: Format,
     opts: Options | null,
     prepared: number | null,
-  ) => convert(input, from, to, options(opts, prepared)),
+  ) => scoped(input, () => convert(input, from, to, options(opts, prepared))),
   reencode: (
     input: string,
     format: Format,
     opts: Options | null,
     prepared: number | null,
-  ) => reencode(input, format, options(opts, prepared)),
+  ) => scoped(input, () => reencode(input, format, options(opts, prepared))),
   convertDetailed: (
     input: string,
     from: Format,
@@ -272,24 +292,34 @@ const OPERATIONS: Record<string, Operation> = {
     opts: Options | null,
     prepared: number | null,
   ) =>
-    detailed(input, convertDetailed(input, from, to, options(opts, prepared))),
+    scoped(input, () =>
+      detailed(
+        input,
+        convertDetailed(input, from, to, options(opts, prepared)),
+      )),
   convertGreekPassages: (
     input: string,
     to: Format,
     opts: Options | null,
     prepared: number | null,
-  ) => convertGreekPassages(input, to, options(opts, prepared)),
+  ) =>
+    scoped(
+      input,
+      () => convertGreekPassages(input, to, options(opts, prepared)),
+    ),
   convertGreekPassagesDetailed: (
     input: string,
     to: Format,
     opts: Options | null,
     prepared: number | null,
   ) =>
-    detailed(
-      input,
-      convertGreekPassagesDetailed(input, to, options(opts, prepared)),
-    ),
-  // Many strings in one crossing: the fixed cost of a call is paid once.
+    scoped(input, () =>
+      detailed(
+        input,
+        convertGreekPassagesDetailed(input, to, options(opts, prepared)),
+      )),
+  // Many strings in one crossing: the fixed cost of a call is paid once, and
+  // options with character options are prepared once.
   convertMany: (
     inputs: string[],
     from: Format,
@@ -297,8 +327,10 @@ const OPERATIONS: Record<string, Operation> = {
     opts: Options | null,
     prepared: number | null,
   ) => {
-    const resolved = options(opts, prepared);
-    return inputs.map((input) => convert(input, from, to, resolved));
+    const resolved = many(inputs, [from, to], opts, prepared);
+    return inputs.map((input, index) =>
+      scoped(input, () => convert(input, from, to, resolved), index)
+    );
   },
   reencodeMany: (
     inputs: string[],
@@ -306,8 +338,10 @@ const OPERATIONS: Record<string, Operation> = {
     opts: Options | null,
     prepared: number | null,
   ) => {
-    const resolved = options(opts, prepared);
-    return inputs.map((input) => reencode(input, format, resolved));
+    const resolved = many(inputs, [format], opts, prepared);
+    return inputs.map((input, index) =>
+      scoped(input, () => reencode(input, format, resolved), index)
+    );
   },
   convertDetailedMany: (
     inputs: string[],
@@ -316,133 +350,27 @@ const OPERATIONS: Record<string, Operation> = {
     opts: Options | null,
     prepared: number | null,
   ) => {
-    const resolved = options(opts, prepared);
-    return inputs.map((input) =>
-      detailed(input, convertDetailed(input, from, to, resolved))
-    );
-  },
-  prepareOptions: (opts: ConversionOptions | null) =>
-    store(prepareOptions(opts ?? {})),
-  createConverter: (
-    configuration: ConverterConfiguration | null,
-    prepared: number | null,
-  ) =>
-    store(
-      createConverter(
-        // Prepared options are refused by the library, with its message.
-        options(configuration, prepared) as ConverterConfiguration,
-      ),
-    ),
-  // A converter's methods: `converter` is its handle. A converter takes
-  // prepared options, of its preset or of any when it binds none.
-  converterConvert: (
-    input: string,
-    from: Format,
-    to: Format,
-    opts: Options | null,
-    prepared: number | null,
-    converter: number,
-  ) =>
-    scoped(
-      input,
-      () =>
-        loadConverter(converter).convert(
-          input,
-          from,
-          to,
-          options(opts, prepared),
-        ),
-    ),
-  converterConvertDetailed: (
-    input: string,
-    from: Format,
-    to: Format,
-    opts: Options | null,
-    prepared: number | null,
-    converter: number,
-  ) =>
-    scoped(input, () =>
-      detailed(
-        input,
-        loadConverter(converter).convertDetailed(
-          input,
-          from,
-          to,
-          options(opts, prepared),
-        ),
-      )),
-  converterConvertGreekPassages: (
-    input: string,
-    to: Format,
-    opts: Options | null,
-    prepared: number | null,
-    converter: number,
-  ) =>
-    scoped(
-      input,
-      () =>
-        loadConverter(converter).convertGreekPassages(
-          input,
-          to,
-          options(opts, prepared),
-        ),
-    ),
-  converterConvertGreekPassagesDetailed: (
-    input: string,
-    to: Format,
-    opts: Options | null,
-    prepared: number | null,
-    converter: number,
-  ) =>
-    scoped(input, () =>
-      detailed(
-        input,
-        loadConverter(converter).convertGreekPassagesDetailed(
-          input,
-          to,
-          options(opts, prepared),
-        ),
-      )),
-  // `reencode_many()` is this with one format twice.
-  converterConvertMany: (
-    inputs: string[],
-    from: Format,
-    to: Format,
-    opts: Options | null,
-    prepared: number | null,
-    converter: number,
-  ) => {
-    const instance = loadConverter(converter);
-    const resolved = options(opts, prepared);
-    return inputs.map((input, index) =>
-      scoped(input, () => instance.convert(input, from, to, resolved), index)
-    );
-  },
-  converterConvertDetailedMany: (
-    inputs: string[],
-    from: Format,
-    to: Format,
-    opts: Options | null,
-    prepared: number | null,
-    converter: number,
-  ) => {
-    const instance = loadConverter(converter);
-    const resolved = options(opts, prepared);
+    const resolved = many(inputs, [from, to], opts, prepared);
     return inputs.map((input, index) =>
       scoped(
         input,
-        () =>
-          detailed(input, instance.convertDetailed(input, from, to, resolved)),
+        () => detailed(input, convertDetailed(input, from, to, resolved)),
         index,
       )
     );
   },
+  prepareOptions: (opts: ConversionOptions | null) =>
+    store(prepareOptions(opts ?? {})),
   release: (ids: number[]) => {
     for (const id of ids) handles.delete(id);
     return null;
   },
+  // Character options are refused by the library, with its message, which
+  // the Python side words for Python.
   resolveConversionOptions: (opts: Options | null, prepared: number | null) =>
-    resolveConversionOptions(options(opts, prepared)),
+    resolveConversionOptions(
+      options(opts, prepared) as StyleOptions | PreparedOptions,
+    ),
   getPresetOptions: (preset: Preset) => getPresetOptions(preset),
   getPresetMetadata: (preset: Preset) => getPresetMetadata(preset),
   listPresetMetadata: () => listPresetMetadata(),

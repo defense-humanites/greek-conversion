@@ -70,16 +70,6 @@ export function optionTypes(): string {
     ...groupFields,
     "",
     "",
-    "class ConversionOptions(TypedDict, total=False):",
-    `    ${
-      quote("A preset, the groups of options that refine it, and `source`.")
-    }`,
-    "",
-    "    preset: Preset",
-    ...groupFields,
-    "    source: SourceOptions",
-    "",
-    "",
     "class CharacterAlias(TypedDict, total=False):",
     `    ${quote("One more spelling of a built-in letter.")}`,
     "",
@@ -101,24 +91,47 @@ export function optionTypes(): string {
     "",
     "",
     "class CustomCharacter(TypedDict, total=False):",
-    `    ${quote("A character of a converter, with its form in each format.")}`,
+    `    ${
+      quote("A character added to the library's, with its form in each format.")
+    }`,
     "",
     "    id: str",
     "    forms: CustomCharacterFormsByFormat",
     "    override: bool",
     "",
     "",
-    "class ConverterConfiguration(TypedDict, total=False):",
+    "class CharacterOptions(TypedDict, total=False):",
     `    ${
-      quote("The configuration of a converter: see `create_converter()`.")
+      quote(
+        "The characters a conversion reads and writes: see `characters`.",
+      )
+    }`,
+    "",
+    `    scope: Literal["library", "preset"]`,
+    `    out_of_scope: Literal["preserve", "reject"]`,
+    "    repertoire: Sequence[str]",
+    "    exclude: Sequence[str]",
+    "    aliases: Sequence[CharacterAlias]",
+    "    custom: Sequence[CustomCharacter]",
+    "",
+    "",
+    "class StyleOptions(TypedDict, total=False):",
+    `    ${
+      quote(
+        "A preset, the groups of options that refine it, and `source`: " +
+          "the options without `characters`.",
+      )
     }`,
     "",
     "    preset: Preset",
-    `    out_of_scope_behavior: Literal["preserve", "reject"]`,
-    "    aliases: Sequence[CharacterAlias]",
-    "    characters: Sequence[CustomCharacter]",
-    "    repertoire: Sequence[str]",
-    "    exclude: Sequence[str]",
+    ...groupFields,
+    "    source: SourceOptions",
+    "",
+    "",
+    "class ConversionOptions(StyleOptions, total=False):",
+    `    ${quote("The style options, and the character options.")}`,
+    "",
+    "    characters: CharacterOptions",
     "",
   ].join("\n");
 }

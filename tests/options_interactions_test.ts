@@ -5,9 +5,9 @@ import {
   type ConversionOptions,
   convert,
   convertDetailed,
-  createConverter,
   reencode,
 } from "../src/mod.ts";
+import { converterFor } from "./characters.ts";
 
 test("writes the marks of each call with its own options", () => {
   // The Latin spelling of each set of marks is kept across calls, by the
@@ -869,7 +869,7 @@ test("title case leaves the letter after an apostrophe inside its word", () => {
     convert("l’ἀνήρ", "greek", "transliteration", title),
     "l’anḗr",
   );
-  const noAlpha = createConverter({ exclude: ["alpha"] });
+  const noAlpha = converterFor({ exclude: ["alpha"] });
   for (
     const [input, from, to, expected] of [
       ["τ’ἀνήρ", "greek", "greek", "Τ’ἀνήρ"],

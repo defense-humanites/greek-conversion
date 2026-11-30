@@ -52,10 +52,16 @@ import {
   type PreparedOptions,
   preparedProfiles,
   type Profiles,
+  refusePreparedCharacters,
 } from "./prepared.ts";
 import { hasPreparedMark } from "./prepared_mark.ts";
 
 export type { Reader, ReaderWriter, Writer } from "./codec.ts";
+// The type of the diagnostics of a result, always empty here.
+export type {
+  CharacterScopeDiagnostic,
+  CharacterScopeDiagnosticCode,
+} from "./converter.ts";
 export type {
   ConversionLoss,
   ConversionLossCode,
@@ -63,7 +69,7 @@ export type {
   ConversionSpan,
 } from "./losses.ts";
 export type { Format } from "./model.ts";
-export type { ConversionOptions, Preset, SourceOptions } from "./options.ts";
+export type { Preset, SourceOptions, StyleOptions } from "./options.ts";
 export { OptionError } from "./option_error.ts";
 export { prepareOptions } from "./prepare_options.ts";
 export type { PreparedOptions } from "./prepared.ts";
@@ -94,7 +100,8 @@ export type { PreparedOptions } from "./prepared.ts";
  * @param options A preset from `./presets`, or what {@link prepareOptions}
  * returns; the defaults if omitted.
  * @throws {TypeError} If `input` is not a string, `from` not a reader, `to`
- * not a writer, or `options` not prepared options.
+ * not a writer, or `options` not prepared options, or prepared with
+ * character options.
  */
 export function convert(
   input: string,
@@ -134,7 +141,8 @@ export function convert(
  * @param options A preset from `./presets`, or what {@link prepareOptions}
  * returns; the defaults if omitted.
  * @throws {TypeError} If `input` is not a string, `format` not a reader and
- * writer, or `options` not prepared options.
+ * writer, or `options` not prepared options, or prepared with character
+ * options.
  */
 export function reencode(
   input: string,
@@ -169,8 +177,9 @@ export function reencode(
  * @param to The reader and writer of the output's format.
  * @param options A preset from `./presets`, or what {@link prepareOptions}
  * returns; the defaults if omitted.
- * @throws {TypeError} If `input` is not a string, `from` or `to` not a reader
- * and writer, or `options` not prepared options.
+ * @throws {TypeError} If `input` is not a string, `from` or `to` not a
+ * reader and writer, or `options` not prepared options, or prepared with
+ * character options.
  */
 export function convertDetailed(
   input: string,
@@ -229,7 +238,7 @@ export function convertDetailed(
     };
   }
 
-  return { output, lossy: losses.length > 0, losses, spans };
+  return { output, lossy: losses.length > 0, losses, spans, diagnostics: [] };
 }
 
 /**
@@ -250,7 +259,7 @@ export function convertDetailed(
  * @param options A preset from `./presets`, or what {@link prepareOptions}
  * returns; the defaults if omitted.
  * @throws {TypeError} If `input` is not a string, `to` not a writer, or
- * `options` not prepared options.
+ * `options` not prepared options, or prepared with character options.
  */
 export function convertGreekPassages(
   input: string,
@@ -282,7 +291,8 @@ export function convertGreekPassages(
  * @param options A preset from `./presets`, or what {@link prepareOptions}
  * returns; the defaults if omitted.
  * @throws {TypeError} If `input` is not a string, `to` not a reader and
- * writer, or `options` not prepared options.
+ * writer, or `options` not prepared options, or prepared with character
+ * options.
  */
 export function convertGreekPassagesDetailed(
   input: string,
@@ -329,7 +339,10 @@ const DEFAULTS: Profiles = /* @__PURE__ */ (() => {
 function profilesOf(options: unknown): Profiles {
   if (options === undefined) return DEFAULTS;
   const profiles = preparedProfiles(options);
-  if (profiles !== undefined) return profiles;
+  if (profiles !== undefined) {
+    refusePreparedCharacters(options);
+    return profiles;
+  }
   throw new TypeError(
     `Expected prepared options, received ${kind(options)}: import a preset ` +
       `from "${PACKAGE}/presets", or prepare options with prepareOptions(), ` +

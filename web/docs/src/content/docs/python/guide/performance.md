@@ -45,7 +45,8 @@ One word, `Ἕλλησιν`, a call, where Node.js takes 1 to 5 µs:
 | `convert()` into transliteration, with other options    | **99 µs**  | 420 µs |
 | `convert()` into transliteration, with prepared options | **65 µs**  | 410 µs |
 | `convert_detailed()` into transliteration               | **200 µs** | 430 µs |
-| `convert()` of a converter from `create_converter()`    | **80 µs**  | 400 µs |
+| `convert()` into transliteration, in a preset's scope   | **130 µs** | 460 µs |
+| …with the character options prepared                    | **90 µs**  | 400 µs |
 
 The 1,671 words of the text, Greek → transliteration:
 
@@ -131,11 +132,12 @@ a corpus of millions of words in batches of some thousands of strings.
   convert("ψυχή", "greek", "transliteration", scheme)  # → psukhḗ
   ```
 
-- **Converters.** A call to a converter from `create_converter()` costs a
-  word some 15 µs more with QuickJS, and one bound to a preset with a
-  repertoire checks each letter against it, as in the library. Create one
-  to check or extend a repertoire, and not to bind a preset alone:
-  `convert()` given the preset's name costs less.
+- **Character options.** A call with character options (`characters`)
+  first makes what they look for in the text, which costs a word some 60 µs
+  with QuickJS: prepare them once with `prepare_options()`. In a preset's
+  scope, each letter is checked against its repertoire, as in the library.
+  Give them to check or extend a repertoire, and not for a preset's style
+  alone: `convert()` given the preset's name costs less.
 - **The first call.** Each process loads the package and starts its engine
   at its first call: some 70 ms with QuickJS, 130 ms with V8. A child
   process created by `fork` starts an engine of its own at its first call.

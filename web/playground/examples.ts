@@ -1,9 +1,9 @@
 import {
-  type ConversionOptions,
   convert,
   type Format,
   type Preset,
   type SourceOptions,
+  type StyleOptions,
 } from "../../src/mod.ts";
 import type { ValidationCode } from "../../src/document.ts";
 
@@ -20,7 +20,7 @@ export interface Example {
   text: string;
   from: Format;
   to: Format;
-  options?: ConversionOptions;
+  options?: StyleOptions;
   output: string;
   /** The note names the source format: the example is offered in it only. */
   sourceBound?: boolean;
@@ -48,13 +48,13 @@ export function sourceOf(style: SourceStyle): SourceOptions | undefined {
 export function exampleOptions(
   example: Example,
   preset: Preset | "",
-): ConversionOptions {
+): StyleOptions {
   const source = sourceOf(example.sourceStyle ?? "");
   return {
     ...example.options,
     ...(preset ? { preset } : {}),
     ...(source ? { source } : {}),
-  } as ConversionOptions;
+  } as StyleOptions;
 }
 
 const THUCYDIDES =

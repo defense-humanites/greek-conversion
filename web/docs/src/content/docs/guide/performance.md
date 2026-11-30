@@ -33,7 +33,8 @@ One word, `Ἕλλησιν`, for each call:
 | `convert()` into transliteration, with other options            | 3.0 µs |
 | `convert()` into transliteration, with options prepared once    | 1.4 µs |
 | `convertDetailed()` into transliteration                        | 5.0 µs |
-| `convert()` of a converter from `createConverter({})`           | 1.8 µs |
+| `convert()` into transliteration, with character options        | 6 µs   |
+| `convert()` into transliteration, character options prepared   | 2.1 µs |
 
 These times were measured with Node.js 24, on one core of a cloud server
 (Intel Xeon), during the development of `1.0.0`. Another machine
@@ -75,18 +76,21 @@ yours.
   word takes about twice as long, a long text hardly longer. For many short
   strings under such options, prepare them once with `prepareOptions()`,
   and give the prepared options to each call, as
-  [Converters, options, and errors](/guide/converters/#prepare-options-once)
+  [Options, characters, and errors](/guide/options/#prepare-options-once)
   shows.
-- **Converters.** A converter from `createConverter()` with nothing to look
-  for converts as fast as `convert()`, and so does one bound to
-  `bnf-ancient` or `tlg-core`, whose repertoires hold every character. One
-  bound to another preset checks each letter against the preset's
-  repertoire, and one with aliases or characters of its own looks for their
-  spellings: a long text takes a fifth to a third longer. Create one for
-  its scope or its characters, not for a preset's options alone: `convert()`
-  given the preset's name costs less. Its `convertGreekPassages()` costs what the function does on
-  a long text, and about 1 µs more on a word: it keeps where it read each
-  token, for its own characters and scope.
+- **Character options.** A conversion with character options (`characters`)
+  first makes what it looks for in the text, from their definitions: a few
+  microseconds, which a word pays at each call, and which
+  `prepareOptions()` pays once. Then, with nothing to look for, it converts
+  as fast as without them, and so in the scope of `bnf-ancient` or
+  `tlg-core`, whose repertoires hold every character. In the scope of
+  another preset, each letter is checked against the preset's repertoire,
+  and with aliases or custom characters, their spellings are looked for: a
+  long text takes a fifth to a third longer. Give them for a scope or for
+  characters, not with nothing in them. `convertGreekPassages()` with
+  character options costs what it does without on a long text, and about
+  1 µs more on a word: it keeps where it read each token, for their
+  characters and scope.
 - **The first call.** Loading the package takes some tens of milliseconds
   in Node.js, and the first conversion one or two milliseconds more, while
   it builds the tables it needs. Later calls use them.

@@ -76,7 +76,7 @@ def measure(engine: str) -> None:
     latin = gc.convert(GREEK, "greek", "transliteration")
     words = GREEK.split()
     scheme = gc.prepare_options(transliteration={"chi": "kh"})
-    converter = gc.create_converter()
+    scoped = gc.prepare_options(preset="tlg-core", characters={"scope": "preset"})
 
     print(f"{engine}, {len(GREEK):,} characters, {len(words):,} words")
     show("start: import and a first conversion", startup(engine))
@@ -130,8 +130,15 @@ def measure(engine: str) -> None:
             lambda: gc.convert_detailed(WORD, "greek", "transliteration"),
         ),
         (
-            "convert() of a converter",
-            lambda: converter.convert(WORD, "greek", "transliteration"),
+            "convert() into beta-code, tlg-core's scope, prepared",
+            lambda: gc.convert(WORD, "greek", "beta-code", scoped),
+        ),
+        (
+            "convert() into beta-code, tlg-core's scope",
+            lambda: gc.convert(
+                WORD, "greek", "beta-code", preset="tlg-core",
+                characters={"scope": "preset"},
+            ),
         ),
     ]
     for label, run in rows:

@@ -13,7 +13,8 @@
 import * as reference from "greek-conversion-previous";
 import * as current from "../src/mod.ts";
 import { MEANT } from "./meant.ts";
-import type { ConversionOptions, Format } from "../src/mod.ts";
+import { type ConverterConfiguration, converterFor } from "./characters.ts";
+import type { Format, StyleOptions } from "../src/mod.ts";
 import * as core from "../src/core.ts";
 import { betaCodeReader, betaCodeWriter } from "../src/formats/beta_code.ts";
 import { greekReader, greekWriter } from "../src/formats/greek.ts";
@@ -41,7 +42,7 @@ export const DIFFERENTIAL_FORMATS: readonly Format[] = [
 /** Options under a label, as both releases take them. */
 export interface OptionSet {
   label: string;
-  options: ConversionOptions;
+  options: StyleOptions;
 }
 
 /**
@@ -67,7 +68,7 @@ function isMeant(
   label: string,
   call: string,
   input: string,
-  undone: (options: ConversionOptions) => boolean,
+  undone: (options: StyleOptions) => boolean,
 ): boolean {
   return MEANT.some((meant) =>
     matches(meant.input, input) && matches(meant.label, label) &&
@@ -91,7 +92,7 @@ function currentPreset(preset: unknown): unknown {
 }
 
 /** `options`, with the current names of the presets that they name. */
-function currentOptions(options: ConversionOptions): ConversionOptions {
+function currentOptions(options: StyleOptions): StyleOptions {
   const { preset, source } = options as {
     preset?: unknown;
     source?: { preset?: unknown };
@@ -106,7 +107,7 @@ function currentOptions(options: ConversionOptions): ConversionOptions {
     renamed.source = { ...source, preset: currentPreset(source?.preset) };
     changed = true;
   }
-  return changed ? renamed as ConversionOptions : options;
+  return changed ? renamed as StyleOptions : options;
 }
 
 /**
@@ -114,9 +115,9 @@ function currentOptions(options: ConversionOptions): ConversionOptions {
  * `more` merged into theirs.
  */
 function withOptions(
-  options: ConversionOptions,
-  more: ConversionOptions | undefined,
-): ConversionOptions {
+  options: StyleOptions,
+  more: StyleOptions | undefined,
+): StyleOptions {
   options = currentOptions(options);
   if (more === undefined) return options;
   const merged: Record<string, unknown> = { ...options };
@@ -125,7 +126,7 @@ function withOptions(
       ? { ...(merged[group] as object | undefined), ...values }
       : values;
   }
-  return merged as ConversionOptions;
+  return merged as StyleOptions;
 }
 
 /** Whether a value is the one, or matches the pattern, that `MEANT` gives. */
@@ -144,7 +145,7 @@ export function optionSets(random = 12): OptionSet[] {
     { label: "defaults", options: {} },
     ...reference.listPresetMetadata().map(({ id }) => ({
       label: id,
-      options: { preset: id } as ConversionOptions,
+      options: { preset: id } as StyleOptions,
     })),
     {
       label: "source",
@@ -202,7 +203,7 @@ export function optionSets(random = 12): OptionSet[] {
     }
     sets.push({
       label: `random ${index + 1}: ${JSON.stringify(options)}`,
-      options: options as ConversionOptions,
+      options: options as StyleOptions,
     });
   }
   return sets;
@@ -228,7 +229,17 @@ export function pick<T>(draw: () => number, items: readonly T[]): T {
 /** What a call gives, or the error it throws, as a string to compare. */
 function outcome(call: () => unknown): string {
   try {
-    return JSON.stringify(call());
+    const value = call();
+    // A detailed result has diagnostics since 1.0.0-rc.17, none without
+    // character options: the reference has no field for them.
+    if (
+      typeof value === "object" && value !== null && "diagnostics" in value &&
+      Array.isArray(value.diagnostics) && value.diagnostics.length === 0
+    ) {
+      const { diagnostics: _, ...rest } = value;
+      return JSON.stringify(rest);
+    }
+    return JSON.stringify(value);
   } catch (error) {
     return `${(error as Error).constructor.name}: ${(error as Error).message}`;
   }
@@ -254,7 +265,7 @@ export function compareConversions(
     call: string,
     input: string,
     expected: string,
-    run: (more?: ConversionOptions) => unknown,
+    run: (more?: StyleOptions) => unknown,
   ) => {
     compared++;
     const actual = outcome(() => run());
@@ -351,8 +362,9 @@ export function compareConversions(
 }
 
 /**
- * Compares the conversions, plain and in detail, of converters made with the
- * same configuration by both releases.
+ * Compares the conversions, plain and in detail, of converters made with a
+ * configuration by the reference, with those of the current release given
+ * the same configuration as character options (`characters.ts`).
  */
 export function compareConverters(
   inputs: readonly string[],
@@ -363,22 +375,26 @@ export function compareConverters(
   const differences: Difference[] = [];
   let compared = 0;
   for (const { label, configuration } of configurations) {
-    const made = [reference, current].map((library) =>
-      (library.createConverter as (configuration: object) => {
-        convert(
-          input: string,
-          from: Format,
-          to: Format,
-          options?: ConversionOptions,
-        ): unknown;
-        convertDetailed(
-          input: string,
-          from: Format,
-          to: Format,
-          options?: ConversionOptions,
-        ): unknown;
-      })(configuration)
-    );
+    type Made = {
+      convert(
+        input: string,
+        from: Format,
+        to: Format,
+        options?: StyleOptions,
+      ): unknown;
+      convertDetailed(
+        input: string,
+        from: Format,
+        to: Format,
+        options?: StyleOptions,
+      ): unknown;
+    };
+    const made: Made[] = [
+      (reference as unknown as {
+        createConverter(configuration: object): Made;
+      }).createConverter(configuration),
+      converterFor(configuration as ConverterConfiguration),
+    ];
     for (const input of inputs) {
       for (const to of DIFFERENTIAL_FORMATS) {
         for (const method of ["convert", "convertDetailed"] as const) {

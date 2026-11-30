@@ -59,7 +59,7 @@ function renderPresetReference(metadata: readonly PresetMetadata[]): string {
     `- **Authority:** ${preset.authority}`,
     `- **Scope:** ${preset.scope.join("; ")}`,
     `- **Coverage:** \`${preset.coverage}\``,
-    `- **Out-of-scope behavior:** \`${preset.outOfScopeBehavior}\``,
+    `- **Out-of-scope behavior:** \`${preset.outOfScope}\``,
     "",
     preset.description,
     "",

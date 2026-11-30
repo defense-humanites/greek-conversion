@@ -158,7 +158,7 @@ pytest python                             # on both engines
 Its outputs, losses, positions, and errors must be the library's: the
 comparison runs every case of `tests/differential.ts`, inputs with
 characters outside the BMP, `reencode()`, prepared options, Greek passages,
-and converters, through the package.
+and character options, through the package.
 
 ```sh
 node python/scripts/differential_dump.ts > /tmp/expected.jsonl

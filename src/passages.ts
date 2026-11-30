@@ -541,5 +541,6 @@ export function convertPassagesDetailed(
     lossy: losses.length > 0,
     losses,
     spans: conversionSpans(inputSpans, outputSpans),
+    diagnostics: [],
   };
 }

@@ -4,12 +4,7 @@
  * returns in a comment. The two give the same output: the Python package
  * runs the library, and takes its options with their keys in snake_case.
  */
-import type {
-  ConversionOptions,
-  ConverterConfiguration,
-  Format,
-  Preset,
-} from "../../src/mod.ts";
+import type { ConversionOptions, Format, Preset } from "../../src/mod.ts";
 
 /** The language of the code. */
 export type CodeLanguage = "typescript" | "python";
@@ -22,10 +17,8 @@ export interface Call {
   from: Format;
   to: Format;
   preset: Preset | "";
+  /** The options without the preset, `characters` among them. */
   options: ConversionOptions;
-  /** The converter's characters and scope, without its preset; none when
-   * `convert()` does it alone. */
-  converter?: ConverterConfiguration;
   /** What the conversion returns, shown in a comment. */
   result?: string;
 }
@@ -41,25 +34,15 @@ function preview(result: string): string {
   );
 }
 
-/** The arguments of the call: the options, and the converter's. */
-function argumentsOf(call: Call): {
-  options: Record<string, unknown>;
-  configuration?: Record<string, unknown>;
-} {
-  const preset = call.preset ? { preset: call.preset } : {};
-  if (call.converter === undefined) {
-    return { options: { ...preset, ...call.options } };
-  }
-  return {
-    options: { ...call.options },
-    configuration: { ...preset, ...call.converter },
-  };
+/** The options of the call: the preset first, then the others. */
+function optionsOf(call: Call): Record<string, unknown> {
+  return { ...(call.preset ? { preset: call.preset } : {}), ...call.options };
 }
 
 /**
- * The function or the method that a conversion calls: `reencode()` when the
- * text stays in its format, which it reads and writes again, naming it once;
- * `convert()` between two formats.
+ * The function that a conversion calls: `reencode()` when the text stays in
+ * its format, which it reads and writes again, naming it once; `convert()`
+ * between two formats.
  */
 function functionOf(call: Call): "convert" | "reencode" {
   return call.from === call.to ? "reencode" : "convert";
@@ -83,30 +66,21 @@ function typescriptCode(call: Call): string {
   const comment = call.result === undefined
     ? ""
     : `\n// → ${preview(call.result)}`;
-  const { options, configuration } = argumentsOf(call);
+  const options = optionsOf(call);
   const argument = Object.keys(options).length
     ? `, ${typescriptLiteral(options)}`
     : "";
-  if (configuration === undefined) {
-    const name = functionOf(call);
-    const formats = formatsOf(call).join(", ");
-    return `import { ${name} } from "@humanities/greek-conversion";\n\n` +
-      text + `${name}(text, ${formats}${argument});` + comment;
-  }
+  const name = functionOf(call);
   const formats = formatsOf(call).join(", ");
-  return `import { createConverter } from "@humanities/greek-conversion";\n\n` +
-    text +
-    `const converter = createConverter(${
-      typescriptLiteral(configuration)
-    });\n` +
-    `converter.${functionOf(call)}(text, ${formats}${argument});` + comment;
+  return `import { ${name} } from "@humanities/greek-conversion";\n\n` +
+    text + `${name}(text, ${formats}${argument});` + comment;
 }
 
 /**
  * A key as the Python package writes it: the library's keys in snake_case
  * (`longVowels` → `long_vowels`). The only keys in camelCase that options
- * and a converter's configuration can hold are the library's: the others
- * are formats, written with a hyphen (`"beta-code"`).
+ * can hold are the library's: the others are formats, written with a hyphen
+ * (`"beta-code"`).
  */
 export function pythonKey(key: string): string {
   return /^[a-z][a-z0-9]*(?:[A-Z][a-z0-9]*)+$/.test(key)
@@ -188,19 +162,9 @@ function pythonCode(call: Call): string {
   const comment = call.result === undefined
     ? ""
     : `\n# → ${preview(call.result)}`;
-  const { options, configuration } = argumentsOf(call);
-  if (configuration === undefined) {
-    const name = functionOf(call);
-    return `from greek_conversion import ${name}\n\n` + text +
-      pythonCall(name, ["text", ...formatsOf(call)], options) +
-      comment;
-  }
-  const positional = ["text", ...formatsOf(call)];
-  return "from greek_conversion import create_converter\n\n" + text +
-    `converter = ${
-      pythonCall("create_converter", [], configuration, "converter = ")
-    }\n` +
-    pythonCall(`converter.${functionOf(call)}`, positional, options) +
+  const name = functionOf(call);
+  return `from greek_conversion import ${name}\n\n` + text +
+    pythonCall(name, ["text", ...formatsOf(call)], optionsOf(call)) +
     comment;
 }
 

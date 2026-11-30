@@ -15,6 +15,7 @@ import { preparedProfiles } from "../src/prepared.ts";
 import * as presets from "../src/prepared_presets.ts";
 import * as main from "../src/mod.ts";
 import { applyGreekOrthography, encode, parse } from "../src/document.ts";
+import { converterFor } from "./characters.ts";
 
 // The sign of καί, which takes the accent of `greek.kaiAccent`, a stigma in
 // a word, read as `στ` under `greek.stigma: "ligature"`, and two spaces,
@@ -85,7 +86,7 @@ test("options resolved by every entry point take the steps", () => {
       );
       assertEquals(main.convert(TEXT, "greek", to, prepared), expected, label);
       assertEquals(
-        main.createConverter().convert(TEXT, "greek", to, options),
+        converterFor().convert(TEXT, "greek", to, options),
         expected,
         label,
       );
@@ -146,7 +147,7 @@ test("a converter writes the letters it keeps in the letter case", () => {
   // The alpha, left out of the converter's repertoire, is kept as it was
   // written, in the letter case of the conversion: the options that write it
   // take the step of the letter case.
-  const converter = main.createConverter({ exclude: ["alpha"] });
+  const converter = converterFor({ exclude: ["alpha"] });
   const text = "ἀνὴρ  Ἀθηναῖος ";
   assertEquals(
     converter.convert(text, "greek", "greek", {

@@ -160,10 +160,10 @@ def test_prepared_options():
 
 def test_handles_follow_the_engine(engine):
     prepared = gc.prepare_options(preset="iso-843-type-2")
-    converter = gc.create_converter(preset="iso-843-type-2")
+    scoped = gc.prepare_options(preset="iso-843-type-2", characters={"scope": "preset"})
     gc.set_engine("quickjs" if engine == "v8" else "v8")
     assert gc.convert("Θεσσαλονίκη", "greek", "transliteration", prepared) == "Thessaloníki"
-    assert converter.convert("Θεσσαλονίκη", "greek", "transliteration") == "Thessaloníki"
+    assert gc.convert("Θεσσαλονίκη", "greek", "transliteration", scoped) == "Thessaloníki"
 
 
 def test_handles_copy_and_pickle():
@@ -171,34 +171,53 @@ def test_handles_copy_and_pickle():
     import pickle
 
     prepared = gc.prepare_options(preset="iso-843-type-2")
-    converter = gc.create_converter(preset="iso-843-type-2")
+    scoped = gc.prepare_options(preset="iso-843-type-2", characters={"scope": "preset"})
     assert copy.copy(prepared) is prepared
-    assert copy.deepcopy(converter) is converter
+    assert copy.deepcopy(scoped) is scoped
     word = "Θεσσαλονίκη"
     restored = pickle.loads(pickle.dumps(prepared))
     assert gc.convert(word, "greek", "transliteration", restored) == "Thessaloníki"
-    restored = pickle.loads(pickle.dumps(converter))
-    assert restored.convert(word, "greek", "transliteration") == "Thessaloníki"
+    restored = pickle.loads(pickle.dumps(scoped))
+    assert gc.convert(word, "greek", "transliteration", restored) == "Thessaloníki"
 
 
-def test_prepared_options_in_a_converter():
-    sbl = gc.prepare_options(preset="sbl-general", transliteration={"chi": "kh"})
-    # A converter without a preset takes any prepared options.
-    assert gc.create_converter().convert(
-        "χάος", "greek", "transliteration", sbl
-    ) == gc.convert("χάος", "greek", "transliteration", sbl)
-    # One bound to a preset takes options prepared with it, and no other.
-    bound = gc.create_converter(preset="sbl-general")
-    assert bound.convert("χάος", "greek", "transliteration", sbl) == bound.convert(
-        "χάος", "greek", "transliteration", transliteration={"chi": "kh"}
-    )
-    with pytest.raises(ValueError, match="prepared without a preset"):
-        bound.convert(
-            "χάος", "greek", "transliteration", gc.prepare_options(text={"letter_case": "title"})
+def test_prepared_options_with_characters():
+    options = {"preset": "sbl-general", "characters": {"scope": "preset"}}
+    prepared = gc.prepare_options(options)
+    for text in ("χάος", "ὁ ϝάναξ"):
+        assert gc.convert(text, "greek", "transliteration", prepared) == gc.convert(
+            text, "greek", "transliteration", options
         )
-    # Prepared options are not a converter's configuration.
+    # Checked at once.
+    with pytest.raises(gc.OptionError) as caught:
+        gc.prepare_options(characters={"out_of_scope": "ignore"})
+    assert caught.value.path == "characters.out_of_scope"
+    with pytest.raises(gc.OptionError):
+        gc.prepare_options(characters={"scope": "preset"})
+    # Prepared options are not character options.
     with pytest.raises(TypeError):
-        gc.create_converter(sbl)
+        gc.prepare_options(characters=gc.prepare_options())
+    # Nor are character options given to resolve_conversion_options(), whose
+    # message names the Python functions.
+    with pytest.raises(TypeError, match="resolve_conversion_options"):
+        gc.resolve_conversion_options(prepared)
+    with pytest.raises(gc.OptionError, match="prepare_options") as caught:
+        gc.resolve_conversion_options(options)
+    assert caught.value.path == "characters"
+    # Prepared options within options, and the forms of a custom character
+    # keyed in snake_case.
+    with pytest.raises(TypeError, match="as source"):
+        gc.convert("λ", "greek", "greek", source=gc.prepare_options())
+    with pytest.raises(gc.OptionError) as caught:
+        gc.convert("λ", "greek", "greek", characters={"custom": [
+            {"id": "x", "forms": {"beta_code": {"lowercase": "#7"}}}
+        ]})
+    assert caught.value.replacement == "characters.custom[0].forms.beta-code"
+    with pytest.raises(gc.OptionError) as caught:
+        gc.convert("λ", "greek", "greek", characters={"custom": [
+            {"id": "x", "forms": {"betaCode": {"lowercase": "#7"}}}
+        ]})
+    assert caught.value.replacement == "characters.custom[0].forms.beta-code"
 
 
 def test_a_mapping_is_never_a_handle():
@@ -237,116 +256,114 @@ def test_errors():
     assert caught.value.received is None
 
 
-def test_converter():
-    converter = gc.create_converter(preset="sbl-general")
-    assert converter.convert("ἐν ἀρχῇ", "greek", "transliteration") == "en archē"
-    result = converter.convert_detailed("ἐν ἀρχῇ", "greek", "transliteration")
-    assert isinstance(result, gc.ConverterConversionResult)
+THORN = {"letter": "theta", "format": "transliteration", "spellings": ["þ"]}
+SAN = {
+    "id": "san",
+    "forms": {
+        "greek": {"lowercase": "ϻ", "uppercase": "Ϻ"},
+        "beta-code": {"lowercase": "#9", "uppercase": "*#9"},
+        "transliteration": {"lowercase": "š", "uppercase": "Š"},
+    },
+    "override": True,
+}
+STRICT = {"exclude": ["digamma"], "out_of_scope": "reject"}
+
+
+def test_character_options():
+    result = gc.convert_detailed(
+        "ἐν ἀρχῇ", "greek", "transliteration", preset="sbl-general",
+        characters={"scope": "preset"},
+    )
     assert result.output == "en archē"
     assert result.diagnostics == ()
-
-
-def test_converter_reencode():
-    thorn = gc.create_converter(
-        aliases=[{"letter": "theta", "format": "transliteration", "spellings": ["þ"]}]
+    # Without character options, the diagnostics are empty too.
+    assert gc.convert_detailed("ϝ", "greek", "beta-code").diagnostics == ()
+    assert gc.reencode("þeós", "transliteration", characters={"aliases": [THORN]}) == "theós"
+    assert gc.reencode("ϲοφίαϲ", "greek", greek={"sigma": "standard"}, characters={}) == (
+        gc.reencode("ϲοφίαϲ", "greek", greek={"sigma": "standard"})
     )
-    assert thorn.reencode("þeós", "transliteration") == "theós"
-    assert gc.create_converter().reencode(
-        "ϲοφίαϲ", "greek", greek={"sigma": "standard"}
-    ) == gc.reencode("ϲοφίαϲ", "greek", greek={"sigma": "standard"})
-    strict = gc.create_converter(exclude=["digamma"], out_of_scope_behavior="reject")
     with pytest.raises(gc.CharacterScopeError):
-        strict.reencode("ϝάναξ", "greek")
+        gc.reencode("ϝάναξ", "greek", characters=STRICT)
 
 
-def test_converter_greek_passages():
-    san = gc.create_converter(
-        characters=[
-            {
-                "id": "san",
-                "forms": {
-                    "greek": {"lowercase": "ϻ", "uppercase": "Ϻ"},
-                    "beta-code": {"lowercase": "#9", "uppercase": "*#9"},
-                    "transliteration": {"lowercase": "š", "uppercase": "Š"},
-                },
-                "override": True,
-            }
-        ]
-    )
+def test_character_options_in_greek_passages():
     text = "\U0001F600 the letter ϻ; Ϻαν"
-    assert san.convert_greek_passages(text, "transliteration") == "\U0001F600 the letter š; Šan"
-    result = san.convert_greek_passages_detailed(text, "beta-code")
-    assert isinstance(result, gc.ConverterConversionResult)
+    san = {"custom": [SAN]}
+    assert (
+        gc.convert_greek_passages(text, "transliteration", characters=san)
+        == "\U0001F600 the letter š; Šan"
+    )
+    result = gc.convert_greek_passages_detailed(text, "beta-code", characters=san)
     assert result.output == "\U0001F600 the letter #9; *#9an"
     # The span of the custom form, in code points.
     span = result.spans[13]
     assert text[span.input_start : span.input_end] == "ϻ"
     assert result.output[span.output_start : span.output_end] == "#9"
-    # Without extensions, as the function does.
-    plain = gc.create_converter()
-    assert plain.convert_greek_passages(text, "transliteration") == gc.convert_greek_passages(
-        text, "transliteration"
-    )
+    # Empty character options convert as none.
+    assert gc.convert_greek_passages(
+        text, "transliteration", characters={}
+    ) == gc.convert_greek_passages(text, "transliteration")
 
-    lenient = gc.create_converter(exclude=["digamma"])
-    result = lenient.convert_greek_passages_detailed(text + " ϝάναξ", "transliteration")
+    result = gc.convert_greek_passages_detailed(
+        text + " ϝάναξ", "transliteration", characters={"exclude": ["digamma"]}
+    )
     (diagnostic,) = result.diagnostics
     assert diagnostic.character == "digamma"
     assert (text + " ϝάναξ")[diagnostic.offset] == "ϝ"
-    strict = gc.create_converter(exclude=["digamma"], out_of_scope_behavior="reject")
     with pytest.raises(gc.CharacterScopeError):
-        strict.convert_greek_passages("voir ϝάναξ", "beta-code")
+        gc.convert_greek_passages("voir ϝάναξ", "beta-code", characters=STRICT)
 
 
-def test_converter_many_variants_match_single_calls():
-    for configuration in ({}, {"preset": "iso-843-type-2"}, {"exclude": ["digamma"]}):
-        converter = gc.create_converter(**configuration)
+def test_many_variants_with_character_options():
+    for options in (
+        {"characters": {}},
+        {"preset": "iso-843-type-2", "characters": {"scope": "preset"}},
+        {"characters": {"exclude": ["digamma"]}},
+    ):
         texts = [*SAMPLE, "ϝάναξ"]
-        assert converter.convert_many(texts, "greek", "beta-code") == [
-            converter.convert(text, "greek", "beta-code") for text in texts
+        assert gc.convert_many(texts, "greek", "beta-code", options) == [
+            gc.convert(text, "greek", "beta-code", options) for text in texts
         ]
-        assert converter.reencode_many(texts, "greek") == [
-            converter.reencode(text, "greek") for text in texts
+        assert gc.reencode_many(texts, "greek", options) == [
+            gc.reencode(text, "greek", options) for text in texts
         ]
-        assert converter.convert_detailed_many(texts, "greek", "transliteration") == [
-            converter.convert_detailed(text, "greek", "transliteration") for text in texts
+        assert gc.convert_detailed_many(texts, "greek", "transliteration", options) == [
+            gc.convert_detailed(text, "greek", "transliteration", options) for text in texts
         ]
-    sbl = gc.create_converter(preset="sbl-general")
-    prepared = gc.prepare_options(preset="sbl-general", text={"letter_case": "title"})
-    assert sbl.convert_many(["ψυχή"], "greek", "transliteration", prepared) == ["Psychē"]
-    for many in (sbl.convert_many, sbl.convert_detailed_many):
-        with pytest.raises(TypeError):
-            many("λόγος", "greek", "greek")
-    # A rejection gives the rank of the string rejected, and positions in it.
-    strict = gc.create_converter(exclude=["digamma"], out_of_scope_behavior="reject")
+    # The formats are checked before the character options, as in one call.
+    with pytest.raises(ValueError, match="Unknown format"):
+        gc.convert_many(["a"], "klingon", "greek", characters={"exclude": ["nope"]})
+    # A rejection gives the rank of the string rejected, and positions in it,
+    # with options and with options prepared.
     texts = ["\U0001F600 λόγος", "ϝ", "\U0001F600\U0001F600 ϝάναξ"]
-    for many in (strict.convert_many, strict.convert_detailed_many):
+    for options in ({"characters": STRICT}, gc.prepare_options(characters=STRICT)):
+        for many in (gc.convert_many, gc.convert_detailed_many):
+            with pytest.raises(gc.CharacterScopeError) as caught:
+                many([texts[0], texts[2]], "greek", "beta-code", options)
+            assert caught.value.index == 1
+            assert caught.value.diagnostics[0].offset == 3
         with pytest.raises(gc.CharacterScopeError) as caught:
-            many([texts[0], texts[2]], "greek", "beta-code")
+            gc.reencode_many(texts, "greek", options)
         assert caught.value.index == 1
+        assert caught.value.diagnostics[0].offset == 0
+        # A single string has no rank.
+        with pytest.raises(gc.CharacterScopeError) as caught:
+            gc.convert(texts[2], "greek", "beta-code", options)
+        assert caught.value.index is None
         assert caught.value.diagnostics[0].offset == 3
-    with pytest.raises(gc.CharacterScopeError) as caught:
-        strict.reencode_many(texts, "greek")
-    assert caught.value.index == 1
-    assert caught.value.diagnostics[0].offset == 0
-    # A single string has no rank.
-    with pytest.raises(gc.CharacterScopeError) as caught:
-        strict.convert(texts[2], "greek", "beta-code")
-    assert caught.value.index is None
-    assert caught.value.diagnostics[0].offset == 3
 
 
-def test_converter_scope_error_positions():
-    strict = gc.create_converter(exclude=["digamma"], out_of_scope_behavior="reject")
+def test_character_scope_error_positions():
     text = "\U0001F600 ϝάναξ"
     with pytest.raises(gc.CharacterScopeError) as caught:
-        strict.convert(text, "greek", "transliteration")
+        gc.convert(text, "greek", "transliteration", characters=STRICT)
     (diagnostic,) = caught.value.diagnostics
     assert diagnostic.character == "digamma"
     assert text[diagnostic.offset : diagnostic.offset + diagnostic.length] == "ϝ"
 
-    lenient = gc.create_converter(exclude=["digamma"])
-    result = lenient.convert_detailed(text, "greek", "transliteration")
+    result = gc.convert_detailed(
+        text, "greek", "transliteration", characters={"exclude": ["digamma"]}
+    )
     (diagnostic,) = result.diagnostics
     assert text[diagnostic.offset : diagnostic.offset + diagnostic.length] == "ϝ"
 
@@ -361,7 +378,7 @@ def test_presets_and_constants():
     resolved = gc.resolve_conversion_options(preset="sbl-general")
     assert set(resolved) >= {"greek", "transliteration", "diacritics", "beta_code"}
     assert "long_vowels" in resolved["transliteration"]
-    assert gc.get_preset_metadata("iso-843-type-2")["out_of_scope_behavior"]
+    assert gc.get_preset_metadata("iso-843-type-2")["out_of_scope"]
     defaults = gc.DEFAULT_CONVERSION_OPTIONS
     defaults["greek"] = None  # a copy: the module's value is unchanged
     assert gc.DEFAULT_CONVERSION_OPTIONS["greek"] is not None

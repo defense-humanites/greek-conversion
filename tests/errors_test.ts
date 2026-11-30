@@ -4,13 +4,13 @@ import {
   CONVERSION_OPTION_VALUES,
   convert,
   convertDetailed,
-  createConverter,
   DEFAULT_CONVERSION_OPTIONS,
   FORMATS,
   OptionError,
   resolveConversionOptions,
 } from "../src/mod.ts";
 import { encode, parse } from "../src/document.ts";
+import { converterFor } from "./characters.ts";
 
 /** The end of the message for a preset that nothing resembles. */
 const PRESETS =
@@ -25,8 +25,8 @@ test("rejects an unknown format with a RangeError", () => {
       () => convertDetailed("ἄνθρωπος", unknown, "greek"),
       () => parse("abc", unknown),
       () => encode([], unknown),
-      () => createConverter().convert("ἄνθρωπος", "greek", unknown),
-      () => createConverter().convertDetailed("ἄνθρωπος", unknown, "greek"),
+      () => converterFor().convert("ἄνθρωπος", "greek", unknown),
+      () => converterFor().convertDetailed("ἄνθρωπος", unknown, "greek"),
     ]
   ) {
     const error = assertThrows(run, RangeError);
@@ -58,7 +58,7 @@ test("rejects non-string input with a TypeError", () => {
   }
   assertThrows(() => parse(null as never, "greek"), TypeError);
   assertThrows(
-    () => createConverter().convert(1 as never, "greek", "beta-code"),
+    () => converterFor().convert(1 as never, "greek", "beta-code"),
     TypeError,
   );
 });
@@ -431,7 +431,7 @@ test("rejects a circumflex for both length and accent", () => {
   );
   assertThrows(
     () =>
-      createConverter({ preset: "bnf-ancient" }).convert(
+      converterFor({ preset: "bnf-ancient" }).convert(
         "ῆ",
         "greek",
         "transliteration",
@@ -507,7 +507,7 @@ test("rejects invalid option values instead of applying defaults", () => {
   );
   assertThrows(
     () =>
-      createConverter({ preset: "perseus" }).convert(
+      converterFor({ preset: "perseus" }).convert(
         "ἄνθρωπος",
         "greek",
         "beta-code",

@@ -528,7 +528,7 @@ const SIDEBAR = [
   {
     label: "Going further",
     items: [
-      "guide/converters",
+      "guide/options",
       "guide/document",
       "guide/smaller-bundles",
       "guide/performance",

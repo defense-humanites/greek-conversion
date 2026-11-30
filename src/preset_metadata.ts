@@ -41,7 +41,7 @@ export interface PresetMetadata {
   /** Relationship between this implementation and the cited reference. */
   coverage: PresetCoverage;
   /** Treatment of recognized content outside the cited reference's scope. */
-  outOfScopeBehavior: PresetOutOfScopeBehavior;
+  outOfScope: PresetOutOfScopeBehavior;
   /** Normative or explanatory sources used to define the preset. */
   references: readonly PresetReference[];
   /** Known deviations, unsupported rules, and interpretation cautions. */
@@ -57,7 +57,7 @@ const PRESET_METADATA = {
       "Romanization profile for Ancient and Medieval Greek before 1454.",
     scope: ["Ancient Greek", "Medieval Greek before 1454"],
     coverage: "partial",
-    outOfScopeBehavior: "engine-default",
+    outOfScope: "engine-default",
     references: [{
       title: "ALA-LC Romanization Tables: Greek (Ancient and Medieval)",
       url: "https://www.loc.gov/catdir/cpso/romanization/greeka.pdf",
@@ -77,7 +77,7 @@ const PRESET_METADATA = {
     description: "Romanization profile for Modern Greek after 1453.",
     scope: ["Modern Greek after 1453"],
     coverage: "partial",
-    outOfScopeBehavior: "engine-default",
+    outOfScope: "engine-default",
     references: [{
       title: "ALA-LC Romanization Tables: Greek (Modern)",
       url: "https://www.loc.gov/catdir/cpso/romanization/greekm.pdf",
@@ -98,7 +98,7 @@ const PRESET_METADATA = {
       "BnF adaptation of ISO 843 for Ancient Greek, with its variant letters.",
     scope: ["Ancient Greek", "French library cataloguing"],
     coverage: "partial",
-    outOfScopeBehavior: "engine-default",
+    outOfScope: "engine-default",
     references: [{
       title: "Translittération du grec — Kitcat BnF",
       url:
@@ -122,7 +122,7 @@ const PRESET_METADATA = {
       "Type 1 transliteration of Greek characters into Latin characters, also that of ELOT 743, the Greek national standard, since its 2001 edition.",
     scope: ["Ancient Greek", "Modern Greek"],
     coverage: "partial",
-    outOfScopeBehavior: "engine-default",
+    outOfScope: "engine-default",
     references: [{
       title: "ISO 843:1997",
       url:
@@ -132,8 +132,8 @@ const PRESET_METADATA = {
       "The preset implements mechanically expressible Type 1 mappings, not every contextual provision of the standard.",
       "The apostrophe of the smooth breathing reads back as one before the vowel group of a word, and that of the coronis between its vowel and a letter, in a crasis; elsewhere an apostrophe is punctuation, so that a coronis at the end of a word is reported lost. As the h of a rough breathing, the apostrophe precedes the whole vowel group: a breathing on the first vowel of a pair that could form a diphthong (Ἀίδης) reads back on the second, and the detailed conversion reports it displaced.",
       "Note 2 reads a Latin s followed by a hyphen as medial sigma, for a word divided at the end of a line; the parser treats a hyphen as a word boundary and reads final sigma there.",
-      "ISO 843 names stigma, koppa, and sampi in its Greek repertoire but does not assign them Type 1 conversions; bound converters preserve or reject them for transliteration, while ordinary preset use retains engine defaults.",
-      "The standard's single named koppa cannot be identified unambiguously with the engine's separate archaic-koppa entry; bound transliteration reports this unresolved mapping.",
+      "ISO 843 names stigma, koppa, and sampi in its Greek repertoire but does not assign them Type 1 conversions; in the scope of the preset (characters.scope: preset), transliteration preserves or rejects them, while the preset named alone retains engine defaults.",
+      "The standard's single named koppa cannot be identified unambiguously with the engine's separate archaic-koppa entry; transliteration in the scope of the preset reports this unresolved mapping.",
     ],
   },
   "iso-843-type-2": {
@@ -144,7 +144,7 @@ const PRESET_METADATA = {
       "Type 2 transcription of Greek characters into Latin characters, favouring pronunciation over reversibility: the transcription of ELOT 743, the Greek national standard, for identity documents, road signs, and maps, which the United Nations and BGN/PCGN adopted for geographical names.",
     scope: ["Modern Greek", "Ancient Greek"],
     coverage: "partial",
-    outOfScopeBehavior: "engine-default",
+    outOfScope: "engine-default",
     references: [
       {
         title: "ISO 843:1997",
@@ -171,8 +171,8 @@ const PRESET_METADATA = {
       "Notes 3 and 4 list the letters of the modern alphabet; before an archaic letter, the upsilon of αυ, ευ, ηυ follows that letter's sound (f before stigma, koppa, sampi; v before digamma and yot), and any non-letter after it counts as the end of the word.",
       "The apostrophe of the smooth breathing reads back as one before the vowel group of a word, and that of the coronis between its vowel and a letter, in a crasis; elsewhere an apostrophe is punctuation, so that a coronis at the end of a word is reported lost. As the h of a rough breathing, the apostrophe precedes the whole vowel group: a breathing on the first vowel of a pair that could form a diphthong (Ἀίδης) reads back on the second, and the detailed conversion reports it displaced.",
       "Note 2 reads a Latin s followed by a hyphen as medial sigma, for a word divided at the end of a line; the parser treats a hyphen as a word boundary and reads final sigma there.",
-      "ISO 843 names stigma, koppa, and sampi in its Greek repertoire but does not assign them Type 2 conversions; bound converters preserve or reject them for transliteration, while ordinary preset use retains engine defaults.",
-      "The standard's single named koppa cannot be identified unambiguously with the engine's separate archaic-koppa entry; bound transliteration reports this unresolved mapping.",
+      "ISO 843 names stigma, koppa, and sampi in its Greek repertoire but does not assign them Type 2 conversions; in the scope of the preset (characters.scope: preset), transliteration preserves or rejects them, while the preset named alone retains engine defaults.",
+      "The standard's single named koppa cannot be identified unambiguously with the engine's separate archaic-koppa entry; transliteration in the scope of the preset reports this unresolved mapping.",
     ],
   },
   "perseus": {
@@ -183,7 +183,7 @@ const PRESET_METADATA = {
       "Lowercase-ASCII subset of TLG Beta Code used by the Perseus Digital Library project.",
     scope: ["Polytonic Greek", "Perseus and Morpheus interchange"],
     coverage: "complete",
-    outOfScopeBehavior: "engine-default",
+    outOfScope: "engine-default",
     references: [
       {
         title: "The Care and Feeding of Morpheus",
@@ -213,14 +213,14 @@ const PRESET_METADATA = {
       "The Greek transliteration of the SBL Handbook: η and ω with a macron, h for the rough breathing, and no accent, iota subscript, or diaeresis.",
     scope: ["Ancient Greek", "Biblical studies", "General readers"],
     coverage: "complete",
-    outOfScopeBehavior: "engine-default",
+    outOfScope: "engine-default",
     references: [{
       title: "The SBL Handbook of Style, second edition, §5.3 (Greek)",
       url: "https://archive.org/details/sblhandbookofsty0000unse_g7i4/",
     }],
     limitations: [
       "The Handbook gives one style for Greek, the general-purpose one: for academic readers, it asks for Greek characters.",
-      "The Handbook makes no provision for the digamma or the other archaic letters, and asks for Greek characters where they matter: a converter bound to the preset keeps them in Greek, while convert() writes the engine's spellings.",
+      "The Handbook makes no provision for the digamma or the other archaic letters, and asks for Greek characters where they matter: in the scope of the preset (characters.scope: preset), they are kept in Greek, while the preset named alone writes the engine's spellings.",
     ],
   },
   "tlg-core": {
@@ -231,7 +231,7 @@ const PRESET_METADATA = {
       "Canonical Beta Code together with the TLG characters implemented by the engine.",
     scope: ["Polytonic Greek", "Beta Code interchange"],
     coverage: "partial",
-    outOfScopeBehavior: "engine-default",
+    outOfScope: "engine-default",
     references: [{
       title: "TLG Beta Code Quick Reference Guide",
       url: "https://stephanus.tlg.uci.edu/encoding/quickbeta.pdf",

@@ -31,27 +31,30 @@ try {
   await writeFile(
     join(directory, "consumer.mts"),
     `
-import { createConverter } from "@humanities/greek-conversion";
+import {
+  convert as convertText,
+  type CharacterOptions,
+} from "@humanities/greek-conversion";
 import {
   applyGreekOrthography,
   encode,
   grapheme,
   parse,
   validateDocument,
-  type ConversionOptions,
+  type StyleOptions,
   type Document,
   type Grapheme,
   type ValidationCode,
 } from "@humanities/greek-conversion/document";
 
-const options: ConversionOptions = { preset: "ala-lc-modern" };
+const options: StyleOptions = { preset: "ala-lc-modern" };
 const document: Document = parse("ἄ", "greek", options);
 const view: Document = applyGreekOrthography(document, options);
 const letter: Grapheme = grapheme("alpha", false, ["acute"]);
 const codes: ValidationCode[] = validateDocument([letter]).map((item) => item.code);
 const output: string = encode(view, "greek", options);
-const converter = createConverter({ preset: "ala-lc-modern" });
-converter.convert(output, "greek", "transliteration");
+const characters: CharacterOptions = { scope: "preset", outOfScope: "reject" };
+convertText(output, "greek", "transliteration", { ...options, characters });
 void codes;
 
 import {

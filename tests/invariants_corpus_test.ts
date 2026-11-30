@@ -1,13 +1,13 @@
 import { test } from "node:test";
 import { assertEquals, assertNfcEquals } from "./assertions.ts";
 import {
-  type ConversionOptions,
   convert,
   convertDetailed,
   type Format,
   FORMATS,
   listPresetMetadata,
   type Preset,
+  type StyleOptions,
 } from "../src/mod.ts";
 import { parse, validateDocument } from "../src/document.ts";
 import { DIFFICULT_WORDS as WORDS, RAW_SOURCES } from "./difficult_forms.ts";
@@ -77,28 +77,27 @@ function* samples(): Generator<string> {
   }
 }
 
-const CONFIGURATIONS: readonly { label: string; options: ConversionOptions }[] =
-  [
-    { label: "default", options: {} },
-    ...listPresetMetadata().map(({ id }) => ({
-      label: id,
-      options: { preset: id } as ConversionOptions,
-    })),
-    {
-      label: "letters for signs",
-      options: { greek: { ligatures: "standard" } },
-    },
-    { label: "stigma ligature", options: { greek: { stigma: "ligature" } } },
-    {
-      label: "modern accent of καί",
-      options: { greek: { kaiAccent: "modern", ligatures: "standard" } },
-    },
-    {
-      label: "Byzantine accent of καί",
-      options: { greek: { kaiAccent: "byzantine" } },
-    },
-    { label: "no overline", options: { diacritics: { overline: "remove" } } },
-  ];
+const CONFIGURATIONS: readonly { label: string; options: StyleOptions }[] = [
+  { label: "default", options: {} },
+  ...listPresetMetadata().map(({ id }) => ({
+    label: id,
+    options: { preset: id } as StyleOptions,
+  })),
+  {
+    label: "letters for signs",
+    options: { greek: { ligatures: "standard" } },
+  },
+  { label: "stigma ligature", options: { greek: { stigma: "ligature" } } },
+  {
+    label: "modern accent of καί",
+    options: { greek: { kaiAccent: "modern", ligatures: "standard" } },
+  },
+  {
+    label: "Byzantine accent of καί",
+    options: { greek: { kaiAccent: "byzantine" } },
+  },
+  { label: "no overline", options: { diacritics: { overline: "remove" } } },
+];
 
 test("every word of the corpus is a valid Greek document", () => {
   for (const word of WORDS) {
@@ -134,7 +133,7 @@ test("reparsed output is a valid document outside the documented boundaries", ()
   // a documented boundary that the producing conversion reported as lossy.
   const check = (
     label: string,
-    options: ConversionOptions,
+    options: StyleOptions,
     from: Format,
     to: Format,
     input: string,

@@ -2,16 +2,41 @@ import { ALPHABET } from "../../src/alphabet.ts";
 import { FORMATS } from "../../src/mod.ts";
 import type {
   CharacterAliasDefinition,
-  ConverterConfiguration,
+  CharacterOptions,
   CustomCharacterDefinition,
   Format,
+  OutOfScopeBehavior,
 } from "../../src/mod.ts";
 
-/** The character inventory the playground edits: a converter's own fields. */
-export type Inventory = Pick<
-  ConverterConfiguration,
-  "aliases" | "characters" | "repertoire" | "exclude"
->;
+/**
+ * The character inventory the playground edits, as its links keep it: the
+ * lists of `characters` in the options, the custom characters under the
+ * name of their row (`characters`, `custom` in the options).
+ */
+export interface Inventory {
+  aliases?: readonly CharacterAliasDefinition[];
+  characters?: readonly CustomCharacterDefinition[];
+  repertoire?: readonly string[];
+  exclude?: readonly string[];
+}
+
+/**
+ * The character options of a conversion: the inventory, the scope of the
+ * preset when there is one, and what the conversion does out of scope.
+ */
+export function characterOptions(
+  inventory: Inventory,
+  preset: boolean,
+  outOfScope: OutOfScopeBehavior,
+): CharacterOptions {
+  const { characters: custom, ...lists } = inventory;
+  return {
+    ...(preset ? { scope: "preset" as const } : {}),
+    ...(outOfScope === "reject" ? { outOfScope } : {}),
+    ...lists,
+    ...(custom === undefined ? {} : { custom }),
+  };
+}
 
 /** The lists of character names: an allow-list, and what it removes. */
 export type CharacterList = "repertoire" | "exclude";

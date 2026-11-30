@@ -3,7 +3,7 @@ library.
 
 The library's keys are converted mechanically, both ways: ``long_vowels`` ↔
 ``longVowels``, ``beta_code`` ↔ ``betaCode``. The bridge lists them: the keys
-of options, of a converter's configuration, and of preset metadata
+of options, of their character options, and of preset metadata
 (``python/js/entry.ts``). Anything else is left as it is: values
 (``"grave-circumflex"``, ``"myPreset"``), the formats that key a custom
 character's forms (``"beta-code"``), and unknown keys, which the library then
@@ -54,12 +54,34 @@ def to_js(value: Any, path: str = "") -> Any:
 
     :raises OptionError: for a key of the library written in camelCase.
     """
+    if isinstance(value, _engine.Handle):
+        # Prepared options stand for all the options of a call, and cannot
+        # be sent within others.
+        raise TypeError(
+            f"Received prepared options as {path}: they stand for all the "
+            "options of a call; give them alone, or the options they were "
+            "prepared from."
+        )
     if isinstance(value, Mapping):
         to_camel, camel_keys = _tables()
         converted = {}
         for key, item in value.items():
             where = f"{path}.{key}" if path else str(key)
-            if isinstance(key, str) and key in camel_keys:
+            if key in ("beta_code", "betaCode") and path.endswith(".forms"):
+                # The forms of a custom character are keyed by format.
+                raise OptionError(
+                    f'Unknown option: {where}; the forms of a custom character '
+                    f'are keyed by format: "beta-code"',
+                    path=where,
+                    received=None,
+                    accepted=tuple(constants()["formats"]),
+                    replacement=f"{path}.beta-code",
+                )
+            # At the top level, a character option is misplaced before it is
+            # misspelled: the library gives its path in `characters`.
+            if isinstance(key, str) and key in camel_keys and not (
+                path == "" and key == "outOfScope"
+            ):
                 written = f"{path}.{snake(key)}" if path else snake(key)
                 raise OptionError(
                     f"Unknown option: {where}; options are written in "

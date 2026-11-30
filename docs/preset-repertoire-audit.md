@@ -68,7 +68,7 @@ presets select decimal numeral output, so those marked uses are mechanically
 covered.
 
 This boundary is contextual rather than a simple set of semantic letters. A
-`Converter.repertoire` allow-list cannot permit `ϛʹ` while excluding unmarked
+`characters.repertoire` allow-list cannot permit `ϛʹ` while excluding unmarked
 `ϛ`, because both parse to the same `stigma` letter and differ only by their
 numeral mark.
 
@@ -96,7 +96,7 @@ the engine. The audit therefore does not equate its single named koppa with
 Morpheus describes Perseus Beta Code as a letters-and-diacritics subset of TLG.
 The cited executable Perseids mapping makes that subset concrete: it contains
 the ordinary alphabet and lunate sigma, but none of the engine's six additional
-letter entries. A Perseus-specific converter may therefore use the ordinary
+letter entries. Perseus-specific character options may therefore use the ordinary
 twenty-four letters as its exact semantic allow-list. The mapping also reads
 `j` as a final sigma (and `*j` as a capital sigma), which the engine reads
 and writes as yot.
@@ -132,18 +132,18 @@ Lunate sigma is not an independent `Letter`; the parser records it as
 
 ## Consequence for automatic enforcement
 
-Presets supplied as ordinary `ConversionOptions` continue to report and use
-`outOfScopeBehavior: "engine-default"`. Binding a preset through
-`createConverter({ preset })` opts into the audited boundary: excluded
-characters are preserved and reported separately from information loss by
-default. `createConverter({ preset, outOfScopeBehavior: "reject" })` instead
-throws `CharacterScopeError` with all source diagnostics attached.
+A preset named in `ConversionOptions` is a style alone, and its metadata
+reports `outOfScope: "engine-default"`. Character options with
+`scope: "preset"` opt into the audited boundary: excluded characters are
+preserved and reported separately from information loss by default.
+`characters: { scope: "preset", outOfScope: "reject" }` instead throws
+`CharacterScopeError` with all source diagnostics attached.
 
-The bound converter applies contextual ALA-LC rules, so it can accept a marked
+The preset's scope applies contextual ALA-LC rules, so it can accept a marked
 alphabetic numeral while preserving the same semantic letter when unmarked.
 Perseus and both SBL profiles exclude all six additional entries. BnF and TLG
 accept all six. ISO 843 includes all six in its source repertoire. When the
-target is transliteration, a bound ISO converter preserves and reports stigma,
+target is transliteration, the scope of an ISO preset preserves and reports stigma,
 koppa, and sampi as `undefined-preset-mapping`, because Table 4 assigns them
 no letter mapping for either type. It reports `archaic-koppa` separately as
 `unresolved-preset-mapping`: the standard's single koppa does not resolve the

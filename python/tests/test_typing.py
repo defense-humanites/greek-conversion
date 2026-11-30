@@ -6,7 +6,7 @@ import pytest
 api = pytest.importorskip("mypy.api")
 
 ACCEPTED = """
-from greek_conversion import ConversionOptions, convert, create_converter
+from greek_conversion import CharacterOptions, ConversionOptions, StyleOptions, convert
 from greek_conversion import resolve_conversion_options
 
 convert("λόγος", "greek", "transliteration", preset="sbl-general")
@@ -14,7 +14,11 @@ convert("λόγος", "greek", "transliteration", transliteration={"long_vowels"
 options: ConversionOptions = {"diacritics": {"all": "remove"}}
 convert("λόγος", "greek", "beta-code", options)
 convert("λόγος", "greek", "beta-code", resolve_conversion_options(preset="tlg-core"))
-create_converter(out_of_scope_behavior="reject", exclude=["digamma"])
+style: StyleOptions = {"preset": "tlg-core"}
+convert("λόγος", "greek", "beta-code", style)
+characters: CharacterOptions = {"out_of_scope": "reject", "exclude": ["digamma"]}
+convert("λόγος", "greek", "beta-code", characters=characters)
+convert("λόγος", "greek", "beta-code", preset="tlg-core", characters={"scope": "preset"})
 """
 
 REFUSED = [
@@ -22,7 +26,8 @@ REFUSED = [
     'convert("λόγος", "greek", "transliteration", preset="nope")',
     'convert("λόγος", "greek", "transliteration", transliteration={"long_vowels": "x"})',
     'convert("λόγος", "greek", "transliteration", transliteration={"longVowels": "omit"})',
-    'create_converter(out_of_scope_behavior="ignore")',
+    'convert("λόγος", "greek", "greek", characters={"out_of_scope": "ignore"})',
+    "resolve_conversion_options(characters={})",
 ]
 
 
@@ -41,7 +46,7 @@ def test_accepted(tmp_path):
 
 
 def test_refused(tmp_path):
-    source = "from greek_conversion import convert, create_converter\n" + "\n".join(REFUSED)
+    source = "from greek_conversion import convert, resolve_conversion_options\n" + "\n".join(REFUSED)
     status, stdout = check(source, tmp_path)
     assert status == 1
     assert stdout.count("error:") == len(REFUSED), stdout

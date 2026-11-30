@@ -27,7 +27,7 @@ def keys_of(value, found):
 
 def test_every_key_of_the_library_converts_both_ways():
     keys = constants()["keys"]
-    assert {"longVowels", "betaCode", "outOfScopeBehavior", "repertoire"} <= set(keys)
+    assert {"longVowels", "betaCode", "outOfScope", "repertoire"} <= set(keys)
     for key in keys:
         # A new key with an acronym or a digit (`useTLG`, `iso843`) would
         # have no unambiguous snake_case: it fails here first.
@@ -46,8 +46,13 @@ def test_camel_case_keys_are_refused():
     with pytest.raises(gc.OptionError):
         gc.reencode("a", "beta-code", betaCode={"case": "uppercase"})
     with pytest.raises(gc.OptionError) as caught:
-        gc.create_converter(outOfScopeBehavior="reject")
-    assert caught.value.replacement == "out_of_scope_behavior"
+        gc.convert("λόγος", "greek", "greek", characters={"outOfScope": "reject"})
+    assert caught.value.replacement == "characters.out_of_scope"
+    # A character option at the top level points to its path in characters.
+    for key in ("out_of_scope", "outOfScope"):
+        with pytest.raises(gc.OptionError) as caught:
+            gc.convert("λόγος", "greek", "greek", **{key: "reject"})
+        assert caught.value.replacement == "characters.out_of_scope"
 
 
 def test_other_keys_reach_the_library_unchanged():
@@ -109,13 +114,13 @@ def test_returned_options_can_be_given_back():
     assert "long_vowels" in gc.DEFAULT_CONVERSION_OPTIONS["transliteration"]
     assert "letter_case" in gc.CONVERSION_OPTION_VALUES["text"]
     metadata = gc.get_preset_metadata("iso-843-type-2")
-    assert "out_of_scope_behavior" in metadata
+    assert "out_of_scope" in metadata
 
 
-def test_converter_configuration():
-    converter = gc.create_converter(
-        out_of_scope_behavior="preserve",
-        characters=[{
+def test_character_options():
+    characters = {
+        "out_of_scope": "preserve",
+        "custom": [{
             "id": "test-letter",
             "override": True,
             "forms": {
@@ -124,5 +129,5 @@ def test_converter_configuration():
                 "transliteration": {"lowercase": "j"},
             },
         }],
-    )
-    assert converter.convert("ϳα", "greek", "beta-code") == "ja"
+    }
+    assert gc.convert("ϳα", "greek", "beta-code", characters=characters) == "ja"

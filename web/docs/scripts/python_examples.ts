@@ -45,7 +45,6 @@ export const FUNCTIONS = new Set([
   "convertGreekPassages",
   "convertGreekPassagesDetailed",
   "prepareOptions",
-  "createConverter",
   "resolveConversionOptions",
   "getPresetOptions",
   "getPresetMetadata",
@@ -63,15 +62,6 @@ const CONSTANTS = new Set([
   "FORMATS",
   "OptionError",
   "CharacterScopeError",
-]);
-
-/** The methods of a converter, whose last argument is options too. */
-const METHODS = new Set([
-  "convert",
-  "convertDetailed",
-  "reencode",
-  "convertGreekPassages",
-  "convertGreekPassagesDetailed",
 ]);
 
 /** What Python returns as dictionaries, or as a list of them. */
@@ -94,7 +84,6 @@ const TAKES_OPTIONS = new Set([
   "convertGreekPassages",
   "convertGreekPassagesDetailed",
   "prepareOptions",
-  "createConverter",
   "resolveConversionOptions",
 ]);
 
@@ -359,18 +348,14 @@ function pieces(
   }
   if (!ts.isCallExpression(node)) return undefined;
   const callee = node.expression;
-  const name = ts.isIdentifier(callee)
-    ? callee.text
-    : ts.isPropertyAccessExpression(callee) && METHODS.has(callee.name.text)
-    ? callee.name.text
-    : undefined;
-  if (name === undefined) return undefined;
+  if (!ts.isIdentifier(callee)) return undefined;
+  const name = callee.text;
   const args = [...node.arguments];
   const last = args.at(-1) && strip(args.at(-1)!);
   const items: Piece[] = [];
   let options: ts.ObjectLiteralExpression | undefined;
   if (
-    (TAKES_OPTIONS.has(name) || METHODS.has(name)) && last &&
+    TAKES_OPTIONS.has(name) && last &&
     ts.isObjectLiteralExpression(last)
   ) {
     args.pop();
@@ -420,15 +405,10 @@ function callParts(
   names: Map<string, Name>,
 ): { callee: string; args: string[] } {
   const callee = expression(node.expression, names);
-  const name = ts.isIdentifier(node.expression)
-    ? node.expression.text
-    : ts.isPropertyAccessExpression(node.expression) &&
-        METHODS.has(node.expression.name.text)
-    ? node.expression.name.text
-    : "";
+  const name = ts.isIdentifier(node.expression) ? node.expression.text : "";
   const args = [...node.arguments];
   const last = args.at(-1) && strip(args.at(-1)!);
-  const takes = TAKES_OPTIONS.has(name) || METHODS.has(name);
+  const takes = TAKES_OPTIONS.has(name);
   if (takes && last && ts.isObjectLiteralExpression(last)) {
     args.pop();
     return {
@@ -534,10 +514,6 @@ function expression(node: ts.Expression, names: Map<string, Name>): string {
       }
       if (method === "join" && node.arguments.length === 1) {
         return `${expression(node.arguments[0], names)}.join(${object})`;
-      }
-      if (METHODS.has(method)) {
-        const parts = callParts(node, names);
-        return `${parts.callee}(${parts.args.join(", ")})`;
       }
       throw new Untranslatable(`method ${method}`);
     }

@@ -64,8 +64,8 @@ Not covered, and free to change in any release:
 
 ### Compatible additions (minor)
 
-- New exports, option keys, option values, presets, format-independent helpers,
-  and `Converter` configuration fields, provided existing calls keep their
+- New exports, option keys (character options included), option values,
+  presets, and format-independent helpers, provided existing calls keep their
   behavior.
 - New diagnostic codes in `ConversionLossCode`, `ValidationCode`, and
   `CharacterScopeDiagnosticCode`, and new members of `Letter`, `Diacritic`, and
@@ -185,8 +185,9 @@ names of the previous major, under the same rule.
 
 ## Options
 
-`ConversionOptions` is the input type: every field optional, unknown keys and
-values rejected at runtime. Adding a key or a value is a minor change; the
+`ConversionOptions` is the input type, and `StyleOptions` the same without
+`characters`, for the functions that refuse them: every field optional,
+unknown keys and values rejected at runtime. Adding a key or a value is a minor change; the
 default behavior of an existing call never changes in a minor release. The
 default transliteration is the library's own: the letters of the SBL Handbook
 of Style, which `sbl-general` writes, with the marks that the Handbook leaves
@@ -208,15 +209,15 @@ object as `{ preset }`, under the rules above. The object is frozen, and has
 one property, under a symbol, which marks it: its presence is covered, not its
 key or its value. Spreading prepared options, or `Object.assign()`, copies that
 property and none of the options; the functions that validate options, such as
-`prepareOptions()`, the main entry point, and `createConverter()`, refuse an
-object that has it with a `TypeError`, rather than read it as no option at
-all, and refuse prepared options themselves as `source`, as a group, or as
-the configuration of a converter. A copy that loses the property, such as one
-made by `structuredClone()`, by JSON, or by a message to a worker, is an
-object without options. A converter takes prepared options as the options of
-a conversion when they were prepared with its preset, or with any when it
-binds none, and refuses others with a `RangeError`, as it refuses another
-preset by name.
+`prepareOptions()` and the main entry point, refuse an object that has it
+with a `TypeError`, rather than read it as no option at all, and refuse
+prepared options themselves as `source`, as a group, or as character
+options. A copy that loses the property, such as one made by
+`structuredClone()`, by JSON, or by a message to a worker, is an object
+without options. Options prepared with character options hold them: the
+functions of the main entry point convert with them, and those of the `core`
+and `document` entry points, and `resolveConversionOptions()`, refuse them
+with a `TypeError`.
 
 ## Readers and writers
 
@@ -277,7 +278,7 @@ with:
 - as its public API, what the `greek_conversion` module exports: its
   functions, classes, constants, and error classes, with their documented
   fields, and the option keys, written in snake_case
-  (`out_of_scope_behavior`), with the library's values;
+  (`long_vowels`, `out_of_scope`), with the library's values;
 - the same output, losses, positions, and diagnostics as the library of the
   same version, positions counted in characters as Python counts them;
 - as its runtimes, the Python versions that `requires-python` declares and

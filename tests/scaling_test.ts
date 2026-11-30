@@ -1,13 +1,13 @@
 import { test } from "node:test";
 import { assertEquals } from "./assertions.ts";
 import {
-  type ConversionOptions,
   convert,
   convertDetailed,
-  createConverter,
   type Format,
+  type StyleOptions,
 } from "../src/mod.ts";
 import { parse } from "../src/document.ts";
+import { converterFor } from "./characters.ts";
 
 /**
  * Guards against superlinear conversion cost.
@@ -142,7 +142,7 @@ function fastest(run: () => unknown): number {
 const CASES: readonly {
   format: Format;
   target: Format;
-  options: ConversionOptions;
+  options: StyleOptions;
   passage?: string;
   name?: string;
 }[] = [
@@ -308,13 +308,13 @@ test("conversion cost grows linearly with the input", () => {
   }
 });
 
-test("a converter checks the scope of a long word in linear time", () => {
-  // A converter bound to ALA-LC asked, for each stigma, sampi, or koppa,
-  // whether it stood in a numeral, and one bound to ISO 843 did for every
+test("the scope of a long word is checked in linear time", () => {
+  // The scope of ALA-LC asked, for each stigma, sampi, or koppa, whether
+  // it stood in a numeral, and that of ISO 843 did for every
   // letter under decimal numerals: reading the rest of the word each time,
   // until 1.0.0-rc.15.
-  const ala = createConverter({ preset: "ala-lc-ancient" });
-  const iso = createConverter({ preset: "iso-843-type-1" });
+  const ala = converterFor({ preset: "ala-lc-ancient" });
+  const iso = converterFor({ preset: "iso-843-type-1" });
   const decimal = { text: { numerals: "decimal" } } as const;
   for (
     const [name, passage, run] of [

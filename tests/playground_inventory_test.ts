@@ -4,6 +4,7 @@ import {
   aliasSummary,
   characterChoices,
   characterName,
+  characterOptions,
   customSummary,
   knownInventory,
   LETTERS,
@@ -89,4 +90,22 @@ test("keeps what has the shape of an inventory from a link", () => {
     },
   );
   assertEquals(knownInventory("text"), {});
+});
+
+test("gives the inventory as character options", () => {
+  // Without a preset, the scope is the library's; "preserve" is the default.
+  assertEquals(characterOptions({}, false, "preserve"), {});
+  assertEquals(
+    characterOptions(
+      { exclude: ["digamma"], characters: [SHO] },
+      true,
+      "reject",
+    ),
+    {
+      scope: "preset",
+      outOfScope: "reject",
+      exclude: ["digamma"],
+      custom: [SHO],
+    },
+  );
 });

@@ -7,6 +7,7 @@ import {
   OptionError,
   type Preset,
   type ResolvedConversionOptions,
+  type StyleOptions,
 } from "./options.ts";
 import { type DocumentContext, isGreekNumeralContext } from "./context.ts";
 import { supplyKaiAccents } from "./kai_accent.ts";
@@ -18,12 +19,19 @@ import {
   applyWhitespaceOrthography,
 } from "./orthography.ts";
 import { hasPreparedMark, PREPARED } from "./prepared_mark.ts";
-import { type PreparedOptions, preparedProfiles } from "./prepared.ts";
+import {
+  type PreparedOptions,
+  preparedProfiles,
+  refusePreparedCharacters,
+} from "./prepared.ts";
 import { sealProfile } from "./profile_cache.ts";
 import { linkSteps, type Steps } from "./steps.ts";
 
 /** Partial option fields contributed by one registered preset. */
-export type PresetOptions = Omit<ConversionOptions, "preset" | "source">;
+export type PresetOptions = Omit<
+  StyleOptions,
+  "preset" | "source" | "characters"
+>;
 
 const ADDITIONAL_LETTERS = new Set<Letter>([
   "digamma",
@@ -43,11 +51,11 @@ const ALA_LC_NUMERAL_ONLY = new Set<Letter>([
 ]);
 
 /**
- * Whether a converter bound to a preset checks the letters it reads: whether
- * {@link isCharacterInPresetScope} may leave one out, or
- * {@link presetMappingIssue} report one. The scopes of BnF and of the TLG
- * hold every character, and neither preset reports a mapping: a converter
- * bound to one keeps no letter, and reads as `convert()` does. Both
+ * Whether the scope of a preset (`characters.scope: "preset"`) checks the
+ * letters read: whether {@link isCharacterInPresetScope} may leave one out,
+ * or {@link presetMappingIssue} report one. The scopes of BnF and of the TLG
+ * hold every character, and neither preset reports a mapping: in their
+ * scope, no letter is kept, and the text reads as without it. Both
  * functions answer for these presets by this one.
  */
 export function presetChecksLetters(preset: Preset): boolean {
@@ -187,15 +195,20 @@ export function getPresetOptions(preset: Preset): PresetOptions {
  * options that write the output. Prepared options give a copy of the options
  * they write with.
  *
+ * Character options are refused, and options prepared with them: what this
+ * function returns, the options that write the output, holds none.
+ *
  * @throws {OptionError} If `options.preset` is not registered at runtime, if
- * an option key or value is unknown, or if two values are incompatible. An
- * `OptionError` is a `RangeError`.
- * @throws {TypeError} If `options` or an option group has the wrong type.
+ * an option key or value is unknown, if two values are incompatible, or for
+ * character options. An `OptionError` is a `RangeError`.
+ * @throws {TypeError} If `options` or an option group has the wrong type,
+ * or for options prepared with character options.
  */
 export function resolveConversionOptions(
-  options: ConversionOptions | PreparedOptions = {},
+  options: StyleOptions | PreparedOptions = {},
 ): ResolvedConversionOptions {
   const prepared = preparedProfiles(options);
+  refusePreparedCharacters(options);
   return copyProfile(
     prepared === undefined
       ? resolveConversionProfiles(options as ConversionOptions).writing
@@ -294,7 +307,10 @@ export function conversionProfiles(
 ): Profiles {
   // Prepared options hold their profiles, resolved once.
   const prepared = preparedProfiles(options);
-  if (prepared !== undefined) return prepared;
+  if (prepared !== undefined) {
+    refusePreparedCharacters(options);
+    return prepared;
+  }
   const key = simpleOptionsKey(options, true);
   if (key === undefined) {
     return resolveConversionProfiles(options as ConversionOptions);
@@ -464,8 +480,24 @@ function assertCompatibleOptions(
 }
 
 /** The current path of each option `1.0.0-rc.5` knew under another key. */
+/**
+ * The keys of the character options, which a converter of rc.16 took at the
+ * top level of its configuration, or that may be given there by mistake:
+ * named at the top level, they point to their path in `characters`.
+ */
+const CHARACTER_KEYS: readonly string[] = [
+  "scope",
+  "outOfScope",
+  "repertoire",
+  "exclude",
+  "aliases",
+  "custom",
+];
+
 const REPLACED_KEYS: Readonly<Record<string, string>> = {
   removeDiacritics: "diacritics.all",
+  // The key of a converter's configuration in rc.16.
+  outOfScopeBehavior: "characters.outOfScope",
   "orthography.modernDigraphs":
     "transliteration.muPi, transliteration.nuTau, and transliteration.nasalGamma",
   "orthography.betaCodeCase": "betaCode.case",
@@ -589,6 +621,10 @@ function validateConversionOptions(options: unknown, prefix: string): void {
   for (const [key, value] of Object.entries(options)) {
     if (value === undefined) continue;
     if (keys.includes(key)) continue;
+    // The conversion functions of the main entry point take `characters`
+    // apart (`mod.ts`): the options that reach here with it are given to a
+    // function that does not take it, or as `source`.
+    if (key === "characters") throw charactersRefused(prefix, keys);
     if (
       REPLACED_GROUPS.has(key) && value !== null && typeof value === "object"
     ) {
@@ -718,6 +754,8 @@ function typeName(value: unknown): string {
 function unknownKey(key: string, prefix: string): OptionError {
   const replaced = Object.hasOwn(REPLACED_KEYS, key)
     ? REPLACED_KEYS[key]
+    : prefix === "" && CHARACTER_KEYS.includes(key)
+    ? `characters.${key}`
     : undefined;
   const path = prefix + key;
   // The keys of rc.5 were never accepted in `source`, which is newer: they
@@ -730,7 +768,9 @@ function unknownKey(key: string, prefix: string): OptionError {
           prefix,
           replaced === undefined ? suggestKey(key) : undefined,
         )
-        : ` (${path} is now ${replacement})`
+        : Object.hasOwn(REPLACED_KEYS, key)
+        ? ` (${path} is now ${replacement})`
+        : ` (${path} is a character option: ${replacement})`
     }`,
     {
       path,
@@ -738,6 +778,23 @@ function unknownKey(key: string, prefix: string): OptionError {
       accepted: prefix === "" ? TOP_LEVEL_KEYS : PROFILE_KEYS,
       ...(replacement === undefined ? {} : { replacement }),
     },
+  );
+}
+
+/** The error for `characters` where it is not taken. */
+function charactersRefused(
+  prefix: string,
+  keys: readonly string[],
+): OptionError {
+  return new OptionError(
+    prefix === ""
+      ? "Character options are taken by the conversion functions and " +
+        'prepareOptions() of "@humanities/greek-conversion" only: not by ' +
+        "its ./core and ./document entry points, nor by " +
+        "resolveConversionOptions()."
+      : `Character options apply to reading and writing alike: give them ` +
+        `at the top level of the options, not as ${prefix}characters.`,
+    { path: `${prefix}characters`, received: undefined, accepted: keys },
   );
 }
 

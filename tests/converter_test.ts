@@ -7,13 +7,13 @@ import {
   convertDetailed,
   convertGreekPassages,
   convertGreekPassagesDetailed,
-  createConverter,
   type Format,
   OptionError,
   prepareOptions,
   reencode,
 } from "../src/mod.ts";
 import { sblGeneral } from "../src/prepared_presets.ts";
+import { converterFor } from "./characters.ts";
 
 const FORMATS: readonly Format[] = ["greek", "beta-code", "transliteration"];
 
@@ -28,7 +28,7 @@ const SAN = {
 } as const;
 
 test("the default converter preserves the functional contract", () => {
-  const converter = createConverter();
+  const converter = converterFor();
   const cases = [
     ["ἄνθρωπος", "greek", "beta-code"],
     ["a)/nqrwpos", "beta-code", "transliteration"],
@@ -44,18 +44,18 @@ test("the default converter preserves the functional contract", () => {
 });
 
 test("reencode() writes the text again with the converter's characters", () => {
-  const converter = createConverter({
+  const converter = converterFor({
     aliases: [{ letter: "theta", format: "transliteration", spellings: ["þ"] }],
   });
   assertEquals(converter.reencode("þeós", "transliteration"), "theós");
   // The default converter reencodes as the function does, options included.
   const options = { greek: { sigma: "standard" } } as const;
   assertEquals(
-    createConverter().reencode("ϲοφίαϲ", "greek", options),
+    converterFor().reencode("ϲοφίαϲ", "greek", options),
     reencode("ϲοφίαϲ", "greek", options),
   );
   // Its scope holds too.
-  const strict = createConverter({
+  const strict = converterFor({
     exclude: ["digamma"],
     outOfScopeBehavior: "reject",
   });
@@ -70,7 +70,7 @@ test("reencode() writes the text again with the converter's characters", () => {
 
 test("a converter converts the Greek passages of a text with its characters", () => {
   // Without extensions, as the function does, losses and spans included.
-  const plain = createConverter();
+  const plain = converterFor();
   for (
     const input of ["see λόγος; also ‘ἀπ᾽ αὐτοῦ’", "Θ. Δημητρίου, p. 3", "é"]
   ) {
@@ -89,7 +89,7 @@ test("a converter converts the Greek passages of a text with its characters", ()
     }
   }
 
-  const san = createConverter({ characters: [SAN] });
+  const san = converterFor({ characters: [SAN] });
   assertEquals(
     san.convertGreekPassages("the letter ϻ; Ϻαν", "transliteration"),
     "the letter š; Šan",
@@ -111,14 +111,14 @@ test("a converter converts the Greek passages of a text with its characters", ()
 
   // The converter's own Greek spellings belong to the passages, whatever
   // characters they are made of.
-  const digamma = createConverter({
+  const digamma = converterFor({
     aliases: [{ letter: "digamma", format: "greek", spellings: ["𝟋"] }],
   });
   assertEquals(
     digamma.convertGreekPassages("voir 𝟋άναξ, 𝟋", "transliteration"),
     "voir wánax, w",
   );
-  const pua = createConverter({
+  const pua = converterFor({
     characters: [{
       id: "private",
       forms: {
@@ -136,7 +136,7 @@ test("a converter converts the Greek passages of a text with its characters", ()
 });
 
 test("a converter keeps its scope in the Greek passages of a text", () => {
-  const preserving = createConverter({ exclude: ["gamma"] });
+  const preserving = converterFor({ exclude: ["gamma"] });
   const result = preserving.convertGreekPassagesDetailed(
     "see γάμος; ok",
     "transliteration",
@@ -150,7 +150,7 @@ test("a converter keeps its scope in the Greek passages of a text", () => {
     })),
     [{ character: "gamma", offset: 4, length: 1 }],
   );
-  const rejecting = createConverter({
+  const rejecting = converterFor({
     exclude: ["gamma"],
     outOfScopeBehavior: "reject",
   });
@@ -166,7 +166,7 @@ test("a converter keeps its scope in the Greek passages of a text", () => {
   // Letters kept with their marks may not read back, though each does alone:
   // checked passage by passage, as convertDetailed() checks a whole text.
   // Under decimal numerals, `ōʹ` reads back as a numeral.
-  const noAlpha = createConverter({ exclude: ["alpha"] });
+  const noAlpha = converterFor({ exclude: ["alpha"] });
   const decimal = { text: { numerals: "decimal" } } as const;
   assertEquals(
     noAlpha.convertGreekPassagesDetailed(
@@ -188,25 +188,25 @@ test("a converter keeps its scope in the Greek passages of a text", () => {
   // A text without Greek has nothing out of scope.
   assertEquals(rejecting.convertGreekPassages("no Greek", "greek"), "no Greek");
 
-  // A bound preset writes the passages, and takes options prepared with it.
-  const sbl = createConverter({ preset: "sbl-general" });
+  // A preset's scope writes the passages, prepared with the options too.
+  const sbl = converterFor({ preset: "sbl-general" });
   assertEquals(
     sbl.convertGreekPassages("cf. ψυχή", "transliteration"),
     "cf. psychē",
   );
   assertEquals(
-    sbl.convertGreekPassages(
-      "cf. ψυχή",
+    convertGreekPassages(
+      "cf. ψυχή ϝ",
       "transliteration",
-      prepareOptions({ preset: "sbl-general", text: { letterCase: "title" } }),
+      prepareOptions({
+        preset: "sbl-general",
+        characters: { scope: "preset" },
+        text: { letterCase: "title" },
+      }),
     ),
-    "cf. Psychē",
+    "cf. Psychē Ϝ",
   );
-  assertThrows(
-    () => sbl.convertGreekPassages("cf. ψυχή", "beta-code", prepareOptions({})),
-    RangeError,
-  );
-  const iso = createConverter({ preset: "iso-843-type-1" });
+  const iso = converterFor({ preset: "iso-843-type-1" });
   assertEquals(
     iso.convertGreekPassagesDetailed("voir ϟ et Αθήνα", "transliteration")
       .diagnostics.map(({ code, offset }) => [code, offset]),
@@ -215,7 +215,7 @@ test("a converter keeps its scope in the Greek passages of a text", () => {
 });
 
 test("bound presets apply their options and audited scope", () => {
-  const perseus = createConverter({ preset: "perseus" });
+  const perseus = converterFor({ preset: "perseus" });
   const perseusResult = perseus.convertDetailed(
     "Ἄνθρωπος ϝ",
     "greek",
@@ -227,7 +227,7 @@ test("bound presets apply their options and audited scope", () => {
     ["digamma"],
   );
 
-  const modernAlaLc = createConverter({ preset: "ala-lc-modern" });
+  const modernAlaLc = converterFor({ preset: "ala-lc-modern" });
   const alaResult = modernAlaLc.convertDetailed(
     "ϛ ϛʹ ϳ",
     "greek",
@@ -241,7 +241,7 @@ test("bound presets apply their options and audited scope", () => {
 });
 
 test("rejects all out-of-scope source characters with structured diagnostics", () => {
-  const converter = createConverter({
+  const converter = converterFor({
     preset: "perseus",
     outOfScopeBehavior: "reject",
   });
@@ -278,14 +278,14 @@ test("rejects all out-of-scope source characters with structured diagnostics", (
           index: 1,
           character: "digamma",
           message:
-            "Character digamma is outside this converter's repertoire and was rejected.",
+            "Character digamma is outside the scope of the character options and was rejected.",
         },
         {
           code: "out-of-scope-character",
           index: 2,
           character: "yot",
           message:
-            "Character yot is outside this converter's repertoire and was rejected.",
+            "Character yot is outside the scope of the character options and was rejected.",
         },
       ],
     );
@@ -297,7 +297,7 @@ test("rejects all out-of-scope source characters with structured diagnostics", (
 });
 
 test("strict ALA-LC accepts marked numerals but rejects unmarked letters", () => {
-  const converter = createConverter({
+  const converter = converterFor({
     preset: "ala-lc-modern",
     outOfScopeBehavior: "reject",
   });
@@ -321,7 +321,7 @@ test("strict ALA-LC accepts marked numerals but rejects unmarked letters", () =>
 });
 
 test("strict repertoire exclusions cover custom and Beta Code forms", () => {
-  const converter = createConverter({
+  const converter = converterFor({
     preset: "perseus",
     characters: [SAN],
     exclude: ["san"],
@@ -342,7 +342,7 @@ test("strict repertoire exclusions cover custom and Beta Code forms", () => {
     ["san", "digamma"],
   );
 
-  const beta = createConverter({
+  const beta = converterFor({
     exclude: ["stigma"],
     outOfScopeBehavior: "reject",
   });
@@ -357,33 +357,70 @@ test("strict repertoire exclusions cover custom and Beta Code forms", () => {
   assertEquals(beta.convert("ab", "beta-code", "greek"), "αβ");
 });
 
-test("checks the keys of a configuration, as options are checked", () => {
-  const unknown = (configuration: unknown): OptionError => {
-    try {
-      createConverter(configuration as never);
-    } catch (error) {
-      if (error instanceof OptionError) return error;
-      throw error;
-    }
-    throw new Error("The configuration was accepted.");
-  };
+/** The error that preparing `characters` throws, of the class expected. */
+function refusal<T extends Error>(
+  characters: unknown,
+  type: new (...args: never[]) => T,
+): T {
+  try {
+    prepareOptions({ characters } as ConversionOptions);
+  } catch (error) {
+    if (error instanceof type) return error;
+    throw error;
+  }
+  throw new Error("The character options were accepted.");
+}
+
+test("checks the keys of character options, as the other options are checked", () => {
+  const unknown = (characters: unknown) => refusal(characters, OptionError);
   const forms = { ...SAN.forms };
 
   const top = unknown({ exlude: ["stigma"] });
-  assertEquals(top.message, "Unknown converter option: exlude");
+  assertEquals(top.message, "Unknown conversion option: characters.exlude");
   assertEquals(top instanceof RangeError, true);
-  assertEquals(top.path, "exlude");
+  assertEquals(top.path, "characters.exlude");
   assertEquals(top.received, undefined);
   assertEquals(top.accepted, [
-    "preset",
-    "outOfScopeBehavior",
-    "aliases",
-    "characters",
+    "scope",
+    "outOfScope",
     "repertoire",
     "exclude",
+    "aliases",
+    "custom",
   ]);
-  // Conversion options are given on each call, not bound.
-  assertEquals(unknown({ options: {} }).path, "options");
+  // The names of the converters of rc.16 are not those of the group: the
+  // error gives the current one.
+  const behavior = unknown({ outOfScopeBehavior: "reject" });
+  assertEquals(behavior.path, "characters.outOfScopeBehavior");
+  assertEquals(behavior.replacement, "characters.outOfScope");
+  const custom = unknown({ characters: [SAN] });
+  assertEquals(custom.path, "characters.characters");
+  assertEquals(custom.replacement, "characters.custom");
+  assertEquals(
+    unknown({ preset: "sbl-general" }).message,
+    'Unknown conversion option: characters.preset (the preset is named in the options, and characters.scope: "preset" holds the text to its characters)',
+  );
+  // Given at the top level, as a converter's configuration was, a key of the
+  // group points to its path in it.
+  for (const [key, path] of [
+    ["exclude", "characters.exclude"],
+    ["scope", "characters.scope"],
+    ["outOfScopeBehavior", "characters.outOfScope"],
+  ]) {
+    try {
+      convert("α", "greek", "greek", { [key]: [] } as ConversionOptions);
+      throw new Error(`${key} was accepted.`);
+    } catch (error) {
+      if (!(error instanceof OptionError)) throw error;
+      assertEquals(error.replacement, path);
+    }
+  }
+  // An alias's format is a value of a known set.
+  const latin = unknown({
+    aliases: [{ letter: "theta", format: "latin", spellings: ["þ"] }],
+  });
+  assertEquals(latin.path, "characters.aliases[0].format");
+  assertEquals(latin.accepted, ["greek", "beta-code", "transliteration"]);
 
   const alias = unknown({
     aliases: [
@@ -391,7 +428,7 @@ test("checks the keys of a configuration, as options are checked", () => {
       { letter: "theta", format: "transliteration", spelings: ["ð"] },
     ],
   });
-  assertEquals(alias.path, "aliases[1].spelings");
+  assertEquals(alias.path, "characters.aliases[1].spelings");
   assertEquals(alias.accepted, [
     "letter",
     "format",
@@ -400,55 +437,50 @@ test("checks the keys of a configuration, as options are checked", () => {
     "override",
   ]);
   assertEquals(
-    unknown({ characters: [{ ...SAN, overide: true }] }).path,
-    "characters[0].overide",
+    unknown({ custom: [{ ...SAN, overide: true }] }).path,
+    "characters.custom[0].overide",
   );
   const format = unknown({
-    characters: [{ id: "san", forms: { ...forms, betacode: forms.greek } }],
+    custom: [{ id: "san", forms: { ...forms, betacode: forms.greek } }],
   });
-  assertEquals(format.path, "characters[0].forms.betacode");
+  assertEquals(format.path, "characters.custom[0].forms.betacode");
   assertEquals(format.accepted, ["greek", "beta-code", "transliteration"]);
   assertEquals(
     unknown({
-      characters: [{
+      custom: [{
         id: "san",
         forms: { ...forms, greek: { lowercase: "ϻ", upper: "Ϻ" } },
       }],
     }).path,
-    "characters[0].forms.greek.upper",
+    "characters.custom[0].forms.greek.upper",
   );
 
-  // A key left undefined is no key, as in conversion options.
-  createConverter({ exclude: undefined, exlude: undefined } as never);
-  createConverter({ characters: [SAN], exclude: ["san"] });
+  // A key left undefined is no key, as in the other options.
+  prepareOptions({
+    characters: { exclude: undefined, exlude: undefined } as never,
+  });
+  prepareOptions({ characters: { custom: [SAN], exclude: ["san"] } });
 });
 
-test("says which part of a configuration has the wrong type", () => {
-  const message = (configuration: unknown): string => {
-    try {
-      createConverter(configuration as never);
-    } catch (error) {
-      if (error instanceof TypeError) return error.message;
-      throw error;
-    }
-    throw new Error("The configuration was accepted.");
-  };
+test("says which part of character options has the wrong type", () => {
+  const message = (characters: unknown) =>
+    refusal(characters, TypeError).message;
 
   assertEquals(
-    message(null),
-    "Expected the converter configuration to be an object, received null.",
+    message("all"),
+    "Expected character options to be an object, received string.",
   );
   assertEquals(
     message({ exclude: "stigma" }),
-    "Expected exclude to be an array, received string.",
+    "Expected characters.exclude to be an array, received string.",
   );
   assertEquals(
     message({ aliases: ["þ"] }),
-    "Expected aliases[0] to be an object, received string.",
+    "Expected characters.aliases[0] to be an object, received string.",
   );
   assertEquals(
-    message({ characters: [{ id: "san", forms: { greek: SAN.forms.greek } }] }),
-    "Expected characters[0].forms.beta-code to be an object, received undefined.",
+    message({ custom: [{ id: "san", forms: { greek: SAN.forms.greek } }] }),
+    "Expected characters.custom[0].forms.beta-code to be an object, received undefined.",
   );
   const alias = {
     letter: "theta",
@@ -457,72 +489,70 @@ test("says which part of a configuration has the wrong type", () => {
   };
   assertEquals(
     message({ aliases: [{ ...alias, spellings: "þ" }] }),
-    "Expected aliases[0].spellings to be an array, received string.",
+    "Expected characters.aliases[0].spellings to be an array, received string.",
   );
   assertEquals(
     message({ aliases: [{ ...alias, spellings: ["þ", 5] }] }),
-    "Expected aliases[0].spellings[1] to be a string, received number.",
+    "Expected characters.aliases[0].spellings[1] to be a string, received number.",
   );
   assertEquals(
     message({ aliases: [{ ...alias, uppercase: "yes" }] }),
-    "Expected aliases[0].uppercase to be a boolean, received string.",
+    "Expected characters.aliases[0].uppercase to be a boolean, received string.",
   );
   assertEquals(
     message({ aliases: [{ ...alias, override: 1 }] }),
-    "Expected aliases[0].override to be a boolean, received number.",
+    "Expected characters.aliases[0].override to be a boolean, received number.",
   );
   assertEquals(
-    message({ characters: [{ ...SAN, id: 5 }] }),
-    "Expected characters[0].id to be a string, received number.",
+    message({ custom: [{ ...SAN, id: 5 }] }),
+    "Expected characters.custom[0].id to be a string, received number.",
   );
   assertEquals(
-    message({ characters: [{ ...SAN, override: "yes" }] }),
-    "Expected characters[0].override to be a boolean, received string.",
+    message({ custom: [{ ...SAN, override: "yes" }] }),
+    "Expected characters.custom[0].override to be a boolean, received string.",
   );
   assertEquals(
     message({
-      characters: [{
+      custom: [{
         ...SAN,
         forms: { ...SAN.forms, greek: { lowercase: "ϻ", uppercase: null } },
       }],
     }),
-    "Expected characters[0].forms.greek.uppercase to be a string, received null.",
+    "Expected characters.custom[0].forms.greek.uppercase to be a string, received null.",
   );
 });
 
-test("checks the values of a configuration from a known set, as options are checked", () => {
-  const invalid = (configuration: unknown): OptionError => {
-    try {
-      createConverter(configuration as never);
-    } catch (error) {
-      if (error instanceof OptionError) return error;
-      throw error;
-    }
-    throw new Error("The configuration was accepted.");
-  };
+test("checks the values of character options from a known set, as the other options are checked", () => {
+  const invalid = (characters: unknown) => refusal(characters, OptionError);
 
-  const behavior = invalid({ outOfScopeBehavior: "rejct" });
+  const behavior = invalid({ outOfScope: "rejct" });
   assertEquals(behavior instanceof RangeError, true);
   assertEquals(
     behavior.message,
-    'Invalid value for outOfScopeBehavior: "rejct"; expected one of "preserve", "reject".',
+    'Invalid value for characters.outOfScope: "rejct"; expected one of "preserve", "reject".',
   );
-  assertEquals(behavior.path, "outOfScopeBehavior");
+  assertEquals(behavior.path, "characters.outOfScope");
   assertEquals(behavior.received, "rejct");
   assertEquals(behavior.accepted, ["preserve", "reject"]);
-  assertEquals(invalid({ outOfScopeBehavior: 5 }).received, 5);
+  assertEquals(invalid({ outOfScope: 5 }).received, 5);
+  const scope = invalid({ scope: "presets" });
+  assertEquals(
+    scope.message,
+    'Invalid value for characters.scope: "presets"; expected one of "library", "preset".',
+  );
+  assertEquals(scope.accepted, ["library", "preset"]);
 
   const excluded = invalid({ exclude: ["stigma", "stigam"] });
   assertEquals(
     excluded.message,
-    'Unknown character identifier in exclude[1]: "stigam".',
+    'Unknown character identifier in characters.exclude[1]: "stigam".',
   );
-  assertEquals(excluded.path, "exclude[1]");
+  assertEquals(excluded.path, "characters.exclude[1]");
   assertEquals(excluded.received, "stigam");
   assertEquals(excluded.accepted.includes("stigma"), true);
-  // A custom character is an identifier of its converter.
-  const repertoire = invalid({ characters: [SAN], repertoire: ["alpha", 5] });
-  assertEquals(repertoire.path, "repertoire[1]");
+  // A custom character is an identifier of the options.
+  const repertoire = invalid({ custom: [SAN], repertoire: ["alpha", 5] });
+  assertEquals(repertoire.path, "characters.repertoire[1]");
   assertEquals(repertoire.accepted.includes("san"), true);
 
   const letter = invalid({
@@ -534,9 +564,9 @@ test("checks the values of a configuration from a known set, as options are chec
   });
   assertEquals(
     letter.message,
-    'Unknown letter in aliases[0].letter: "thetta".',
+    'Unknown letter in characters.aliases[0].letter: "thetta".',
   );
-  assertEquals(letter.path, "aliases[0].letter");
+  assertEquals(letter.path, "characters.aliases[0].letter");
   assertEquals(letter.accepted.includes("theta"), true);
   assertEquals(letter.accepted.includes("san"), false);
 });
@@ -564,7 +594,7 @@ test("bound preset scopes match the audited additional-letter matrix", () => {
   ] as const;
 
   for (const [preset, expected] of cases) {
-    const result = createConverter({ preset }).convertDetailed(
+    const result = converterFor({ preset }).convertDetailed(
       source,
       "greek",
       "greek",
@@ -577,13 +607,13 @@ test("bound preset scopes match the audited additional-letter matrix", () => {
   }
 });
 
-test("a converter bound to bnf-ancient or tlg-core converts as convert() does", () => {
+test("the scope of bnf-ancient or tlg-core converts as convert() does", () => {
   // Their scopes hold every character and they report no mapping, so that
   // the converter reads the source as convert() does, without checking its
   // letters.
   const greek = "ϝϳϛϟϙϡ ϜϚϞϘϠ ϛʹ ϟʹ ͵ϡ λόγος";
   for (const preset of ["bnf-ancient", "tlg-core"] as const) {
-    const converter = createConverter({ preset });
+    const converter = converterFor({ preset });
     for (const from of FORMATS) {
       const input = from === "greek"
         ? greek
@@ -608,7 +638,7 @@ test("a converter bound to bnf-ancient or tlg-core converts as convert() does", 
 
 for (const preset of ["iso-843-type-1", "iso-843-type-2"] as const) {
   test(`${preset} preserves in-scope characters without defined letter mappings`, () => {
-    const converter = createConverter({ preset });
+    const converter = converterFor({ preset });
     const result = converter.convertDetailed(
       "ϝϳϛϟϙϡ",
       "greek",
@@ -648,7 +678,7 @@ for (const preset of ["iso-843-type-1", "iso-843-type-2"] as const) {
 }
 
 test("strict ISO Type 1 rejects missing mappings separately from exclusions", () => {
-  const converter = createConverter({
+  const converter = converterFor({
     preset: "iso-843-type-1",
     exclude: ["digamma"],
     outOfScopeBehavior: "reject",
@@ -683,7 +713,7 @@ test("strict ISO Type 1 rejects missing mappings separately from exclusions", ()
     );
   }
   assertEquals(
-    createConverter({
+    converterFor({
       preset: "iso-843-type-1",
       outOfScopeBehavior: "reject",
     }).convert("ϝϳ", "greek", "transliteration"),
@@ -692,7 +722,7 @@ test("strict ISO Type 1 rejects missing mappings separately from exclusions", ()
 });
 
 test("strict repertoire rejection does not promise lossless conversion", () => {
-  const bnf = createConverter({
+  const bnf = converterFor({
     preset: "bnf-ancient",
     outOfScopeBehavior: "reject",
   });
@@ -707,134 +737,95 @@ test("strict repertoire rejection does not promise lossless conversion", () => {
   assertEquals(markedNumeral.losses.length > 0, true);
 });
 
-test("a converter takes options prepared with its preset, or with none", () => {
-  const texts = ["ἄνθρωπος", "Ἀθῆναι καὶ Ῥώμη", "χάος ψυχή ἄγγελος"];
+test("options prepared with characters convert as the options themselves", () => {
+  const texts = ["ἄνθρωπος", "Ἀθῆναι καὶ Ῥώμη", "χάος ψυχή ϝάναξ"];
   const own: ConversionOptions = {
     transliteration: { chi: "kh", longVowels: "circumflex" },
   };
   for (
-    const [converter, options] of [
-      [createConverter(), own],
-      [createConverter({ exclude: ["digamma"] }), own],
-      [createConverter({ preset: "sbl-general" }), {
-        preset: "sbl-general",
-        ...own,
-      }],
-      [createConverter({ preset: "sbl-general" }), { preset: "sbl-general" }],
-    ] as [ReturnType<typeof createConverter>, ConversionOptions][]
+    const options of [
+      { ...own, characters: {} },
+      { ...own, characters: { exclude: ["digamma"] } },
+      { preset: "sbl-general", ...own, characters: { scope: "preset" } },
+      { preset: "sbl-general", characters: { scope: "preset" } },
+    ] as ConversionOptions[]
   ) {
     const prepared = prepareOptions(options);
     for (const text of texts) {
       // The same output, losses, positions, and diagnostics.
       assertEquals(
-        converter.convertDetailed(text, "greek", "transliteration", prepared),
-        converter.convertDetailed(text, "greek", "transliteration", options),
+        convertDetailed(text, "greek", "transliteration", prepared),
+        convertDetailed(text, "greek", "transliteration", options),
       );
       assertEquals(
-        converter.reencode(text, "greek", prepared),
-        converter.reencode(text, "greek", options),
+        reencode(text, "greek", prepared),
+        reencode(text, "greek", options),
       );
     }
   }
-  // A preset imported as prepared options, for a converter bound to it.
-  assertEquals(
-    createConverter({ preset: "sbl-general" }).convert(
-      "χάος",
-      "greek",
-      "transliteration",
-      sblGeneral,
-    ),
-    "chaos",
-  );
 });
 
-test("a converter bound to a preset refuses options prepared without it", () => {
-  const converter = createConverter({ preset: "sbl-general" });
-  // Resolved against the defaults, they would not hold the preset's options.
-  assertThrows(
-    () =>
-      converter.convert(
-        "χάος",
-        "greek",
-        "transliteration",
-        prepareOptions({ transliteration: { chi: "kh" } }),
-      ),
-    RangeError,
-    "Converter is bound to preset sbl-general; received options prepared without a preset.",
-  );
-  assertThrows(
-    () =>
-      converter.convert(
-        "χάος",
-        "greek",
-        "transliteration",
-        prepareOptions({ preset: "iso-843-type-2" }),
-      ),
-    RangeError,
-    "Converter is bound to preset sbl-general; received options prepared with preset iso-843-type-2.",
-  );
-  // Anything but an object of options is refused, bound preset or not.
-  for (const options of [null, [], 3]) {
+test("character options are checked where they are given", () => {
+  // Anything but an object of options is refused.
+  for (const characters of [null, [], 3]) {
     assertThrows(
       () =>
-        converter.convert(
-          "χάος",
-          "greek",
-          "transliteration",
-          options as unknown as ConversionOptions,
-        ),
+        convert("χάος", "greek", "transliteration", {
+          characters,
+        } as unknown as ConversionOptions),
       TypeError,
-      "Expected conversion options to be an object",
+      "Expected character options to be an object",
     );
   }
+  // The scope of a preset needs a preset.
+  assertThrows(
+    () =>
+      convert("χάος", "greek", "transliteration", {
+        characters: { scope: "preset" },
+      }),
+    OptionError,
+    'characters.scope "preset" holds the text to the characters of the preset of the options, which name none.',
+  );
+  // They apply to reading and writing alike, and not as source.
+  assertThrows(
+    () =>
+      convert("χάος", "greek", "transliteration", {
+        source: { characters: {} },
+      } as unknown as ConversionOptions),
+    OptionError,
+    "Character options apply to reading and writing alike: give them at the top level of the options, not as source.characters.",
+  );
   // Prepared options of another copy of the library, which this copy cannot
-  // read: the error says so, rather than that a converter refuses them.
+  // read: the error says so.
   const foreign = Object.freeze(
     Object.assign(Object.create({}), {
       [Symbol.for("@humanities/greek-conversion/prepared")]: "sbl-general",
     }),
   );
-  for (
-    const run of [
-      () => converter.convert("χάος", "greek", "transliteration", foreign),
-      () => convert("χάος", "greek", "transliteration", foreign),
-    ]
-  ) {
-    assertThrows(
-      run,
-      TypeError,
-      'Expected conversion options, received prepared options of another copy of the library, or a wrapper of them: prepare them with this copy\'s prepareOptions(), or name the preset instead, as in { preset: "sbl-general" }.',
-    );
-  }
+  assertThrows(
+    () => convert("χάος", "greek", "transliteration", foreign),
+    TypeError,
+    'Expected conversion options, received prepared options of another copy of the library, or a wrapper of them: prepare them with this copy\'s prepareOptions(), or name the preset instead, as in { preset: "sbl-general" }.',
+  );
 });
 
-test("bound preset options remain overridable but not replaceable", () => {
-  const converter = createConverter({ preset: "bnf-ancient" });
-
-  assertEquals(converter.convert("ϙ", "greek", "transliteration"), "q");
+test("the options of a preset's scope remain overridable", () => {
+  const options = {
+    preset: "bnf-ancient",
+    characters: { scope: "preset" },
+  } as const;
+  assertEquals(convert("ϙ", "greek", "transliteration", options), "q");
   assertEquals(
-    converter.convert("ϙ", "greek", "transliteration", {
+    convert("ϙ", "greek", "transliteration", {
+      ...options,
       transliteration: { archaicKoppa: "k-dot-below" },
     }),
     "ḳ",
   );
-
-  let message = "";
-  try {
-    converter.convert("α", "greek", "transliteration", {
-      preset: "perseus",
-    });
-  } catch (error) {
-    message = error instanceof Error ? error.message : String(error);
-  }
-  assertEquals(
-    message,
-    "Converter is bound to preset bnf-ancient; received perseus.",
-  );
 });
 
 test("custom characters remain explicit preset extensions", () => {
-  const converter = createConverter({ preset: "perseus", characters: [SAN] });
+  const converter = converterFor({ preset: "perseus", characters: [SAN] });
   const result = converter.convertDetailed("ϻϝ", "greek", "beta-code");
 
   assertEquals(result.output, "#9ϝ");
@@ -845,7 +836,7 @@ test("custom characters remain explicit preset extensions", () => {
 });
 
 test("aliases receive the semantics of their built-in letter", () => {
-  const converter = createConverter({
+  const converter = converterFor({
     aliases: [{
       letter: "theta",
       format: "transliteration",
@@ -864,7 +855,7 @@ test("aliases receive the semantics of their built-in letter", () => {
 });
 
 test("custom characters map directly without acquiring Greek rules", () => {
-  const converter = createConverter({ characters: [SAN] });
+  const converter = converterFor({ characters: [SAN] });
 
   assertEquals(converter.convert("ϻ", "greek", "beta-code"), "#9");
   assertEquals(
@@ -889,7 +880,7 @@ test("custom characters map directly without acquiring Greek rules", () => {
 });
 
 test("custom Beta Code spellings ignore ASCII case", () => {
-  const converter = createConverter({
+  const converter = converterFor({
     characters: [{
       id: "custom",
       forms: {
@@ -906,7 +897,7 @@ test("custom Beta Code spellings ignore ASCII case", () => {
 });
 
 test("character exclusions preserve source-format spelling", () => {
-  const converter = createConverter({ exclude: ["stigma"] });
+  const converter = converterFor({ exclude: ["stigma"] });
 
   assertEquals(
     converter.convert("αϛβ", "greek", "transliteration"),
@@ -938,12 +929,12 @@ test("character exclusions preserve source-format spelling", () => {
     length: 1,
     character: "stigma",
     message:
-      "Character stigma is outside this converter's repertoire and was preserved literally.",
+      "Character stigma is outside the scope of the character options and was preserved literally.",
   }]);
 });
 
 test("an excluded letter keeps its spelling in its word", () => {
-  const sigma = createConverter({ exclude: ["sigma"] });
+  const sigma = converterFor({ exclude: ["sigma"] });
 
   // Written alone, the medial sigma of σῶμα became final (#68).
   assertNfcEquals(sigma.convert("λόγος σῶμα", "greek", "greek"), "λόγος σῶμα");
@@ -966,7 +957,7 @@ test("an excluded letter keeps its spelling in its word", () => {
 
   // A Beta Code mark is part of the letter, not a parenthesis to escape.
   assertNfcEquals(
-    createConverter({ exclude: ["epsilon"] }).convert(
+    converterFor({ exclude: ["epsilon"] }).convert(
       "w(s e)pole/mhsan",
       "beta-code",
       "beta-code",
@@ -998,7 +989,7 @@ test("an excluded letter keeps its spelling in its word", () => {
     "λόγοs",
   );
   assertNfcEquals(
-    createConverter({ preset: "tlg-core", exclude: ["sigma"] }).convert(
+    converterFor({ preset: "tlg-core", exclude: ["sigma"] }).convert(
       "LO/GOS",
       "beta-code",
       "greek",
@@ -1006,7 +997,7 @@ test("an excluded letter keeps its spelling in its word", () => {
     "λόγοs",
   );
   assertNfcEquals(
-    createConverter({ exclude: ["yot"] }).convert("ja", "beta-code", "greek", {
+    converterFor({ exclude: ["yot"] }).convert("ja", "beta-code", "greek", {
       betaCode: { yot: "#401" },
     }),
     "jα",
@@ -1017,8 +1008,8 @@ test("an excluded letter that does not convert back is reported lost", () => {
   // A kept letter is written as its source spells it: the case and marks
   // that the source format notes with characters of its own read back as
   // those characters.
-  const alpha = createConverter({ exclude: ["alpha"] });
-  const iso = createConverter({ preset: "iso-843-type-1", exclude: ["alpha"] });
+  const alpha = converterFor({ exclude: ["alpha"] });
+  const iso = converterFor({ preset: "iso-843-type-1", exclude: ["alpha"] });
   const decimal = { text: { numerals: "decimal" } } as const;
   const cases = [
     [alpha, "a)", "beta-code", "greek", {}, true],
@@ -1063,7 +1054,7 @@ test("an excluded letter of a transliteration is copied from the source", () => 
     input: string,
     configuration: { preset?: "bnf-ancient" | "ala-lc-modern" } = {},
   ) =>
-    createConverter({ ...configuration, exclude: [letter] }).convert(
+    converterFor({ ...configuration, exclude: [letter] }).convert(
       input,
       "transliteration",
       "greek",
@@ -1089,7 +1080,7 @@ test("an excluded letter of a transliteration is copied from the source", () => 
   // A letter whose spelling it shares with a neighbour is written alone.
   assertNfcEquals(copy("pi", "bála", { preset: "ala-lc-modern" }), "μpαλα");
   assertNfcEquals(
-    createConverter({ preset: "ala-lc-modern", exclude: ["mu"] }).convert(
+    converterFor({ preset: "ala-lc-modern", exclude: ["mu"] }).convert(
       "bála",
       "transliteration",
       "greek",
@@ -1100,7 +1091,7 @@ test("an excluded letter of a transliteration is copied from the source", () => 
 });
 
 test("the options of the converted text do not reach an excluded letter", () => {
-  const omega = createConverter({ exclude: ["omega"] });
+  const omega = converterFor({ exclude: ["omega"] });
   const cases: Array<[ConversionOptions, Format, string]> = [
     [{ diacritics: { all: "remove" } }, "transliteration", "tῷ"],
     [{ diacritics: { iotaSubscript: "remove" } }, "beta-code", "tῷ"],
@@ -1139,7 +1130,7 @@ test("the options of the converted text do not reach an excluded letter", () => 
   );
 
   // The Unicode form of Greek output applies to the whole output.
-  const alpha = createConverter({ exclude: ["alpha"] });
+  const alpha = converterFor({ exclude: ["alpha"] });
   assertEquals(
     alpha.convert("βά", "greek", "greek", { greek: { acute: "tonos" } }),
     "β\u03AC",
@@ -1157,7 +1148,7 @@ test("the options of the converted text do not reach an excluded letter", () => 
 });
 
 test("the transformations of the whole text reach an excluded letter", () => {
-  const sigma = createConverter({ exclude: ["sigma"] });
+  const sigma = converterFor({ exclude: ["sigma"] });
   const title = { text: { letterCase: "title" } } as const;
 
   assertNfcEquals(
@@ -1178,7 +1169,7 @@ test("the transformations of the whole text reach an excluded letter", () => {
     }),
     "ΛΟΓΟΣ ΣΩΜΑ",
   );
-  const omega = createConverter({ exclude: ["omega"] });
+  const omega = converterFor({ exclude: ["omega"] });
   assertNfcEquals(
     omega.convert("τῷ λόγῳ", "greek", "transliteration", title),
     "Tῷ Lógῳ",
@@ -1190,13 +1181,13 @@ test("the transformations of the whole text reach an excluded letter", () => {
     "tῷ",
   );
   assertNfcEquals(
-    createConverter({ preset: "perseus" }).convert("ϝάναξ", "greek", "greek", {
+    converterFor({ preset: "perseus" }).convert("ϝάναξ", "greek", "greek", {
       text: { letterCase: "title" },
     }),
     "Ϝάναξ",
   );
   assertNfcEquals(
-    createConverter({ preset: "iso-843-type-1" }).convert(
+    converterFor({ preset: "iso-843-type-1" }).convert(
       "ϛ λόγος",
       "greek",
       "transliteration",
@@ -1215,7 +1206,7 @@ test("the transformations of the whole text reach an excluded letter", () => {
     }),
     "ΛΟΓΟS SΩΜΑ",
   );
-  const theta = createConverter({ exclude: ["theta"] });
+  const theta = converterFor({ exclude: ["theta"] });
   assertNfcEquals(
     theta.convert("Thoukydídēs", "transliteration", "greek", {
       text: { letterCase: "lowercase" },
@@ -1236,7 +1227,7 @@ test("the transformations of the whole text reach an excluded letter", () => {
   );
 
   // A numeral is written as one number, its excluded letters included.
-  const stigma = createConverter({ exclude: ["stigma"] });
+  const stigma = converterFor({ exclude: ["stigma"] });
   const decimal = { text: { numerals: "decimal" } } as const;
   assertNfcEquals(
     stigma.convert("ϛʹ ιϛʹ ΙϚʹ αϛ", "greek", "transliteration", decimal),
@@ -1258,11 +1249,11 @@ test("the transformations of the whole text reach an excluded letter", () => {
     [[
       1,
       "stigma",
-      "Character stigma is outside this converter's repertoire and was written in a decimal numeral.",
+      "Character stigma is outside the scope of the character options and was written in a decimal numeral.",
     ]],
   );
   // Its spans and losses are those of the same conversion without exclusion.
-  const plain = createConverter().convertDetailed(
+  const plain = converterFor().convertDetailed(
     "ιϛʹ α",
     "greek",
     "transliteration",
@@ -1278,7 +1269,7 @@ test("the transformations of the whole text reach an excluded letter", () => {
   assertEquals(excluded.losses, plain.losses);
   let error: unknown;
   try {
-    createConverter({ exclude: ["stigma"], outOfScopeBehavior: "reject" })
+    converterFor({ exclude: ["stigma"], outOfScopeBehavior: "reject" })
       .convert("ϛʹ", "greek", "transliteration", decimal);
   } catch (caught) {
     error = caught;
@@ -1287,7 +1278,7 @@ test("the transformations of the whole text reach an excluded letter", () => {
 });
 
 test("the letters around an excluded letter keep their place in its word", () => {
-  const omicron = createConverter({ exclude: ["omicron"] });
+  const omicron = converterFor({ exclude: ["omicron"] });
 
   // A literal ended the word: σο gave ςο, and title case capitalized every
   // letter after the omicron.
@@ -1310,7 +1301,7 @@ test("the letters around an excluded letter keep their place in its word", () =>
 
   // A capital next to a kept capital is among capitals.
   assertNfcEquals(
-    createConverter({ exclude: ["epsilon"] }).convert(
+    converterFor({ exclude: ["epsilon"] }).convert(
       "ΘΕΟΣ",
       "greek",
       "transliteration",
@@ -1318,14 +1309,14 @@ test("the letters around an excluded letter keep their place in its word", () =>
     "THΕOS",
   );
   assertNfcEquals(
-    createConverter({ exclude: ["tau"] }).convert("Τῌ", "greek", "greek", {
+    converterFor({ exclude: ["tau"] }).convert("Τῌ", "greek", "greek", {
       greek: { iotaSubscript: "capital-adscript" },
     }),
     "ΤΗΙ",
   );
 
   // A numeral cannot start inside a word.
-  const alpha = createConverter({ exclude: ["alpha"] });
+  const alpha = converterFor({ exclude: ["alpha"] });
   assertNfcEquals(
     alpha.convert("αιʹ ͵α", "greek", "transliteration", {
       text: { numerals: "decimal" },
@@ -1387,7 +1378,7 @@ test("excluding a letter leaves Greek and Beta Code written again unchanged", ()
         const expected = convert(source, format, format, options);
         for (const letter of letters) {
           assertEquals(
-            createConverter({ exclude: [letter] }).convert(
+            converterFor({ exclude: [letter] }).convert(
               source,
               format,
               format,
@@ -1403,7 +1394,7 @@ test("excluding a letter leaves Greek and Beta Code written again unchanged", ()
 });
 
 test("allow-lists apply to built-in and custom characters", () => {
-  const converter = createConverter({
+  const converter = converterFor({
     characters: [SAN],
     repertoire: ["alpha", "beta"],
   });
@@ -1422,7 +1413,7 @@ test("allow-lists apply to built-in and custom characters", () => {
 test("converter construction rejects ambiguous registries", () => {
   let message = "";
   try {
-    createConverter({
+    converterFor({
       characters: [{
         id: "conflicting-a",
         forms: {
@@ -1447,7 +1438,7 @@ test("custom characters may be spelled outside the BMP", () => {
   // does; otherwise this spelling would seem to have a meaning and require
   // override, and its sentinel would not be found again after parsing.
   const zero = "\u{1018A}"; // GREEK ZERO SIGN
-  const converter = createConverter({
+  const converter = converterFor({
     characters: [{
       id: "zero",
       forms: {
@@ -1479,7 +1470,7 @@ test("spellings that a reader folds onto a letter already have a meaning", () =>
   const neutral = "";
   const messageFor = (format: "greek" | "beta-code", spelling: string) => {
     try {
-      createConverter({
+      converterFor({
         characters: [{
           id: "custom",
           forms: {
@@ -1513,7 +1504,7 @@ test("converter configuration is copied before use", () => {
     "beta-code": { lowercase: "#9", uppercase: "*#9" },
     transliteration: { lowercase: "š", uppercase: "Š" },
   };
-  const converter = createConverter({
+  const converter = converterFor({
     characters: [{ id: "san", forms, override: true }],
   });
   forms.transliteration.lowercase = "changed";
@@ -1525,7 +1516,7 @@ test("a letter kept from a sign for several letters is written alone", () => {
   // Each letter of `ϗ`, `ȣ`, or a stigma read as `στ` is written alone, not
   // as the whole sign.
   assertNfcEquals(
-    createConverter({ exclude: ["kappa"] }).convert(
+    converterFor({ exclude: ["kappa"] }).convert(
       "ϗ τοῦ",
       "greek",
       "beta-code",
@@ -1533,7 +1524,7 @@ test("a letter kept from a sign for several letters is written alone", () => {
     "κai tou=",
   );
   assertNfcEquals(
-    createConverter({ exclude: ["iota"] }).convert(
+    converterFor({ exclude: ["iota"] }).convert(
       "ϗ́ τοῦ",
       "greek",
       "transliteration",
@@ -1541,7 +1532,7 @@ test("a letter kept from a sign for several letters is written alone", () => {
     "kaί toũ",
   );
   assertNfcEquals(
-    createConverter({ exclude: ["iota"] }).convert(
+    converterFor({ exclude: ["iota"] }).convert(
       "#1532/",
       "beta-code",
       "transliteration",
@@ -1549,7 +1540,7 @@ test("a letter kept from a sign for several letters is written alone", () => {
     "kai/",
   );
   assertNfcEquals(
-    createConverter({ exclude: ["upsilon"] }).convert(
+    converterFor({ exclude: ["upsilon"] }).convert(
       "ȣ̓κ",
       "greek",
       "transliteration",
@@ -1557,7 +1548,7 @@ test("a letter kept from a sign for several letters is written alone", () => {
     "oὐk",
   );
   assertNfcEquals(
-    createConverter({ exclude: ["tau"] }).convert(
+    converterFor({ exclude: ["tau"] }).convert(
       "ἐϛὶ",
       "greek",
       "transliteration",
@@ -1570,7 +1561,7 @@ test("a letter kept from a sign for several letters is written alone", () => {
 test("a letter kept from an overlined run of Beta Code keeps its overline", () => {
   // The `<` and `>` of the run belong to its first and last letters: a
   // letter kept alone is written in a run of its own.
-  const iso = createConverter({ preset: "iso-843-type-1" });
+  const iso = converterFor({ preset: "iso-843-type-1" });
   assertNfcEquals(
     iso.convert("<i#2>", "beta-code", "transliteration"),
     "i̅<#2>",
@@ -1579,7 +1570,7 @@ test("a letter kept from an overlined run of Beta Code keeps its overline", () =
     iso.convert("<#2i>", "beta-code", "transliteration"),
     "<#2>i̅",
   );
-  const stigma = createConverter({ exclude: ["stigma"] });
+  const stigma = converterFor({ exclude: ["stigma"] });
   assertEquals(
     stigma.convert("<a#2b>", "beta-code", "beta-code"),
     "<a><#2><b>",
@@ -1595,7 +1586,7 @@ test("a mark the reader does not know stays once after a kept letter", () => {
   // Unicode writes it in one cluster with the marks of the letter, whose
   // span in Greek it shared: the kept letter took it, and the literal of the
   // mark followed, so that each conversion doubled it.
-  const noAlpha = createConverter({ exclude: ["alpha"] });
+  const noAlpha = converterFor({ exclude: ["alpha"] });
   for (
     const [target, expected] of [
       ["greek", "ἅ̇ιδης"],
@@ -1632,7 +1623,7 @@ test("a spacing breathing stays apart from a kept capital", () => {
   // take it, so that the sign does not join it when read again: a spacing
   // breathing, or the spacing tonos `΄`.
   const zwnj = "\u200C";
-  const noAlpha = createConverter({ exclude: ["alpha"] });
+  const noAlpha = converterFor({ exclude: ["alpha"] });
   const upper = { text: { letterCase: "uppercase" } } as const;
   for (
     const [text, format] of [
@@ -1647,7 +1638,7 @@ test("a spacing breathing stays apart from a kept capital", () => {
     assertEquals(noAlpha.convert(output, format, format, upper), output);
   }
   assertNfcEquals(
-    createConverter({ exclude: ["rho"] }).convert(
+    converterFor({ exclude: ["rho"] }).convert(
       "῾ρόδος",
       "greek",
       "greek",
@@ -1660,7 +1651,7 @@ test("a spacing breathing stays apart from a kept capital", () => {
 test("an alias keeps its case for the reader, which reports a change", () => {
   // The case of the whole text is the writer's: an alias in capitals reaches
   // the reader as a capital, as the letter it stands for would.
-  const converter = createConverter({
+  const converter = converterFor({
     aliases: [
       {
         letter: "theta",

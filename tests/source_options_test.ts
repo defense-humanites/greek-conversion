@@ -5,7 +5,6 @@ import {
   type ConversionOptions,
   convert,
   convertDetailed,
-  createConverter,
   reencode,
 } from "../src/mod.ts";
 import {
@@ -14,6 +13,7 @@ import {
   parse,
   parseDetailed,
 } from "../src/document.ts";
+import { converterFor } from "./characters.ts";
 
 // A text whose default transliteration reads back as itself: no coronis and
 // no lunate sigma, which the default style does not note.
@@ -248,7 +248,7 @@ test("convertDetailed reports what a restyle loses", () => {
 
 test("a converter reads the input as source describes it", () => {
   // The bound preset writes the output; source may name another one.
-  const modern = createConverter({ preset: "ala-lc-modern" });
+  const modern = converterFor({ preset: "ala-lc-modern" });
   assertNfcEquals(
     modern.convert("tōn barbarōn", "transliteration", "transliteration", {
       source: {},
@@ -267,7 +267,7 @@ test("a converter reads the input as source describes it", () => {
     "tōn varvarōn",
   );
   // An alias of the source format is read as source writes its letter.
-  const alias = createConverter({
+  const alias = converterFor({
     aliases: [{ letter: "phi", format: "transliteration", spellings: ["ƒ"] }],
   });
   assertNfcEquals(
@@ -285,7 +285,7 @@ test("a converter reads the input as source describes it", () => {
     "φίλος",
   );
   // A letter kept out of scope is copied from the input as it was read.
-  const noPhi = createConverter({ exclude: ["phi"] });
+  const noPhi = converterFor({ exclude: ["phi"] });
   const options = { transliteration: { phi: "f" }, source: {} } as const;
   assertNfcEquals(
     noPhi.convert("phílos", "transliteration", "transliteration", options),

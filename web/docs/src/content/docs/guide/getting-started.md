@@ -208,7 +208,7 @@ ship a bundle up to half as heavy, as
 [Smaller bundles](/guide/smaller-bundles/) explains. An application that
 converts many short strings under options of its own can prepare them once
 with `prepareOptions()`, which makes each call about twice as fast, as
-[Converters, options, and errors](/guide/converters/#prepare-options-once)
+[Options, characters, and errors](/guide/options/#prepare-options-once)
 shows. [Performance](/guide/performance/) gives what each call costs:
 `convertDetailed()`, for one, costs two to three times what `convert()`
 does.

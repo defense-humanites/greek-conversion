@@ -3,11 +3,14 @@ import {
   OptionError,
   resolveConversionOptions,
 } from "../../src/mod.ts";
-import type { ConversionOptions, Format, Preset } from "../../src/mod.ts";
+import type { Format, Preset, StyleOptions } from "../../src/mod.ts";
 import { OPTION_RELEVANCE } from "./option_relevance.ts";
 
-/** A field of `ConversionOptions` that holds options. */
-export type OptionGroup = Exclude<keyof ConversionOptions, "preset" | "source">;
+/** A field of `StyleOptions` that holds options. */
+export type OptionGroup = Exclude<
+  keyof StyleOptions,
+  "preset" | "source" | "characters"
+>;
 
 /** One conversion option, as the playground offers it. */
 export interface OptionEntry {
@@ -97,7 +100,7 @@ export function actsOn(
 }
 
 /** The options set in `options`, in the order of `OPTION_ENTRIES`. */
-export function settingsOf(options: ConversionOptions): OptionSetting[] {
+export function settingsOf(options: StyleOptions): OptionSetting[] {
   return OPTION_ENTRIES.flatMap(({ group, key }) => {
     const value = (options[group] as Record<string, unknown> | undefined)
       ?.[key];
@@ -107,15 +110,15 @@ export function settingsOf(options: ConversionOptions): OptionSetting[] {
 
 /** `options` with one option set, or removed when `value` is undefined. */
 export function withSetting(
-  options: ConversionOptions,
+  options: StyleOptions,
   group: OptionGroup,
   key: string,
   value: string | undefined,
-): ConversionOptions {
+): StyleOptions {
   const fields = { ...(options[group] as Record<string, string> | undefined) };
   if (value === undefined) delete fields[key];
   else fields[key] = value;
-  const next: ConversionOptions = { ...options };
+  const next: StyleOptions = { ...options };
   if (Object.keys(fields).length) {
     (next as Record<string, unknown>)[group] = fields;
   } else {
@@ -131,7 +134,7 @@ export function withSetting(
  * requires `diacritics.accents: "remove"`).
  */
 export function requiredSettings(
-  options: ConversionOptions,
+  options: StyleOptions,
 ): OptionSetting[] {
   const required: OptionSetting[] = [];
   let current = options;
@@ -157,9 +160,9 @@ export function requiredSettings(
 
 /** `options` with the settings of `settings`. */
 export function withSettings(
-  options: ConversionOptions,
+  options: StyleOptions,
   settings: readonly OptionSetting[],
-): ConversionOptions {
+): StyleOptions {
   return settings.reduce(
     (next, { group, key, value }) => withSetting(next, group, key, value),
     options,
@@ -167,8 +170,8 @@ export function withSettings(
 }
 
 /** Keeps the known options of a parsed value and drops anything else. */
-export function knownOptions(value: unknown): ConversionOptions {
-  let options: ConversionOptions = {};
+export function knownOptions(value: unknown): StyleOptions {
+  let options: StyleOptions = {};
   if (typeof value !== "object" || value === null) return options;
   for (const { group, key, values } of OPTION_ENTRIES) {
     const field = (value as Record<string, unknown>)[group];
@@ -184,11 +187,10 @@ export function knownOptions(value: unknown): ConversionOptions {
 
 /** Whether two sets of options set the same values. */
 export function sameOptions(
-  a: ConversionOptions,
-  b: ConversionOptions,
+  a: StyleOptions,
+  b: StyleOptions,
 ): boolean {
-  const key = (options: ConversionOptions) =>
-    JSON.stringify(settingsOf(options));
+  const key = (options: StyleOptions) => JSON.stringify(settingsOf(options));
   return key(a) === key(b);
 }
 

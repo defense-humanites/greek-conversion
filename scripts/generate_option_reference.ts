@@ -21,12 +21,12 @@ import { readFile, writeFile } from "node:fs/promises";
 import ts from "typescript";
 import {
   CONVERSION_OPTION_VALUES,
-  type ConversionOptions,
   convert,
   DEFAULT_CONVERSION_OPTIONS,
   type Format,
   getPresetOptions,
   listPresetMetadata,
+  type StyleOptions,
 } from "../src/mod.ts";
 import {
   requiredSettings,
@@ -276,7 +276,7 @@ function example(
   from: Format,
   to: Format,
 ): Change | undefined {
-  const chosen = { [group]: { [key]: value } } as ConversionOptions;
+  const chosen = { [group]: { [key]: value } } as StyleOptions;
   // A value that requires another is shown with it, against the default
   // with that other alone (`longVowels: "grave-circumflex"`, which requires
   // `diacritics.accents: "remove"`).
@@ -331,7 +331,7 @@ function attempt(
   text: string,
   from: Format,
   to: Format,
-  options: ConversionOptions = {},
+  options: StyleOptions = {},
 ): string | undefined {
   try {
     return convert(text, from, to, options);

@@ -239,18 +239,26 @@ test("tracks lunate provenance through all three formats", () => {
   );
 
   const span = { inputStart: 0, inputEnd: 1, outputStart: 0, outputEnd: 1 };
-  assertEquals(greek, { output: "ϲ", lossy: false, losses: [], spans: [span] });
+  assertEquals(greek, {
+    output: "ϲ",
+    lossy: false,
+    losses: [],
+    spans: [span],
+    diagnostics: [],
+  });
   assertEquals(beta, {
     output: "s3",
     lossy: false,
     losses: [],
     spans: [{ inputStart: 0, inputEnd: 2, outputStart: 0, outputEnd: 2 }],
+    diagnostics: [],
   });
   assertEquals(transliteration, {
     output: "c",
     lossy: false,
     losses: [],
     spans: [span],
+    diagnostics: [],
   });
 });
 

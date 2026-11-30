@@ -1,4 +1,5 @@
 import type { WriterHooks } from "./codec.ts";
+import type { CharacterScopeDiagnostic } from "./converter.ts";
 import { type DocumentContext, isTonosKeraia, isVowel } from "./context.ts";
 import { preservesDiacritic } from "./diacritics.ts";
 import { ACCENTS } from "./kai_accent.ts";
@@ -97,9 +98,21 @@ export interface ConversionResult {
   losses: readonly ConversionLoss[];
   /**
    * One span per token of the parsed source, in token order: where it was
-   * read and where its output was written.
+   * read and where its output was written. With character options, the
+   * source is prepared: the characters outside the scope are kept as
+   * literals, but the letters of a decimal numeral, and the positions are
+   * in the input as supplied, before the options' own spellings are
+   * substituted, and in the output as returned, after the custom forms are
+   * written.
    */
   spans: readonly ConversionSpan[];
+  /**
+   * The characters outside the scope of the character options, and those
+   * that their preset does not map: none without character options. They
+   * are not losses: a character kept is kept, and a preset that maps a
+   * character in no standard way still writes it.
+   */
+  diagnostics: readonly CharacterScopeDiagnostic[];
 }
 
 const BREATHINGS: readonly Diacritic[] = ["smooth", "rough"];
@@ -144,10 +157,10 @@ export interface OutputPositions {
  * `γ` and `ῶ` instead of `ω`, and a loss in a long text could land on another
  * line.
  *
- * `unreadKept` holds the source tokens that a converter kept out of its
- * scope as letters whose marks the target reads as other characters
- * (`Converter.convertDetailed()`): each is reported as a literal that the
- * target does not represent.
+ * `unreadKept` holds the source tokens that character options kept out of
+ * their scope as letters whose marks the target reads as other characters
+ * (`convertDetailed()` with `characters`): each is reported as a literal that
+ * the target does not represent.
  */
 export function findConversionLosses(
   source: Document,
@@ -177,7 +190,7 @@ export function findConversionLosses(
       losses.add(
         "unrepresented-literal",
         index,
-        "A letter kept out of the converter's scope is written as its source format spells it, which does not convert back from the target.",
+        "A letter kept out of the scope of the character options is written as its source format spells it, which does not convert back from the target.",
       );
       continue;
     }

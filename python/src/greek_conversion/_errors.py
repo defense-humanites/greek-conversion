@@ -15,9 +15,10 @@ from ._engine import JavaScriptError
 
 @dataclass(frozen=True, slots=True)
 class CharacterScopeDiagnostic:
-    """One recognized character excluded by a converter, or lacking a
-    mapping in its preset. ``offset`` and ``length`` are in code points of the
-    input, as Python indexes strings."""
+    """One recognized character outside the scope of the character options:
+    excluded, out of their repertoire, or lacking a mapping in the preset
+    whose scope they hold the text to. ``offset`` and ``length`` are in code
+    points of the input, as Python indexes strings."""
 
     code: str
     index: int
@@ -65,8 +66,8 @@ class OptionError(ValueError):
 
 
 class CharacterScopeError(ValueError):
-    """Raised when a converter created with ``out_of_scope_behavior="reject"``
-    meets recognized characters outside its scope. ``diagnostics`` locates
+    """Raised when character options with ``out_of_scope="reject"`` meet
+    recognized characters outside their scope. ``diagnostics`` locates
     them in the string rejected; ``index`` is that string's rank in the list
     that a ``_many`` method was given, and ``None`` for a single string."""
 

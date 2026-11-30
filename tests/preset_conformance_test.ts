@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import { assertEquals, assertNfcEquals } from "./assertions.ts";
-import { convert, convertDetailed, createConverter } from "../src/mod.ts";
+import { convert, convertDetailed } from "../src/mod.ts";
 import { parse } from "../src/document.ts";
+import { converterFor } from "./characters.ts";
 
 // Expected spellings come from the cited tables and examples, not from the
 // engine. See docs/preset-conformance-corpus.md for scope and pending cases.
@@ -373,8 +374,8 @@ test("BnF chi digram wins over standalone lunate sigma", () => {
   );
 });
 
-test("ISO undefined archaic mappings are rejected by a bound converter", () => {
-  const converter = createConverter({
+test("ISO undefined archaic mappings are rejected in the scope of the preset", () => {
+  const converter = converterFor({
     preset: "iso-843-type-1",
     outOfScopeBehavior: "reject",
   });

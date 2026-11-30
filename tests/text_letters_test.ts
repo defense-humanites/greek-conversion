@@ -4,7 +4,6 @@ import {
   type ConversionOptions,
   convert,
   convertDetailed,
-  createConverter,
   type Format,
 } from "../src/mod.ts";
 import {
@@ -14,9 +13,10 @@ import {
   literal,
   parse,
 } from "../src/document.ts";
+import { converterFor } from "./characters.ts";
 
-const noAlpha = createConverter({ exclude: ["alpha"] });
-const noSigma = createConverter({ exclude: ["sigma"] });
+const noAlpha = converterFor({ exclude: ["alpha"] });
+const noSigma = converterFor({ exclude: ["sigma"] });
 
 test("a letter kept in another format reads back as a letter of its word", () => {
   // A converter writes a letter out of its scope in its source format; the

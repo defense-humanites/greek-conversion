@@ -39,9 +39,30 @@ const MADE = Symbol();
 /** The profiles of prepared options, or `undefined` for any other value. */
 export let preparedProfiles: (value: unknown) => Profiles | undefined;
 
-/** The preset that prepared options start from, `undefined` for none, or
- * `null` for a value that is not prepared options. */
-export let preparedBase: (value: unknown) => string | undefined | null;
+/**
+ * The converter of the character options that prepared options were
+ * prepared with (`characters`), made once by the main entry point's
+ * `prepareOptions()`, or `undefined`: an opaque value here, which this
+ * module, part of the `./core` entry point, neither makes nor reads.
+ */
+export let preparedCharacters: (value: unknown) => object | undefined;
+
+/**
+ * Refuses prepared options made with character options, where they cannot
+ * be taken: by the functions of the `./core` and `./document` entry points,
+ * which do not bring the converter of the characters into a bundle, and by
+ * `resolveConversionOptions()`, whose result does not hold them.
+ */
+export function refusePreparedCharacters(value: unknown): void {
+  if (preparedCharacters(value) !== undefined) {
+    throw new TypeError(
+      "Expected prepared options without character options: only the " +
+        'conversion functions of "@humanities/greek-conversion" take them, ' +
+        "not those of its ./core and ./document entry points, nor " +
+        "resolveConversionOptions().",
+    );
+  }
+}
 
 /**
  * The runtime class of prepared options, which the type above, declared
@@ -54,7 +75,7 @@ export let preparedBase: (value: unknown) => string | undefined | null;
  */
 class Prepared {
   readonly #profiles: Profiles;
-  readonly #base: string | undefined;
+  readonly #characters: object | undefined;
   /**
    * The preset prepared, or `null`: the mark that a copy made by spreading
    * keeps, which the validation of options refuses (see
@@ -66,13 +87,13 @@ class Prepared {
     made: symbol,
     profiles: Profiles,
     preset: string | null,
-    base: string | undefined,
+    characters: object | undefined,
   ) {
     if (made !== MADE) {
       throw new TypeError("Illegal constructor");
     }
     this.#profiles = profiles;
-    this.#base = base;
+    this.#characters = characters;
     this[PREPARED] = preset;
     Object.freeze(this);
   }
@@ -85,10 +106,10 @@ class Prepared {
       typeof value === "object" && value !== null && #profiles in value
         ? value.#profiles
         : undefined;
-    preparedBase = (value) =>
+    preparedCharacters = (value) =>
       typeof value === "object" && value !== null && #profiles in value
-        ? value.#base
-        : null;
+        ? value.#characters
+        : undefined;
   })();
 }
 Object.freeze(Prepared.prototype);
@@ -96,15 +117,16 @@ Object.freeze(Prepared);
 
 /**
  * Prepared options that write with `writing` and read with `reading`: the
- * options of the preset `preset`, or of other options (`null`). The objects
- * are frozen and sealed (`profile_cache.ts`), not copied: the caller passes
- * objects that nothing else holds.
+ * options of the preset `preset`, or of other options (`null`), with the
+ * converter of their character options, if any. The objects are frozen and
+ * sealed (`profile_cache.ts`), not copied: the caller passes objects that
+ * nothing else holds.
  */
 export function makePrepared(
   writing: ResolvedConversionOptions,
   reading: ResolvedConversionOptions,
   preset: string | null,
-  base: string | undefined = preset ?? undefined,
+  characters?: object,
 ): PreparedOptions {
   return new Prepared(
     MADE,
@@ -113,6 +135,6 @@ export function makePrepared(
       writing: sealProfile(writing),
     }),
     preset,
-    base,
+    characters,
   ) as unknown as PreparedOptions;
 }

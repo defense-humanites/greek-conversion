@@ -18,7 +18,9 @@ def convert(
     text: str,
     source: Format,
     target: Format,
-    options: ConversionOptions | PreparedOptions | None = None,
+    options: (
+        ConversionOptions | StyleOptions | PreparedOptions | None
+    ) = None,
     /,
     **keywords: Unpack[ConversionOptions],
 ) -> str
@@ -43,8 +45,25 @@ that matters.
 'psukhḗ'
 ```
 
+Character options (`characters`) change the characters read and
+written: another spelling of a letter, a character of one's own, or the
+scope of a preset or of a list, out of which characters are kept, or the
+text rejected.
+
+```python
+>>> thorn = {"letter": "theta", "format": "transliteration",
+...          "spellings": ["þ"]}
+>>> convert("þeos", "transliteration", "greek",
+...         characters={"aliases": [thorn]})
+'θεος'
+>>> convert("ὁ ϝάναξ", "greek", "transliteration", preset="sbl-general",
+...         characters={"scope": "preset"})
+'ho ϝanax'
+```
+
 - **Raises** `TypeError`: if `text` is not a string.
 - **Raises** `ValueError`: if a format is unknown; `OptionError` if a preset, an option key, or an option value is.
+- **Raises** `CharacterScopeError`: if the character options reject a character outside their scope (`out_of_scope="reject"`).
 
 ### `convert_many()`
 
@@ -53,7 +72,9 @@ def convert_many(
     texts: Iterable[str],
     source: Format,
     target: Format,
-    options: ConversionOptions | PreparedOptions | None = None,
+    options: (
+        ConversionOptions | StyleOptions | PreparedOptions | None
+    ) = None,
     /,
     **keywords: Unpack[ConversionOptions],
 ) -> list[str]
@@ -69,6 +90,7 @@ convert the lines of a corpus or the cells of a column.
 ```
 
 - **Raises** `TypeError`: if `texts` is a string rather than strings.
+- **Raises** `CharacterScopeError`: for the first string rejected, whose rank in `texts` is its `index`.
 
 ### `reencode()`
 
@@ -76,7 +98,9 @@ convert the lines of a corpus or the cells of a column.
 def reencode(
     text: str,
     format: Format,
-    options: ConversionOptions | PreparedOptions | None = None,
+    options: (
+        ConversionOptions | StyleOptions | PreparedOptions | None
+    ) = None,
     /,
     **keywords: Unpack[ConversionOptions],
 ) -> str
@@ -96,7 +120,9 @@ restyles it after other options.
 def reencode_many(
     texts: Iterable[str],
     format: Format,
-    options: ConversionOptions | PreparedOptions | None = None,
+    options: (
+        ConversionOptions | StyleOptions | PreparedOptions | None
+    ) = None,
     /,
     **keywords: Unpack[ConversionOptions],
 ) -> list[str]
@@ -119,7 +145,9 @@ def convert_detailed(
     text: str,
     source: Format,
     target: Format,
-    options: ConversionOptions | PreparedOptions | None = None,
+    options: (
+        ConversionOptions | StyleOptions | PreparedOptions | None
+    ) = None,
     /,
     **keywords: Unpack[ConversionOptions],
 ) -> ConversionResult
@@ -142,7 +170,9 @@ def convert_detailed_many(
     texts: Iterable[str],
     source: Format,
     target: Format,
-    options: ConversionOptions | PreparedOptions | None = None,
+    options: (
+        ConversionOptions | StyleOptions | PreparedOptions | None
+    ) = None,
     /,
     **keywords: Unpack[ConversionOptions],
 ) -> list[ConversionResult]
@@ -160,6 +190,7 @@ went. The positions of each result are in its own string.
 ```
 
 - **Raises** `TypeError`: if `texts` is a string rather than strings.
+- **Raises** `CharacterScopeError`: for the first string rejected, whose rank in `texts` is its `index`.
 
 ### `convert_greek_passages()`
 
@@ -167,7 +198,9 @@ went. The positions of each result are in its own string.
 def convert_greek_passages(
     text: str,
     target: Format,
-    options: ConversionOptions | PreparedOptions | None = None,
+    options: (
+        ConversionOptions | StyleOptions | PreparedOptions | None
+    ) = None,
     /,
     **keywords: Unpack[ConversionOptions],
 ) -> str
@@ -187,7 +220,9 @@ the rest as it is.
 def convert_greek_passages_detailed(
     text: str,
     target: Format,
-    options: ConversionOptions | PreparedOptions | None = None,
+    options: (
+        ConversionOptions | StyleOptions | PreparedOptions | None
+    ) = None,
     /,
     **keywords: Unpack[ConversionOptions],
 ) -> ConversionResult
@@ -208,7 +243,9 @@ def convert_greek_passages_detailed(
 
 ```python
 def prepare_options(
-    options: ConversionOptions | PreparedOptions | None = None,
+    options: (
+        ConversionOptions | StyleOptions | PreparedOptions | None
+    ) = None,
     /,
     **keywords: Unpack[ConversionOptions],
 ) -> PreparedOptions
@@ -225,7 +262,17 @@ options in a loop. Prepared options are returned as they are.
 ['fýsis', 'kháos']
 ```
 
-- **Raises** `OptionError`: as `convert()` would, at once.
+Character options are checked once too, and what they look for in a text
+made once.
+
+```python
+>>> sbl = prepare_options(preset="sbl-general",
+...                       characters={"scope": "preset"})
+>>> convert("ὁ ϝάναξ", "greek", "transliteration", sbl)
+'ho ϝanax'
+```
+
+- **Raises** `OptionError`: as `convert()` would, at once; or `TypeError`, for a definition of `characters` of the wrong type.
 
 ### `PreparedOptions`
 
@@ -241,20 +288,24 @@ another process or after `set_engine()`.
 
 ```python
 def resolve_conversion_options(
-    options: ConversionOptions | PreparedOptions | None = None,
+    options: StyleOptions | PreparedOptions | None = None,
     /,
-    **keywords: Unpack[ConversionOptions],
+    **keywords: Unpack[StyleOptions],
 ) -> ConversionOptions
 ```
 
 The complete options that the given ones resolve to, as a fresh
-mapping, which can be given back as options.
+mapping, which can be given back as options. They take no character
+options (`characters`): `StyleOptions` types them.
 
 ```python
 >>> options = resolve_conversion_options(preset="sbl-general")
 >>> options["transliteration"]["long_vowels"]
 'macron'
 ```
+
+- **Raises** `OptionError`: as `convert()` would; for character options (`characters`) too, which the result does not hold.
+- **Raises** `TypeError`: for options prepared with character options.
 
 ### `get_preset_options()`
 
@@ -295,255 +346,6 @@ The metadata of every preset.
 ['ala-lc-ancient', 'ala-lc-modern', 'bnf-ancient']
 ```
 
-## Converters
-
-### `create_converter()`
-
-```python
-def create_converter(
-    configuration: ConverterConfiguration | None = None,
-    /,
-    **keywords: Unpack[ConverterConfiguration],
-) -> Converter
-```
-
-Creates a converter that binds a preset, adds characters or spellings,
-or restricts the repertoire.
-
-```python
->>> strict = create_converter(exclude=["digamma"],
-...                           out_of_scope_behavior="reject")
->>> try:
-...     strict.convert("ϝάναξ", "greek", "transliteration")
-... except CharacterScopeError as error:
-...     print(error)
-Conversion rejected: 1 out-of-scope character.
-```
-
-- **Raises** `OptionError`: or `TypeError`, for an invalid configuration, at once.
-
-### `Converter`
-
-```python
-class Converter(Handle)
-```
-
-A converter with its own preset, repertoire, and characters: see
-`create_converter()`. It can be pickled, copied, and used in another
-process or after `set_engine()`.
-
-#### `Converter.convert()`
-
-```python
-def convert(
-    text: str,
-    source: Format,
-    target: Format,
-    options: ConversionOptions | PreparedOptions | None = None,
-    /,
-    **keywords: Unpack[ConversionOptions],
-) -> str
-```
-
-Converts text with this converter's characters and scope. Options
-add to its preset. Prepared options are taken when they were prepared
-with that preset, or with any when the converter binds none: they are
-then checked and resolved once.
-
-```python
->>> sbl = create_converter(preset="sbl-general")
->>> sbl.convert("ἐν ἀρχῇ", "greek", "transliteration")
-'en archē'
-```
-
-- **Raises** `ValueError`: for another preset named in the options, or for options prepared with another preset, or without one when the converter binds one.
-- **Raises** `CharacterScopeError`: if the converter rejects characters outside its scope.
-
-#### `Converter.reencode()`
-
-```python
-def reencode(
-    text: str,
-    format: Format,
-    options: ConversionOptions | PreparedOptions | None = None,
-    /,
-    **keywords: Unpack[ConversionOptions],
-) -> str
-```
-
-Parses and writes text again in the same format, with this
-converter's characters and scope: `convert(text, format, format)`.
-
-```python
->>> thorn = create_converter(aliases=[{
-...     "letter": "theta",
-...     "format": "transliteration",
-...     "spellings": ["þ"],
-... }])
->>> thorn.reencode("þeós", "transliteration")
-'theós'
-```
-
-- **Raises** `ValueError`: for another preset named in the options, or for options prepared with another preset, or without one when the converter binds one.
-- **Raises** `CharacterScopeError`: if the converter rejects characters outside its scope.
-
-#### `Converter.convert_detailed()`
-
-```python
-def convert_detailed(
-    text: str,
-    source: Format,
-    target: Format,
-    options: ConversionOptions | PreparedOptions | None = None,
-    /,
-    **keywords: Unpack[ConversionOptions],
-) -> ConverterConversionResult
-```
-
-Converts text and reports the losses and the repertoire's
-diagnostics. It takes options as `convert()` does.
-
-```python
->>> no_digamma = create_converter(exclude=["digamma"])
->>> result = no_digamma.convert_detailed("ϝάναξ", "greek",
-...                                      "transliteration")
->>> result.output, result.diagnostics[0].character
-('ϝánax', 'digamma')
-```
-
-- **Raises** `ValueError`: for another preset named in the options, or for options prepared with another preset, or without one when the converter binds one.
-- **Raises** `CharacterScopeError`: if the converter rejects characters outside its scope.
-
-#### `Converter.convert_greek_passages()`
-
-```python
-def convert_greek_passages(
-    text: str,
-    target: Format,
-    options: ConversionOptions | PreparedOptions | None = None,
-    /,
-    **keywords: Unpack[ConversionOptions],
-) -> str
-```
-
-Converts the Greek passages of a text in another language with this
-converter's characters and scope, and copies the rest as it is: see
-`convert_greek_passages()`. The converter's own Greek spellings
-belong to the passages, whatever characters they are made of.
-
-```python
->>> no_digamma = create_converter(exclude=["digamma"])
->>> no_digamma.convert_greek_passages("voir ϝάναξ ;", "transliteration")
-'voir ϝánax ;'
-```
-
-- **Raises** `ValueError`: for options, or prepared options, of another preset.
-- **Raises** `CharacterScopeError`: if the converter rejects characters outside its scope.
-
-#### `Converter.convert_greek_passages_detailed()`
-
-```python
-def convert_greek_passages_detailed(
-    text: str,
-    target: Format,
-    options: ConversionOptions | PreparedOptions | None = None,
-    /,
-    **keywords: Unpack[ConversionOptions],
-) -> ConverterConversionResult
-```
-
-`convert_greek_passages()`, with the losses, the spans, and the
-diagnostics of `convert_detailed()`.
-
-```python
->>> no_digamma = create_converter(exclude=["digamma"])
->>> result = no_digamma.convert_greek_passages_detailed(
-...     "voir ϝάναξ ;", "transliteration")
->>> result.output, result.diagnostics[0].offset
-('voir ϝánax ;', 5)
-```
-
-#### `Converter.convert_many()`
-
-```python
-def convert_many(
-    texts: Iterable[str],
-    source: Format,
-    target: Format,
-    options: ConversionOptions | PreparedOptions | None = None,
-    /,
-    **keywords: Unpack[ConversionOptions],
-) -> list[str]
-```
-
-Converts many strings in one call into the engine, as
-`convert()` converts each: see `convert_many()`.
-
-```python
->>> sbl = create_converter(preset="sbl-general")
->>> sbl.convert_many(["λόγος", "ψυχή"], "greek", "transliteration")
-['logos', 'psychē']
-```
-
-- **Raises** `TypeError`: if `texts` is a string rather than strings.
-- **Raises** `CharacterScopeError`: if the converter rejects characters outside its scope, in one of the strings: its `index` is the rank of that string, and its diagnostics locate them in it.
-
-#### `Converter.reencode_many()`
-
-```python
-def reencode_many(
-    texts: Iterable[str],
-    format: Format,
-    options: ConversionOptions | PreparedOptions | None = None,
-    /,
-    **keywords: Unpack[ConversionOptions],
-) -> list[str]
-```
-
-Parses and writes many strings again, in one call into the engine,
-as `reencode()` does each.
-
-```python
->>> thorn = create_converter(aliases=[{
-...     "letter": "theta",
-...     "format": "transliteration",
-...     "spellings": ["þ"],
-... }])
->>> thorn.reencode_many(["þeós", "þálassa"], "transliteration")
-['theós', 'thálassa']
-```
-
-- **Raises** `TypeError`: if `texts` is a string rather than strings.
-- **Raises** `CharacterScopeError`: as `convert_many()` does.
-
-#### `Converter.convert_detailed_many()`
-
-```python
-def convert_detailed_many(
-    texts: Iterable[str],
-    source: Format,
-    target: Format,
-    options: ConversionOptions | PreparedOptions | None = None,
-    /,
-    **keywords: Unpack[ConversionOptions],
-) -> list[ConverterConversionResult]
-```
-
-Converts many strings in one call into the engine, and reports for
-each what `convert_detailed()` reports. The positions of each
-result are in its own string.
-
-```python
->>> no_digamma = create_converter(exclude=["digamma"])
->>> results = no_digamma.convert_detailed_many(
-...     ["ϝάναξ", "ἄναξ"], "greek", "transliteration")
->>> [len(result.diagnostics) for result in results]
-[1, 0]
-```
-
-- **Raises** `TypeError`: if `texts` is a string rather than strings.
-- **Raises** `CharacterScopeError`: as `convert_many()` does.
-
 ## Results
 
 Frozen dataclasses. Positions are in characters of the strings, as Python indexes them.
@@ -555,23 +357,9 @@ class ConversionResult
 ```
 
 The output of a conversion, whether it lost information, what it lost,
-and where each source token went.
-
-| Field | Type |
-| --- | --- |
-| `output` | `str` |
-| `lossy` | `bool` |
-| `losses` | `tuple[ConversionLoss, ...]` |
-| `spans` | `tuple[ConversionSpan, ...]` |
-
-### `ConverterConversionResult`
-
-```python
-class ConverterConversionResult(ConversionResult)
-```
-
-A detailed conversion by a `Converter`, with the diagnostics of
-its repertoire kept apart from the losses.
+and where each source token went. `diagnostics` locates the characters
+kept outside the scope of the character options (`characters`), apart
+from the losses: it is empty without them.
 
 | Field | Type |
 | --- | --- |
@@ -625,9 +413,10 @@ output, in code points.
 class CharacterScopeDiagnostic
 ```
 
-One recognized character excluded by a converter, or lacking a
-mapping in its preset. `offset` and `length` are in code points of the
-input, as Python indexes strings.
+One recognized character outside the scope of the character options:
+excluded, out of their repertoire, or lacking a mapping in the preset
+whose scope they hold the text to. `offset` and `length` are in code
+points of the input, as Python indexes strings.
 
 | Field | Type |
 | --- | --- |
@@ -661,8 +450,8 @@ name of a key or value that a release candidate knew, if there is one.
 class CharacterScopeError(ValueError)
 ```
 
-Raised when a converter created with `out_of_scope_behavior="reject"`
-meets recognized characters outside its scope. `diagnostics` locates
+Raised when character options with `out_of_scope="reject"` meet
+recognized characters outside their scope. `diagnostics` locates
 them in the string rejected; `index` is that string's rank in the list
 that a `_many` method was given, and `None` for a single string.
 
@@ -684,8 +473,8 @@ def set_engine(name: str | None) -> None
 ```
 
 Chooses the engine, `"v8"` or `"quickjs"`, or `None` for the
-default. The current engine, if any, is closed; prepared options and
-converters are made again in the next one when they are next used.
+default. The current engine, if any, is closed; prepared options are
+made again in the next one when they are next used.
 
 ```python
 >>> set_engine("quickjs")
@@ -718,4 +507,4 @@ True
 
 ## Types
 
-Generated from the library's options and values, to annotate code and let a type checker check options: `Format`, `Preset`, `ConversionOptions`, `SourceOptions`, `TransliterationOptions`, `GreekOptions`, `BetaCodeOptions`, `TextOptions`, `DiacriticsOptions`, `ConverterConfiguration`, `CharacterAlias`, `CustomCharacter`. `ConversionOptions` and its groups are `TypedDict`s whose values are `Literal`s; `Format` and `Preset` are `Literal`s.
+Generated from the library's options and values, to annotate code and let a type checker check options: `Format`, `Preset`, `ConversionOptions`, `StyleOptions`, `SourceOptions`, `TransliterationOptions`, `GreekOptions`, `BetaCodeOptions`, `TextOptions`, `DiacriticsOptions`, `CharacterOptions`, `CharacterAlias`, `CustomCharacter`. `ConversionOptions` and its groups are `TypedDict`s whose values are `Literal`s; `Format` and `Preset` are `Literal`s.

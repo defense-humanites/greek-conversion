@@ -19,7 +19,6 @@ test("the main runtime API stays deliberately small", () => {
     "convertDetailed",
     "convertGreekPassages",
     "convertGreekPassagesDetailed",
-    "createConverter",
     "getPresetMetadata",
     "getPresetOptions",
     "listPresetMetadata",

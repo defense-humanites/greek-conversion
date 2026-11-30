@@ -3,14 +3,12 @@ import { assert, assertEquals, assertThrows } from "./assertions.ts";
 import {
   CharacterScopeError,
   CONVERSION_OPTION_VALUES,
-  type ConversionOptions,
   type ConversionResult,
   convert,
   convertDetailed,
-  type Converter,
-  createConverter,
   type Format,
   listPresetMetadata,
+  type StyleOptions,
 } from "../src/mod.ts";
 import { parse, parseDetailed, type TokenSpan } from "../src/document.ts";
 import {
@@ -19,6 +17,7 @@ import {
   segmentMapByGroups,
 } from "../src/parsers/positions.ts";
 import { EQUIVALENCES, FORMATS, LOSSY_CONVERSIONS } from "./fixtures.ts";
+import { type Conversions, converterFor } from "./characters.ts";
 
 /**
  * Positions are offsets in UTF-16 code units in the input as supplied and in
@@ -32,7 +31,7 @@ function detailed(
   input: string,
   from: Format,
   to: Format,
-  options: ConversionOptions = {},
+  options: StyleOptions = {},
 ): ConversionResult & { input: string } {
   return { ...convertDetailed(input, from, to, options), input };
 }
@@ -659,7 +658,7 @@ const SAN = {
   override: true,
 } as const;
 
-const CUSTOM = createConverter({
+const CUSTOM = converterFor({
   characters: [SAN],
   aliases: [
     { letter: "omega", format: "beta-code", spellings: ["v"], override: true },
@@ -667,13 +666,13 @@ const CUSTOM = createConverter({
   ],
 });
 
-/** `Converter.convertDetailed()` with the input kept for slicing. */
+/** `convertDetailed()` with character options, the input kept for slicing. */
 function detailedBy(
-  converter: Converter,
+  converter: Conversions,
   input: string,
   from: Format,
   to: Format,
-  options: ConversionOptions = {},
+  options: StyleOptions = {},
 ) {
   return { ...converter.convertDetailed(input, from, to, options), input };
 }
@@ -707,7 +706,7 @@ test("an alias spelling is its letter's span", () => {
 });
 
 test("the literals of a preserved out-of-scope character share its span", () => {
-  const converter = createConverter({ characters: [SAN], exclude: ["san"] });
+  const converter = converterFor({ characters: [SAN], exclude: ["san"] });
   const result = detailedBy(converter, "a#711b", "beta-code", "greek");
 
   assertEquals(result.output, "α#711β");
@@ -730,7 +729,7 @@ test("the literals of a preserved out-of-scope character share its span", () => 
 
   // A diagnostic's index is in the prepared document, like the losses' and
   // the spans': after the four literals of #711, the digamma is token 6.
-  const both = createConverter({
+  const both = converterFor({
     characters: [SAN],
     exclude: ["san", "digamma"],
   });
@@ -743,7 +742,7 @@ test("the literals of a preserved out-of-scope character share its span", () => 
 });
 
 test("scope diagnostics locate the character, in results and errors", () => {
-  const preserving = createConverter({ exclude: ["digamma"] });
+  const preserving = converterFor({ exclude: ["digamma"] });
   const result = preserving.convertDetailed("αϝ β", "greek", "transliteration");
   assertEquals(
     result.diagnostics.map((
@@ -752,7 +751,7 @@ test("scope diagnostics locate the character, in results and errors", () => {
     [["out-of-scope-character", 1, 1]],
   );
 
-  const rejecting = createConverter({
+  const rejecting = converterFor({
     exclude: ["digamma"],
     outOfScopeBehavior: "reject",
   });
@@ -856,7 +855,7 @@ function checkInvariants(
   input: string,
   from: Format,
   to: Format,
-  options: ConversionOptions,
+  options: StyleOptions,
 ): void {
   const where = `${JSON.stringify(input)} ${from} → ${to} ${
     JSON.stringify(options)
@@ -875,11 +874,11 @@ function checkInvariants(
 }
 
 function checkConverterInvariants(
-  converter: Converter,
+  converter: Conversions,
   input: string,
   from: Format,
   to: Format,
-  options: ConversionOptions = {},
+  options: StyleOptions = {},
 ): void {
   const where = `converter ${JSON.stringify(input)} ${from} → ${to} ${
     JSON.stringify(options)
@@ -967,7 +966,7 @@ const EDGE_CASES = [
   "a\u{1E000}\u{323} λ",
 ];
 
-const OPTION_SETS: ConversionOptions[] = [
+const OPTION_SETS: StyleOptions[] = [
   {},
   ...listPresetMetadata().map(({ id }) => ({ preset: id })),
   { diacritics: { all: "remove" } },
@@ -1017,13 +1016,13 @@ test("span invariants hold across fixtures, formats and options", () => {
   }
 });
 
-test("span invariants hold for bound converters", () => {
+test("span invariants hold in the scope of a preset", () => {
   const converters = [
-    createConverter(),
+    converterFor(),
     CUSTOM,
-    createConverter({ characters: [SAN], exclude: ["san", "digamma"] }),
-    createConverter({ preset: "iso-843-type-2" }),
-    createConverter({ preset: "bnf-ancient", exclude: ["stigma"] }),
+    converterFor({ characters: [SAN], exclude: ["san", "digamma"] }),
+    converterFor({ preset: "iso-843-type-2" }),
+    converterFor({ preset: "bnf-ancient", exclude: ["stigma"] }),
   ];
   const inputs = [
     ...EDGE_CASES,
@@ -1032,7 +1031,7 @@ test("span invariants hold for bound converters", () => {
     "aś Ś þ",
     "Θουκυδίδης Ἀθηναῖος ξυνέγραψε, ιβʹ ἔτη·",
   ];
-  const optionSets: ConversionOptions[] = [
+  const optionSets: StyleOptions[] = [
     {},
     { text: { whitespace: "collapse", numerals: "decimal" } },
     { betaCode: { case: "uppercase" } },
@@ -1081,7 +1080,7 @@ test("span invariants hold for every value of every option", () => {
           ...(value === "grave-circumflex"
             ? { diacritics: { accents: "remove" } }
             : {}),
-        } as ConversionOptions;
+        } as StyleOptions;
         for (const [index, from] of FORMATS.entries()) {
           for (const to of FORMATS) {
             checkInvariants(inputs[index], from, to, options);

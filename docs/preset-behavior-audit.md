@@ -18,7 +18,7 @@ modern Greek tables.
 | `iso-843-type-1` | Type 1 letter choices; `αυ/ευ/ου`; capitals of multi-letter spellings; initial smooth breathing; perispomeni as circumflex; question mark, ano teleia, and enotikon; undefined and unresolved archaic mappings | Some reference provisions remain unimplemented; a Latin apostrophe or hyphen cannot by itself establish a smooth breathing or enotikon, and `s` before a hyphen is read as final sigma (note 2). |
 | `iso-843-type-2` | Table 2 transcription: `αυ/ευ/ηυ` as `v` or `f` by the next sound, accent moved to the vowel, nasal gamma except before kappa, `μπ` as `b` at word edges, unmarked eta and omega; Table 3 marks and punctuation as for Type 1; undefined and unresolved archaic mappings; every example of the BGN/PCGN table of the ELOT 743 transcription | Not reversible by design; before an archaic letter, upsilon follows that letter's sound; the same apostrophe, hyphen, and note 2 limits as Type 1. The stress that BGN/PCGN marks in unaccented capitals needs a dictionary. |
 | `perseus` | Lowercase ASCII Beta Code, letters, and supported diacritics | TLG escapes are outside the cited Perseus subset. |
-| `sbl-general` | The table of the SBL Handbook (§5.3): `ē` and `ō`, nasal gamma, `rh` for a rho with a rough breathing and the second of a medial `ρρ`, `y` or `u` by the diphthong, `h` for the rough breathing; no accent, smooth breathing, iota subscript, diaeresis, or coronis | The Handbook asks for Greek characters where the marks it leaves out matter, and for the archaic letters: a converter bound to the preset keeps those letters in Greek. |
+| `sbl-general` | The table of the SBL Handbook (§5.3): `ē` and `ō`, nasal gamma, `rh` for a rho with a rough breathing and the second of a medial `ρρ`, `y` or `u` by the diphthong, `h` for the rough breathing; no accent, smooth breathing, iota subscript, diaeresis, or coronis | The Handbook asks for Greek characters where the marks it leaves out matter, and for the archaic letters: in the scope of the preset (`characters: { scope: "preset" }`), those letters are kept in Greek. |
 | `tlg-core` | Uppercase ASCII Beta Code, additional letters including `#401`, and canonical diacritics | The larger TLG character and escape inventory remains outside the core implementation. |
 
 ## Output versus inverse parsing
@@ -48,7 +48,8 @@ Latin input is not sufficient evidence for reconstructing that mark.
 The enotikon renders as `-` under both ISO 843 types. The inverse parser reads
 that glyph as an ordinary hyphen and reports the lost distinction.
 
-The bound converter's `outOfScopeBehavior: "reject"` rejects **recognized**
+In the scope of a preset (`characters: { scope: "preset" }`),
+`outOfScope: "reject"` rejects **recognized**
 source characters outside the audited repertoire and known missing ISO 843
 letter mappings. It does not reject arbitrary unknown literals, all
 information loss, or every unimplemented contextual rule. Inspect

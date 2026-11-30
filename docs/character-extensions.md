@@ -1,49 +1,75 @@
 # Character extensions and repertoires
 
-The built-in conversion functions use a closed, standards-oriented Greek
-alphabet. `createConverter()` creates an isolated immutable registry when an
-application needs additional input spellings, direct mappings for extra
-characters, or a smaller effective repertoire.
+The conversion functions use a closed, standards-oriented Greek alphabet.
+Their character options, the `characters` group of the options, add input
+spellings and characters with direct mappings, or restrict the characters
+converted: to a list, or to the scope of a preset.
 
-The configuration is checked when the converter is created, as conversion
-options are. An unknown key throws an `OptionError`, whose `path` names it
-(`exclude`, `aliases[0].spellings`, `characters[0].forms.greek.lowercase`) and
-whose `accepted` lists the keys allowed there. So does a value outside a known
-set: an out-of-scope behavior, the letter of an alias (`aliases[0].letter`),
-or an identifier of `repertoire` or `exclude` that names no character
-(`exclude[1]`), whose `accepted` lists the identifiers of the converter. A
-list, a definition, or a field of the wrong type throws a `TypeError`, as an
-invalid definition does (an empty or ambiguous spelling, a duplicate
-identifier, a spelling that already has a meaning without `override`).
+| Option       | Value                                                                                                                                           |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `aliases`    | Other spellings of built-in letters ([aliases](#aliases-of-built-in-letters))                                                                   |
+| `custom`     | Characters of one's own, with their form in each format ([custom characters](#opaque-custom-characters))                                        |
+| `repertoire` | The characters converted, as an allow-list ([restricting the repertoire](#restricting-the-repertoire))                                          |
+| `exclude`    | Characters left out of the repertoire                                                                                                           |
+| `scope`      | `"library"` (default): every character of the library; `"preset"`: the characters of the preset of the options ([preset scope](#preset-scope)) |
+| `outOfScope` | `"preserve"` (default): a character out of scope is kept as it was written; `"reject"`: the text is rejected                                    |
+
+The group is taken by `convert()`, `reencode()`, `convertDetailed()`,
+`convertGreekPassages()`, `convertGreekPassagesDetailed()`, and
+`prepareOptions()` of the main entry point, and applies to reading and
+writing alike: `source.characters` is refused. The functions of the `./core`
+and `./document` entry points, and `resolveConversionOptions()`, refuse it,
+and options prepared with it: they do not bring what converts it into a
+bundle.
+
+Character options are checked as the other options are. An unknown key
+throws an `OptionError`, whose `path` names it (`characters.exclude`,
+`characters.aliases[0].spellings`,
+`characters.custom[0].forms.greek.lowercase`) and whose `accepted` lists the
+keys allowed there. So does a value outside a known set: a scope, an
+out-of-scope behavior, the letter of an alias
+(`characters.aliases[0].letter`), or an identifier of `repertoire` or
+`exclude` that names no character (`characters.exclude[1]`), whose
+`accepted` lists the identifiers known, built in and custom. A list, a
+definition, or a field of the wrong type throws a `TypeError`, as an invalid
+definition does (an empty or ambiguous spelling, a duplicate identifier, a
+spelling that already has a meaning without `override`).
+
+A conversion with character options first makes what it looks for in the
+text, from the definitions: a few microseconds, more with many of them. To
+convert many texts with the same character options, prepare them once with
+`prepareOptions()`, which checks them and makes it once.
 
 ## Aliases of built-in letters
 
 An alias supplies another source spelling for an existing semantic letter:
 
 ```ts
-import { createConverter } from "@humanities/greek-conversion";
+import { convert, reencode } from "@humanities/greek-conversion";
 
-const converter = createConverter({
-  aliases: [{
-    letter: "theta",
-    format: "transliteration",
-    spellings: ["þ"],
-  }],
-});
+const thorn = {
+  characters: {
+    aliases: [{
+      letter: "theta",
+      format: "transliteration",
+      spellings: ["þ"],
+    }],
+  },
+} as const;
 
-converter.convert("þeós", "transliteration", "greek"); // → θεός
-converter.reencode("þeós", "transliteration"); // → theós
+convert("þeós", "transliteration", "greek", thorn); // → θεός
+reencode("þeós", "transliteration", thorn); // → theós
 ```
 
-`reencode()` writes the text again in its format, as the function of the same
-name does: here it replaces the alias with the canonical spelling.
+`reencode()` writes the text again in its format: here it replaces the alias
+with the canonical spelling.
 
 The alias is replaced by the canonical source-format spelling before parsing.
 It therefore receives the ordinary case, diacritic, context, validation, and
 information-loss behavior of the selected built-in letter.
 
-Aliases are matched longest first. Construction rejects empty and ambiguous
-spellings. A spelling already understood by the parser requires
+Aliases are matched longest first. Empty and ambiguous spellings are
+refused. A spelling already understood by the parser requires
 `override: true`, making the change of meaning explicit.
 
 ## Opaque custom characters
@@ -52,27 +78,30 @@ A custom character declares a stable identifier and one lowercase plus an
 optional uppercase spelling in every format:
 
 ```ts
-import { createConverter } from "@humanities/greek-conversion";
+import { convert, prepareOptions } from "@humanities/greek-conversion";
 
-const converter = createConverter({
-  characters: [{
-    id: "san",
-    forms: {
-      greek: { lowercase: "ϻ", uppercase: "Ϻ" },
-      "beta-code": { lowercase: "#9", uppercase: "*#9" },
-      transliteration: { lowercase: "š", uppercase: "Š" },
-    },
-    override: true,
-  }],
+const san = prepareOptions({
+  characters: {
+    custom: [{
+      id: "san",
+      forms: {
+        greek: { lowercase: "ϻ", uppercase: "Ϻ" },
+        "beta-code": { lowercase: "#9", uppercase: "*#9" },
+        transliteration: { lowercase: "š", uppercase: "Š" },
+      },
+      override: true,
+    }],
+  },
 });
 
-converter.convert("ϻαν Ϻ", "greek", "transliteration"); // → šan Š
-converter.convert("ϻαν Ϻ", "greek", "beta-code"); // → #9an *#9
+convert("ϻαν Ϻ", "greek", "transliteration", san); // → šan Š
+convert("ϻαν Ϻ", "greek", "beta-code", san); // → #9an *#9
 ```
 
-Custom characters are opaque inside the Greek engine. The converter guarantees
-direct mapping, declared case, registry immutability, and stable round trips
-when the supplied forms are unambiguous. It does not infer that a custom
+Custom characters are opaque inside the Greek engine. The library guarantees
+direct mapping, declared case, and stable round trips when the supplied forms
+are unambiguous. The definitions are copied when the options are prepared, or
+at each conversion: changing them afterwards changes nothing. It does not infer that a custom
 character:
 
 - is a vowel or consonant;
@@ -114,19 +143,20 @@ instead of risking silent corruption.
 
 ## Greek passages
 
-A converter's `convertGreekPassages()` and `convertGreekPassagesDetailed()`
-convert the Greek passages of a text in another language with its characters
-and scope, and copy the rest. Its Greek spellings, those of its aliases and of
-its characters, belong to the passages, whatever characters they are made of:
+With character options, `convertGreekPassages()` and
+`convertGreekPassagesDetailed()` convert the Greek passages of a text in
+another language with their characters and scope, and copy the rest. The
+Greek spellings of the options, those of their aliases and custom
+characters, belong to the passages, whatever characters they are made of:
 
 ```ts
-import { createConverter } from "@humanities/greek-conversion";
+import { convertGreekPassages } from "@humanities/greek-conversion";
 
-const converter = createConverter({
-  aliases: [{ letter: "digamma", format: "greek", spellings: ["𝟋"] }],
+convertGreekPassages("voir 𝟋άναξ ;", "transliteration", {
+  characters: {
+    aliases: [{ letter: "digamma", format: "greek", spellings: ["𝟋"] }],
+  },
 });
-
-converter.convertGreekPassages("voir 𝟋άναξ ;", "transliteration");
 // → voir wánax ;
 ```
 
@@ -136,10 +166,10 @@ the alias, it would be copied with the French around it.
 ## Restricting the repertoire
 
 `repertoire` is an exact allow-list. Omitting it enables all built-in and
-registered custom characters. `exclude` is applied afterwards and always wins:
+custom characters. `exclude` is applied afterwards and always wins:
 
 ```ts
-import { createConverter } from "@humanities/greek-conversion";
+import { convert } from "@humanities/greek-conversion";
 
 const san = {
   id: "san",
@@ -150,14 +180,16 @@ const san = {
   },
   override: true,
 };
-const converter = createConverter({
-  characters: [san],
-  repertoire: ["alpha", "beta", "san"],
-  exclude: ["san"],
-});
 
 // Gamma is outside the allow-list, and san is excluded from it.
-converter.convert("αβγϻ", "greek", "transliteration"); // → abγϻ
+convert("αβγϻ", "greek", "transliteration", {
+  characters: {
+    custom: [san],
+    repertoire: ["alpha", "beta", "san"],
+    exclude: ["san"],
+  },
+});
+// → abγϻ
 ```
 
 The policy is semantic rather than graphical. Excluding `stigma` applies to
@@ -192,12 +224,11 @@ written as one number. A matched custom form retains its registered spelling.
 The target may consequently contain a deliberate source-format fragment:
 
 ```ts
-import { createConverter } from "@humanities/greek-conversion";
+import { convert } from "@humanities/greek-conversion";
 
-const noSigma = createConverter({ exclude: ["sigma"] });
-
-noSigma.convert("λόγος σῶμα", "greek", "transliteration", {
+convert("λόγος σῶμα", "greek", "transliteration", {
   text: { letterCase: "title" },
+  characters: { exclude: ["sigma"] },
 });
 // → Lógoς Σō̃ma
 ```
@@ -267,14 +298,11 @@ say.
 `convertDetailed()` keeps scope diagnostics separate from conversion losses:
 
 ```ts
-import { createConverter } from "@humanities/greek-conversion";
+import { convertDetailed } from "@humanities/greek-conversion";
 
-const converter = createConverter({ exclude: ["stigma"] });
-const result = converter.convertDetailed(
-  "ἀϛβ",
-  "greek",
-  "transliteration",
-);
+const result = convertDetailed("ἀϛβ", "greek", "transliteration", {
+  characters: { exclude: ["stigma"] },
+});
 
 result.output; // → aϛb
 result.lossy; // → false
@@ -289,24 +317,26 @@ well (a custom form preserved as several literals is reported at the first
 of them), and the `offset` and `length` of the character's spelling in the input
 as supplied, whether the spelling is built in, an alias, or a custom form.
 The result's `losses` and `spans` follow the
-[conversion-analysis contract](conversion-analysis.md#positions).
+[conversion-analysis contract](conversion-analysis.md#positions). Without
+character options, `diagnostics` is empty.
 
 Keeping a letter is not information loss, so it does not set `lossy`.
-For strict processing, select rejection when creating the converter:
+For strict processing, select rejection (`outOfScope: "reject"`):
 
 ```ts
 import {
   CharacterScopeError,
-  createConverter,
+  convert,
+  prepareOptions,
 } from "@humanities/greek-conversion";
 
-const strict = createConverter({
+const strict = prepareOptions({
   preset: "perseus",
-  outOfScopeBehavior: "reject",
+  characters: { scope: "preset", outOfScope: "reject" },
 });
 
 try {
-  strict.convert("αϝ", "greek", "beta-code");
+  convert("αϝ", "greek", "beta-code", strict);
 } catch (error) {
   if (!(error instanceof CharacterScopeError)) throw error;
   error.message; // → Conversion rejected: 1 out-of-scope character.
@@ -315,51 +345,59 @@ try {
 }
 ```
 
-Both `convert()` and `convertDetailed()` reject the entire input when a
+Every conversion function rejects the entire input when a
 recognized character falls outside the effective repertoire or has a known
 undefined or unresolved mapping in the target preset. The error contains
 every such occurrence, with the same source token indices as
 `convertDetailed().diagnostics` in preservation mode. Unknown literals remain
 literal: strict mode checks recognized characters, not arbitrary text.
 
-Rejection checks a recognized character against the converter's effective
-repertoire and the known missing mappings for the bound preset and target. It
-does not guarantee a reversible or fully standards-conformant conversion. For
-example, a strict BnF converter accepts `αʹ` and emits `á`, whose numeral mark
+Rejection needs a scope narrower than the library's: `scope: "preset"`, a
+`repertoire`, or an `exclude`. Without one, every recognized character is
+in scope, and nothing is rejected: a preset named with
+`outOfScope: "reject"`, but without `scope: "preset"`, is a style alone, and
+holds the text to none of its characters.
+
+Rejection checks a recognized character against the effective repertoire
+and the known missing mappings of the preset whose scope the options hold
+the text to, for the target. It does not guarantee a reversible or fully
+standards-conformant conversion. For example, strict options in the scope of
+a BnF preset accept `αʹ` and emit `á`, whose numeral mark
 cannot be recovered reliably. This can have `lossy: true` without scope
 diagnostics. Check `convertDetailed().losses` independently when these
 distinctions matter. See the [preset behavior audit](preset-behavior-audit.md)
 for other rules that require contextual information.
 
-## Preset boundary
+## Preset scope
 
-Bind a preset to a converter to apply both its conversion options and every
-scope boundary established by the audit:
+A preset named in the options is its options alone: it holds the text to no
+scope. `scope: "preset"` also holds it to the characters of that preset, as
+the audit establishes them:
 
 ```ts
-import { createConverter } from "@humanities/greek-conversion";
+import { convert } from "@humanities/greek-conversion";
 
-const perseus = createConverter({ preset: "perseus" });
-
-perseus.convert("Ἄνθρωπος ϝ", "greek", "beta-code");
+convert("Ἄνθρωπος ϝ", "greek", "beta-code", {
+  preset: "perseus",
+  characters: { scope: "preset" },
+});
 // → *)/anqrwpos ϝ
 ```
 
 Here digamma is recognized but preserved because it is outside the Perseus
-subset. Named in options instead, as `convert()` takes it, a preset is its
-options alone, and holds the text to no scope. `convertDetailed()` reports it as `out-of-scope-character`. Set
-`outOfScopeBehavior: "reject"` on the converter to reject it instead. Per-call
-options may refine the bound preset, but selecting another preset is rejected
-because its options would no longer agree with the converter's fixed scope.
-The input is the exception: `source` describes how it is written, may name
-another preset, and is resolved on its own, so that `source: {}` reads the
-default style, not the bound preset's.
+subset. `convertDetailed()` reports it as `out-of-scope-character`. Set
+`outOfScope: "reject"` to reject it instead. The other options refine the
+preset as usual, and the scope stays that of the preset named. The input is
+the exception: `source` describes how it is written, may name another
+preset, and is resolved on its own, so that `source: {}` reads the default
+style, not the preset's. `scope: "preset"` without a preset in the options
+throws an `OptionError`.
 
-ALA-LC boundaries are context-sensitive. For example, a modern ALA-LC-bound
-converter preserves unmarked stigma but accepts `ϛʹ` as the alphabetic numeral
-6. ISO 843 includes stigma, koppa, and sampi in its Greek source inventory but
-does not define their Type 1 transliterations. A bound ISO converter reports
-`undefined-preset-mapping` when transliterating them; for archaic koppa it
+ALA-LC boundaries are context-sensitive. For example, in the scope of modern
+ALA-LC, unmarked stigma is preserved, but `ϛʹ` is accepted as the alphabetic
+numeral 6. ISO 843 includes stigma, koppa, and sampi in its Greek source
+inventory but does not define their Type 1 transliterations. In the scope of
+ISO 843, `undefined-preset-mapping` is reported when transliterating them; for archaic koppa it
 reports `unresolved-preset-mapping` because the single koppa named in the
 standard cannot be assigned unambiguously to the engine's two forms. In
 preservation mode they remain Greek text in the output; strict mode rejects
@@ -368,7 +406,7 @@ conversion targets, and conversions that name the preset in their options,
 retain the engine's behavior.
 
 Adding an alias or custom character never expands the documented scope of a
-preset. A custom character registered alongside a bound preset is allowed as
-an explicit application extension, but no preset guarantees apply to its
+preset. A custom character added in the scope of a preset is allowed as an
+explicit application extension, but no preset guarantees apply to its
 mapping. `repertoire` and `exclude` can restrict built-in and custom characters
 further; they never override a preset exclusion.
