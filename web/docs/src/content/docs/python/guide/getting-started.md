@@ -89,6 +89,28 @@ plain.losses[0].offset  # → 0
 A loss says where it happened, in the characters of the text you gave, as
 Python counts them: `thucydides[0]` is the `Ἕ` whose acute was removed.
 
+## Normalizing a text
+
+To normalize a text without changing its format, `reencode()` reads it and
+writes it back in the same format, with the options you give: polytonic Greek
+made monotonic, or Beta Code typed in capitals, as in TLG files, brought back
+to the library's form:
+
+```python
+from greek_conversion import reencode
+
+thucydides = "Ἕλλησιν ἐγένετο καὶ μέρει τινὶ τῶν βαρβάρων"
+
+reencode(thucydides, "greek", greek={"accentuation": "monotonic"})
+# → Έλλησιν εγένετο και μέρει τινί των βαρβάρων
+
+reencode("*(/ELLHSIN E)GE/NETO KAI\\ ME/REI", "beta-code")
+# → *(/ellhsin e)ge/neto kai\ me/rei
+```
+
+A transliteration is rewritten in another convention the same way, with a
+preset: see [Options and presets](#options-and-presets).
+
 ## Options and presets
 
 Every conversion is set by options. An option sets one thing, such as
@@ -135,6 +157,25 @@ convert(
 )
 # → Héllīsin egéneto kaì mérei tinì tō̂n varvárōn
 ```
+
+A preset also rewrites a text in its own format: here, `reencode()` writes a
+transliteration again in the BnF's convention:
+
+```python
+from greek_conversion import reencode
+
+transliterated = "Héllēsin egéneto kaì mérei tinì tō̃n barbárōn"
+
+reencode(transliterated, "transliteration", preset="bnf-ancient", source={})
+# → Héllēsin e̓géneto kaì mérei tinì tō̂n barbárōn
+```
+
+The options describe the text you give as well as the one you get back. Greek
+and Beta Code read the same whatever the options, but a transliteration is
+read according to its style: `source` names the style it is written in, here
+`{}`, the library's own, which `convert()` wrote in [A first
+conversion](#a-first-conversion). Read as the BnF's, which marks the smooth
+breathing, `egéneto` would have none.
 
 Options can also be given as one dictionary, for instance read from a
 configuration file, in place of the keywords or beside them: the keywords
@@ -201,38 +242,6 @@ convert(
 [Byzantine and Medieval Greek](/python/guide/byzantine-greek/), and
 [Modern Greek](/python/guide/modern-greek/) give the conventions that apply
 to each period, what each keeps, and the tasks proper to it.
-
-## Normalizing a text
-
-To normalize or restyle a text without changing its format, `reencode()`
-reads it and writes it back in the same format, with the options you give:
-polytonic Greek made monotonic, Beta Code typed in capitals, as in TLG
-files, brought back to the library's form, or a transliteration rewritten
-following a preset:
-
-```python
-from greek_conversion import reencode
-
-thucydides = "Ἕλλησιν ἐγένετο καὶ μέρει τινὶ τῶν βαρβάρων"
-
-reencode(thucydides, "greek", greek={"accentuation": "monotonic"})
-# → Έλλησιν εγένετο και μέρει τινί των βαρβάρων
-
-reencode("*(/ELLHSIN E)GE/NETO KAI\\ ME/REI", "beta-code")
-# → *(/ellhsin e)ge/neto kai\ me/rei
-
-transliterated = "Héllēsin egéneto kaì mérei tinì tō̃n barbárōn"
-
-reencode(transliterated, "transliteration", preset="bnf-ancient", source={})
-# → Héllēsin e̓géneto kaì mérei tinì tō̂n barbárōn
-```
-
-The options describe the text you give as well as the one you get back.
-Greek and Beta Code read the same whatever the options, but a
-transliteration is read according to its style: `source` names the style it
-is written in, here `{}`, the library's own, which `convert()` wrote above.
-Read as the BnF's, which marks the smooth breathing, `egéneto` would have
-none.
 
 ## Many strings at once
 
