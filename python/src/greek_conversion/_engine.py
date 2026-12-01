@@ -11,8 +11,9 @@ Two engines evaluate the same bundle, and give the same results:
 
 With both installed, the package runs in the ``"auto"`` mode: each
 conversion goes to the engine that it should take the least time in, by its
-operation, its formats, and the length of its text (:func:`_choose`), and
-each engine starts at its first use. :func:`set_engine`, or the environment
+operation, its formats, and the length of its text (:func:`_choose`).
+QuickJS starts at its first use, and V8 once the time it would have saved
+pays for its start. :func:`set_engine`, or the environment
 variable ``GREEK_CONVERSION_ENGINE``, chooses one engine, or the mode;
 without V8, QuickJS serves alone. Calls are serialized by a lock, since
 neither binding allows concurrent calls into one context.
@@ -105,7 +106,12 @@ _requested: str | None = None
 # The mode in force, "auto" or an engine, once resolved; None before.
 _mode: str | None = None
 # The engine of the last call, for the tests.
-last: str | None = None
+_last: str | None = None
+# In the auto mode, before V8 starts: the time, in microseconds, that it
+# would have saved on the conversions given to QuickJS; and whether it has
+# failed to start, which leaves QuickJS alone.
+_savings = 0.0
+_v8_failed = False
 # Incremented each time the engines are closed or left behind by a fork:
 # the prepared options made in an engine belong to one process and one
 # generation, and are made again in any other.
@@ -129,7 +135,9 @@ def _installed(engine: str) -> bool:
 
 def _close_all() -> None:
     """Closes the engines started. Called with the lock held."""
-    global generation
+    global generation, _savings, _v8_failed
+    _savings = 0.0
+    _v8_failed = False
     if _backends:
         for backend in _backends.values():
             backend.close()
@@ -204,36 +212,22 @@ def _create(name: str) -> _Backend:
 
 
 def _get(name: str) -> _Backend:
-    """The engine ``name``, started if needed. Called with the lock held."""
+    """The engine ``name``, started if needed; in the auto mode, QuickJS if
+    V8 fails to start, for the rest of the process. Called with the lock
+    held."""
+    global _v8_failed
     backend = _backends.get(name)
     if backend is None:
-        backend = _create(name)
-        if name == "v8" and _mode == "auto":
-            _warm(backend)
+        try:
+            backend = _create(name)
+        except Exception:
+            if name != "v8" or _mode != "auto":
+                raise
+            # Installed, but broken: QuickJS converts the same.
+            _v8_failed = True
+            return _get("quickjs")
         _backends[name] = backend
     return backend
-
-
-# A passage to warm V8 with: Thucydides 1.1.1.
-_WARMING = (
-    "Θουκυδίδης Ἀθηναῖος ξυνέγραψε τὸν πόλεμον τῶν Πελοποννησίων καὶ "
-    "Ἀθηναίων, ὡς ἐπολέμησαν πρὸς ἀλλήλους, ἀρξάμενος εὐθὺς καθισταμένου "
-    "καὶ ἐλπίσας μέγαν τε ἔσεσθαι καὶ ἀξιολογώτατον τῶν προγεγενημένων, "
-    "τεκμαιρόμενος ὅτι ἀκμάζοντές τε ᾖσαν ἐς αὐτὸν ἀμφότεροι παρασκευῇ τῇ "
-    "πάσῃ καὶ τὸ ἄλλο Ἑλληνικὸν ὁρῶν ξυνιστάμενον πρὸς ἑκατέρους, τὸ μὲν "
-    "εὐθύς, τὸ δὲ καὶ διανοούμενον. "
-) * 4
-
-
-def _warm(backend: _Backend) -> None:
-    """Runs V8's JIT over the readers and writers before the first real
-    call: cold, V8 converts its first texts several times more slowly than
-    once warm, slower than QuickJS on texts of some hundreds of characters.
-    A few conversions of a passage, each way, cost some 20 ms, once."""
-    for target in ("beta-code", "transliteration"):
-        written = _raw(backend, "convert", (_WARMING, "greek", target, None, None))
-        _raw(backend, "convert", (written, target, "greek", None, None))
-    _raw(backend, "convertDetailed", (_WARMING, "greek", "transliteration", None, None))
 
 
 # What a call costs each engine, in microseconds: a fixed cost, a cost for
@@ -244,26 +238,45 @@ def _warm(backend: _Backend) -> None:
 # engines cross, a choice a little off costs little, both costing the same.
 _CALL = {"quickjs": 20.0, "v8": 400.0}
 _STRING = {"quickjs": 15.0, "v8": 3.0}
-# QuickJS, per character, by (format read, format written).
-_QUICKJS_CHARACTER = {
-    ("greek", "greek"): 1.96,
-    ("greek", "beta-code"): 1.36,
-    ("greek", "transliteration"): 2.63,
-    ("beta-code", "greek"): 2.15,
-    ("beta-code", "beta-code"): 1.58,
-    ("beta-code", "transliteration"): 2.70,
-    ("transliteration", "greek"): 3.69,
-    ("transliteration", "beta-code"): 2.93,
-    ("transliteration", "transliteration"): 4.23,
+# Each engine, per character, by (format read, format written), for a
+# conversion; V8's once its compiler has warmed, as it soon does.
+_CHARACTER = {
+    "quickjs": {
+        ("greek", "greek"): 1.96,
+        ("greek", "beta-code"): 1.36,
+        ("greek", "transliteration"): 2.63,
+        ("beta-code", "greek"): 2.15,
+        ("beta-code", "beta-code"): 1.58,
+        ("beta-code", "transliteration"): 2.70,
+        ("transliteration", "greek"): 3.69,
+        ("transliteration", "beta-code"): 2.93,
+        ("transliteration", "transliteration"): 4.23,
+    },
+    "v8": {
+        ("greek", "greek"): 0.17,
+        ("greek", "beta-code"): 0.16,
+        ("greek", "transliteration"): 0.28,
+        ("beta-code", "greek"): 0.15,
+        ("beta-code", "beta-code"): 0.16,
+        ("beta-code", "transliteration"): 0.22,
+        ("transliteration", "greek"): 0.25,
+        ("transliteration", "beta-code"): 0.23,
+        ("transliteration", "transliteration"): 0.30,
+    },
 }
-# Each kind of operation, as a multiple of QuickJS's cost of a conversion,
-# and V8's cost per character.
+# Each kind of operation, as a multiple of each engine's cost per character
+# of a conversion.
 _KIND = {
-    "convert": (1.0, 0.35),
-    "detailed": (3.5, 1.5),
-    "passages": (1.5, 0.6),
-    "passages detailed": (5.5, 3.7),
+    "convert": {"quickjs": 1.0, "v8": 1.0},
+    "detailed": {"quickjs": 3.5, "v8": 5.0},
+    "passages": {"quickjs": 1.5, "v8": 1.35},
+    "passages detailed": {"quickjs": 5.5, "v8": 6.5},
 }
+# What starting V8 costs, in microseconds: the auto mode starts it once the
+# time it would have saved reaches this cost, which bounds what a program
+# loses either way, starting it for one long text or not starting it for
+# many.
+_V8_START = 70_000.0
 # The conversions of the bridge: whether they take many strings, the
 # positions of the format read (None for the Greek passages of a text) and
 # written, and their kind.
@@ -281,8 +294,9 @@ _CONVERSIONS: dict[str, tuple[bool, int | None, int, str]] = {
 
 def _choose(operation: str, args: tuple[Any, ...]) -> str:
     """The engine of a call. In the auto mode, the one that a conversion
-    should take the least time in; any other operation goes to an engine
-    started already, QuickJS first. Called with the lock held."""
+    should take the least time in, V8 once started; any other operation
+    goes to an engine started already, QuickJS first. Called with the lock
+    held."""
     mode = _resolve_mode()
     if mode != "auto":
         return mode
@@ -295,17 +309,34 @@ def _choose(operation: str, args: tuple[Any, ...]) -> str:
         strings = len(texts)
         characters = sum(map(len, texts))
         formats = ("greek" if read is None else args[read], args[written])
-        per_character = _QUICKJS_CHARACTER[formats]
+        costs = {
+            engine: _CALL[engine]
+            + _STRING[engine] * strings
+            + _CHARACTER[engine][formats] * _KIND[kind][engine] * characters
+            for engine in ENGINES
+        }
     except (IndexError, KeyError, TypeError):
         # A call that the library will refuse, with the same error in
         # either engine.
         return "quickjs"
-    quickjs_factor, v8_character = _KIND[kind]
-    quickjs = _CALL["quickjs"] + _STRING["quickjs"] * strings + (
-        per_character * quickjs_factor * characters
-    )
-    v8 = _CALL["v8"] + _STRING["v8"] * strings + v8_character * characters
-    return "v8" if v8 < quickjs else "quickjs"
+    if costs["v8"] >= costs["quickjs"]:
+        return "quickjs"
+    if "v8" in _backends:
+        return "v8"
+    return "v8" if _should_start_v8(costs["quickjs"] - costs["v8"]) else "quickjs"
+
+
+def _should_start_v8(saving: float) -> bool:
+    """Whether the auto mode starts V8 now, for a call that it would convert
+    ``saving`` microseconds faster. V8 starts once the time it would have
+    saved reaches the cost of its start; only in the main thread, since
+    mini-racer can crash at exit if it was started in another; and never
+    again once it has failed to start. Called with the lock held."""
+    global _savings
+    if _v8_failed:
+        return False
+    _savings += saving
+    return _savings >= _V8_START and threading.current_thread() is threading.main_thread()
 
 
 def _after_fork_in_child() -> None:
@@ -403,23 +434,17 @@ def _resolve(handle: Handle, name: str, backend: _Backend) -> int:
     return place[1]
 
 
-def _drain(name: str, backend: _Backend) -> None:
-    """Releases the objects collected that the engine ``name`` holds; those
-    of the other engine wait for a call into it."""
+def _drain() -> None:
+    """Releases, in each engine started, the objects collected that it
+    holds. Called with the lock held."""
     owner = _owner()
-    ids = []
-    others = []
+    ids: dict[str, list[int]] = {}
     while _pending:
         engine, made_by, id_ = _pending.popleft()
-        if made_by != owner:
-            continue
-        if engine == name:
-            ids.append(id_)
-        else:
-            others.append((engine, made_by, id_))
-    _pending.extend(others)
-    if ids:
-        _raw(backend, "release", (ids,))
+        if made_by == owner and engine in _backends:
+            ids.setdefault(engine, []).append(id_)
+    for engine, collected in ids.items():
+        _raw(_backends[engine], "release", (collected,))
 
 
 _SURROGATE = re.compile("[\ud800-\udfff]")
@@ -445,6 +470,8 @@ def make(handle: Handle) -> None:
     """Makes a handle in an engine now, so that its errors are raised at
     once rather than at its first use."""
     with _lock:
+        if _pending:
+            _drain()
         name = _choose("make", ())
         backend = _get(name)
         _resolve(handle, name, backend)
@@ -456,13 +483,14 @@ def call(
     """Runs one operation of the bridge and returns its value, or raises the
     Python counterpart of the JavaScript error. The numbers of ``handles``
     (``None`` for none) follow the arguments."""
-    global last
+    global _last
     with _lock:
+        if _pending:
+            _drain()
         name = _choose(operation, args)
         backend = _get(name)
-        last = name
-        if _pending:
-            _drain(name, backend)
+        name = backend.name
+        _last = name
         if handles is not None:
             args = args + tuple(
                 None if handle is None else _resolve(handle, name, backend)

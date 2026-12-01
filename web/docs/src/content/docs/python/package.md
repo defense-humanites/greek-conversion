@@ -92,7 +92,7 @@ as fast as Node, but each call waits for it: for long texts, and for lists
 of strings given at once to `convert_many()`, `reencode_many()`, or
 `convert_detailed_many()`, it is the quicker. When `mini-racer` is
 installed, the package uses both: each conversion goes to the engine it
-should take the least time in, and V8 starts at the first long text.
+should take the least time in, and V8 starts once it pays for its start.
 `set_engine()` or the environment variable `GREEK_CONVERSION_ENGINE` gives
 every call to one.
 [Performance](/python/guide/performance/) gives the measures, and how to

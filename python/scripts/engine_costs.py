@@ -17,23 +17,32 @@ engines cross, a choice a little off costs little.
 from __future__ import annotations
 
 import statistics
+import subprocess
+import sys
 import time
 from collections.abc import Callable
 from pathlib import Path
 
 import greek_conversion as gc
 from greek_conversion import _engine
+from greek_conversion._engine import ENGINES
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = (ROOT / "bench" / "thucydides.ts").read_text(encoding="utf-8")
 GREEK = SOURCE[SOURCE.index("`") + 1 : SOURCE.rindex("`")]
 FORMATS = ("greek", "beta-code", "transliteration")
-SHORT, LONG = 300, 3000
+KINDS = {
+    "detailed": lambda t: gc.convert_detailed(t, "greek", "transliteration"),
+    "passages": lambda t: gc.convert_greek_passages(t, "transliteration"),
+    "passages detailed": lambda t: gc.convert_greek_passages_detailed(
+        t, "transliteration"
+    ),
+}
 
 
 def median(run: Callable[[], object], repeat: int) -> float:
     """The median time of one call, in microseconds."""
-    for _ in range(2):
+    for _ in range(3):
         run()
     times = []
     for _ in range(repeat):
@@ -44,67 +53,65 @@ def median(run: Callable[[], object], repeat: int) -> float:
 
 
 def per_character(run: Callable[[str], object], text: str) -> float:
-    """The cost of one more character, between two lengths of ``text``."""
-    short, long = text[:SHORT], text[:LONG]
-    return (median(lambda: run(long), 5) - median(lambda: run(short), 15)) / (
-        LONG - SHORT
-    )
+    """The cost of one more character, between two lengths of ``text``: long
+    enough that V8's own noise, its collections, weighs little."""
+    short, long = text[:1000], text[:10000]
+    return (median(lambda: run(long), 9) - median(lambda: run(short), 15)) / 9000
 
 
 def measure(engine: str, texts: dict[str, str]) -> None:
     gc.set_engine(engine)
     words = GREEK.split()[:300]
-    print(engine)
     call = median(lambda: gc.convert("", "greek", "greek"), 200)
-    many = median(lambda: gc.convert_many(words, "greek", "greek"), 7)
-    single = median(lambda: gc.convert(" ".join(words), "greek", "greek"), 7)
+    many = median(lambda: gc.convert_many(words, "greek", "greek"), 9)
+    single = median(lambda: gc.convert(" ".join(words), "greek", "greek"), 9)
+    print(f"{engine} (measured, and in the module)")
     print(
-        f"  call {call:.0f} µs (module: {_engine._CALL[engine]:.0f}),"
-        f" string {(many - single) / len(words):.1f} µs"
-        f" (module: {_engine._STRING[engine]:.1f})"
+        f"  a call {call:.0f} µs ({_engine._CALL[engine]:.0f}),"
+        f" a string {(many - single) / len(words):.1f} µs"
+        f" ({_engine._STRING[engine]:.1f})"
     )
+    print("  a character, by the formats read and written:")
     for source in FORMATS:
         row = []
         for target in FORMATS:
             cost = per_character(
                 lambda t, s=source, d=target: gc.convert(t, s, d), texts[source]
             )
-            row.append(f"{target} {cost:.2f}")
-        print(f"  {source} → " + ", ".join(row) + " µs a character")
+            module = _engine._CHARACTER[engine][(source, target)]
+            row.append(f"{target} {cost:.2f} ({module:.2f})")
+        print(f"    {source} → " + ", ".join(row))
     convert = per_character(lambda t: gc.convert(t, "greek", "transliteration"), GREEK)
-    for kind, run in (
-        ("detailed", lambda t: gc.convert_detailed(t, "greek", "transliteration")),
-        ("passages", lambda t: gc.convert_greek_passages(t, "transliteration")),
-        (
-            "passages detailed",
-            lambda t: gc.convert_greek_passages_detailed(t, "transliteration"),
-        ),
-    ):
-        cost = per_character(run, GREEK)
-        quickjs, v8 = _engine._KIND[kind]
-        module = quickjs if engine == "quickjs" else v8
-        shown = cost / convert if engine == "quickjs" else cost
-        unit = "× convert()" if engine == "quickjs" else "µs a character"
-        print(f"  {kind}: {shown:.2f} {unit} (module: {module})")
+    print("  each kind, as a multiple of a conversion greek → transliteration:")
+    for kind, run in KINDS.items():
+        ratio = per_character(run, GREEK) / convert
+        print(f"    {kind} × {ratio:.2f} ({_engine._KIND[kind][engine]})")
+    gc.set_engine(None)
     if engine == "v8":
-        print(
-            f"  convert(): {convert:.2f} µs a character (module: {_engine._KIND['convert'][1]})"
-        )
+        start = statistics.median(started(engine) for _ in range(5))
+        print(f"  start {start:.0f} µs ({_engine._V8_START:.0f})")
+
+
+def started(engine: str) -> float:
+    """The time to start ``engine`` in a new process, where it loads its
+    library too, and convert nothing, in microseconds."""
+    code = (
+        "import time, greek_conversion as g;"
+        f"g.set_engine({engine!r});"
+        "t = time.perf_counter(); g.convert('', 'greek', 'greek');"
+        "print((time.perf_counter() - t) * 1e6)"
+    )
+    output = subprocess.run(
+        [sys.executable, "-c", code], check=True, capture_output=True, text=True
+    ).stdout
+    return float(output)
 
 
 def main() -> None:
     gc.set_engine("quickjs")
     texts = {fmt: gc.convert(GREEK, "greek", fmt) for fmt in FORMATS}
-    print("module, QuickJS per character:")
-    for source in FORMATS:
-        row = ", ".join(
-            f"{target} {_engine._QUICKJS_CHARACTER[(source, target)]:.2f}"
-            for target in FORMATS
-        )
-        print(f"  {source} → {row}")
-    for engine in ("quickjs", "v8"):
+    for engine in ENGINES:
         measure(engine, texts)
-    gc.set_engine(None)
 
 
 if __name__ == "__main__":

@@ -13,15 +13,17 @@ change.
   `pip install "greek-conversion[v8]"`, the package no longer gives every
   call to V8: each conversion goes to the engine it should take the least
   time in, by its operation, its formats, and the length of its text, or of
-  its strings together. QuickJS converts the words and the sentences, whose
+  its strings together. QuickJS converts the words and the short sentences, whose
   calls V8 makes several times slower, and V8 the longer texts and the
   lists of strings; the two cross from about 150 characters into
   transliteration, 300 into Beta Code, and 50 with `convert_detailed()`.
-  Each engine starts at its first use: a program that converts words and
-  sentences never starts V8, and keeps the 50 MB it takes. V8 starts at the
-  first long text, with a few conversions that warm its compiler, some
-  20 ms, without which its first texts convert several times more slowly.
-  Both give the same results. `set_engine("auto")` or
+  QuickJS starts at the first call, and V8, some 70 ms and 60 MB, once the
+  time it would have saved pays for its start: a program that converts
+  words and sentences, or one long text, never starts it, and one that
+  converts a corpus starts it after a few texts. It starts in the main
+  thread only, since mini-racer can fail at exit when started in another,
+  and a mini-racer that fails to start leaves QuickJS to convert. Both
+  give the same results. `set_engine("auto")` or
   `GREEK_CONVERSION_ENGINE=auto` asks for this mode, which needs V8, and
   `"quickjs"` or `"v8"` still gives every call to one; `engine_name()`
   returns `"auto"` in this mode. `python/scripts/engine_costs.py` measures

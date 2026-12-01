@@ -70,17 +70,23 @@ package installed, measures them on yours.
 With `pip install "greek-conversion[v8]"`, the package uses both engines,
 and chooses for each conversion: the one it should take the least time in,
 by its operation, its formats, and the length of its text, or of its
-strings together. QuickJS converts the words and the sentences, V8 the
-longer texts and the lists of strings. The two cross where a call carries a
-sentence or two: from about 150 characters a call into transliteration,
-300 into Beta Code, and 50 with `convert_detailed()`, which costs QuickJS
-the most for each character. Near these lengths, both take about the same
-time, and a choice a little off costs little. Both give the same results.
+strings together. QuickJS converts the words and the short sentences, V8
+the longer texts and the lists of strings. The two cross where a call
+carries a sentence or two: from about 150 characters a call into
+transliteration, 300 into Beta Code, and 50 with `convert_detailed()`,
+which costs QuickJS the most for each character. Near these lengths, both
+take about the same time, and a choice a little off costs little. Both give
+the same results.
 
-Each engine starts at its first use. A program that converts words and
-sentences never starts V8, and keeps the 50 MB that it takes. V8 starts at
-the first long text, in some 100 ms, with a few conversions that warm its
-compiler: cold, it converts its first texts several times more slowly.
+QuickJS starts at the first call. V8, which takes some 70 ms to start and
+60 MB of memory, starts once the time it would have saved on the calls
+given to QuickJS pays for its start: after a few long texts, or a dozen of
+some thousands of characters. A program that converts words and sentences,
+or one long text, never starts it; one that converts a corpus starts it
+early, and loses little either way. V8 starts in the main thread only,
+since mini-racer can fail at exit when it was started in another: threads
+use it once the main thread has started it, and convert with QuickJS
+until then.
 
 Without the extra, QuickJS converts alone. It suits strings converted one
 at a time as they come, a form, a request, a loop that cannot gather its
@@ -150,9 +156,9 @@ a corpus of millions of words in batches of some thousands of strings.
   alone: `convert()` given the preset's name costs less.
 - **The first call.** Each process loads the package and starts its engine
   at its first call: some 70 ms with QuickJS, 130 ms with V8. With both,
-  QuickJS starts at the first call, and V8 at the first long text, with its
-  warming, some 100 ms more. A child process created by `fork` starts
-  engines of its own at its first calls.
+  QuickJS starts at the first call, and V8 later, once it pays for itself,
+  in some 70 ms more. A child process created by `fork` starts engines of
+  its own at its first calls.
 
 ## Processes and threads
 

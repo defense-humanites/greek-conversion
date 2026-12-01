@@ -248,7 +248,8 @@ so that it is the quicker for long texts, and for lists of strings given at
 once to `convert_many()`, `reencode_many()`, or `convert_detailed_many()`.
 When `mini-racer` is installed, the package uses both: each conversion goes
 to the engine it should take the least time in, by its operation, its
-formats, and the length of its text, and V8 starts at the first long one.
+formats, and the length of its text, and V8 starts once it pays for its
+start.
 `set_engine("quickjs")`, `set_engine("v8")`, or the environment variable
 `GREEK_CONVERSION_ENGINE` gives every call to one.
 [Performance](https://greek-conversion.humanites.fr/python/guide/performance/)
