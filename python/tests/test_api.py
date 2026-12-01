@@ -5,7 +5,7 @@ import pytest
 import greek_conversion as gc
 
 
-@pytest.fixture(autouse=True, params=gc._engine.ENGINES)
+@pytest.fixture(autouse=True, params=gc._engine.MODES)
 def engine(request):
     gc.set_engine(request.param)
     yield request.param

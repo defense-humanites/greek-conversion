@@ -1,25 +1,28 @@
-"""The embedded JavaScript engine that runs the library's bundle.
+"""The embedded JavaScript engines that run the library's bundle.
 
-Two engines evaluate the same bundle:
+Two engines evaluate the same bundle, and give the same results:
 
 - ``"quickjs"``, through ``quickjs-ng``, a dependency of the package: an
   interpreter, small and quick to start, with a low cost per call, but
   several times slower than Node on a long text;
 - ``"v8"``, through ``mini-racer`` (``pip install greek-conversion[v8]``):
   V8 with its JIT, as fast as Node inside the engine, but each call costs
-  tens to hundreds of microseconds, and the wheel weighs 20 MB.
+  some hundreds of microseconds, and the wheel weighs 20 MB.
 
-The engine is chosen by :func:`set_engine`, or by the environment variable
-``GREEK_CONVERSION_ENGINE``, or else is V8 if it is installed, which asks
-for it, and QuickJS otherwise. One engine serves the process, created on
-first use; calls are serialized by a lock, since neither binding allows
-concurrent calls into one context.
+With both installed, the package runs in the ``"auto"`` mode: each
+conversion goes to the engine that it should take the least time in, by its
+operation, its formats, and the length of its text (:func:`_choose`), and
+each engine starts at its first use. :func:`set_engine`, or the environment
+variable ``GREEK_CONVERSION_ENGINE``, chooses one engine, or the mode;
+without V8, QuickJS serves alone. Calls are serialized by a lock, since
+neither binding allows concurrent calls into one context.
 """
 
 from __future__ import annotations
 
 import atexit
 import collections
+import importlib.util
 import json
 import os
 import re
@@ -30,6 +33,8 @@ from importlib import resources
 from typing import Any, ClassVar, Protocol, cast
 
 ENGINES = ("v8", "quickjs")
+# What set_engine() takes: an engine, or the mode that chooses between them.
+MODES = ("auto", *ENGINES)
 
 
 class _Backend(Protocol):
@@ -90,105 +95,227 @@ _FACTORIES: dict[str, Callable[[], _Backend]] = {
     "v8": _V8Backend,
     "quickjs": _QuickJSBackend,
 }
+# The module that each engine needs, to tell whether it is installed.
+_MODULES = {"v8": "py_mini_racer", "quickjs": "quickjs"}
 
 _lock = threading.RLock()
-_backend: _Backend | None = None
+# The engines started in this process and generation, by name.
+_backends: dict[str, _Backend] = {}
 _requested: str | None = None
-# Incremented each time the engine is closed or left behind by a fork: the
-# prepared options made in an engine belong to one process and one
+# The mode in force, "auto" or an engine, once resolved; None before.
+_mode: str | None = None
+# The engine of the last call, for the tests.
+last: str | None = None
+# Incremented each time the engines are closed or left behind by a fork:
+# the prepared options made in an engine belong to one process and one
 # generation, and are made again in any other.
 generation = 0
 # Engines left behind in a forked child, kept from being collected: closing
 # one would wait for a thread that only exists in the parent.
 _abandoned: list[_Backend] = []
-# Objects collected, whose engine side is released at the next call. A
-# finalizer only appends here: it may run in any thread, including
-# mini-racer's own, which must never wait for the lock.
-_pending: collections.deque[tuple[tuple[int, int], int]] = collections.deque()
+# Objects collected, whose engine side is released at the next call into
+# that engine. A finalizer only appends here: it may run in any thread,
+# including mini-racer's own, which must never wait for the lock.
+_pending: collections.deque[tuple[str, tuple[int, int], int]] = collections.deque()
 
 
 def _owner() -> tuple[int, int]:
     return (os.getpid(), generation)
 
 
+def _installed(engine: str) -> bool:
+    return importlib.util.find_spec(_MODULES[engine]) is not None
+
+
+def _close_all() -> None:
+    """Closes the engines started. Called with the lock held."""
+    global generation
+    if _backends:
+        for backend in _backends.values():
+            backend.close()
+        _backends.clear()
+        generation += 1
+
+
 def set_engine(name: str | None) -> None:
-    """Chooses the engine, ``"v8"`` or ``"quickjs"``, or ``None`` for the
-    default. The current engine, if any, is closed; prepared options are
-    made again in the next one when they are next used.
+    """Chooses the engine, ``"v8"`` or ``"quickjs"``, or ``"auto"``, which
+    gives each conversion to the engine it takes the least time in, or
+    ``None`` for the default: ``"auto"`` when V8 is installed, QuickJS
+    otherwise. The engines started are closed; prepared options are made
+    again in the next ones when they are next used.
 
     >>> set_engine("quickjs")
     >>> engine_name()
     'quickjs'
     >>> set_engine(None)
     """
-    global _backend, _requested, generation
-    if name is not None and name not in ENGINES:
-        raise ValueError(f"Unknown engine: {name!r}; expected one of {ENGINES}.")
+    global _requested, _mode
+    if name is not None and name not in MODES:
+        raise ValueError(f"Unknown engine: {name!r}; expected one of {MODES}.")
     with _lock:
-        if _backend is not None:
-            _backend.close()
-            _backend = None
-            generation += 1
+        _close_all()
         _requested = name
+        _mode = None
 
 
 def engine_name() -> str:
-    """The name of the engine in use, ``"v8"`` or ``"quickjs"``, starting it
-    if needed.
+    """The engine in use, ``"v8"`` or ``"quickjs"``, started if needed, or
+    ``"auto"``, whose engines start at their first use.
 
-    >>> engine_name() in ("v8", "quickjs")
+    >>> engine_name() in ("auto", "v8", "quickjs")
     True
     """
     with _lock:
-        return _get().name
+        mode = _resolve_mode()
+        if mode != "auto":
+            _get(mode)
+        return mode
 
 
-def _create() -> _Backend:
-    requested = _requested or os.environ.get("GREEK_CONVERSION_ENGINE") or None
-    if requested is not None:
-        if requested not in _FACTORIES:
-            raise ValueError(
-                f"Unknown engine: {requested!r}; expected one of {ENGINES}."
+def _resolve_mode() -> str:
+    """The mode in force, resolved once. Called with the lock held."""
+    global _mode
+    if _mode is None:
+        requested = _requested or os.environ.get("GREEK_CONVERSION_ENGINE") or None
+        if requested is None:
+            _mode = "auto" if _installed("v8") and _installed("quickjs") else (
+                "v8" if _installed("v8") else "quickjs"
             )
-        try:
-            return _FACTORIES[requested]()
-        except ImportError as error:
-            remedy = (
-                "pip install greek-conversion[v8]"
-                if requested == "v8"
-                else "pip install quickjs-ng"
-            )
+        elif requested not in MODES:
+            raise ValueError(f"Unknown engine: {requested!r}; expected one of {MODES}.")
+        elif requested == "auto" and not _installed("v8"):
             raise ImportError(
-                f"The {requested} engine is not installed: {remedy} ({error})."
-            ) from error
-    errors = []
-    for name in ENGINES:
-        try:
-            return _FACTORIES[name]()
-        except ImportError as error:
-            errors.append(f"{name}: {error}")
-    raise ImportError(
-        "No JavaScript engine is installed: pip install quickjs-ng, or "
-        "pip install greek-conversion[v8]. " + "; ".join(errors)
+                "The auto mode chooses between QuickJS and V8, which is not "
+                "installed: pip install greek-conversion[v8]."
+            )
+        else:
+            _mode = requested
+    return _mode
+
+
+def _create(name: str) -> _Backend:
+    try:
+        return _FACTORIES[name]()
+    except ImportError as error:
+        remedy = (
+            "pip install greek-conversion[v8]" if name == "v8" else "pip install quickjs-ng"
+        )
+        raise ImportError(f"The {name} engine is not installed: {remedy} ({error}).") from error
+
+
+def _get(name: str) -> _Backend:
+    """The engine ``name``, started if needed. Called with the lock held."""
+    backend = _backends.get(name)
+    if backend is None:
+        backend = _create(name)
+        if name == "v8" and _mode == "auto":
+            _warm(backend)
+        _backends[name] = backend
+    return backend
+
+
+# A passage to warm V8 with: Thucydides 1.1.1.
+_WARMING = (
+    "Θουκυδίδης Ἀθηναῖος ξυνέγραψε τὸν πόλεμον τῶν Πελοποννησίων καὶ "
+    "Ἀθηναίων, ὡς ἐπολέμησαν πρὸς ἀλλήλους, ἀρξάμενος εὐθὺς καθισταμένου "
+    "καὶ ἐλπίσας μέγαν τε ἔσεσθαι καὶ ἀξιολογώτατον τῶν προγεγενημένων, "
+    "τεκμαιρόμενος ὅτι ἀκμάζοντές τε ᾖσαν ἐς αὐτὸν ἀμφότεροι παρασκευῇ τῇ "
+    "πάσῃ καὶ τὸ ἄλλο Ἑλληνικὸν ὁρῶν ξυνιστάμενον πρὸς ἑκατέρους, τὸ μὲν "
+    "εὐθύς, τὸ δὲ καὶ διανοούμενον. "
+) * 4
+
+
+def _warm(backend: _Backend) -> None:
+    """Runs V8's JIT over the readers and writers before the first real
+    call: cold, V8 converts its first texts several times more slowly than
+    once warm, slower than QuickJS on texts of some hundreds of characters.
+    A few conversions of a passage, each way, cost some 20 ms, once."""
+    for target in ("beta-code", "transliteration"):
+        written = _raw(backend, "convert", (_WARMING, "greek", target, None, None))
+        _raw(backend, "convert", (written, target, "greek", None, None))
+    _raw(backend, "convertDetailed", (_WARMING, "greek", "transliteration", None, None))
+
+
+# What a call costs each engine, in microseconds: a fixed cost, a cost for
+# each string, and a cost for each character, by the formats read and
+# written, and by the kind of operation. Measured on Thucydides 1.1-10
+# (python/scripts/engine_costs.py): the ratios between the engines hold
+# from one machine to another better than the times, and where the two
+# engines cross, a choice a little off costs little, both costing the same.
+_CALL = {"quickjs": 20.0, "v8": 400.0}
+_STRING = {"quickjs": 15.0, "v8": 3.0}
+# QuickJS, per character, by (format read, format written).
+_QUICKJS_CHARACTER = {
+    ("greek", "greek"): 1.96,
+    ("greek", "beta-code"): 1.36,
+    ("greek", "transliteration"): 2.63,
+    ("beta-code", "greek"): 2.15,
+    ("beta-code", "beta-code"): 1.58,
+    ("beta-code", "transliteration"): 2.70,
+    ("transliteration", "greek"): 3.69,
+    ("transliteration", "beta-code"): 2.93,
+    ("transliteration", "transliteration"): 4.23,
+}
+# Each kind of operation, as a multiple of QuickJS's cost of a conversion,
+# and V8's cost per character.
+_KIND = {
+    "convert": (1.0, 0.35),
+    "detailed": (3.5, 1.5),
+    "passages": (1.5, 0.6),
+    "passages detailed": (5.5, 3.7),
+}
+# The conversions of the bridge: whether they take many strings, the
+# positions of the format read (None for the Greek passages of a text) and
+# written, and their kind.
+_CONVERSIONS: dict[str, tuple[bool, int | None, int, str]] = {
+    "convert": (False, 1, 2, "convert"),
+    "reencode": (False, 1, 1, "convert"),
+    "convertDetailed": (False, 1, 2, "detailed"),
+    "convertGreekPassages": (False, None, 1, "passages"),
+    "convertGreekPassagesDetailed": (False, None, 1, "passages detailed"),
+    "convertMany": (True, 1, 2, "convert"),
+    "reencodeMany": (True, 1, 1, "convert"),
+    "convertDetailedMany": (True, 1, 2, "detailed"),
+}
+
+
+def _choose(operation: str, args: tuple[Any, ...]) -> str:
+    """The engine of a call. In the auto mode, the one that a conversion
+    should take the least time in; any other operation goes to an engine
+    started already, QuickJS first. Called with the lock held."""
+    mode = _resolve_mode()
+    if mode != "auto":
+        return mode
+    conversion = _CONVERSIONS.get(operation)
+    if conversion is None:
+        return "v8" if "v8" in _backends and "quickjs" not in _backends else "quickjs"
+    many, read, written, kind = conversion
+    try:
+        texts = args[0] if many else (args[0],)
+        strings = len(texts)
+        characters = sum(map(len, texts))
+        formats = ("greek" if read is None else args[read], args[written])
+        per_character = _QUICKJS_CHARACTER[formats]
+    except (IndexError, KeyError, TypeError):
+        # A call that the library will refuse, with the same error in
+        # either engine.
+        return "quickjs"
+    quickjs_factor, v8_character = _KIND[kind]
+    quickjs = _CALL["quickjs"] + _STRING["quickjs"] * strings + (
+        per_character * quickjs_factor * characters
     )
-
-
-def _get() -> _Backend:
-    """The engine, started if needed. Called with the lock held."""
-    global _backend
-    if _backend is None:
-        _backend = _create()
-    return _backend
+    v8 = _CALL["v8"] + _STRING["v8"] * strings + v8_character * characters
+    return "v8" if v8 < quickjs else "quickjs"
 
 
 def _after_fork_in_child() -> None:
     # The lock may have been held by another thread of the parent, and V8's
     # thread does not exist in the child: start afresh.
-    global _lock, _backend, generation
+    global _lock, generation
     _lock = threading.RLock()
-    if _backend is not None:
-        _abandoned.append(_backend)
-        _backend = None
+    if _backends:
+        _abandoned.extend(_backends.values())
+        _backends.clear()
     generation += 1
     _pending.clear()
 
@@ -199,15 +326,11 @@ if hasattr(os, "register_at_fork"):
 
 @atexit.register
 def _close() -> None:
-    global _backend, generation
     # Not forever: a thread that dies holding the lock must not hang the exit.
     if not _lock.acquire(timeout=5):
         return
     try:
-        if _backend is not None:
-            _backend.close()
-            _backend = None
-            generation += 1
+        _close_all()
     finally:
         _lock.release()
 
@@ -218,20 +341,21 @@ class JavaScriptError(RuntimeError):
 
 
 class _HandleState:
-    """Where an object lives in the engine: the process and generation it
+    """Where an object lives in each engine: the process and generation it
     was made in, and its number there."""
 
-    __slots__ = ("id", "owner")
+    __slots__ = ("places",)
 
     def __init__(self) -> None:
-        self.owner: tuple[int, int] | None = None
-        self.id = 0
+        self.places: dict[str, tuple[tuple[int, int], int]] = {}
 
 
 def _forget(state: _HandleState) -> None:
     try:
-        if state.owner is not None and state.owner == _owner():
-            _pending.append((state.owner, state.id))
+        owner = _owner()
+        for engine, (made_by, id_) in list(state.places.items()):
+            if made_by == owner:
+                _pending.append((engine, made_by, id_))
     except Exception:  # noqa: BLE001, S110 - at shutdown, modules may be gone.
         pass
 
@@ -268,24 +392,32 @@ class Handle:
         return self
 
 
-def _resolve(handle: Handle, backend: _Backend) -> int:
-    """The number of a handle in the current engine, made if needed. Called
+def _resolve(handle: Handle, name: str, backend: _Backend) -> int:
+    """The number of a handle in the engine ``name``, made if needed. Called
     with the lock held."""
     owner = _owner()
-    state = handle._state
-    if state.owner != owner:
-        state.id = _raw(backend, handle._operation, handle._arguments())
-        state.owner = owner
-    return state.id
+    place = handle._state.places.get(name)
+    if place is None or place[0] != owner:
+        place = (owner, _raw(backend, handle._operation, handle._arguments()))
+        handle._state.places[name] = place
+    return place[1]
 
 
-def _drain(backend: _Backend) -> None:
+def _drain(name: str, backend: _Backend) -> None:
+    """Releases the objects collected that the engine ``name`` holds; those
+    of the other engine wait for a call into it."""
     owner = _owner()
     ids = []
+    others = []
     while _pending:
-        made_by, id_ = _pending.popleft()
-        if made_by == owner:
+        engine, made_by, id_ = _pending.popleft()
+        if made_by != owner:
+            continue
+        if engine == name:
             ids.append(id_)
+        else:
+            others.append((engine, made_by, id_))
+    _pending.extend(others)
     if ids:
         _raw(backend, "release", (ids,))
 
@@ -310,13 +442,12 @@ def _raw(backend: _Backend, operation: str, args: tuple[Any, ...]) -> Any:
 
 
 def make(handle: Handle) -> None:
-    """Makes a handle in the engine now, so that its errors are raised at
+    """Makes a handle in an engine now, so that its errors are raised at
     once rather than at its first use."""
     with _lock:
-        backend = _get()
-        if _pending:
-            _drain(backend)
-        _resolve(handle, backend)
+        name = _choose("make", ())
+        backend = _get(name)
+        _resolve(handle, name, backend)
 
 
 def call(
@@ -325,13 +456,16 @@ def call(
     """Runs one operation of the bridge and returns its value, or raises the
     Python counterpart of the JavaScript error. The numbers of ``handles``
     (``None`` for none) follow the arguments."""
+    global last
     with _lock:
-        backend = _get()
+        name = _choose(operation, args)
+        backend = _get(name)
+        last = name
         if _pending:
-            _drain(backend)
+            _drain(name, backend)
         if handles is not None:
             args = args + tuple(
-                None if handle is None else _resolve(handle, backend)
+                None if handle is None else _resolve(handle, name, backend)
                 for handle in handles
             )
         return _raw(backend, operation, args)

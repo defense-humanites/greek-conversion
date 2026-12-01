@@ -78,7 +78,7 @@ both are `ValueError`s, and keep their details (`path`, `received`,
 
 ## Engines and speed
 
-The package runs the library in one of two engines:
+The package runs the library in two engines:
 
 | Engine  | Installed with                                            | Start     | One word  | A long text     | Many strings at once |
 | ------- | --------------------------------------------------------- | --------- | --------- | --------------- | -------------------- |
@@ -91,8 +91,10 @@ time, it is the quicker. V8, the engine of Chrome and Node, converts almost
 as fast as Node, but each call waits for it: for long texts, and for lists
 of strings given at once to `convert_many()`, `reencode_many()`, or
 `convert_detailed_many()`, it is the quicker. When `mini-racer` is
-installed, the package uses V8; `set_engine()` or the environment variable
-`GREEK_CONVERSION_ENGINE` chooses otherwise.
+installed, the package uses both: each conversion goes to the engine it
+should take the least time in, and V8 starts at the first long text.
+`set_engine()` or the environment variable `GREEK_CONVERSION_ENGINE` gives
+every call to one.
 [Performance](/python/guide/performance/) gives the measures, and how to
 keep conversions fast.
 
