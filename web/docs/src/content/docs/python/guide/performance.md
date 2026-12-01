@@ -82,11 +82,9 @@ QuickJS starts at the first call. V8, which takes some 70 ms to start and
 60 MB of memory, starts once the time it would have saved on the calls
 given to QuickJS pays for its start: after a few long texts, or a dozen of
 some thousands of characters. A program that converts words and sentences,
-or one long text, never starts it; one that converts a corpus starts it
-early, and loses little either way. V8 starts in the main thread only,
-since mini-racer can fail at exit when it was started in another: threads
-use it once the main thread has started it, and convert with QuickJS
-until then.
+or one text of up to some 30,000 characters, never starts it; one that
+converts a corpus starts it early, and loses little either way. V8 runs in
+a thread of its own, which any thread's calls wait for.
 
 Without the extra, QuickJS converts alone. It suits strings converted one
 at a time as they come, a form, a request, a loop that cannot gather its

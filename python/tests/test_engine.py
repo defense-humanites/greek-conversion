@@ -115,7 +115,7 @@ def test_v8_starts_once_it_pays(monkeypatch):
     assert engine_of(lambda: gc.convert(WORD, "greek", "transliteration")) == "quickjs"
 
 
-def test_v8_starts_in_the_main_thread_only():
+def test_v8_starts_in_any_thread():
     import threading
 
     engines = []
@@ -126,31 +126,32 @@ def test_v8_starts_in_the_main_thread_only():
     )
     worker.start()
     worker.join()
-    # Started in another thread, mini-racer can crash at exit.
-    assert engines == ["quickjs"]
-    assert "v8" not in _engine._backends
-    # Once the main thread has started it, every thread uses it.
+    # V8 runs in a thread of its own, whichever thread starts it.
+    assert engines == ["v8"]
     assert engine_of(lambda: gc.convert(LONG, "greek", "beta-code")) == "v8"
-    worker = threading.Thread(
-        target=lambda: engines.append(
-            engine_of(lambda: gc.convert(LONG, "greek", "beta-code"))
-        )
-    )
-    worker.start()
-    worker.join()
-    assert engines == ["quickjs", "v8"]
+
+
+def test_prepared_options_made_where_conversions_run():
+    gc.convert(LONG, "greek", "beta-code")
+    assert _engine._last == "v8"
+    prepared = gc.prepare_options(preset="tlg-core")
+    assert sorted(prepared._state.places) == ["v8"]
 
 
 def test_a_broken_v8_leaves_quickjs(monkeypatch):
     def broken():
         raise ImportError("libmini_racer.so: cannot open shared object file")
 
+    gc.set_engine("quickjs")
+    expected = gc.convert(LONG, "greek", "beta-code")
+    gc.set_engine("auto")
     monkeypatch.setitem(_engine._FACTORIES, "v8", broken)
-    assert gc.convert(LONG, "greek", "beta-code") == gc.convert(
-        LONG, "greek", "beta-code"
-    )
+    with pytest.warns(RuntimeWarning, match="QuickJS converts alone"):
+        assert gc.convert(LONG, "greek", "beta-code") == expected
     assert _engine._last == "quickjs"
     assert _engine._v8_failed
+    # Warned once.
+    assert gc.convert(LONG, "greek", "beta-code") == expected
     # A V8 asked for by name still says what is wrong.
     gc.set_engine("v8")
     with pytest.raises(ImportError, match="greek-conversion\\[v8\\]"):
@@ -210,34 +211,96 @@ def test_set_engine_closes_both():
     assert not _engine._backends
 
 
-def test_v8_started_by_a_thread_after_the_main_one():
-    # The main thread converts a word, which starts QuickJS alone, and then
-    # a worker converts long texts, which V8 would convert faster: V8 must
-    # not start in the worker, nor the process crash at exit.
-    script = textwrap.dedent(
-        """
-        import threading
-        import greek_conversion as gc
-        from greek_conversion import _engine
-        gc.set_engine("auto")
-        _engine._V8_START = 0.0
-        long = "Θουκυδίδης Ἀθηναῖος ξυνέγραψε τὸν πόλεμον. " * 60
-        gc.convert("λόγος", "greek", "beta-code")
-        worker = threading.Thread(
-            target=lambda: [gc.convert(long, "greek", "beta-code") for _ in range(3)]
-        )
-        worker.start()
-        worker.join()
-        print(sorted(_engine._backends))
-        """
-    )
-    for _ in range(3):
+def run(script, runs=3):
+    """Runs ``script`` in new processes, which must exit at once, and well:
+    mini-racer crashed, or hung, at exit in some of these cases."""
+    outputs = set()
+    for _ in range(runs):
         completed = subprocess.run(
-            [sys.executable, "-c", script],
+            [sys.executable, "-c", textwrap.dedent(script)],
             check=False,
             capture_output=True,
             text=True,
             timeout=60,
         )
         assert completed.returncode == 0, completed.stderr
-        assert completed.stdout.strip() == "['quickjs']"
+        outputs.add(completed.stdout.strip())
+    (output,) = outputs
+    return output
+
+
+PRELUDE = """
+import threading
+import greek_conversion as gc
+from greek_conversion import _engine
+gc.set_engine({mode!r})
+_engine._V8_START = 0.0
+long = "Θουκυδίδης Ἀθηναῖος ξυνέγραψε τὸν πόλεμον. " * 60
+"""
+
+
+@pytest.mark.parametrize("mode", ["auto", "v8"])
+@pytest.mark.parametrize("main_first", [True, False])
+def test_v8_started_in_a_worker_thread(mode, main_first):
+    # A worker converts long texts, which starts V8, after the main thread
+    # has converted a word, which starts QuickJS alone in the auto mode, or
+    # without it: closed at exit after the worker has ended, V8 no longer
+    # crashes.
+    first = 'gc.convert("λόγος", "greek", "beta-code")\n' if main_first else ""
+    output = run(
+        PRELUDE.format(mode=mode)
+        + first
+        + """
+worker = threading.Thread(
+    target=lambda: [gc.convert(long, "greek", "beta-code") for _ in range(3)]
+)
+worker.start()
+worker.join()
+print("v8" in _engine._backends)
+"""
+    )
+    assert output == "True"
+
+
+@pytest.mark.parametrize("mode", ["auto", "v8"])
+def test_v8_started_in_an_event_loop(mode):
+    # V8 started while an event loop runs, which then closes, still
+    # converts.
+    output = run(
+        PRELUDE.format(mode=mode)
+        + """
+import asyncio
+
+async def convert():
+    return gc.convert(long, "greek", "beta-code")
+
+first = asyncio.run(convert())
+print(gc.convert(long, "greek", "beta-code") == first, _engine._last)
+"""
+    )
+    assert output == "True v8"
+
+
+def test_v8_that_fails_after_starting():
+    # Its context made, V8 fails to read the bundle: the auto mode converts
+    # with QuickJS, and the process exits, rather than wait for V8's thread.
+    output = run(
+        PRELUDE.format(mode="auto")
+        + """
+import warnings
+read = _engine._read
+
+def broken(name):
+    if threading.current_thread().name == "greek-conversion-v8":
+        return "throw new Error('broken')"
+    return read(name)
+
+_engine._read = broken
+with warnings.catch_warnings():
+    warnings.simplefilter("ignore")
+    gc.convert(long, "greek", "beta-code")
+print(_engine._last, sorted(_engine._backends))
+""",
+        runs=1,
+    )
+    assert output == "quickjs ['quickjs']"

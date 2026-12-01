@@ -19,11 +19,17 @@ change.
   transliteration, 300 into Beta Code, and 50 with `convert_detailed()`.
   QuickJS starts at the first call, and V8, some 70 ms and 60 MB, once the
   time it would have saved pays for its start: a program that converts
-  words and sentences, or one long text, never starts it, and one that
-  converts a corpus starts it after a few texts. It starts in the main
-  thread only, since mini-racer can fail at exit when started in another,
-  and a mini-racer that fails to start leaves QuickJS to convert. Both
-  give the same results. `set_engine("auto")` or
+  words and sentences, or one text of up to some 30,000 characters, never
+  starts it, and one that converts a corpus starts it after a few texts. A
+  mini-racer that fails to start leaves QuickJS to convert, with a warning.
+  Both give the same results.
+- **Python: V8 in a thread of its own.** V8 is made, called, and closed in
+  one thread, which the calls of any thread wait for, some tens of
+  microseconds. mini-racer crashed at exit when V8 had been started in a
+  thread that ended before it, and bound V8 to the event loop running when
+  it started, which left it unusable once that loop closed: both happened
+  with `set_engine("v8")` too, as in a pool of threads, or inside
+  `asyncio.run()`. `set_engine("auto")` or
   `GREEK_CONVERSION_ENGINE=auto` asks for this mode, which needs V8, and
   `"quickjs"` or `"v8"` still gives every call to one; `engine_name()`
   returns `"auto"` in this mode. `python/scripts/engine_costs.py` measures
