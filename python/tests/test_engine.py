@@ -6,6 +6,7 @@ import gc as collector
 import subprocess
 import sys
 import textwrap
+import time
 
 import pytest
 
@@ -360,9 +361,12 @@ def test_fork_after_v8_started(mode, started_in, exit):
 
 @fork
 @pytest.mark.parametrize("mode", ["auto", "v8"])
-def test_fork_while_v8_cannot_close(mode):
-    # V8 loaded in a worker, and another thread converting at the fork: V8
-    # stays open, and the child does without it.
+@pytest.mark.parametrize("open_", [True, False])
+def test_fork_while_another_thread_converts(mode, open_):
+    # V8 loaded in a worker, and another thread converting at the fork: V8,
+    # which may be starting, cannot be closed, and the child does without
+    # it.
+    close = "" if open_ else f"gc.set_engine({mode!r})\n"
     output = run(
         PRELUDE.format(mode=mode)
         + FORK
@@ -370,7 +374,9 @@ def test_fork_while_v8_cannot_close(mode):
 worker = threading.Thread(target=convert)
 worker.start()
 worker.join()
-held = threading.Event()
+"""
+        + close
+        + """held = threading.Event()
 
 def hold():
     with _engine._lock:
@@ -410,26 +416,25 @@ child(lambda: asyncio.run(converted()) + " " + convert())
 
 @pytest.mark.parametrize("mode", ["auto", "v8"])
 def test_an_interrupted_call_stops_v8(mode):
-    # Ctrl+C during a long conversion stops V8, which converts the next
-    # call at once, rather than after the conversion interrupted, and leaves
-    # nothing to report at exit.
+    # Ctrl+C during a long conversion, of seconds, stops V8, which converts
+    # the next call at once, rather than after the conversion interrupted,
+    # and leaves nothing to report at exit.
     script = textwrap.dedent(
         PRELUDE.format(mode=mode)
         + """
-import signal
+import _thread
 import time
 
-huge = long * 3000
+huge = long * 6000
 gc.convert(long, "greek", "transliteration")
-main = threading.main_thread().ident
-threading.Timer(0.3, lambda: signal.pthread_kill(main, signal.SIGINT)).start()
+threading.Timer(0.3, _thread.interrupt_main).start()
 try:
     gc.convert(huge, "greek", "transliteration")
     print("not interrupted")
 except KeyboardInterrupt:
     start = time.perf_counter()
     gc.convert(long, "greek", "transliteration")
-    print(time.perf_counter() - start < 0.5, _engine._last)
+    print(time.perf_counter() - start < 1.5, _engine._last)
 """
     )
     completed = subprocess.run(
@@ -441,3 +446,44 @@ except KeyboardInterrupt:
     )
     assert (completed.returncode, completed.stderr) == (0, "")
     assert completed.stdout.strip() == "True v8"
+
+
+def test_a_daemon_thread_converting_at_exit():
+    # Its call is cancelled, rather than waited for, and it ends quietly:
+    # the conversion, of seconds, never ends.
+    script = textwrap.dedent(
+        PRELUDE.format(mode="v8")
+        + """
+import time
+
+huge = long * 6000
+started = threading.Event()
+
+def convert():
+    gc.convert(long, "greek", "transliteration")
+    started.set()
+    while True:
+        gc.convert(huge, "greek", "transliteration")
+        print("converted", flush=True)
+
+threading.Thread(target=convert, daemon=True).start()
+started.wait()
+time.sleep(0.3)
+print("exit")
+"""
+    )
+    start = time.perf_counter()
+    completed = subprocess.run(
+        [sys.executable, "-c", script],
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    assert (completed.returncode, completed.stderr, completed.stdout) == (
+        0,
+        "",
+        "exit\n",
+    )
+    # Nor the 5 s that the exit waits for at most.
+    assert time.perf_counter() - start < 4.5

@@ -64,6 +64,10 @@ def _read(name: str) -> str:
 _v8_initialized_in_main: bool | None = None
 # Whether this process was forked so, and must not start V8.
 _v8_forked_unsafely = False
+# The V8 engines that did not close in time: their contexts may be open.
+_v8_unclosed: list[_V8Backend] = []
+# Whether the interpreter is exiting.
+_exiting = False
 
 
 class _V8Backend:
@@ -81,10 +85,11 @@ class _V8Backend:
         global _v8_initialized_in_main
         if _v8_forked_unsafely:
             raise RuntimeError(
-                "V8 cannot start in a process forked while V8 ran in a process "
-                "that had loaded it outside its main thread, where it would "
-                "crash: use the spawn or forkserver start method, or start V8 "
-                "in the main thread."
+                "V8 cannot start in this process, forked while another thread "
+                "converted, from a process that had loaded mini-racer outside "
+                "its main thread: V8 would crash here. Fork while no other "
+                "thread converts, start V8 in the main thread, or use the spawn "
+                "or forkserver start method."
             )
         import asyncio
 
@@ -99,7 +104,7 @@ class _V8Backend:
             if _v8_initialized_in_main is None:
                 # By other code, in a thread unknown: the worst assumed.
                 _v8_initialized_in_main = False
-        self.interrupted = False
+        self._interrupted = False
         self._maker: Any = None
         self._loop = asyncio.new_event_loop()
         self._thread = threading.Thread(
@@ -158,20 +163,56 @@ class _V8Backend:
         finally:
             self._loop.stop()
 
+    @property
+    def interrupted(self) -> bool:
+        """Whether V8 must start again: a call was interrupted, and V8's
+        state is perhaps half-changed, or its thread has ended."""
+        return self._interrupted or not self._thread.is_alive()
+
     def call(self, operation: str, args_json: str) -> str:
         import asyncio
 
+        # Until the call ends: interrupted even before its task is known, V8
+        # starts again at the next call, whose closing cancels the task.
+        self._interrupted = True
         future = asyncio.run_coroutine_threadsafe(
             self._call(operation, args_json), self._loop
         )
         try:
-            return cast("str", future.result())
+            while True:
+                try:
+                    # Waited for a while at a time: a wait without end cannot
+                    # be interrupted on Windows before Python 3.14.
+                    result = future.result(timeout=0.1)
+                    break
+                except TimeoutError:
+                    if future.done():
+                        raise
         except BaseException:
             # Interrupted: V8 stops converting, rather than hold the calls
-            # that follow, and starts again, its state perhaps half-changed.
-            if future.cancel():
-                self.interrupted = True
+            # that follow.
+            if not (future.cancel() or future.cancelled()):
+                # Ended on its own: V8 is as it was.
+                self._interrupted = False
+            if _exiting and future.cancelled():
+                # Cancelled at exit, in a daemon thread: ended quietly.
+                raise SystemExit from None
             raise
+        self._interrupted = False
+        return cast("str", result)
+
+    def cancel_calls(self) -> None:
+        """Cancels the calls under way, from any thread."""
+        import asyncio
+
+        def cancel() -> None:
+            for task in asyncio.all_tasks(self._loop):
+                task.cancel()
+
+        try:
+            self._loop.call_soon_threadsafe(cancel)
+        except RuntimeError:
+            pass  # The loop has closed.
 
     def close(self) -> None:
         if not self._thread.is_alive():
@@ -188,9 +229,16 @@ class _V8Backend:
             await asyncio.gather(*tasks, return_exceptions=True)
             self._discard()
 
-        self._loop.call_soon_threadsafe(lambda: self._loop.create_task(close()))
+        try:
+            self._loop.call_soon_threadsafe(
+                lambda: self._loop.create_task(close())
+            )
+        except RuntimeError:
+            return  # The loop has closed.
         # Not forever: V8 stuck in a call must not hang the exit.
         self._thread.join(timeout=5)
+        if self._thread.is_alive():
+            _v8_unclosed.append(self)
 
 
 class _QuickJSBackend:
@@ -340,6 +388,7 @@ def _get(name: str) -> _Backend:
     global _v8_failed
     backend = _backends.get(name)
     if backend is not None and getattr(backend, "interrupted", False):
+        # Interrupted, or its thread ended: started again.
         del _backends[name]
         backend.close()
         backend = None
@@ -474,27 +523,30 @@ def _should_start_v8(saving: float) -> bool:
     return _savings >= _V8_START
 
 
-# Whether the lock was taken before the fork under way.
-_locked_for_fork = False
+# Whether the thread forking took the lock.
+_fork_state = threading.local()
 
 
 def _before_fork() -> None:
-    """Closes V8 before a fork, if mini-racer was initialized outside a main
+    """Closes V8 before a fork, if mini-racer was loaded outside a main
     thread: the child would crash making a context. The lock is held until
     the fork ends, so that no thread starts V8 meanwhile; not long, if
     another holds it."""
-    global _locked_for_fork
-    _locked_for_fork = _lock.acquire(timeout=1)
-    if _locked_for_fork and not _v8_initialized_in_main and "v8" in _backends:
+    _fork_state.locked = False
+    if _v8_initialized_in_main is not False:
+        # Not loaded, or loaded in a main thread: the child is safe.
+        return
+    _fork_state.locked = _lock.acquire(timeout=1)
+    if _fork_state.locked and "v8" in _backends:
         backend = cast("_V8Backend", _backends.pop("v8"))
         backend.close()
-        if backend._thread.is_alive():
-            # Not closed: left in place, and the child does without it.
-            _backends["v8"] = backend
+    _v8_unclosed[:] = [
+        backend for backend in _v8_unclosed if backend._thread.is_alive()
+    ]
 
 
 def _after_fork_in_parent() -> None:
-    if _locked_for_fork:
+    if _fork_state.locked:
         _lock.release()
 
 
@@ -506,7 +558,7 @@ def _after_fork_in_child() -> None:
     _savings = 0.0
     _v8_failed = False
     if _v8_initialized_in_main is False and (
-        "v8" in _backends or not _locked_for_fork
+        "v8" in _backends or _v8_unclosed or not _fork_state.locked
     ):
         _v8_forked_unsafely = True
     if _backends:
@@ -525,9 +577,18 @@ if hasattr(os, "register_at_fork"):
 
 @atexit.register
 def _close() -> None:
-    # Not forever: a thread that dies holding the lock must not hang the exit.
-    if not _lock.acquire(timeout=5):
-        return
+    global _exiting
+    _exiting = True
+    if not _lock.acquire(timeout=0.1):
+        # A daemon thread converting: its call is cancelled, rather than
+        # waited for.
+        backend = _backends.get("v8")
+        if isinstance(backend, _V8Backend):
+            backend.cancel_calls()
+        # Not forever: a thread that dies holding the lock must not hang the
+        # exit.
+        if not _lock.acquire(timeout=5):
+            return
     try:
         _close_all()
     finally:

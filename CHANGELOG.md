@@ -37,8 +37,10 @@ change.
   `asyncio.run()`. A conversion interrupted, by Ctrl+C for instance, is now
   cancelled in V8, which starts again at the next call, rather than going
   on and holding up the calls that follow. When mini-racer was loaded
-  outside the main thread, V8 is closed before a fork, where the child
-  would crash, and starts again in both processes.
+  outside the main thread, or by other code, V8 is closed before a fork,
+  where the child would crash, and starts again in both processes; if
+  another thread converts at the fork, the fork waits for its call, up to
+  a second, after which the child does without V8.
 - **Python: `mini-racer` 0.14.1 or later.** The `[v8]` extra requires it:
   0.14 cancels a call, and 0.13.0 to 0.14.0 abort in a forked process at
   its exit.

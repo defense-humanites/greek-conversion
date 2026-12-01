@@ -103,7 +103,9 @@ keep conversions fast.
 Prepared options keep, on the Python side, what they were made from, and are
 made in the engine of each process when first used there. They can be pickled
 and copied, and so given to the processes of `multiprocessing` or
-`concurrent.futures`, with every start method, `fork` included. Calls from
+`concurrent.futures`, with every start method, `fork` included (see
+[Performance](/python/guide/performance/#what-costs-what) for V8 started
+outside the main thread). Calls from
 several threads are safe, and run one at a time: the engine runs one call at
 once, so that threads bring no speed, where processes do.
 
