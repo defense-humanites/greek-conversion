@@ -126,7 +126,7 @@ def test_v8_starts_in_any_thread():
     )
     worker.start()
     worker.join()
-    # V8 runs in a thread of its own, whichever thread starts it.
+    # V8 runs in a thread of its own, which outlives the one that started it.
     assert engines == ["v8"]
     assert engine_of(lambda: gc.convert(LONG, "greek", "beta-code")) == "v8"
 
@@ -306,11 +306,13 @@ print(_engine._last, sorted(_engine._backends))
     assert output == "quickjs ['quickjs']"
 
 
+
 FORK = """
 import os
+import sys
 import warnings
 
-def child(convert):
+def child(convert, exit=os._exit):
     pid = os.fork()
     if pid == 0:
         try:
@@ -319,7 +321,7 @@ def child(convert):
                 print(convert(), flush=True)
         except Exception as error:
             print(type(error).__name__, flush=True)
-        os._exit(0)
+        exit(0)
     _, status = os.waitpid(pid, 0)
     assert os.waitstatus_to_exitcode(status) == 0, status
 
@@ -328,14 +330,18 @@ def convert():
     return _engine._last
 """
 
+fork = pytest.mark.skipif(not hasattr(__import__("os"), "fork"), reason="no fork")
 
-@pytest.mark.skipif(not hasattr(__import__("os"), "fork"), reason="no fork")
+
+@fork
 @pytest.mark.parametrize("mode", ["auto", "v8"])
 @pytest.mark.parametrize("started_in", ["main", "worker"])
-def test_fork_after_v8_started(mode, started_in):
-    # mini-racer crashes in a process forked from one that started it outside
-    # its main thread: there, the auto mode converts with QuickJS, and V8 asked
-    # for by name says why it cannot start.
+@pytest.mark.parametrize("exit", ["os._exit", "sys.exit"])
+def test_fork_after_v8_started(mode, started_in, exit):
+    # mini-racer crashes in a process forked while V8 runs, if it was
+    # loaded outside the main thread: V8 is closed before the fork, and
+    # starts again in the parent and in the child, which exits well, through
+    # its atexit handlers too.
     start = (
         "convert()"
         if started_in == "main"
@@ -346,19 +352,44 @@ def test_fork_after_v8_started(mode, started_in):
         PRELUDE.format(mode=mode)
         + FORK
         + start
-        + "\nchild(convert)\nprint(convert())\n"
+        + f"\nchild(convert, {exit})\nprint(convert())\n"
     )
-    expected = {
-        ("auto", "main"): "v8",
-        ("v8", "main"): "v8",
-        ("auto", "worker"): "quickjs",
-        ("v8", "worker"): "RuntimeError",
-    }[mode, started_in]
     # The child, then the parent.
-    assert output.split() == [expected, "v8"]
+    assert output.split() == ["v8", "v8"]
 
 
-@pytest.mark.skipif(not hasattr(__import__("os"), "fork"), reason="no fork")
+@fork
+@pytest.mark.parametrize("mode", ["auto", "v8"])
+def test_fork_while_v8_cannot_close(mode):
+    # V8 loaded in a worker, and another thread converting at the fork: V8
+    # stays open, and the child does without it.
+    output = run(
+        PRELUDE.format(mode=mode)
+        + FORK
+        + """
+worker = threading.Thread(target=convert)
+worker.start()
+worker.join()
+held = threading.Event()
+
+def hold():
+    with _engine._lock:
+        held.set()
+        threading.Event().wait(2)
+
+threading.Thread(target=hold).start()
+held.wait()
+child(convert)
+print(convert())
+"""
+    )
+    assert output.split() == [
+        "quickjs" if mode == "auto" else "RuntimeError",
+        "v8",
+    ]
+
+
+@fork
 @pytest.mark.parametrize("mode", ["auto", "v8"])
 def test_v8_in_an_event_loop_of_a_forked_process(mode):
     output = run(
@@ -375,3 +406,38 @@ child(lambda: asyncio.run(converted()) + " " + convert())
 """
     )
     assert output == "v8 v8"
+
+
+@pytest.mark.parametrize("mode", ["auto", "v8"])
+def test_an_interrupted_call_stops_v8(mode):
+    # Ctrl+C during a long conversion stops V8, which converts the next
+    # call at once, rather than after the conversion interrupted, and leaves
+    # nothing to report at exit.
+    script = textwrap.dedent(
+        PRELUDE.format(mode=mode)
+        + """
+import signal
+import time
+
+huge = long * 3000
+gc.convert(long, "greek", "transliteration")
+main = threading.main_thread().ident
+threading.Timer(0.3, lambda: signal.pthread_kill(main, signal.SIGINT)).start()
+try:
+    gc.convert(huge, "greek", "transliteration")
+    print("not interrupted")
+except KeyboardInterrupt:
+    start = time.perf_counter()
+    gc.convert(long, "greek", "transliteration")
+    print(time.perf_counter() - start < 0.5, _engine._last)
+"""
+    )
+    completed = subprocess.run(
+        [sys.executable, "-c", script],
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    assert (completed.returncode, completed.stderr) == (0, "")
+    assert completed.stdout.strip() == "True v8"

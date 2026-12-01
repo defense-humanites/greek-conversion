@@ -156,9 +156,9 @@ a corpus of millions of words in batches of some thousands of strings.
   at its first call: some 70 ms with QuickJS, 130 ms with V8. With both,
   QuickJS starts at the first call, and V8 later, once it pays for itself,
   in some 70 ms more. A child process created by `fork` starts engines of
-  its own at its first calls; forked from a process that started V8
-  outside its main thread, where V8 would crash, it converts with QuickJS
-  alone.
+  its own at its first calls. When `mini-racer` was loaded outside the
+  main thread, V8 is closed before a fork, where the child would crash, and
+  the parent starts it again at its next long conversion, in some 20 ms.
 
 ## Processes and threads
 

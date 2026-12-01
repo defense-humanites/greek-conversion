@@ -28,14 +28,20 @@ change.
   `"quickjs"` or `"v8"` still gives every call to one; `engine_name()`
   returns `"auto"` in this mode. `python/scripts/engine_costs.py` measures
   the costs that the choice estimates.
-- **Python: V8 made and closed in a thread of its own.** Calls still run in
-  the calling thread. mini-racer crashed at exit when V8 had been started in
-  a thread that ended before it, and bound V8 to the event loop running when
+- **Python: V8 in a thread of its own.** V8 runs in a thread that makes
+  it, closes it, and runs the event loop of its context; calls are made
+  from any thread. mini-racer crashed at exit when V8 had been started in a
+  thread that ended before it, and bound V8 to the event loop running when
   it started, which left it unusable once that loop closed: both happened
   with `set_engine("v8")` too, as in a pool of threads, or inside
-  `asyncio.run()`. A process forked from one that started V8 outside its
-  main thread, where mini-racer would crash, converts with QuickJS in the
-  auto mode, and `set_engine("v8")` raises a `RuntimeError` there.
+  `asyncio.run()`. A conversion interrupted, by Ctrl+C for instance, is now
+  cancelled in V8, which starts again at the next call, rather than going
+  on and holding up the calls that follow. When mini-racer was loaded
+  outside the main thread, V8 is closed before a fork, where the child
+  would crash, and starts again in both processes.
+- **Python: `mini-racer` 0.14.1 or later.** The `[v8]` extra requires it:
+  0.14 cancels a call, and 0.13.0 to 0.14.0 abort in a forked process at
+  its exit.
 
 ## [1.0.0-rc.17] - 2026-11-30
 
