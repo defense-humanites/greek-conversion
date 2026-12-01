@@ -7,17 +7,18 @@ Two engines evaluate the same bundle, and give the same results:
   several times slower than Node on a long text;
 - ``"v8"``, through ``mini-racer`` (``pip install greek-conversion[v8]``):
   V8 with its JIT, as fast as Node inside the engine, but each call costs
-  some hundreds of microseconds, and the wheel weighs 20 MB.
+  some hundreds of microseconds, and the wheel weighs 22 MB.
 
 With both installed, the package runs in the ``"auto"`` mode: each
 conversion goes to the engine that it should take the least time in, by its
 operation, its formats, and the length of its text (:func:`_choose`).
 QuickJS starts at its first use, and V8 once the time it would have saved
 pays for its start; V8 runs in a thread of its own (:class:`_V8Backend`),
-closed before a fork that would crash it (:func:`_before_fork`). :func:`set_engine`, or the environment variable
-``GREEK_CONVERSION_ENGINE``, chooses one engine, or the mode; without V8,
-QuickJS serves alone. Calls are serialized by a lock, since
-neither binding allows concurrent calls into one context.
+closed before a fork that would crash it (:func:`_before_fork`).
+:func:`set_engine`, or the environment variable ``GREEK_CONVERSION_ENGINE``,
+chooses one engine, or the mode; without V8, QuickJS serves alone. Calls
+are serialized by a lock, since neither binding allows concurrent calls
+into one context.
 """
 
 from __future__ import annotations
@@ -31,6 +32,7 @@ import json
 import os
 import re
 import threading
+import time
 import warnings
 import weakref
 from collections.abc import Callable, Sequence
@@ -85,11 +87,12 @@ class _V8Backend:
         global _v8_initialized_in_main
         if _v8_forked_unsafely:
             raise RuntimeError(
-                "V8 cannot start in this process, forked while another thread "
-                "converted, from a process that had loaded mini-racer outside "
-                "its main thread: V8 would crash here. Fork while no other "
-                "thread converts, start V8 in the main thread, or use the spawn "
-                "or forkserver start method."
+                "V8 cannot start in this process, where it would crash: it was "
+                "forked while V8 could not be closed (another thread converted, "
+                "or V8 did not close in time) in a process that had loaded "
+                "mini-racer outside its main thread. Fork while no other thread "
+                "converts, start V8 in the main thread, or use the spawn or "
+                "forkserver start method."
             )
         import asyncio
 
@@ -187,14 +190,20 @@ class _V8Backend:
                     break
                 except TimeoutError:
                     if future.done():
-                        raise
+                        # Its own error, or a result come meanwhile.
+                        result = future.result()
+                        break
         except BaseException:
             # Interrupted: V8 stops converting, rather than hold the calls
             # that follow.
             if not (future.cancel() or future.cancelled()):
                 # Ended on its own: V8 is as it was.
                 self._interrupted = False
-            if _exiting and future.cancelled():
+            if (
+                _exiting
+                and future.cancelled()
+                and threading.current_thread() is not threading.main_thread()
+            ):
                 # Cancelled at exit, in a daemon thread: ended quietly.
                 raise SystemExit from None
             raise
@@ -546,7 +555,7 @@ def _before_fork() -> None:
 
 
 def _after_fork_in_parent() -> None:
-    if _fork_state.locked:
+    if getattr(_fork_state, "locked", False):
         _lock.release()
 
 
@@ -558,7 +567,9 @@ def _after_fork_in_child() -> None:
     _savings = 0.0
     _v8_failed = False
     if _v8_initialized_in_main is False and (
-        "v8" in _backends or _v8_unclosed or not _fork_state.locked
+        "v8" in _backends
+        or _v8_unclosed
+        or not getattr(_fork_state, "locked", False)
     ):
         _v8_forked_unsafely = True
     if _backends:
@@ -579,15 +590,15 @@ if hasattr(os, "register_at_fork"):
 def _close() -> None:
     global _exiting
     _exiting = True
-    if not _lock.acquire(timeout=0.1):
-        # A daemon thread converting: its call is cancelled, rather than
-        # waited for.
+    # Not forever: a thread that dies holding the lock must not hang the exit.
+    deadline = time.monotonic() + 5
+    while not _lock.acquire(timeout=0.1):
+        # Daemon threads converting: their calls are cancelled, rather than
+        # waited for, again for the next.
         backend = _backends.get("v8")
         if isinstance(backend, _V8Backend):
             backend.cancel_calls()
-        # Not forever: a thread that dies holding the lock must not hang the
-        # exit.
-        if not _lock.acquire(timeout=5):
+        if time.monotonic() > deadline:
             return
     try:
         _close_all()

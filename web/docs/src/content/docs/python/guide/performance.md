@@ -159,8 +159,10 @@ a corpus of millions of words in batches of some thousands of strings.
   its own at its first calls. When `mini-racer` was loaded outside the
   main thread, or by other code, V8 is closed before a fork, where the
   child would crash, and the parent starts it again at its next long
-  conversion, in some 20 ms. A fork waits then for the call of another
-  thread, up to a second, after which the child converts without V8.
+  conversion, in some 20 ms. A fork, `subprocess` with `preexec_fn`
+  included, waits then for the call of another thread, up to a second,
+  after which the child converts with QuickJS in the auto mode, and raises
+  a `RuntimeError` in the v8 mode.
 
 ## Processes and threads
 

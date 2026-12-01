@@ -396,6 +396,70 @@ print(convert())
 
 
 @fork
+@pytest.mark.parametrize("mode", ["quickjs", "auto", "v8"])
+def test_fork_while_another_thread_converts_safely(mode):
+    # V8 loaded in the main thread, or not at all: the fork does not wait
+    # for the thread converting, and the child converts as its parent.
+    output = run(
+        PRELUDE.format(mode=mode)
+        + FORK
+        + """
+import time
+
+convert()
+held = threading.Event()
+
+def hold():
+    with _engine._lock:
+        held.set()
+        threading.Event().wait(2)
+
+threading.Thread(target=hold).start()
+held.wait()
+start = time.perf_counter()
+child(lambda: time.perf_counter() - start < 0.5 and convert())
+"""
+    )
+    assert output == ("quickjs" if mode == "quickjs" else "v8")
+
+
+def test_forks_at_once_release_the_lock(monkeypatch):
+    # Two threads fork at once, V8 loaded outside the main thread: the first
+    # takes the lock, and the second, after a second, does without it; the
+    # first releases it all the same.
+    import threading
+
+    monkeypatch.setattr(_engine, "_v8_initialized_in_main", False)
+    monkeypatch.setattr(_engine, "_lock", threading.RLock())
+    first_in, second_done = threading.Event(), threading.Event()
+
+    def first():
+        _engine._before_fork()
+        first_in.set()
+        second_done.wait()
+        _engine._after_fork_in_parent()
+
+    def second():
+        first_in.wait()
+        _engine._before_fork()
+        second_done.set()
+        _engine._after_fork_in_parent()
+
+    threads = [threading.Thread(target=run) for run in (first, second)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    free = _engine._lock.acquire(timeout=0.5)
+    if free:
+        _engine._lock.release()
+    else:
+        # Lest the teardown wait for it.
+        _engine._lock = threading.RLock()
+    assert free
+
+
+@fork
 @pytest.mark.parametrize("mode", ["auto", "v8"])
 def test_v8_in_an_event_loop_of_a_forked_process(mode):
     output = run(
@@ -434,7 +498,7 @@ try:
 except KeyboardInterrupt:
     start = time.perf_counter()
     gc.convert(long, "greek", "transliteration")
-    print(time.perf_counter() - start < 1.5, _engine._last)
+    print(time.perf_counter() - start < 0.75, _engine._last)
 """
     )
     completed = subprocess.run(
