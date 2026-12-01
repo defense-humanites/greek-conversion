@@ -304,3 +304,74 @@ print(_engine._last, sorted(_engine._backends))
         runs=1,
     )
     assert output == "quickjs ['quickjs']"
+
+
+FORK = """
+import os
+import warnings
+
+def child(convert):
+    pid = os.fork()
+    if pid == 0:
+        try:
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                print(convert(), flush=True)
+        except Exception as error:
+            print(type(error).__name__, flush=True)
+        os._exit(0)
+    _, status = os.waitpid(pid, 0)
+    assert os.waitstatus_to_exitcode(status) == 0, status
+
+def convert():
+    gc.convert(long, "greek", "beta-code")
+    return _engine._last
+"""
+
+
+@pytest.mark.skipif(not hasattr(__import__("os"), "fork"), reason="no fork")
+@pytest.mark.parametrize("mode", ["auto", "v8"])
+@pytest.mark.parametrize("started_in", ["main", "worker"])
+def test_fork_after_v8_started(mode, started_in):
+    # mini-racer crashes in a process forked from one that started it outside
+    # its main thread: there, the auto mode converts with QuickJS, and V8 asked
+    # for by name says why it cannot start.
+    start = (
+        "convert()"
+        if started_in == "main"
+        else "worker = threading.Thread(target=convert)\n"
+        "worker.start()\nworker.join()"
+    )
+    output = run(
+        PRELUDE.format(mode=mode)
+        + FORK
+        + start
+        + "\nchild(convert)\nprint(convert())\n"
+    )
+    expected = {
+        ("auto", "main"): "v8",
+        ("v8", "main"): "v8",
+        ("auto", "worker"): "quickjs",
+        ("v8", "worker"): "RuntimeError",
+    }[mode, started_in]
+    # The child, then the parent.
+    assert output.split() == [expected, "v8"]
+
+
+@pytest.mark.skipif(not hasattr(__import__("os"), "fork"), reason="no fork")
+@pytest.mark.parametrize("mode", ["auto", "v8"])
+def test_v8_in_an_event_loop_of_a_forked_process(mode):
+    output = run(
+        PRELUDE.format(mode=mode)
+        + FORK
+        + """
+import asyncio
+
+async def converted():
+    return convert()
+
+convert()
+child(lambda: asyncio.run(converted()) + " " + convert())
+"""
+    )
+    assert output == "v8 v8"

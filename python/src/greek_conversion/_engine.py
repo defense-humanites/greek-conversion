@@ -13,9 +13,10 @@ With both installed, the package runs in the ``"auto"`` mode: each
 conversion goes to the engine that it should take the least time in, by its
 operation, its formats, and the length of its text (:func:`_choose`).
 QuickJS starts at its first use, and V8 once the time it would have saved
-pays for its start; V8 runs in a thread of its own (:class:`_V8Backend`). :func:`set_engine`, or the environment
-variable ``GREEK_CONVERSION_ENGINE``, chooses one engine, or the mode;
-without V8, QuickJS serves alone. Calls are serialized by a lock, since
+pays for its start; V8 is made and closed in a thread of its own
+(:class:`_V8Backend`). :func:`set_engine`, or the environment variable
+``GREEK_CONVERSION_ENGINE``, chooses one engine, or the mode; without V8,
+QuickJS serves alone. Calls are serialized by a lock, since
 neither binding allows concurrent calls into one context.
 """
 
@@ -54,45 +55,45 @@ def _read(name: str) -> str:
     )
 
 
-# The event that each thread waits for V8 with.
-_waiting = threading.local()
-# The process that loaded mini-racer, if any: a process forked from it
-# inherits a library that makes contexts in the calling thread only.
-_v8_loaded_in: int | None = None
+# Where mini-racer was initialized: the process, and whether in its main
+# thread. A process forked from one where it was initialized in another
+# thread crashes when it makes a context.
+_v8_initialized: tuple[int, bool] | None = None
 
 
 class _V8Backend:
-    """V8 in a thread of its own, which makes, calls, and closes it: mini-racer
-    crashes at exit when its context is closed after the thread that made it
-    has ended, and binds the context to the event loop running where it is
-    made, which may close before it. Calls come from any thread, and wait for
-    this one.
-
-    In a process forked from one that had loaded mini-racer, which makes a
-    context in the calling thread only, V8 runs in the calling thread, as it
-    did in the parent before its own thread."""
+    """V8, made and closed in a thread of its own: mini-racer crashes at exit
+    when its context is closed after the thread that made it has ended, and
+    binds the context to the event loop running where it is made, which may
+    close before it. Calls come from any thread, and run in it."""
 
     name = "v8"
 
     def __init__(self) -> None:
-        global _v8_loaded_in
+        global _v8_initialized
+        from py_mini_racer import LibAlreadyInitializedError, init_mini_racer
+
+        try:
+            init_mini_racer()
+            _v8_initialized = (
+                os.getpid(),
+                threading.current_thread() is threading.main_thread(),
+            )
+        except LibAlreadyInitializedError:
+            if (
+                _v8_initialized is not None
+                and _v8_initialized[0] != os.getpid()
+                and not _v8_initialized[1]
+            ):
+                raise RuntimeError(
+                    "V8 cannot start in a process forked from one that started it "
+                    "outside its main thread, where it would crash: start it in the "
+                    "main thread before forking, or use the spawn start method."
+                ) from None
+        self._context: Any = None
         self._jobs: queue.SimpleQueue[
             tuple[Callable[[], Any], list[Any], threading.Event] | None
         ] = queue.SimpleQueue()
-        self._context: Any = None
-        self._thread: threading.Thread | None = None
-        if _v8_loaded_in not in (None, os.getpid()):
-            self._open()
-            return
-        _v8_loaded_in = os.getpid()
-        # The library initialized in the calling thread, as without a thread
-        # of V8's own: a process forked later makes its contexts then.
-        try:
-            from py_mini_racer._dll import init_mini_racer
-        except ImportError:  # pragma: no cover - another version of mini-racer
-            pass
-        else:
-            init_mini_racer(ignore_duplicate_init=True)
         self._thread = threading.Thread(
             target=self._serve, name="greek-conversion-v8", daemon=True
         )
@@ -100,6 +101,8 @@ class _V8Backend:
         try:
             self._run(self._open)
         except BaseException:
+            # Interrupted, the opening may still end: closed after it.
+            self._jobs.put((self._discard, [], threading.Event()))
             self._jobs.put(None)
             raise
 
@@ -118,6 +121,11 @@ class _V8Backend:
             raise
         self._context = context
 
+    def _discard(self) -> None:
+        if self._context is not None:
+            self._context.close()
+            self._context = None
+
     def _serve(self) -> None:
         while True:
             job = self._jobs.get()
@@ -130,40 +138,31 @@ class _V8Backend:
                 outcome.append((False, error))
             done.set()
 
-    def _run(self, run: Callable[[], Any]) -> Any:
-        if self._thread is None or threading.current_thread() is self._thread:
+    def _run(self, run: Callable[[], Any], timeout: float | None = None) -> Any:
+        """Runs ``run`` in V8's thread, and returns its value or raises its
+        error; ``None`` if it does not end within ``timeout``."""
+        if threading.current_thread() is self._thread:
             return run()
         outcome: list[Any] = []
-        # One event for each calling thread, reused: calls are serialized.
-        done = getattr(_waiting, "done", None)
-        if done is None:
-            done = _waiting.done = threading.Event()
-        done.clear()
+        done = threading.Event()
         self._jobs.put((run, outcome, done))
-        # A job left behind by an interrupted wait may set the event too.
-        while not outcome:
-            done.wait()
-            done.clear()
+        if not done.wait(timeout):
+            return None
         succeeded, value = outcome[0]
         if not succeeded:
             raise value
         return value
 
     def call(self, operation: str, args_json: str) -> str:
-        return cast("str", self._run(lambda: self._call(operation, args_json)))
+        return self._call(operation, args_json)
 
     def close(self) -> None:
-        if self._thread is None:
-            if self._context is not None:
-                self._context.close()
-                self._context = None
-            return
         if not self._thread.is_alive():
             return
         if self._context is not None:
             # Without it, mini-racer's thread keeps the interpreter from
             # exiting.
-            self._run(self._context.close)
+            self._run(self._context.close, timeout=5)
             self._context = None
         self._jobs.put(None)
         self._thread.join(timeout=5)
@@ -325,7 +324,7 @@ def _get(name: str) -> _Backend:
             warnings.warn(
                 f"V8 failed to start, and QuickJS converts alone: {error}",
                 RuntimeWarning,
-                stacklevel=4,
+                stacklevel=5,
             )
             return _get("quickjs")
         _backends[name] = backend

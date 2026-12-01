@@ -82,9 +82,9 @@ QuickJS starts at the first call. V8, which takes some 70 ms to start and
 60 MB of memory, starts once the time it would have saved on the calls
 given to QuickJS pays for its start: after a few long texts, or a dozen of
 some thousands of characters. A program that converts words and sentences,
-or one text of up to some 30,000 characters, never starts it; one that
-converts a corpus starts it early, and loses little either way. V8 runs in
-a thread of its own, which any thread's calls wait for.
+or one text of up to some 30,000 characters into transliteration (58,000
+into Beta Code, 9,000 with `convert_detailed()`), never starts it; one that
+converts a corpus starts it early, and loses little either way.
 
 Without the extra, QuickJS converts alone. It suits strings converted one
 at a time as they come, a form, a request, a loop that cannot gather its
@@ -125,8 +125,8 @@ a corpus of millions of words in batches of some thousands of strings.
 
 ## What costs what
 
-- **The call.** V8 runs on a thread of its own, which each call waits for:
-  some 0.1 to 0.5 ms, whatever it converts, an empty string included.
+- **The call.** Each call waits for V8: some 0.1 to 0.5 ms, whatever it
+  converts, an empty string included.
   QuickJS runs in the calling thread: an empty string costs it about
   20 µs, and the rest of a call is the conversion itself.
 - **The text and the result.** They cross as JSON, each way: a cost that
@@ -156,7 +156,9 @@ a corpus of millions of words in batches of some thousands of strings.
   at its first call: some 70 ms with QuickJS, 130 ms with V8. With both,
   QuickJS starts at the first call, and V8 later, once it pays for itself,
   in some 70 ms more. A child process created by `fork` starts engines of
-  its own at its first calls.
+  its own at its first calls; forked from a process that started V8
+  outside its main thread, where V8 would crash, it converts with QuickJS
+  alone.
 
 ## Processes and threads
 
