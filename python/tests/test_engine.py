@@ -557,3 +557,27 @@ print("exit")
     )
     # Nor the 5 s that the exit waits for at most.
     assert time.perf_counter() - start < 4.5
+
+
+def test_engines_logged(caplog):
+    # Each engine started, and the engines closed, at the DEBUG level of
+    # the `greek_conversion` logger: why V8 started, in the auto mode.
+    import logging
+
+    with caplog.at_level(logging.DEBUG, logger="greek_conversion"):
+        gc.convert(WORD, "greek", "beta-code")
+        gc.convert(LONG, "greek", "beta-code")
+        gc.set_engine("auto")
+    messages = [record.getMessage() for record in caplog.records]
+    assert len(messages) == 3, messages
+    assert messages[0].startswith("QuickJS started in ")
+    assert messages[0].endswith(" (auto mode).")
+    assert messages[1].startswith("V8 started in ")
+    assert messages[1].endswith(" ms lost to QuickJS.")
+    assert messages[2] == "Closed by set_engine(): quickjs, v8."
+
+
+def test_engines_not_logged_by_default(caplog):
+    # Nothing below WARNING reaches a program that does not ask for it.
+    gc.convert(LONG, "greek", "beta-code")
+    assert not [r for r in caplog.records if r.name == "greek_conversion"]

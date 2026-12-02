@@ -103,6 +103,23 @@ engine_name()  # → quickjs
 set_engine(None)
 ```
 
+To see when each engine starts, enable the `greek_conversion` logger at the
+`DEBUG` level, for instance with `logging.basicConfig(level=logging.DEBUG)`.
+The package logs each engine it starts, and how long it took; for V8 in the
+auto mode, how much longer the calls given to QuickJS took than V8 would
+have:
+
+```text
+QuickJS started in 25 ms (auto mode).
+V8 started in 79 ms (auto mode), after 80 ms lost to QuickJS.
+```
+
+It also logs V8 started again after an interrupted call, V8 closed before a
+fork, and the engines that `set_engine()` closes. Which engine converts
+each call is neither logged nor given by the API: the choice may change
+from one release to another, as the costs that decide it are measured
+again.
+
 ## Many strings in one call
 
 `convert_many()`, `reencode_many()`, and `convert_detailed_many()` convert
