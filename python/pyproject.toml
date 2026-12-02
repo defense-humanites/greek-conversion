@@ -54,8 +54,10 @@ classifiers = [
 dependencies = ["quickjs-ng>=0.18,<1"]
 
 [project.optional-dependencies]
-# 0.12.2: the first with `MiniRacer.close()`.
-v8 = ["mini-racer>=0.12.2"]
+# 0.14.1: forked processes no longer abort at exit (0.13.0 to 0.14.0); the
+# calls are cancelled with `JSFunction.cancelable()` and
+# `mini_racer(event_loop)`, from 0.14.0.
+v8 = ["mini-racer>=0.14.1"]
 
 [dependency-groups]
 # ruff within a minor release: its default rules change between them.

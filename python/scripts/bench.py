@@ -170,6 +170,9 @@ MODULES = {"quickjs": "quickjs", "v8": "py_mini_racer"}
 
 def main() -> None:
     available = [engine for engine, module in MODULES.items() if find_spec(module)]
+    if len(available) == len(MODULES):
+        # The mode that chooses between them, the default with both.
+        available.append("auto")
     for engine in sys.argv[1:] or available:
         measure(engine)
 

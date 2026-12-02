@@ -472,9 +472,11 @@ should be reported.
 def set_engine(name: str | None) -> None
 ```
 
-Chooses the engine, `"v8"` or `"quickjs"`, or `None` for the
-default. The current engine, if any, is closed; prepared options are
-made again in the next one when they are next used.
+Chooses the engine, `"v8"` or `"quickjs"`, or `"auto"`, which
+gives each conversion to the engine it takes the least time in, or
+`None` for the default: `"auto"` when V8 is installed, QuickJS
+otherwise. The engines started are closed; prepared options are made
+again in the next ones when they are next used.
 
 ```python
 >>> set_engine("quickjs")
@@ -489,11 +491,11 @@ made again in the next one when they are next used.
 def engine_name() -> str
 ```
 
-The name of the engine in use, `"v8"` or `"quickjs"`, starting it
-if needed.
+The engine in use, `"v8"` or `"quickjs"`, started if needed, or
+`"auto"`, whose engines start at their first use.
 
 ```python
->>> engine_name() in ("v8", "quickjs")
+>>> engine_name() in ("auto", "v8", "quickjs")
 True
 ```
 

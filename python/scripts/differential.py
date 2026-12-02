@@ -172,7 +172,7 @@ def checks(case: dict[str, Any]):
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("dump")
-    parser.add_argument("--engine", choices=gc._engine.ENGINES)
+    parser.add_argument("--engine", choices=gc._engine.MODES)
     parser.add_argument("--every", type=int, default=1, help="compare one case in N")
     args = parser.parse_args()
     if args.engine:

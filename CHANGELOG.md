@@ -7,6 +7,46 @@ change.
 
 ## [Unreleased]
 
+### Changed
+
+- **Python: both engines, each for what it does best.** With
+  `pip install "greek-conversion[v8]"`, the package no longer gives every
+  call to V8: each conversion goes to the engine it should take the least
+  time in, by its operation, its formats, and the length of its text, or of
+  its strings together. QuickJS converts the words and the short sentences, whose
+  calls V8 makes several times slower, and V8 the longer texts and the
+  lists of strings; the two cross from about 150 characters into
+  transliteration, 300 into Beta Code, and 50 with `convert_detailed()`.
+  QuickJS starts at the first call, and V8, some 70 ms and 60 MB, once the
+  time it would have saved pays for its start: a program that converts
+  words and sentences, or one text of up to some 30,000 characters into
+  transliteration (58,000 into Beta Code, 9,000 with `convert_detailed()`),
+  never starts it, and one that converts a corpus starts it after a few
+  texts. A mini-racer that fails to start leaves QuickJS to convert, with a
+  warning. Both give the same results. `set_engine("auto")` or
+  `GREEK_CONVERSION_ENGINE=auto` asks for this mode, which needs V8, and
+  `"quickjs"` or `"v8"` still gives every call to one; `engine_name()`
+  returns `"auto"` in this mode. `python/scripts/engine_costs.py` measures
+  the costs that the choice estimates.
+- **Python: V8 in a thread of its own.** V8 runs in a thread that makes
+  it, closes it, and runs the event loop of its context; calls are made
+  from any thread. mini-racer crashed at exit when V8 had been started in a
+  thread that ended before it, and bound V8 to the event loop running when
+  it started, which left it unusable once that loop closed: both happened
+  with `set_engine("v8")` too, as in a pool of threads, or inside
+  `asyncio.run()`. A conversion interrupted, by Ctrl+C for instance, is now
+  cancelled in V8, which starts again at the next call, rather than going
+  on and holding up the calls that follow. When mini-racer was loaded
+  outside the main thread, or by other code, V8 is closed before a fork,
+  where the child would crash, and starts again in both processes; if
+  another thread converts at the fork, the fork waits for its call, up to
+  a second, after which the child converts with QuickJS in the auto mode,
+  and raises a `RuntimeError` in the v8 mode. This applies to every fork of
+  the process, `subprocess` with `preexec_fn` included.
+- **Python: `mini-racer` 0.14.1 or later.** The `[v8]` extra requires it:
+  0.14 cancels a call, and 0.13.0 to 0.14.0 abort in a forked process at
+  its exit.
+
 ## [1.0.0-rc.17] - 2026-11-30
 
 Seventeenth release candidate for `1.0.0`. It changes the API: converters

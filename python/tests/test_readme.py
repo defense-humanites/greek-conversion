@@ -10,7 +10,7 @@ import greek_conversion as gc
 README = Path(__file__).resolve().parent.parent / "README.md"
 
 
-@pytest.mark.parametrize("engine", gc._engine.ENGINES)
+@pytest.mark.parametrize("engine", gc._engine.MODES)
 def test_readme_examples(engine):
     gc.set_engine(engine)
     try:

@@ -1,39 +1,53 @@
-"""The embedded JavaScript engine that runs the library's bundle.
+"""The embedded JavaScript engines that run the library's bundle.
 
-Two engines evaluate the same bundle:
+Two engines evaluate the same bundle, and give the same results:
 
 - ``"quickjs"``, through ``quickjs-ng``, a dependency of the package: an
   interpreter, small and quick to start, with a low cost per call, but
   several times slower than Node on a long text;
 - ``"v8"``, through ``mini-racer`` (``pip install greek-conversion[v8]``):
   V8 with its JIT, as fast as Node inside the engine, but each call costs
-  tens to hundreds of microseconds, and the wheel weighs 20 MB.
+  some hundreds of microseconds, and the wheel weighs 22 MB.
 
-The engine is chosen by :func:`set_engine`, or by the environment variable
-``GREEK_CONVERSION_ENGINE``, or else is V8 if it is installed, which asks
-for it, and QuickJS otherwise. One engine serves the process, created on
-first use; calls are serialized by a lock, since neither binding allows
-concurrent calls into one context.
+With both installed, the package runs in the ``"auto"`` mode: each
+conversion goes to the engine that it should take the least time in, by its
+operation, its formats, and the length of its text (:func:`_choose`).
+QuickJS starts at its first use, and V8 once the time it would have saved
+pays for its start; V8 runs in a thread of its own (:class:`_V8Backend`),
+closed before a fork that would crash it (:func:`_before_fork`).
+:func:`set_engine`, or the environment variable ``GREEK_CONVERSION_ENGINE``,
+chooses one engine, or the mode; without V8, QuickJS serves alone. Calls
+are serialized by a lock, since neither binding allows concurrent calls
+into one context.
 """
 
 from __future__ import annotations
 
 import atexit
 import collections
+import concurrent.futures
+import importlib.util
+import itertools
 import json
 import os
 import re
 import threading
+import time
+import warnings
 import weakref
 from collections.abc import Callable, Sequence
 from importlib import resources
 from typing import Any, ClassVar, Protocol, cast
 
 ENGINES = ("v8", "quickjs")
+# What set_engine() takes: an engine, or the mode that chooses between them.
+MODES = ("auto", *ENGINES)
 
 
 class _Backend(Protocol):
     name: str
+    # Set when started: what the objects made in it belong to.
+    serial: int
 
     def call(self, operation: str, args_json: str) -> str: ...
 
@@ -46,28 +60,199 @@ def _read(name: str) -> str:
     )
 
 
+# Whether mini-racer was initialized in a main thread, in this process or
+# the one it was forked from; None if not yet. Initialized in another thread,
+# the library crashes in a process forked while one of its contexts is open.
+_v8_initialized_in_main: bool | None = None
+# Whether this process was forked so, and must not start V8.
+_v8_forked_unsafely = False
+# The V8 engines that did not close in time: their contexts may be open.
+_v8_unclosed: list[_V8Backend] = []
+# Whether the interpreter is exiting.
+_exiting = False
+
+
 class _V8Backend:
+    """V8, in a thread of its own that runs the event loop of its context:
+    mini-racer crashes at exit when a context is closed after the thread
+    that made it has ended, and binds a context to the event loop running
+    where it is made, which may close before it. Calls are made from any
+    thread, and a call interrupted, by Ctrl+C for instance, is cancelled in
+    V8, which then starts again at the next call."""
+
     name = "v8"
+    serial: int
 
     def __init__(self) -> None:
-        from py_mini_racer import MiniRacer
+        global _v8_initialized_in_main
+        if _v8_forked_unsafely:
+            raise RuntimeError(
+                "V8 cannot start in this process, where it would crash: it was "
+                "forked while V8 could not be closed (another thread converted, "
+                "or V8 did not close in time) in a process that had loaded "
+                "mini-racer outside its main thread. Fork while no other thread "
+                "converts, start V8 in the main thread, or use the spawn or "
+                "forkserver start method."
+            )
+        import asyncio
 
-        self._context = MiniRacer()
-        self._context.eval(_read("greek_conversion.js"))
-        self._call = cast(
-            "Callable[[str, str], str]", self._context.eval("__greekConversion.call")
+        from py_mini_racer import LibAlreadyInitializedError, init_mini_racer
+
+        try:
+            init_mini_racer()
+            _v8_initialized_in_main = (
+                threading.current_thread() is threading.main_thread()
+            )
+        except LibAlreadyInitializedError:
+            if _v8_initialized_in_main is None:
+                # By other code, in a thread unknown: the worst assumed.
+                _v8_initialized_in_main = False
+        self._interrupted = False
+        self._maker: Any = None
+        self._loop = asyncio.new_event_loop()
+        self._thread = threading.Thread(
+            target=self._serve, name="greek-conversion-v8", daemon=True
         )
+        self._thread.start()
+        try:
+            self._on_loop(self._open)
+        except BaseException:
+            # Interrupted, the opening may still end: closed after it.
+            self._loop.call_soon_threadsafe(self._discard)
+            raise
+
+    def _serve(self) -> None:
+        try:
+            self._loop.run_forever()
+        finally:
+            self._loop.close()
+
+    def _on_loop(self, run: Callable[[], Any]) -> Any:
+        """Runs ``run`` in V8's thread, and returns its value or raises its
+        error."""
+        if threading.current_thread() is self._thread:
+            return run()
+        future: concurrent.futures.Future[Any] = concurrent.futures.Future()
+
+        def job() -> None:
+            try:
+                future.set_result(run())
+            except BaseException as error:  # noqa: BLE001 - raised in the caller.
+                future.set_exception(error)
+
+        self._loop.call_soon_threadsafe(job)
+        return future.result()
+
+    def _open(self) -> None:
+        from py_mini_racer import JSFunction, mini_racer
+
+        maker = mini_racer(self._loop)
+        context = maker.__enter__()
+        try:
+            context.eval(_read("greek_conversion.js"))
+            function = cast("JSFunction", context.eval("__greekConversion.call"))
+            self._call = function.cancelable()
+        except BaseException:
+            maker.__exit__(None, None, None)
+            raise
+        self._maker = maker
+
+    def _discard(self) -> None:
+        """Closes the context, and stops the loop. In V8's thread."""
+        try:
+            if self._maker is not None:
+                maker, self._maker = self._maker, None
+                maker.__exit__(None, None, None)
+        finally:
+            self._loop.stop()
+
+    @property
+    def interrupted(self) -> bool:
+        """Whether V8 must start again: a call was interrupted, and V8's
+        state is perhaps half-changed, or its thread has ended."""
+        return self._interrupted or not self._thread.is_alive()
 
     def call(self, operation: str, args_json: str) -> str:
-        return self._call(operation, args_json)
+        import asyncio
+
+        # Until the call ends: interrupted even before its task is known, V8
+        # starts again at the next call, whose closing cancels the task.
+        self._interrupted = True
+        future = asyncio.run_coroutine_threadsafe(
+            self._call(operation, args_json), self._loop
+        )
+        try:
+            while True:
+                try:
+                    # Waited for a while at a time: a wait without end cannot
+                    # be interrupted on Windows before Python 3.14.
+                    result = future.result(timeout=0.1)
+                    break
+                except TimeoutError:
+                    if future.done():
+                        # Its own error, or a result come meanwhile.
+                        result = future.result()
+                        break
+        except BaseException:
+            # Interrupted: V8 stops converting, rather than hold the calls
+            # that follow.
+            if not (future.cancel() or future.cancelled()):
+                # Ended on its own: V8 is as it was.
+                self._interrupted = False
+            if (
+                _exiting
+                and future.cancelled()
+                and threading.current_thread() is not threading.main_thread()
+            ):
+                # Cancelled at exit, in a daemon thread: ended quietly.
+                raise SystemExit from None
+            raise
+        self._interrupted = False
+        return cast("str", result)
+
+    def cancel_calls(self) -> None:
+        """Cancels the calls under way, from any thread."""
+        import asyncio
+
+        def cancel() -> None:
+            for task in asyncio.all_tasks(self._loop):
+                task.cancel()
+
+        try:
+            self._loop.call_soon_threadsafe(cancel)
+        except RuntimeError:
+            pass  # The loop has closed.
 
     def close(self) -> None:
-        # Without it, mini-racer's thread keeps the interpreter from exiting.
-        self._context.close()
+        if not self._thread.is_alive():
+            return
+
+        async def close() -> None:
+            import asyncio
+
+            # The calls cancelled end first: their tasks would be destroyed
+            # pending.
+            tasks = asyncio.all_tasks() - {asyncio.current_task()}
+            for task in tasks:
+                task.cancel()
+            await asyncio.gather(*tasks, return_exceptions=True)
+            self._discard()
+
+        try:
+            self._loop.call_soon_threadsafe(
+                lambda: self._loop.create_task(close())
+            )
+        except RuntimeError:
+            return  # The loop has closed.
+        # Not forever: V8 stuck in a call must not hang the exit.
+        self._thread.join(timeout=5)
+        if self._thread.is_alive():
+            _v8_unclosed.append(self)
 
 
 class _QuickJSBackend:
     name = "quickjs"
+    serial: int
 
     def __init__(self) -> None:
         import quickjs  # type: ignore[import-untyped]
@@ -90,124 +275,333 @@ _FACTORIES: dict[str, Callable[[], _Backend]] = {
     "v8": _V8Backend,
     "quickjs": _QuickJSBackend,
 }
+# The module that each engine needs, to tell whether it is installed.
+_MODULES = {"v8": "py_mini_racer", "quickjs": "quickjs"}
 
 _lock = threading.RLock()
-_backend: _Backend | None = None
+# The engines started in this process, by name.
+_backends: dict[str, _Backend] = {}
 _requested: str | None = None
-# Incremented each time the engine is closed or left behind by a fork: the
-# prepared options made in an engine belong to one process and one
-# generation, and are made again in any other.
-generation = 0
+# The mode in force, "auto" or an engine, once resolved; None before.
+_mode: str | None = None
+# The engine of the last call, for the tests.
+_last: str | None = None
+# In the auto mode, before V8 starts: the time, in microseconds, that it
+# would have saved on the conversions given to QuickJS; and whether it has
+# failed to start, which leaves QuickJS alone.
+_savings = 0.0
+_v8_failed = False
+# The serial number of the next engine started: an object made in an engine
+# belongs to one process and one engine started, and is made again in any
+# other.
+_serials = itertools.count()
 # Engines left behind in a forked child, kept from being collected: closing
 # one would wait for a thread that only exists in the parent.
 _abandoned: list[_Backend] = []
-# Objects collected, whose engine side is released at the next call. A
-# finalizer only appends here: it may run in any thread, including
-# mini-racer's own, which must never wait for the lock.
-_pending: collections.deque[tuple[tuple[int, int], int]] = collections.deque()
+# Objects collected, whose engine side is released at the next call into
+# that engine. A finalizer only appends here: it may run in any thread,
+# including mini-racer's own, which must never wait for the lock.
+_pending: collections.deque[tuple[str, tuple[int, int], int]] = collections.deque()
 
 
-def _owner() -> tuple[int, int]:
-    return (os.getpid(), generation)
+def _owner(backend: _Backend) -> tuple[int, int]:
+    return (os.getpid(), backend.serial)
+
+
+def _installed(engine: str) -> bool:
+    return importlib.util.find_spec(_MODULES[engine]) is not None
+
+
+def _close_all() -> None:
+    """Closes the engines started. Called with the lock held."""
+    global _savings, _v8_failed
+    _savings = 0.0
+    _v8_failed = False
+    backends = list(_backends.values())
+    # Forgotten first: interrupted, a closing leaves no engine closed in use.
+    _backends.clear()
+    for backend in backends:
+        backend.close()
 
 
 def set_engine(name: str | None) -> None:
-    """Chooses the engine, ``"v8"`` or ``"quickjs"``, or ``None`` for the
-    default. The current engine, if any, is closed; prepared options are
-    made again in the next one when they are next used.
+    """Chooses the engine, ``"v8"`` or ``"quickjs"``, or ``"auto"``, which
+    gives each conversion to the engine it takes the least time in, or
+    ``None`` for the default: ``"auto"`` when V8 is installed, QuickJS
+    otherwise. The engines started are closed; prepared options are made
+    again in the next ones when they are next used.
 
     >>> set_engine("quickjs")
     >>> engine_name()
     'quickjs'
     >>> set_engine(None)
     """
-    global _backend, _requested, generation
-    if name is not None and name not in ENGINES:
-        raise ValueError(f"Unknown engine: {name!r}; expected one of {ENGINES}.")
+    global _requested, _mode
+    if name is not None and name not in MODES:
+        raise ValueError(f"Unknown engine: {name!r}; expected one of {MODES}.")
     with _lock:
-        if _backend is not None:
-            _backend.close()
-            _backend = None
-            generation += 1
+        _close_all()
         _requested = name
+        _mode = None
 
 
 def engine_name() -> str:
-    """The name of the engine in use, ``"v8"`` or ``"quickjs"``, starting it
-    if needed.
+    """The engine in use, ``"v8"`` or ``"quickjs"``, started if needed, or
+    ``"auto"``, whose engines start at their first use.
 
-    >>> engine_name() in ("v8", "quickjs")
+    >>> engine_name() in ("auto", "v8", "quickjs")
     True
     """
     with _lock:
-        return _get().name
+        mode = _resolve_mode()
+        if mode != "auto":
+            _get(mode)
+        return mode
 
 
-def _create() -> _Backend:
-    requested = _requested or os.environ.get("GREEK_CONVERSION_ENGINE") or None
-    if requested is not None:
-        if requested not in _FACTORIES:
-            raise ValueError(
-                f"Unknown engine: {requested!r}; expected one of {ENGINES}."
+def _resolve_mode() -> str:
+    """The mode in force, resolved once. Called with the lock held."""
+    global _mode
+    if _mode is None:
+        requested = _requested or os.environ.get("GREEK_CONVERSION_ENGINE") or None
+        if requested is None:
+            _mode = "auto" if _installed("v8") and _installed("quickjs") else (
+                "v8" if _installed("v8") else "quickjs"
             )
-        try:
-            return _FACTORIES[requested]()
-        except ImportError as error:
-            remedy = (
-                "pip install greek-conversion[v8]"
-                if requested == "v8"
-                else "pip install quickjs-ng"
-            )
+        elif requested not in MODES:
+            raise ValueError(f"Unknown engine: {requested!r}; expected one of {MODES}.")
+        elif requested == "auto" and not _installed("v8"):
             raise ImportError(
-                f"The {requested} engine is not installed: {remedy} ({error})."
-            ) from error
-    errors = []
-    for name in ENGINES:
+                "The auto mode chooses between QuickJS and V8, which is not "
+                "installed: pip install greek-conversion[v8]."
+            )
+        else:
+            _mode = requested
+    return _mode
+
+
+def _create(name: str) -> _Backend:
+    try:
+        return _FACTORIES[name]()
+    except ImportError as error:
+        remedy = (
+            "pip install greek-conversion[v8]" if name == "v8" else "pip install quickjs-ng"
+        )
+        raise ImportError(f"The {name} engine is not installed: {remedy} ({error}).") from error
+
+
+def _get(name: str) -> _Backend:
+    """The engine ``name``, started if needed; in the auto mode, QuickJS if
+    V8 fails to start, for the rest of the process. Called with the lock
+    held."""
+    global _v8_failed
+    backend = _backends.get(name)
+    if backend is not None and getattr(backend, "interrupted", False):
+        # Interrupted, or its thread ended: started again.
+        del _backends[name]
+        backend.close()
+        backend = None
+    if backend is None:
         try:
-            return _FACTORIES[name]()
-        except ImportError as error:
-            errors.append(f"{name}: {error}")
-    raise ImportError(
-        "No JavaScript engine is installed: pip install quickjs-ng, or "
-        "pip install greek-conversion[v8]. " + "; ".join(errors)
-    )
+            backend = _create(name)
+        except Exception as error:
+            if name != "v8" or _mode != "auto":
+                raise
+            # Installed, but broken: QuickJS converts the same, more slowly.
+            _v8_failed = True
+            warnings.warn(
+                f"V8 cannot start, and QuickJS converts alone: {error}",
+                RuntimeWarning,
+                stacklevel=5,
+            )
+            return _get("quickjs")
+        backend.serial = next(_serials)
+        _backends[name] = backend
+    return backend
 
 
-def _get() -> _Backend:
-    """The engine, started if needed. Called with the lock held."""
-    global _backend
-    if _backend is None:
-        _backend = _create()
-    return _backend
+# What a call costs each engine, in microseconds: a fixed cost, a cost for
+# each string, and a cost for each character, by the formats read and
+# written, and by the kind of operation. Measured on Thucydides 1.1-10
+# (python/scripts/engine_costs.py): the ratios between the engines hold
+# from one machine to another better than the times, and where the two
+# engines cross, a choice a little off costs little, both costing the same.
+_CALL = {"quickjs": 20.0, "v8": 400.0}
+_STRING = {"quickjs": 15.0, "v8": 3.0}
+# Each engine, per character, by (format read, format written), for a
+# conversion; V8's once its compiler has warmed, as it soon does.
+_CHARACTER = {
+    "quickjs": {
+        ("greek", "greek"): 1.96,
+        ("greek", "beta-code"): 1.36,
+        ("greek", "transliteration"): 2.63,
+        ("beta-code", "greek"): 2.15,
+        ("beta-code", "beta-code"): 1.58,
+        ("beta-code", "transliteration"): 2.70,
+        ("transliteration", "greek"): 3.69,
+        ("transliteration", "beta-code"): 2.93,
+        ("transliteration", "transliteration"): 4.23,
+    },
+    "v8": {
+        ("greek", "greek"): 0.17,
+        ("greek", "beta-code"): 0.16,
+        ("greek", "transliteration"): 0.28,
+        ("beta-code", "greek"): 0.15,
+        ("beta-code", "beta-code"): 0.16,
+        ("beta-code", "transliteration"): 0.22,
+        ("transliteration", "greek"): 0.25,
+        ("transliteration", "beta-code"): 0.23,
+        ("transliteration", "transliteration"): 0.30,
+    },
+}
+# Each kind of operation, as a multiple of each engine's cost per character
+# of a conversion.
+_KIND = {
+    "convert": {"quickjs": 1.0, "v8": 1.0},
+    "detailed": {"quickjs": 3.5, "v8": 6.0},
+    "passages": {"quickjs": 1.5, "v8": 1.7},
+    "passages detailed": {"quickjs": 5.5, "v8": 8.0},
+}
+# What starting V8 costs, in microseconds: the auto mode starts it once the
+# time it would have saved reaches this cost, which bounds what a program
+# loses either way, starting it for one long text or not starting it for
+# many.
+_V8_START = 70_000.0
+# The conversions of the bridge: whether they take many strings, the
+# positions of the format read (None for the Greek passages of a text) and
+# written, and their kind.
+_CONVERSIONS: dict[str, tuple[bool, int | None, int, str]] = {
+    "convert": (False, 1, 2, "convert"),
+    "reencode": (False, 1, 1, "convert"),
+    "convertDetailed": (False, 1, 2, "detailed"),
+    "convertGreekPassages": (False, None, 1, "passages"),
+    "convertGreekPassagesDetailed": (False, None, 1, "passages detailed"),
+    "convertMany": (True, 1, 2, "convert"),
+    "reencodeMany": (True, 1, 1, "convert"),
+    "convertDetailedMany": (True, 1, 2, "detailed"),
+}
+
+
+def _choose(operation: str, args: tuple[Any, ...]) -> str:
+    """The engine of a call. In the auto mode, the one that a conversion
+    should take the least time in, V8 once started; any other operation
+    goes to an engine started already, QuickJS first. Called with the lock
+    held."""
+    mode = _resolve_mode()
+    if mode != "auto":
+        return mode
+    conversion = _CONVERSIONS.get(operation)
+    if conversion is None:
+        # Prepared options, made where the last conversion ran, as those that
+        # follow are likely to; the rest anywhere, QuickJS first.
+        if operation == "make" and _last in _backends:
+            return cast("str", _last)
+        return "v8" if "v8" in _backends and "quickjs" not in _backends else "quickjs"
+    many, read, written, kind = conversion
+    try:
+        texts = args[0] if many else (args[0],)
+        strings = len(texts)
+        characters = sum(map(len, texts))
+        formats = ("greek" if read is None else args[read], args[written])
+        costs = {
+            engine: _CALL[engine]
+            + _STRING[engine] * strings
+            + _CHARACTER[engine][formats] * _KIND[kind][engine] * characters
+            for engine in ENGINES
+        }
+    except (IndexError, KeyError, TypeError):
+        # A call that the library will refuse, with the same error in
+        # either engine.
+        return "quickjs"
+    if costs["v8"] >= costs["quickjs"]:
+        return "quickjs"
+    if "v8" in _backends:
+        return "v8"
+    return "v8" if _should_start_v8(costs["quickjs"] - costs["v8"]) else "quickjs"
+
+
+def _should_start_v8(saving: float) -> bool:
+    """Whether the auto mode starts V8 now, for a call that it would convert
+    ``saving`` microseconds faster. V8 starts once the time it would have
+    saved reaches the cost of its start, and never again once it has failed
+    to start. Called with the lock held."""
+    global _savings
+    if _v8_failed:
+        return False
+    _savings += saving
+    return _savings >= _V8_START
+
+
+# Whether the thread forking took the lock.
+_fork_state = threading.local()
+
+
+def _before_fork() -> None:
+    """Closes V8 before a fork, if mini-racer was loaded outside a main
+    thread: the child would crash making a context. The lock is held until
+    the fork ends, so that no thread starts V8 meanwhile; not long, if
+    another holds it."""
+    _fork_state.locked = False
+    if _v8_initialized_in_main is not False:
+        # Not loaded, or loaded in a main thread: the child is safe.
+        return
+    _fork_state.locked = _lock.acquire(timeout=1)
+    if _fork_state.locked and "v8" in _backends:
+        backend = cast("_V8Backend", _backends.pop("v8"))
+        backend.close()
+    _v8_unclosed[:] = [
+        backend for backend in _v8_unclosed if backend._thread.is_alive()
+    ]
+
+
+def _after_fork_in_parent() -> None:
+    if getattr(_fork_state, "locked", False):
+        _lock.release()
 
 
 def _after_fork_in_child() -> None:
     # The lock may have been held by another thread of the parent, and V8's
     # thread does not exist in the child: start afresh.
-    global _lock, _backend, generation
+    global _lock, _savings, _v8_failed, _v8_forked_unsafely
     _lock = threading.RLock()
-    if _backend is not None:
-        _abandoned.append(_backend)
-        _backend = None
-    generation += 1
+    _savings = 0.0
+    _v8_failed = False
+    if _v8_initialized_in_main is False and (
+        "v8" in _backends
+        or _v8_unclosed
+        or not getattr(_fork_state, "locked", False)
+    ):
+        _v8_forked_unsafely = True
+    if _backends:
+        _abandoned.extend(_backends.values())
+        _backends.clear()
     _pending.clear()
 
 
 if hasattr(os, "register_at_fork"):
-    os.register_at_fork(after_in_child=_after_fork_in_child)
+    os.register_at_fork(
+        before=_before_fork,
+        after_in_parent=_after_fork_in_parent,
+        after_in_child=_after_fork_in_child,
+    )
 
 
 @atexit.register
 def _close() -> None:
-    global _backend, generation
+    global _exiting
+    _exiting = True
     # Not forever: a thread that dies holding the lock must not hang the exit.
-    if not _lock.acquire(timeout=5):
-        return
+    deadline = time.monotonic() + 5
+    while not _lock.acquire(timeout=0.1):
+        # Daemon threads converting: their calls are cancelled, rather than
+        # waited for, again for the next.
+        backend = _backends.get("v8")
+        if isinstance(backend, _V8Backend):
+            backend.cancel_calls()
+        if time.monotonic() > deadline:
+            return
     try:
-        if _backend is not None:
-            _backend.close()
-            _backend = None
-            generation += 1
+        _close_all()
     finally:
         _lock.release()
 
@@ -218,20 +612,21 @@ class JavaScriptError(RuntimeError):
 
 
 class _HandleState:
-    """Where an object lives in the engine: the process and generation it
-    was made in, and its number there."""
+    """Where an object lives in each engine: the process and the engine
+    started that it was made in, and its number there."""
 
-    __slots__ = ("id", "owner")
+    __slots__ = ("places",)
 
     def __init__(self) -> None:
-        self.owner: tuple[int, int] | None = None
-        self.id = 0
+        self.places: dict[str, tuple[tuple[int, int], int]] = {}
 
 
 def _forget(state: _HandleState) -> None:
     try:
-        if state.owner is not None and state.owner == _owner():
-            _pending.append((state.owner, state.id))
+        pid = os.getpid()
+        for engine, (made_by, id_) in list(state.places.items()):
+            if made_by[0] == pid:
+                _pending.append((engine, made_by, id_))
     except Exception:  # noqa: BLE001, S110 - at shutdown, modules may be gone.
         pass
 
@@ -268,26 +663,28 @@ class Handle:
         return self
 
 
-def _resolve(handle: Handle, backend: _Backend) -> int:
-    """The number of a handle in the current engine, made if needed. Called
+def _resolve(handle: Handle, name: str, backend: _Backend) -> int:
+    """The number of a handle in the engine ``name``, made if needed. Called
     with the lock held."""
-    owner = _owner()
-    state = handle._state
-    if state.owner != owner:
-        state.id = _raw(backend, handle._operation, handle._arguments())
-        state.owner = owner
-    return state.id
+    owner = _owner(backend)
+    place = handle._state.places.get(name)
+    if place is None or place[0] != owner:
+        place = (owner, _raw(backend, handle._operation, handle._arguments()))
+        handle._state.places[name] = place
+    return place[1]
 
 
-def _drain(backend: _Backend) -> None:
-    owner = _owner()
-    ids = []
+def _drain() -> None:
+    """Releases, in each engine started, the objects collected that it
+    holds. Called with the lock held."""
+    ids: dict[str, list[int]] = {}
     while _pending:
-        made_by, id_ = _pending.popleft()
-        if made_by == owner:
-            ids.append(id_)
-    if ids:
-        _raw(backend, "release", (ids,))
+        engine, made_by, id_ = _pending.popleft()
+        backend = _backends.get(engine)
+        if backend is not None and made_by == _owner(backend):
+            ids.setdefault(engine, []).append(id_)
+    for engine, collected in ids.items():
+        _raw(_backends[engine], "release", (collected,))
 
 
 _SURROGATE = re.compile("[\ud800-\udfff]")
@@ -310,13 +707,14 @@ def _raw(backend: _Backend, operation: str, args: tuple[Any, ...]) -> Any:
 
 
 def make(handle: Handle) -> None:
-    """Makes a handle in the engine now, so that its errors are raised at
+    """Makes a handle in an engine now, so that its errors are raised at
     once rather than at its first use."""
     with _lock:
-        backend = _get()
         if _pending:
-            _drain(backend)
-        _resolve(handle, backend)
+            _drain()
+        name = _choose("make", ())
+        backend = _get(name)
+        _resolve(handle, name, backend)
 
 
 def call(
@@ -325,13 +723,17 @@ def call(
     """Runs one operation of the bridge and returns its value, or raises the
     Python counterpart of the JavaScript error. The numbers of ``handles``
     (``None`` for none) follow the arguments."""
+    global _last
     with _lock:
-        backend = _get()
         if _pending:
-            _drain(backend)
+            _drain()
+        name = _choose(operation, args)
+        backend = _get(name)
+        name = backend.name
+        _last = name
         if handles is not None:
             args = args + tuple(
-                None if handle is None else _resolve(handle, backend)
+                None if handle is None else _resolve(handle, name, backend)
                 for handle in handles
             )
         return _raw(backend, operation, args)

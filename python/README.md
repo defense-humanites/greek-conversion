@@ -233,7 +233,7 @@ installation:
 
 ### Engines
 
-The package runs the library in one of two engines:
+The package runs the library in two engines:
 
 | Engine  | Installed with                                            | Start     | One word  | A long text     | Many strings at once |
 | ------- | --------------------------------------------------------- | --------: | --------: | --------------: | -------------------: |
@@ -246,9 +246,12 @@ sentence at a time several times faster than V8. V8 is the engine of Chrome
 and Node: it converts almost as fast as Node, but each call waits for it,
 so that it is the quicker for long texts, and for lists of strings given at
 once to `convert_many()`, `reencode_many()`, or `convert_detailed_many()`.
-When `mini-racer` is installed, the package uses V8; choose otherwise with
-`set_engine("quickjs")` or the environment variable
-`GREEK_CONVERSION_ENGINE`.
+When `mini-racer` is installed, the package uses both: each conversion goes
+to the engine it should take the least time in, by its operation, its
+formats, and the length of its text, and V8 starts once it pays for its
+start.
+`set_engine("quickjs")`, `set_engine("v8")`, or the environment variable
+`GREEK_CONVERSION_ENGINE` gives every call to one.
 [Performance](https://greek-conversion.humanites.fr/python/guide/performance/)
 gives the measures, and how to keep conversions fast.
 

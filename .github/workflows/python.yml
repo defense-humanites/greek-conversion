@@ -2,10 +2,10 @@ name: Python
 
 # The Python package (python/): the library's bundle run in an embedded
 # JavaScript engine. The wheel is built and installed as users install it,
-# its tests run on both engines, its outputs are compared with the
-# library's in Node over the inputs of the differential test, and the
-# examples of its documentation run. It is published
-# by publish.yml, after JSR and npm.
+# its tests run on each engine and in the auto mode, which chooses between
+# them, its outputs are compared with the library's in Node over the inputs
+# of the differential test on each engine, and the examples of its
+# documentation run. It is published by publish.yml, after JSR and npm.
 #
 # It runs when the package, the library, or the documentation that the
 # Python pages are made from changes, and every Monday, or by hand. A pull
