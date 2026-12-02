@@ -27,7 +27,8 @@ change.
   `GREEK_CONVERSION_ENGINE=auto` asks for this mode, which needs V8, and
   `"quickjs"` or `"v8"` still gives every call to one; `engine_name()`
   returns `"auto"` in this mode. `python/scripts/engine_costs.py` measures
-  the costs that the choice estimates.
+  the costs that the choice estimates. The `greek_conversion` logger, at
+  the `DEBUG` level, tells when each engine starts, and why V8 does.
 - **Python: V8 in a thread of its own.** V8 runs in a thread that makes
   it, closes it, and runs the event loop of its context; calls are made
   from any thread. mini-racer crashed at exit when V8 had been started in a

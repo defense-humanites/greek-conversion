@@ -29,6 +29,7 @@ import concurrent.futures
 import importlib.util
 import itertools
 import json
+import logging
 import os
 import re
 import threading
@@ -38,6 +39,11 @@ import weakref
 from collections.abc import Callable, Sequence
 from importlib import resources
 from typing import Any, ClassVar, Protocol, cast
+
+# What the engines do, for a program that looks into it: each engine started,
+# started again, or closed, at the DEBUG level. Events that happen once or
+# twice in a process, which the choice of each call does not log.
+_log = logging.getLogger("greek_conversion")
 
 ENGINES = ("v8", "quickjs")
 # What set_engine() takes: an engine, or the mode that chooses between them.
@@ -340,6 +346,8 @@ def set_engine(name: str | None) -> None:
     if name is not None and name not in MODES:
         raise ValueError(f"Unknown engine: {name!r}; expected one of {MODES}.")
     with _lock:
+        if _backends:
+            _log.debug("Closed by set_engine(): %s.", ", ".join(sorted(_backends)))
         _close_all()
         _requested = name
         _mode = None
@@ -396,12 +404,15 @@ def _get(name: str) -> _Backend:
     held."""
     global _v8_failed
     backend = _backends.get(name)
+    restarted = False
     if backend is not None and getattr(backend, "interrupted", False):
         # Interrupted, or its thread ended: started again.
         del _backends[name]
         backend.close()
         backend = None
+        restarted = True
     if backend is None:
+        start = time.perf_counter()
         try:
             backend = _create(name)
         except Exception as error:
@@ -417,7 +428,28 @@ def _get(name: str) -> _Backend:
             return _get("quickjs")
         backend.serial = next(_serials)
         _backends[name] = backend
+        if _log.isEnabledFor(logging.DEBUG):
+            _log_start(name, (time.perf_counter() - start) * 1000, restarted)
     return backend
+
+
+def _log_start(name: str, milliseconds: float, restarted: bool) -> None:
+    if restarted:
+        why = ", after an interrupted call or the end of its thread"
+    elif name == "v8" and _mode == "auto":
+        # The time that the calls given to QuickJS took more than V8 would
+        # have: what started it (`_should_start_v8()`).
+        why = f", after {_savings / 1000:.0f} ms lost to QuickJS"
+    else:
+        why = ""
+    _log.debug(
+        "%s %s in %.0f ms (%s mode)%s.",
+        "V8" if name == "v8" else "QuickJS",
+        "started again" if restarted else "started",
+        milliseconds,
+        _mode,
+        why,
+    )
 
 
 # What a call costs each engine, in microseconds: a fixed cost, a cost for
@@ -549,6 +581,11 @@ def _before_fork() -> None:
     if _fork_state.locked and "v8" in _backends:
         backend = cast("_V8Backend", _backends.pop("v8"))
         backend.close()
+        _log.debug(
+            "V8 closed before a fork: mini-racer was loaded outside a main "
+            "thread, and the child would crash; it starts again at the next "
+            "call that it converts."
+        )
     _v8_unclosed[:] = [
         backend for backend in _v8_unclosed if backend._thread.is_alive()
     ]
