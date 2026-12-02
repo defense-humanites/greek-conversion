@@ -45,6 +45,7 @@
     "test": "node --test \"tests/**/*_test.ts\"",
     "bench": "node bench/main.ts",
     "bench:ab": "node bench/ab.ts",
+    "bench:runtimes": "node bench/runtimes.ts",
     "docs:presets": "node scripts/generate_preset_docs.ts",
     "docs:losses": "node scripts/generate_loss_profile.ts",
     "docs:comparison": "node scripts/generate_preset_comparison.ts",

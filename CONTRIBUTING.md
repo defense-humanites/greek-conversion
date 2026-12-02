@@ -87,6 +87,17 @@ noise of the measure, which `--aa` shows, is about 2 % on the long text and
 up to 5 % on a word or a clause: repeat a measure before trusting a smaller
 difference.
 
+`npm run bench:runtimes` compares JavaScript runtimes on the working tree,
+Node.js and Bun for instance. Two runtimes cannot share a process: each case
+of `bench:ab` runs under each runtime in turn, several times, and the median
+of the passes is printed, with their range, which tells how far to trust a
+ratio:
+
+```sh
+npm run bench:runtimes -- node bun
+npm run bench:runtimes -- --passes 9 node /path/to/bun
+```
+
 `npm run npm:check` builds the npm package, and bundles with esbuild each
 conversion of the guide on smaller bundles (`scripts/check_bundles.ts`). It
 fails when a bundle keeps a module that it does not import, a step that no
