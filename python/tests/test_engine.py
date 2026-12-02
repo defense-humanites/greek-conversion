@@ -376,16 +376,18 @@ worker.start()
 worker.join()
 """
         + close
-        + """held = threading.Event()
+        + """held, forked = threading.Event(), threading.Event()
 
 def hold():
+    # Until the fork has ended.
     with _engine._lock:
         held.set()
-        threading.Event().wait(2)
+        forked.wait(10)
 
 threading.Thread(target=hold).start()
 held.wait()
 child(convert)
+forked.set()
 print(convert())
 """
     )
@@ -407,17 +409,19 @@ def test_fork_while_another_thread_converts_safely(mode):
 import time
 
 convert()
-held = threading.Event()
+held, forked = threading.Event(), threading.Event()
 
 def hold():
+    # Until the fork has ended.
     with _engine._lock:
         held.set()
-        threading.Event().wait(2)
+        forked.wait(10)
 
 threading.Thread(target=hold).start()
 held.wait()
 start = time.perf_counter()
 child(lambda: time.perf_counter() - start < 0.5 and convert())
+forked.set()
 """
     )
     assert output == ("quickjs" if mode == "quickjs" else "v8")
@@ -498,7 +502,7 @@ try:
 except KeyboardInterrupt:
     start = time.perf_counter()
     gc.convert(long, "greek", "transliteration")
-    print(time.perf_counter() - start < 0.75, _engine._last)
+    print(time.perf_counter() - start, _engine._last)
 """
     )
     completed = subprocess.run(
@@ -509,7 +513,9 @@ except KeyboardInterrupt:
         timeout=60,
     )
     assert (completed.returncode, completed.stderr) == (0, "")
-    assert completed.stdout.strip() == "True v8"
+    elapsed, engine = completed.stdout.split()
+    # Some 0.05 s, rather than the seconds left of the conversion.
+    assert (float(elapsed) < 0.75, engine) == (True, "v8"), elapsed
 
 
 def test_a_daemon_thread_converting_at_exit():
