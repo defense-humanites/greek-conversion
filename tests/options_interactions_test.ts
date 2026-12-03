@@ -697,6 +697,21 @@ test("under upsilon: y-with-ou-v-f, v and f carry no quantity", () => {
       once,
     );
   }
+  // So is one whose rough breathing the options remove, which the upsilon
+  // no longer keeps written y.
+  const noRough = {
+    ...iso,
+    text: { numerals: "decimal" },
+    diacritics: { roughBreathing: "remove" },
+  } as const;
+  for (const [greek, number] of [["͵αῡ̔ʹ", "1400"], ["͵εῡ̔", "5400"]]) {
+    const once = convert(greek, "greek", "transliteration", noRough);
+    assertEquals(once, number, greek);
+    assertEquals(
+      convert(once, "transliteration", "transliteration", noRough),
+      once,
+    );
+  }
   // Nor does its accent move then.
   assertNfcEquals(
     convert("Ταΰγετος", "greek", "transliteration", {

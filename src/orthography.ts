@@ -1252,18 +1252,21 @@ function writtenReading(
   }
   // Under `upsilon: "y-with-ou-v-f"`, the upsilon of `αυ`, `ευ`, `ηυ` is
   // written `v` or `f`, without its quantity, which the output reads back
-  // without: but in a numeral whose upsilon has a rough breathing, written
-  // `y`, as transliterationBase() does in the common case.
+  // without: but in a numeral whose upsilon has a rough breathing that the
+  // output keeps, written `y`, as transliterationBase() does in the common
+  // case.
   const upsilonVF = format === "transliteration" &&
     options.transliteration?.upsilon === "y-with-ou-v-f";
   const quantity = diacriticBit("macron") | diacriticBit("breve");
+  const roughKept = (removedMask & diacriticBit("rough")) === 0;
   return {
     bare: (token, document, index) => {
       if (token.diacritics.size === 0) return true;
       let letterMask = omitted?.(token.letter) ?? removedMask;
       if (
         upsilonVF && token.letter === "upsilon" && document !== undefined &&
-        index !== undefined && !token.diacritics.has("rough") &&
+        index !== undefined &&
+        !(roughKept && token.diacritics.has("rough")) &&
         isVowelUpsilonAt(document, index - 1)
       ) letterMask |= quantity;
       // Marks read from text share a set that carries their mask.
