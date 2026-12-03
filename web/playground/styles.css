@@ -309,10 +309,24 @@ footer {
   padding-inline: var(--bar-pad);
   border-bottom: 1px solid transparent;
   background: var(--surface);
-  transition: border-color 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    height 0.2s ease;
 }
 .site-bar.scrolled {
   border-bottom-color: var(--line);
+}
+/* At the top of the page, with the links in it, the bar is as high as the
+   page's first block is far from the top: its contents have as much room
+   above them as below, before the block. Once the page scrolls, it takes
+   the documentation's height again, with its rule. */
+.site-bar:not(.scrolled):has(> .masthead:not(.stacked)) {
+  height: calc(var(--bar) + var(--space));
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-bar {
+    transition: border-color 0.2s ease;
+  }
 }
 /* With the links in it, the bar keeps its 24px margins on a narrow screen
    too, and the page with it: the room it would gain would bring the steps
