@@ -320,6 +320,12 @@ footer {
 .site-bar.scrolled {
   border-bottom-color: var(--line);
 }
+/* With the links in it, the bar keeps its 24px margins on a narrow screen
+   too: the room it would gain would bring the steps of fitMasthead back
+   as the window narrows. */
+.site-bar:has(> .masthead:not(.stacked)) {
+  padding-inline: 24px;
+}
 /* The links at the left, the name in the centre, Reset and Share at the
    right: three columns, the outer two of equal width. */
 .masthead {
@@ -346,9 +352,14 @@ footer {
   grid-column: 3;
   justify-self: end;
 }
-/* Once the links are under the bar, the name comes back to the left. */
+/* Once the links are under the bar, the name comes back to the left. Neither
+   it nor the buttons shrink, so that fitMasthead sees when they meet. */
 .masthead.stacked {
   display: flex;
+}
+.masthead > .identity,
+.masthead > .page-actions {
+  flex: none;
 }
 .identity {
   display: flex;
@@ -371,17 +382,6 @@ h1 {
 }
 h1 span {
   color: var(--to);
-}
-.product {
-  padding: 5px 7px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--muted);
 }
 .links {
   display: flex;
@@ -407,30 +407,29 @@ h1 span {
 .links .documentation {
   font-weight: 700;
 }
-/* Documentation in full where there is room, Docs once npm, JSR, and PyPI
-   fold under Packages, or once the links, under the bar, would take two
-   lines (fitMasthead). */
+/* In the header bar, Docs; under it, on a phone, Documentation, or Docs
+   if the links would take two lines (fitMasthead). */
 .documentation .short,
-:is(.masthead.collapsed, .links.brief) .documentation .long {
+:is(.masthead, .links.brief) .documentation .long {
   display: none;
 }
-:is(.masthead.collapsed, .links.brief) .documentation .short {
+:is(.masthead, .links.brief) .documentation .short {
   display: inline;
 }
 .links a:hover {
   color: var(--ink);
   text-decoration-color: currentColor;
 }
-/* With less room in the header bar (fitMasthead), npm, JSR, and PyPI
-   fold into a list under Packages, so that the links stay in the bar. */
+/* In the header bar, npm, JSR, and PyPI fold into a list under Packages;
+   under it, on a phone, they unfold. */
 .registries {
   position: relative;
   display: none;
 }
-.masthead.collapsed .links > .registry {
+.masthead .links > .registry {
   display: none;
 }
-.masthead.collapsed .registries {
+.masthead .registries {
   display: flex;
 }
 #registries {
@@ -2057,24 +2056,9 @@ footer strong {
   color: var(--ink);
 }
 
-/* Tighter still (fitMasthead): a smaller name over the product label,
-   beside the symbol, the label without its frame. */
+/* Tighter (fitMasthead): a smaller name. */
 .masthead.tight h1 {
   font-size: 22px;
-}
-.masthead.tight .identity {
-  display: grid;
-  grid-template-columns: auto auto;
-  column-gap: 10px;
-  row-gap: 4px;
-}
-.masthead.tight .identity picture {
-  grid-row: span 2;
-}
-.masthead.tight .product {
-  justify-self: start;
-  padding: 0;
-  border: 0;
 }
 /* When the header bar has no room for one line (fitMasthead), the links
    go under it, at the top of the page, and Share stays beside the name. */

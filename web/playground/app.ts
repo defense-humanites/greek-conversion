@@ -2984,38 +2984,43 @@ const linksSlot = document.querySelector<HTMLElement>(".links-slot")!;
 const pageActions = masthead.querySelector<HTMLElement>(".page-actions")!;
 
 /**
- * Lays out the header bar on one line: the name, the links, Reset and
- * Share. With less room, it tightens in steps, each kept as the window
- * narrows further, so that nothing comes back once it has gone: npm, JSR,
- * and PyPI fold under Packages, and Documentation becomes Docs; the
- * buttons keep only their icons; the product label goes under a smaller
- * name. Still without the room, the links go to the top of the page,
- * under the bar, which keeps its height and its tightest form; there, the
- * packages unfold, with room for them, and Docs stays Docs.
+ * Lays out the header bar on one line: the links at the left, in their
+ * short form (Docs, Source, and npm, JSR, and PyPI under Packages), the
+ * name in the centre, Reset and Share at the right. With less room, the
+ * name gets smaller, then the buttons keep only their icons. Still without
+ * the room, the links go to the top of the page, under the bar, in full,
+ * and the name to the left of the bar, where the buttons get their names
+ * back if there is room for them.
  */
 function fitMasthead(): void {
   closeRegistries();
-  masthead.classList.remove("stacked", "compact", "collapsed", "tight");
+  masthead.classList.remove("stacked", "compact", "tight");
   mastheadLinks.classList.remove("brief");
   masthead.insertBefore(mastheadLinks, pageActions);
   // The links and the buttons keep clear of the name in the centre.
   const identity = masthead.querySelector(".identity")!;
-  const fits = (): boolean => {
-    const name = identity.getBoundingClientRect();
-    return mastheadLinks.getBoundingClientRect().right <= name.left - 24 &&
-      pageActions.getBoundingClientRect().left >= name.right + 24;
+  const clear = (): boolean => {
+    const actions = pageActions.getBoundingClientRect();
+    return actions.left >= identity.getBoundingClientRect().right + 24 &&
+      actions.right <= masthead.getBoundingClientRect().right + 0.5;
   };
+  const fits = (): boolean =>
+    mastheadLinks.getBoundingClientRect().right <=
+      identity.getBoundingClientRect().left - 24 && clear();
   const tryIn = (step: string): boolean => {
     masthead.classList.add(step);
     return fits();
   };
-  if (fits() || tryIn("collapsed") || tryIn("compact") || tryIn("tight")) {
-    return;
-  }
-  masthead.classList.remove("collapsed");
+  if (fits() || tryIn("tight") || tryIn("compact")) return;
+  masthead.classList.remove("compact");
   masthead.classList.add("stacked");
-  mastheadLinks.classList.add("brief");
   linksSlot.append(mastheadLinks);
+  if (!clear()) masthead.classList.add("compact");
+  // On one line, with Docs if it must.
+  const links = [...mastheadLinks.children] as HTMLElement[];
+  const wraps = () =>
+    links.some((link) => link.offsetTop > links[0]!.offsetTop);
+  if (wraps()) mastheadLinks.classList.add("brief");
 }
 
 /** The list of the registries, under Packages, in a narrower header bar. */
