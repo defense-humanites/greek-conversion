@@ -2986,28 +2986,42 @@ const pageActions = masthead.querySelector<HTMLElement>(".page-actions")!;
 /**
  * Lays out the header bar on one line: the name, the links, Reset and
  * Share. With less room, npm, JSR, and PyPI fold under Packages, and
- * Documentation becomes Docs, then the
- * buttons keep only their icons; still without it, the links go to the top
- * of the page, under the bar, which keeps its height.
+ * Documentation becomes Docs; then the buttons keep only their icons; then
+ * the product label goes under the name. Still without the room, the links
+ * go to the top of the page, under the bar, which keeps its height, and the
+ * bar tightens again as it must, label first. Each step is taken at a
+ * narrower width than the one before, so that the links, once under the
+ * bar, do not come back to it as the window narrows.
  */
 function fitMasthead(): void {
   closeRegistries();
-  masthead.classList.remove("stacked", "compact", "collapsed");
+  masthead.classList.remove("stacked", "compact", "collapsed", "tight");
+  mastheadLinks.classList.remove("brief");
   masthead.insertBefore(mastheadLinks, pageActions);
   const below = (element: Element): boolean =>
     element.getBoundingClientRect().top >=
     masthead.querySelector(".identity")!.getBoundingClientRect().bottom;
   const fits = () => !below(mastheadLinks) && !below(pageActions);
-  if (fits()) return;
-  masthead.classList.add("collapsed");
-  if (fits()) return;
-  masthead.classList.add("compact");
-  if (fits()) return;
+  const tryIn = (...steps: string[]): boolean => {
+    masthead.classList.add(...steps);
+    return fits();
+  };
+  if (fits() || tryIn("collapsed") || tryIn("compact") || tryIn("tight")) {
+    return;
+  }
   // Under the bar, with room for every link.
-  masthead.classList.remove("collapsed", "compact");
+  masthead.classList.remove("collapsed", "compact", "tight");
   masthead.classList.add("stacked");
   linksSlot.append(mastheadLinks);
-  if (below(pageActions)) masthead.classList.add("compact");
+  for (const step of ["tight", "compact"]) {
+    if (!below(pageActions)) break;
+    masthead.classList.add(step);
+  }
+  // On one line still, with Docs if it must.
+  const links = [...mastheadLinks.children] as HTMLElement[];
+  const wraps = () =>
+    links.some((link) => link.offsetTop > links[0]!.offsetTop);
+  if (wraps()) mastheadLinks.classList.add("brief");
 }
 
 /** The list of the registries, under Packages, in a narrower header bar. */

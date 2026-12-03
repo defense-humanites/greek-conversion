@@ -386,12 +386,13 @@ h1 span {
   font-weight: 700;
 }
 /* Documentation in full where there is room, Docs once npm, JSR, and PyPI
-   fold under Packages (fitMasthead). */
+   fold under Packages, or once the links, under the bar, would take two
+   lines (fitMasthead). */
 .documentation .short,
-.masthead.collapsed .documentation .long {
+:is(.masthead.collapsed, .links.brief) .documentation .long {
   display: none;
 }
-.masthead.collapsed .documentation .short {
+:is(.masthead.collapsed, .links.brief) .documentation .short {
   display: inline;
 }
 .links a:hover {
@@ -2034,6 +2035,22 @@ footer strong {
   color: var(--ink);
 }
 
+/* Tighter still (fitMasthead): the name over the product label, beside the
+   symbol, the label without its frame. */
+.masthead.tight .identity {
+  display: grid;
+  grid-template-columns: auto auto;
+  column-gap: 10px;
+  row-gap: 4px;
+}
+.masthead.tight .identity picture {
+  grid-row: span 2;
+}
+.masthead.tight .product {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+}
 /* When the header bar has no room for one line (fitMasthead), the links
    go under it, at the top of the page, and Share stays beside the name. */
 .links-slot:empty {
@@ -2191,25 +2208,6 @@ footer strong {
   }
   h1 {
     font-size: 22px;
-  }
-  /* The name over the product label, beside the symbol. */
-  .identity {
-    display: grid;
-    grid-template-columns: auto auto;
-    column-gap: 10px;
-    row-gap: 4px;
-  }
-  .identity picture {
-    grid-row: span 2;
-  }
-  .identity img {
-    width: 40px;
-    height: 40px;
-  }
-  .product {
-    justify-self: start;
-    padding: 0;
-    border: 0;
   }
   .target-group {
     width: 100%;
