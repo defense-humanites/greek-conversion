@@ -78,13 +78,14 @@ which costs QuickJS the most for each character. Near these lengths, both
 take about the same time, and a choice a little off costs little. Both give
 the same results.
 
-QuickJS starts at the first call. V8, which takes some 70 ms to start and
-60 MB of memory, starts once the time it would have saved on the calls
-given to QuickJS pays for its start: after a few long texts, or a dozen of
-some thousands of characters. A program that converts words and sentences,
-or one text of up to some 30,000 characters into transliteration (58,000
-into Beta Code, 9,000 with `convert_detailed()`), never starts it; one that
-converts a corpus starts it early, and loses little either way.
+QuickJS starts at the first call given to it, most often the first call.
+V8, which takes some 70 ms to start and 60 MB of memory, starts once the
+time it would have saved on the calls given to QuickJS pays for its start:
+after a few long texts, or a dozen of some thousands of characters. A
+program that converts words and sentences, or one text of up to some 30,000
+characters into transliteration (58,000 into Beta Code, 9,000 with
+`convert_detailed()`), never starts it; one that converts a corpus starts
+it early, and loses little either way.
 
 Without the extra, QuickJS converts alone. It suits strings converted one
 at a time as they come, a form, a request, a loop that cannot gather its
@@ -171,15 +172,15 @@ a corpus of millions of words in batches of some thousands of strings.
   alone: `convert()` given the preset's name costs less.
 - **The first call.** Each process loads the package and starts its engine
   at its first call: some 70 ms with QuickJS, 130 ms with V8. With both,
-  QuickJS starts at the first call, and V8 later, once it pays for itself,
-  in some 70 ms more. A child process created by `fork` starts engines of
-  its own at its first calls. When `mini-racer` was loaded outside the
-  main thread, or by other code, V8 is closed before a fork, where the
-  child would crash, and the parent starts it again at its next long
-  conversion, in some 20 ms. A fork, `subprocess` with `preexec_fn`
-  included, waits then for the call of another thread, up to a second,
-  after which the child converts with QuickJS in the auto mode, and raises
-  a `RuntimeError` in the v8 mode.
+  each starts at the first call given to it: QuickJS most often at the
+  first call, and V8 once it pays for itself, in some 70 ms more. A child
+  process created by `fork` starts engines of its own at its first calls.
+  When `mini-racer` was loaded outside the main thread, or by other code,
+  V8 is closed before a fork, where the child would crash, and the parent
+  starts it again at its next long conversion, in some 20 ms. A fork,
+  `subprocess` with `preexec_fn` included, waits then for the call of
+  another thread, up to a second, after which the child converts with
+  QuickJS in the auto mode, and raises a `RuntimeError` in the v8 mode.
 
 ## Processes and threads
 

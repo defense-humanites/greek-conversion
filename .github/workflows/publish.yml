@@ -96,7 +96,9 @@ jobs:
           python -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/pip" install "$(ls python/dist/*.whl)[v8]"
           "$RUNNER_TEMP/venv/bin/pip" install --group python/pyproject.toml:test
-          cd "$RUNNER_TEMP" && "$RUNNER_TEMP/venv/bin/python" -m pytest "$GITHUB_WORKSPACE/python/tests"
+          cd "$RUNNER_TEMP" && "$RUNNER_TEMP/venv/bin/python" -m pytest \
+            -c "$GITHUB_WORKSPACE/python/pyproject.toml" \
+            "$GITHUB_WORKSPACE/python/tests" --pyargs greek_conversion
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: python-dist
