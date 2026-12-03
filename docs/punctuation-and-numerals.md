@@ -202,7 +202,10 @@ tables list it. The highest numeral is 9999.
 
 A final sigma `ς` before the keraia, as the units, is a stigma written with
 the sign it resembles, which keyboards have: `ςʹ` is 6 and `ιςʹ` 16, while
-200 is `σʹ`, the final sigma being no numeral sign of its own. Greek output
+200 is `σʹ`, the final sigma being no numeral sign of its own. It is read
+as a stigma after letters whose values go down even where they are no
+numeral to write as a number, one letter for each order: `ηςʹ` stays
+`ηςʹ` in Greek output, and gives `h#2#` in Beta Code. Greek output
 writes it `ς`, as the source does, or `ϛ` under `greek.symbolForms:
 "standard"`; Beta Code and transliteration write a stigma (`i#2#`, `ic̄ʹ`),
 and `convertDetailed()` reports the form as lost (`final-sigma-stigma`).

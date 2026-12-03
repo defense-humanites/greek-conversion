@@ -834,8 +834,9 @@ export function applyNumeralOrthography(
   const next = targets === undefined
     ? undefined
     : new Array<number>(cased.length).fill(0);
+  const written = writtenNumerals(cased, reading);
   for (let index = 0; index < cased.length;) {
-    const numeral = readWrittenNumeral(cased, index, reading);
+    const numeral = written.get(index);
     if (numeral === undefined) {
       if (next !== undefined) next[index] = output.length;
       output.push(cased[index]);
@@ -867,14 +868,8 @@ export function decimalNumeralTokens(
   const marks = new Uint8Array(document.length);
   if (!document.some(isKeraia)) return marks;
   const reading = writtenReading(options, format);
-  for (let index = 0; index < document.length;) {
-    const numeral = readWrittenNumeral(document, index, reading);
-    if (numeral === undefined) {
-      index++;
-      continue;
-    }
+  for (const [index, numeral] of writtenNumerals(document, reading)) {
     marks.fill(1, index, numeral.end);
-    index = numeral.end;
   }
   return marks;
 }
@@ -1310,38 +1305,38 @@ function transliterationOmits(
 }
 
 /**
- * The numeral at `start` that is written as a number: none beside another
- * numeral (`αʹβʹ`, `Α΄Β΄`, `͵α͵β`), which written as a number would make
- * one with it, and which nothing would tell; their letters stay letters.
- * Reading keeps both numerals, so that their keraiai and stigmas are read.
+ * The numerals written as numbers, by start: a numeral beside another
+ * (`αʹβʹ`, `Α΄Β΄`, `͵α͵β`), which written as a number would make one with
+ * it, and which nothing would tell, is not, and neither is any numeral of
+ * such a chain: their letters stay letters. A numeral after the first is
+ * read whatever precedes it (`afterNumeral`), and the chain is decided as
+ * a whole, so that the output, read again, makes the same chains.
  */
-function readWrittenNumeral(
+function writtenNumerals(
   document: Document,
-  start: number,
   reading: NumeralReading,
-): { value: number; end: number } | undefined {
-  if (closesNumeral(document, start - 1, reading)) return undefined;
-  const numeral = readNumeral(document, start, reading);
-  if (numeral === undefined) return undefined;
-  // Read whatever precedes it: after a numeral without a right keraia, the
-  // next follows a letter (`͵α͵β`).
-  return readNumeral(document, numeral.end, reading, true) !== undefined
-    ? undefined
-    : numeral;
-}
-
-/** Whether the token at `index` is the right keraia of a numeral. */
-function closesNumeral(
-  document: Document,
-  index: number,
-  reading: NumeralReading,
-): boolean {
-  if (!isLiteral(document[index], DEXIA_KERAIA)) return false;
-  let start = index;
-  while (document[start - 1]?.kind === "grapheme") start--;
-  if (isLiteral(document[start - 1], ARISTERI_KERAIA)) start--;
-  return start < index &&
-    readNumeral(document, start, reading)?.end === index + 1;
+): Map<number, { value: number; end: number }> {
+  const written = new Map<number, { value: number; end: number }>();
+  for (let index = 0; index < document.length;) {
+    const first = readNumeral(document, index, reading);
+    if (first === undefined) {
+      index++;
+      continue;
+    }
+    let end = first.end;
+    let alone = true;
+    for (
+      let next = readNumeral(document, end, reading, true);
+      next !== undefined;
+      next = readNumeral(document, end, reading, true)
+    ) {
+      end = next.end;
+      alone = false;
+    }
+    if (alone) written.set(index, first);
+    index = end;
+  }
+  return written;
 }
 
 function readNumeral(

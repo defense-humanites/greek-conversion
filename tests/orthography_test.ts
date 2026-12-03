@@ -1275,6 +1275,13 @@ test("writes no numeral as a number beside another", () => {
   ) {
     assertNfcEquals(convert(input, format, format, decimal), input);
   }
+  // A chain of numerals is decided as a whole: the output, read again,
+  // makes the same chain (`͵α͵βʹγʹ` gave `͵α͵βʹ3`, then `1000͵βʹ3`).
+  for (const input of ["͵α͵βʹγʹ", "͵β͵ηʹαʹ"]) {
+    const once = convert(input, "greek", "greek", decimal);
+    assertNfcEquals(once, input);
+    assertEquals(convert(once, "greek", "greek", decimal), once);
+  }
   // Apart, each is one.
   assertEquals(convert("αʹ βʹ", "greek", "greek", decimal), "1 2");
 });
