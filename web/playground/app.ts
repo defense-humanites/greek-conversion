@@ -2985,7 +2985,8 @@ const pageActions = masthead.querySelector<HTMLElement>(".page-actions")!;
 
 /**
  * Lays out the header bar on one line: the name, the links, Reset and
- * Share. With less room, npm, JSR, and PyPI fold under Packages, then the
+ * Share. With less room, npm, JSR, and PyPI fold under Packages, and
+ * Documentation becomes Docs, then the
  * buttons keep only their icons; still without it, the links go to the top
  * of the page, under the bar, which keeps its height.
  */

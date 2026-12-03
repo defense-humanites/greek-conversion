@@ -385,6 +385,15 @@ h1 span {
 .links .documentation {
   font-weight: 700;
 }
+/* Documentation in full where there is room, Docs once npm, JSR, and PyPI
+   fold under Packages (fitMasthead). */
+.documentation .short,
+.masthead.collapsed .documentation .long {
+  display: none;
+}
+.masthead.collapsed .documentation .short {
+  display: inline;
+}
 .links a:hover {
   color: var(--ink);
   text-decoration-color: currentColor;
