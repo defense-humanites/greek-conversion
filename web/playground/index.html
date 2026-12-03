@@ -52,7 +52,7 @@
     <script type="module" src="./app.js"></script>
   </head>
   <body>
-    <header class="site-bar fitting loading">
+    <header class="site-bar loading">
       <div class="masthead">
         <div class="identity">
           <picture>
@@ -63,15 +63,9 @@
           </picture>
           <h1>greek <span>conversion</span></h1>
         </div>
-        <nav class="links" aria-label="Project">
-          <a href="../" class="documentation"><span class="long">Documentation</span><span class="short">Docs</span></a>
+        <nav class="links bar-links" aria-label="Project">
+          <a href="../" class="documentation">Docs</a>
           <a href="https://github.com/defense-humanites/greek-conversion">Source</a>
-          <a href="https://www.npmjs.com/package/@humanities/greek-conversion"
-            class="registry">npm</a>
-          <a href="https://jsr.io/@humanities/greek-conversion"
-            class="registry">JSR</a>
-          <a href="https://pypi.org/project/greek-conversion/"
-            class="registry">PyPI</a>
           <div class="registries">
             <button id="registries" type="button" aria-expanded="false"
               aria-controls="registry-list">Packages<span
@@ -108,7 +102,13 @@
     </header>
 
     <div class="shell">
-      <div class="links-slot"></div>
+      <nav class="links page-links" aria-label="Project">
+        <a href="../" class="documentation"><span class="long">Documentation</span><span class="short">Docs</span></a>
+        <a href="https://github.com/defense-humanites/greek-conversion">Source</a>
+        <a href="https://www.npmjs.com/package/@humanities/greek-conversion">npm</a>
+        <a href="https://jsr.io/@humanities/greek-conversion">JSR</a>
+        <a href="https://pypi.org/project/greek-conversion/">PyPI</a>
+      </nav>
 
       <main>
         <section class="controls" aria-label="Conversion">
