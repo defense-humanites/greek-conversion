@@ -717,6 +717,7 @@ def _drain() -> None:
     it starts again at its next call, without its objects, and a release
     that succeeded would mark it as sound."""
     ids: dict[str, list[int]] = {}
+    owners: dict[str, tuple[int, int]] = {}
     while _pending:
         engine, made_by, id_ = _pending.popleft()
         backend = _backends.get(engine)
@@ -726,8 +727,26 @@ def _drain() -> None:
             and not getattr(backend, "interrupted", False)
         ):
             ids.setdefault(engine, []).append(id_)
-    for engine, collected in ids.items():
-        _raw(_backends[engine], "release", (collected,))
+            owners[engine] = made_by
+    released: list[str] = []
+    try:
+        for engine, collected in ids.items():
+            try:
+                _raw(_backends[engine], "release", (collected,))
+            except Exception:
+                # A release that fails is not tried again at every call.
+                released.append(engine)
+                raise
+            released.append(engine)
+    finally:
+        # Interrupted (Ctrl+C), or after a failure, the objects of the
+        # engines not released yet wait for the next call, rather than stay
+        # in a QuickJS that keeps them until the process ends. An engine
+        # interrupted in its release starts again without its own; a number
+        # released twice is harmless, as numbers are never given again.
+        for engine, collected in ids.items():
+            if engine not in released:
+                _pending.extend((engine, owners[engine], id_) for id_ in collected)
 
 
 _SURROGATE = re.compile("[\ud800-\udfff]")

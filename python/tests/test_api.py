@@ -145,6 +145,34 @@ def test_many_variants_match_single_calls():
             many("λόγος", "greek", "greek")
 
 
+def test_argument_errors_in_python_terms():
+    # Checked before the engine, whose messages would speak JavaScript
+    # (`null`, `number`) or JSON.
+    for text, received in ((None, "NoneType"), (1, "int"), (b"abc", "bytes")):
+        with pytest.raises(TypeError, match=f"received {received}"):
+            gc.convert(text, "greek", "transliteration")
+    with pytest.raises(TypeError, match=r"decode them first"):
+        gc.reencode(b"abc", "greek")
+    for run in (
+        lambda: gc.convert_detailed(None, "greek", "transliteration"),
+        lambda: gc.convert_greek_passages(None, "transliteration"),
+        lambda: gc.convert_greek_passages_detailed(None, "transliteration"),
+    ):
+        with pytest.raises(TypeError, match="received NoneType"):
+            run()
+    with pytest.raises(TypeError, match="received NoneType at index 1"):
+        gc.convert_many(["λόγος", None], "greek", "greek")
+    with pytest.raises(TypeError, match="received bytes; decode"):
+        gc.reencode_many(b"abc", "greek")
+    with pytest.raises(ValueError, match="Unknown format: None; expected one of"):
+        gc.convert("λόγος", None, "greek")
+    with pytest.raises(ValueError, match="Unknown format: 3;"):
+        gc.convert_many(["λόγος"], "greek", 3)
+    # A near miss of a name is the engine's, which suggests one.
+    with pytest.raises(ValueError, match='did you mean "beta-code"'):
+        gc.convert("λόγος", "greek", "betacode")
+
+
 def test_prepared_options():
     prepared = gc.prepare_options(transliteration={"phi": "f"})
     assert gc.convert("φίλος", "greek", "transliteration", prepared) == "fílos"

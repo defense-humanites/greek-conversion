@@ -7,6 +7,25 @@ change.
 
 ## [Unreleased]
 
+### Changed
+
+- **Python: argument errors in Python's terms.** A text, or a string of a
+  list, that is not a `str` raises a `TypeError` that names its Python type,
+  and the string's rank in the list (`received NoneType at index 1`); bytes
+  are told to be decoded first. The engine's message spoke JavaScript
+  (`received null`, `received number`), or JSON for bytes. A format that is
+  not a string raises the `ValueError` of an unknown format, with its Python
+  value (`Unknown format: None`) (#293).
+
+### Fixed
+
+- **Python: the objects to release, after an interrupted release.** Options
+  prepared and collected are released in each engine at the next call. If
+  that release was interrupted (Ctrl+C) or failed, the objects of the
+  engines not released yet were lost, and stayed in QuickJS until the end
+  of the process; they now wait for the next call. An engine whose release
+  fails is not tried again at every call (#294).
+
 ## [1.0.0-rc.18] - 2026-12-03
 
 Eighteenth release candidate for `1.0.0`. It changes no API. With V8
