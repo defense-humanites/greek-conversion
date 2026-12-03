@@ -2979,19 +2979,119 @@ shareButton.addEventListener("click", share);
  * beside it, as icons if need be, rather than alone under the name.
  */
 const masthead = shareButton.closest<HTMLElement>(".masthead")!;
+const mastheadLinks = masthead.querySelector<HTMLElement>(".links")!;
+const linksSlot = document.querySelector<HTMLElement>(".links-slot")!;
+const pageActions = masthead.querySelector<HTMLElement>(".page-actions")!;
+
+/**
+ * Lays out the header bar on one line: the links at the left, in their
+ * short form (Docs, Source, and npm, JSR, and PyPI under Packages), the
+ * name in the centre, Reset and Share at the right. With less room, the
+ * name gets smaller, then the buttons keep only their icons. Still without
+ * the room, the links go to the top of the page, under the bar, in full,
+ * and the name to the left of the bar, where the buttons get their names
+ * back if there is room for them.
+ */
 function fitMasthead(): void {
-  masthead.classList.remove("stacked", "compact");
-  const below = (selector: string): boolean =>
-    masthead.querySelector(selector)!.getBoundingClientRect().top >=
-    masthead.querySelector(".identity")!.getBoundingClientRect().bottom;
-  if (!below(".links") && !below(".page-actions")) return;
+  closeRegistries();
+  masthead.classList.remove("stacked", "compact", "tight");
+  mastheadLinks.classList.remove("brief");
+  masthead.insertBefore(mastheadLinks, pageActions);
+  // The links and the buttons keep clear of the name in the centre, which
+  // is larger at the top of the page (--lead-scale, from its centre): its
+  // room is kept whether the page has scrolled or not, so that scrolling
+  // changes nothing but the size.
+  const identity = masthead.querySelector<HTMLElement>(".identity")!;
+  const scale = parseFloat(
+    getComputedStyle(document.documentElement).getPropertyValue(
+      "--lead-scale",
+    ),
+  ) || 1;
+  const name = (grow: number): { left: number; right: number } => {
+    const box = identity.getBoundingClientRect();
+    const centre = box.left + box.width / 2;
+    const half = identity.offsetWidth * grow / 2;
+    return { left: centre - half, right: centre + half };
+  };
+  const clear = (grow: number): boolean => {
+    const actions = pageActions.getBoundingClientRect();
+    return actions.left >= name(grow).right + 24 &&
+      actions.right <= masthead.getBoundingClientRect().right + 0.5;
+  };
+  const fits = (): boolean =>
+    mastheadLinks.getBoundingClientRect().right <= name(scale).left - 24 &&
+    clear(scale);
+  const tryIn = (step: string): boolean => {
+    masthead.classList.add(step);
+    return fits();
+  };
+  if (fits() || tryIn("tight") || tryIn("compact")) return;
+  masthead.classList.remove("compact");
   masthead.classList.add("stacked");
-  // Beside the name, the buttons keep only their icons if they must.
-  if (below(".page-actions")) masthead.classList.add("compact");
+  linksSlot.append(mastheadLinks);
+  if (!clear(1)) masthead.classList.add("compact");
+  // On one line, with Docs if it must.
+  const links = [...mastheadLinks.children] as HTMLElement[];
+  const wraps = () =>
+    links.some((link) => link.offsetTop > links[0]!.offsetTop);
+  if (wraps()) mastheadLinks.classList.add("brief");
+}
+
+/** The list of the registries, under Packages, in a narrower header bar. */
+const registriesButton = document.querySelector<HTMLButtonElement>(
+  "#registries",
+)!;
+const registryList = document.querySelector<HTMLElement>("#registry-list")!;
+const registries = registriesButton.parentElement!;
+function closeRegistries(): void {
+  registriesButton.setAttribute("aria-expanded", "false");
+  registryList.hidden = true;
+}
+registriesButton.addEventListener("click", () => {
+  const open = registryList.hidden;
+  registriesButton.setAttribute("aria-expanded", String(open));
+  registryList.hidden = !open;
+});
+registryList.addEventListener("click", (event) => {
+  if ((event.target as Element).closest("a")) closeRegistries();
+});
+document.addEventListener("click", (event) => {
+  if (!registries.contains(event.target as Node)) closeRegistries();
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !registryList.hidden) {
+    closeRegistries();
+    registriesButton.focus();
+  }
+});
+registries.addEventListener("focusout", (event) => {
+  const next = event.relatedTarget as Node | null;
+  if (next !== null && !registries.contains(next)) closeRegistries();
+});
+
+/** The bar's rule comes in once the page has scrolled. */
+const siteBar = masthead.closest<HTMLElement>(".site-bar")!;
+function watchScroll(): void {
+  siteBar.classList.toggle("scrolled", scrollY > 0);
+}
+watchScroll();
+addEventListener("scroll", watchScroll, { passive: true });
+
+/** The packages' lines align on the side they are on: right beside the
+ * first paragraph of the footer, left under it. */
+const footerPackage = document.querySelector<HTMLElement>("footer .package")!;
+function fitFooter(): void {
+  footerPackage.classList.remove("below");
+  footerPackage.classList.toggle(
+    "below",
+    footerPackage.offsetTop >
+      (footerPackage.previousElementSibling as HTMLElement).offsetTop,
+  );
 }
 
 function placeHeader(): void {
   fitMasthead();
+  fitFooter();
   placeShareNote();
 }
 placeHeader();
