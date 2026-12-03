@@ -315,10 +315,10 @@ footer {
   border-bottom-color: var(--line);
 }
 /* With the links in it, the bar keeps its 24px margins on a narrow screen
-   too: the room it would gain would bring the steps of fitMasthead back
-   as the window narrows. */
-.site-bar:has(> .masthead:not(.stacked)) {
-  padding-inline: 24px;
+   too, and the page with it: the room it would gain would bring the steps
+   of fitMasthead back as the window narrows. */
+:root:has(.masthead:not(.stacked)) {
+  --bar-pad: 24px;
 }
 /* The links at the left, the name in the centre, Reset and Share at the
    right: three columns, the outer two of equal width. */
