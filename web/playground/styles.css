@@ -252,9 +252,6 @@ code {
      contents 24px from the edges, 16px on a phone. */
   --bar: 72px;
   --bar-pad: 24px;
-  /* The page: at most 1200px wide, with its margins. */
-  --page-max: 1200px;
-  --page-pad: clamp(16px, 4vw, 48px);
 }
 @media (max-width: 49.99rem) {
   :root {
@@ -275,10 +272,11 @@ html {
   display: flex;
   flex-direction: column;
   gap: var(--space);
-  max-width: var(--page-max);
+  max-width: 1200px;
   margin: 0 auto;
   /* Under the header bar, the usual space; as much under the footer. */
-  padding: calc(var(--bar) + var(--space)) var(--page-pad) var(--space);
+  padding: calc(var(--bar) + var(--space)) clamp(16px, 4vw, 48px)
+    var(--space);
 }
 /* Below 800px, the page 16px from the edges, as the documentation's text
    and the bar's contents. */
@@ -314,12 +312,7 @@ footer {
   display: flex;
   align-items: center;
   height: var(--bar);
-  /* Once the page has reached its full width, the bar's contents line up
-     with its blocks; before, 24px from the edges, as the documentation's. */
-  padding-inline: max(
-    var(--bar-pad),
-    calc((100% - var(--page-max)) / 2 + var(--page-pad))
-  );
+  padding-inline: var(--bar-pad);
   border-bottom: 1px solid transparent;
   background: var(--surface);
   transition: border-color 0.2s ease;
