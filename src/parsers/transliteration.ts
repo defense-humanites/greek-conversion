@@ -72,15 +72,19 @@ const TRIE = new Trie<Letter>(CANONICAL_ENTRIES);
 
 /**
  * Each one-unit character below U+0400 (`CHAR`) and its `toLowerCase()`
- * (`LOWER`), memoized by splitCharacters(): transliteration lives in that
- * range (Latin, combining marks). Other characters are split and lowercased
- * directly. The memos are preallocated and bounded: an empty array indexed by
- * a high code unit would switch to slow dictionary elements for the rest of
- * the process.
+ * (`LOWER`), for splitCharacters(): transliteration lives in that range
+ * (Latin, combining marks). Other characters are split and lowercased
+ * directly. Both tables are filled at load, rather than memoized as the
+ * characters come, which spares a check for a hole at every character.
  */
 const LOWER_END = 0x400;
-const LOWER: (string | undefined)[] = new Array(LOWER_END).fill(undefined);
-const CHAR: (string | undefined)[] = new Array(LOWER_END).fill(undefined);
+const CHAR: readonly string[] = /* @__PURE__ */ Array.from(
+  { length: LOWER_END },
+  (_, unit) => String.fromCharCode(unit),
+);
+const LOWER: readonly string[] = /* @__PURE__ */ CHAR.map((char) =>
+  char.toLowerCase()
+);
 
 /**
  * Bit of each combining mark the reader accepts, by code unit. They all lie
@@ -685,9 +689,8 @@ function splitCharacters(
   for (let i = 0; i < text.length; i++) {
     const unit = text.charCodeAt(i);
     if (unit < LOWER_END) {
-      const char = CHAR[unit] ??= text[i];
-      chars.push(char);
-      lowered.push(LOWER[unit] ??= char.toLowerCase());
+      chars.push(CHAR[unit]);
+      lowered.push(LOWER[unit]);
     } else {
       const char = codePointAt(text, i);
       i += char.length - 1;
