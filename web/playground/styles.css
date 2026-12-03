@@ -725,12 +725,22 @@ h1 span {
   .settings-grid .segments {
     flex-wrap: nowrap;
   }
-  /* The options wrap within the column of the targets. */
+  /* The options wrap within the column of the targets. The cell sits at the
+     top of its row rather than on the words' baseline: the baseline would
+     come from "+ option" alone, then from the first pill, and the row
+     would change height by a few pixels as the first option comes in. Its
+     word, "with", sits on the line of the first options as the other words
+     sit on their controls': 12px below the top of a 44px control. */
+  #options-word {
+    align-self: start;
+    margin-top: 12px;
+  }
   .option-cell {
     position: relative;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
+    align-self: start;
     gap: 10px 12px;
     width: 0;
     min-width: 100%;
