@@ -7,13 +7,13 @@ The functions of the main entry point take the names of formats and options
 as values, which they read when they are called. A bundler cannot tell which
 of them an application will use: a bundle that imports `convert()` keeps
 every format, every preset, the validation of options, and the character
-options (`characters`), about 126 kB minified (41 kB with gzip). On a server, this costs nothing that matters,
+options (`characters`), about 127 kB minified (41 kB with gzip). On a server, this costs nothing that matters,
 and the main entry point is the one to use.
 
 For a web page, the `core` entry point converts with the same functions,
 given readers, writers, and options that the application imports. A bundle
 then keeps only those: a page that writes Greek in transliteration with one
-preset weighs 46 kB (15 kB with gzip).
+preset weighs 47 kB (16 kB with gzip).
 
 Speed is no reason to choose either: given the same options, prepared once,
 both convert at the same speed. What counts is preparing them. The main entry
@@ -127,16 +127,16 @@ try {
 Bundles of the conversions below, made with esbuild for this release,
 minified, then with gzip. The percentage compares the size with gzip to that
 of the same conversion imported from the main entry point: `convert()`
-(125.9 kB, 41.1 kB with gzip), or `convertDetailed()` (126.4 kB, 41.2 kB).
+(126.9 kB, 41.4 kB with gzip), or `convertDetailed()` (127.3 kB, 41.5 kB).
 
 | Conversions                                   | With a preset or the defaults | With `prepareOptions()`       |
 | --------------------------------------------- | ----------------------------- | ----------------------------- |
-| Greek to Beta Code                            | 34.7 kB, 12.3 kB gzip (−70 %) | 53.2 kB, 17.9 kB gzip (−57 %) |
-| Beta Code to Greek                            | 38.7 kB, 13.4 kB gzip (−67 %) | 55.3 kB, 18.5 kB gzip (−55 %) |
-| Greek to transliteration                      | 46.3 kB, 15.4 kB gzip (−63 %) | 65.1 kB, 21.1 kB gzip (−49 %) |
-| Greek and transliteration both ways           | 67.7 kB, 22.0 kB gzip (−47 %) | 84.4 kB, 27.3 kB gzip (−34 %) |
-| Every format both ways                        | 76.4 kB, 25.0 kB gzip (−39 %) | 93.0 kB, 30.3 kB gzip (−26 %) |
-| `convertDetailed()`, Greek to transliteration | 77.6 kB, 25.3 kB gzip (−39 %) | 94.3 kB, 30.6 kB gzip (−26 %) |
+| Greek to Beta Code                            | 35.5 kB, 12.6 kB gzip (−70 %) | 54.0 kB, 18.1 kB gzip (−56 %) |
+| Beta Code to Greek                            | 39.3 kB, 13.6 kB gzip (−67 %) | 56.0 kB, 18.7 kB gzip (−55 %) |
+| Greek to transliteration                      | 47.1 kB, 15.7 kB gzip (−62 %) | 65.9 kB, 21.4 kB gzip (−48 %) |
+| Greek and transliteration both ways           | 68.7 kB, 22.3 kB gzip (−46 %) | 85.4 kB, 27.7 kB gzip (−33 %) |
+| Every format both ways                        | 77.4 kB, 25.4 kB gzip (−39 %) | 94.1 kB, 30.6 kB gzip (−26 %) |
+| `convertDetailed()`, Greek to transliteration | 78.7 kB, 25.7 kB gzip (−38 %) | 95.3 kB, 30.9 kB gzip (−26 %) |
 
 The `core` entry point is worth it in every case above: it leaves out the
 character options, about 11 kB with gzip, which a bundle of the main entry

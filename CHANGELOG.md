@@ -7,6 +7,21 @@ change.
 
 ## [Unreleased]
 
+## [1.0.0-rc.18] - 2026-12-03
+
+Eighteenth release candidate for `1.0.0`. It changes no API. With V8
+installed, the Python package gives each call to the engine where it should
+take the least time, QuickJS for words and sentences and V8 for long texts
+and batches, which starts only once it pays for its start; an interrupted
+call is cancelled in V8, and the `greek_conversion` logger tells when each
+engine starts. Three fixes change outputs: two alphabetic numerals side by
+side, or a numeral with two letters of one order, are no longer written as
+a number; and under `upsilon: "y-with-ou-v-f"`, the macron or breve of an
+upsilon written `v` or `f` is left out rather than written on the consonant,
+and read as that upsilon's where an earlier release wrote it. The reader of
+transliteration splits a text in one pass, and a bench compares JavaScript
+runtimes.
+
 ### Changed
 
 - **Python: both engines, each for what it does best.** With
@@ -56,6 +71,12 @@ change.
 - **Python: `mini-racer` 0.14.1 or later.** The `[v8]` extra requires it:
   0.14 cancels a call, and 0.13.0 to 0.14.0 abort in a forked process at
   its exit.
+- **Playground.** Its header is a bar fixed at the top of the page, as the
+  documentation's, with the name in the centre and the links at the left;
+  below 856 pixels, the name goes to the left and the links under the bar.
+  The bar takes its form from the width of the page, without a script, so
+  that it no longer moves at each loading. The header links of the
+  documentation site ease their hover in, as the site's other links do.
 - **Documentation.** Getting started, in TypeScript and in Python, normalizes
   a text right after the first conversion, with two examples that need no
   preset, polytonic Greek made monotonic and Beta Code in capitals brought
@@ -2539,7 +2560,8 @@ This prerelease is a complete rewrite of the `0.14.x` conversion engine.
   legacy API.
 - Parcel, Jest, and the legacy prebuilt distribution pipeline.
 
-[Unreleased]: https://github.com/defense-humanites/greek-conversion/compare/v1.0.0-rc.17...HEAD
+[Unreleased]: https://github.com/defense-humanites/greek-conversion/compare/v1.0.0-rc.18...HEAD
+[1.0.0-rc.18]: https://github.com/defense-humanites/greek-conversion/compare/v1.0.0-rc.17...v1.0.0-rc.18
 [1.0.0-rc.17]: https://github.com/defense-humanites/greek-conversion/compare/v1.0.0-rc.16...v1.0.0-rc.17
 [1.0.0-rc.16]: https://github.com/defense-humanites/greek-conversion/compare/v1.0.0-rc.15...v1.0.0-rc.16
 [1.0.0-rc.15]: https://github.com/defense-humanites/greek-conversion/compare/v1.0.0-rc.14...v1.0.0-rc.15
