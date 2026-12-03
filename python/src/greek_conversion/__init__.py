@@ -143,6 +143,37 @@ def _call(operation: str, *args: Any, options: Any, keywords: Mapping[str, Any])
     return _engine.call(operation, *args, mapping, handles=(prepared,))
 
 
+_FORMATS = ("greek", "beta-code", "transliteration")
+
+
+def _received(value: object) -> str:
+    """The type of a value given where a string was expected, in Python's
+    terms, with what to do for bytes."""
+    if isinstance(value, (bytes, bytearray)):
+        return f"{type(value).__name__}; decode them first, as with .decode('utf-8')"
+    return type(value).__name__
+
+
+def _text(value: object) -> str:
+    """A text to convert, checked here so that the error speaks Python, not
+    the engine's JavaScript (``null``, ``number``) or JSON."""
+    if not isinstance(value, str):
+        raise TypeError(f"Expected a string to convert, received {_received(value)}.")
+    return value
+
+
+def _format(value: object) -> str:
+    """A format, checked here when it is not a string; the engine checks the
+    names, and suggests one for a near miss. A ValueError, as for an unknown
+    name, which the docstrings promise."""
+    if not isinstance(value, str):
+        expected = ", ".join(f'"{name}"' for name in _FORMATS)
+        raise ValueError(  # noqa: TRY004
+            f"Unknown format: {value!r}; expected one of {expected}."
+        )
+    return value
+
+
 # --- Results -----------------------------------------------------------------
 
 
@@ -266,7 +297,14 @@ def convert(
     :raises CharacterScopeError: if the character options reject a
         character outside their scope (``out_of_scope="reject"``).
     """
-    return _call("convert", text, source, target, options=options, keywords=keywords)
+    return _call(
+        "convert",
+        _text(text),
+        _format(source),
+        _format(target),
+        options=options,
+        keywords=keywords,
+    )
 
 
 def reencode(
@@ -282,7 +320,9 @@ def reencode(
     >>> reencode("ϲοφίαϲ", "greek", greek={"sigma": "standard"})
     'σοφίας'
     """
-    return _call("reencode", text, format, options=options, keywords=keywords)
+    return _call(
+        "reencode", _text(text), _format(format), options=options, keywords=keywords
+    )
 
 
 def convert_detailed(
@@ -302,7 +342,14 @@ def convert_detailed(
     ('Thessaloníki', True, 10)
     """
     return _result(
-        _call("convertDetailed", text, source, target, options=options, keywords=keywords)
+        _call(
+            "convertDetailed",
+            _text(text),
+            _format(source),
+            _format(target),
+            options=options,
+            keywords=keywords,
+        )
     )
 
 
@@ -319,7 +366,13 @@ def convert_greek_passages(
     >>> convert_greek_passages("see λόγος; also ‘ἀπ᾽ αὐτοῦ’", "transliteration")
     'see lógos; also ‘ap’ autoũ’'
     """
-    return _call("convertGreekPassages", text, target, options=options, keywords=keywords)
+    return _call(
+        "convertGreekPassages",
+        _text(text),
+        _format(target),
+        options=options,
+        keywords=keywords,
+    )
 
 
 def convert_greek_passages_detailed(
@@ -338,7 +391,11 @@ def convert_greek_passages_detailed(
     """
     return _result(
         _call(
-            "convertGreekPassagesDetailed", text, target, options=options, keywords=keywords
+            "convertGreekPassagesDetailed",
+            _text(text),
+            _format(target),
+            options=options,
+            keywords=keywords,
         )
     )
 
@@ -363,7 +420,12 @@ def convert_many(
         in ``texts`` is its ``index``.
     """
     return _call(
-        "convertMany", _texts(texts), source, target, options=options, keywords=keywords
+        "convertMany",
+        _texts(texts),
+        _format(source),
+        _format(target),
+        options=options,
+        keywords=keywords,
     )
 
 
@@ -382,7 +444,9 @@ def reencode_many(
 
     :raises TypeError: if ``texts`` is a string rather than strings.
     """
-    return _call("reencodeMany", _texts(texts), format, options=options, keywords=keywords)
+    return _call(
+        "reencodeMany", _texts(texts), _format(format), options=options, keywords=keywords
+    )
 
 
 def convert_detailed_many(
@@ -407,7 +471,12 @@ def convert_detailed_many(
         in ``texts`` is its ``index``.
     """
     values = _call(
-        "convertDetailedMany", _texts(texts), source, target, options=options, keywords=keywords
+        "convertDetailedMany",
+        _texts(texts),
+        _format(source),
+        _format(target),
+        options=options,
+        keywords=keywords,
     )
     return [_result(value) for value in values]
 
@@ -415,7 +484,15 @@ def convert_detailed_many(
 def _texts(texts: Iterable[str]) -> list[str]:
     if isinstance(texts, str):
         raise TypeError("Expected strings to convert, received one string.")
-    return list(texts)
+    if isinstance(texts, (bytes, bytearray)):
+        raise TypeError(f"Expected strings to convert, received {_received(texts)}.")
+    listed = list(texts)
+    for index, text in enumerate(listed):
+        if not isinstance(text, str):
+            raise TypeError(
+                f"Expected strings to convert, received {_received(text)} at index {index}."
+            )
+    return listed
 
 
 def prepare_options(

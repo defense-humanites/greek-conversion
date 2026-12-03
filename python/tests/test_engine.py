@@ -204,6 +204,59 @@ def test_prepared_options_in_both_engines():
     assert not _engine._pending
 
 
+def _two_pending():
+    prepared = gc.prepare_options(preset="sbl-general")
+    gc.convert(WORD, "greek", "transliteration", prepared)
+    gc.convert(LONG, "greek", "transliteration", prepared)
+    assert sorted(prepared._state.places) == ["quickjs", "v8"]
+    del prepared
+    collector.collect()
+    assert len(_engine._pending) == 2
+
+
+def test_an_interrupted_release_keeps_the_objects(monkeypatch):
+    # Interrupted in the release of the first engine, the objects of both
+    # wait for the next call, rather than stay in an engine until the end.
+    _two_pending()
+    raw = _engine._raw
+
+    def interrupted(backend, operation, args):
+        if operation == "release":
+            raise KeyboardInterrupt
+        return raw(backend, operation, args)
+
+    monkeypatch.setattr(_engine, "_raw", interrupted)
+    with pytest.raises(KeyboardInterrupt):
+        gc.convert(WORD, "greek", "beta-code")
+    assert len(_engine._pending) == 2
+    monkeypatch.setattr(_engine, "_raw", raw)
+    gc.convert(WORD, "greek", "beta-code")
+    assert not _engine._pending
+
+
+def test_a_failed_release_is_not_tried_again(monkeypatch):
+    # The engine whose release fails is not tried again at every call; the
+    # other's objects wait for the next.
+    _two_pending()
+    raw = _engine._raw
+    failed = []
+
+    def failing(backend, operation, args):
+        if operation == "release" and not failed:
+            failed.append(backend.name)
+            raise RuntimeError("release failed")
+        return raw(backend, operation, args)
+
+    monkeypatch.setattr(_engine, "_raw", failing)
+    with pytest.raises(RuntimeError, match="release failed"):
+        gc.convert(WORD, "greek", "beta-code")
+    assert [engine for engine, _, _ in _engine._pending] == [
+        name for name in ("quickjs", "v8") if name != failed[0]
+    ]
+    gc.convert(WORD, "greek", "beta-code")
+    assert not _engine._pending
+
+
 def test_set_engine_closes_both():
     gc.convert(WORD, "greek", "beta-code")
     gc.convert(LONG, "greek", "beta-code")
