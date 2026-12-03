@@ -7,6 +7,7 @@ import {
   convertDetailed,
   reencode,
 } from "../src/mod.ts";
+import { parse, validateDocument } from "../src/document.ts";
 import { converterFor } from "./characters.ts";
 
 test("writes the marks of each call with its own options", () => {
@@ -660,17 +661,38 @@ test("under upsilon: y-with-ou-v-f, v and f carry no quantity", () => {
       ["removed-diacritic"],
       greek,
     );
-    assertNfcEquals(
-      convert(latin, "transliteration", "transliteration", options),
-      latin,
-    );
+    // Read back, the Greek converts to itself: `εὐ̄` did not.
+    const back = convert(latin, "transliteration", "greek", options);
+    assertNfcEquals(convert(back, "greek", "greek"), back);
   }
   const iso = { preset: "iso-843-type-2" } as const;
   const once = convert("Εῡ̓βοια", "greek", "transliteration", iso);
   assertNfcEquals(once, "’Evvoia");
-  assertEquals(
-    convertDetailed(once, "transliteration", "greek", iso).diagnostics,
-    [],
+  assertEquals(validateDocument(parse(once, "transliteration", iso)), []);
+  // An upsilon written y keeps its quantity: in a numeral, after a rough
+  // breathing, and where the options remove the diaeresis of a hiatus.
+  for (
+    const [greek, latin, caseOptions] of [
+      ["αῡ̔ʹ", "ahȳʹ", options],
+      ["αῡ̈ρ", "aȳr", { ...iso, diacritics: { diaeresis: "remove" } }],
+    ] as const
+  ) {
+    const result = convertDetailed(
+      greek,
+      "greek",
+      "transliteration",
+      caseOptions,
+    );
+    assertNfcEquals(result.output, latin);
+    assertEquals(result.lossy, false, greek);
+  }
+  // Nor does its accent move then.
+  assertNfcEquals(
+    convert("Ταΰγετος", "greek", "transliteration", {
+      ...iso,
+      diacritics: { diaeresis: "remove" },
+    }),
+    "Taýgetos",
   );
 });
 

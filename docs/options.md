@@ -119,7 +119,7 @@ Upsilon transliteration. Defaults to `"y-with-diphthong-u"`, the spelling of the
 
 Selects the transliterated spelling of upsilon.
 
-`"y-with-ou-v-f"` follows ISO 843 Type 2: `y`, but `u` in the diphthong `ου`, and in the diphthongs `αυ`, `ευ`, `ηυ` a `v` before a voiced consonant (β, γ, δ, ζ, λ, μ, ν, ρ) or a vowel and an `f` before a voiceless consonant (θ, κ, ξ, π, σ, τ, φ, χ, ψ) or at the end of a word; an accent on that upsilon moves to the preceding vowel (`Εύβοια` → `Évvoia`). The `v` and `f` are read back as beta and phi under `beta: "v"` and `phi: "f"`, as in the `iso-843-type-2` preset, where the spelling is not reversible. Otherwise they read back as that upsilon, with its accent.
+`"y-with-ou-v-f"` follows ISO 843 Type 2: `y`, but `u` in the diphthong `ου`, and in the diphthongs `αυ`, `ευ`, `ηυ` a `v` before a voiced consonant (β, γ, δ, ζ, λ, μ, ν, ρ) or a vowel and an `f` before a voiceless consonant (θ, κ, ξ, π, σ, τ, φ, χ, ψ) or at the end of a word; an accent on that upsilon moves to the preceding vowel (`Εύβοια` → `Évvoia`), and a macron or breve on it is left out, which the conversion reports. The `v` and `f` are read back as beta and phi under `beta: "v"` and `phi: "f"`, as in the `iso-843-type-2` preset, where the spelling is not reversible. Otherwise they read back as that upsilon, with its accent.
 
 | Value | Greek → transliteration | Presets |
 | --- | --- | --- |

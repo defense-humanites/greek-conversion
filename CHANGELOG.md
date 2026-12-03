@@ -63,7 +63,12 @@ change.
   macron or breve of the upsilon of a diphthong went onto the consonant
   that writes it: `εῡ` gave `ef̄`, which read back as `εὐ̄`, and
   `Εῡ̓βοια` gave `’Ev̄voia`, which read back as an invalid document. It is
-  now left out, as its accents are moved, and reported as lost.
+  now left out, as its accents are moved, and reported as lost. The accents
+  and the quantity now follow the letter: an upsilon written `y`, in a
+  numeral after a rough breathing or where the options remove the
+  diaeresis of a hiatus, keeps them, where its accent went onto the vowel
+  before it (`αὕʹ` → `ahýʹ`, not `áhyʹ`; `Ταΰγετος` → `Taýgetos` under
+  `iso-843-type-2` with `diacritics.diaeresis: "remove"`, not `Táygetos`).
 
 ## [1.0.0-rc.17] - 2026-11-30
 

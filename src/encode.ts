@@ -1281,11 +1281,12 @@ export function encodeTransliteration(
 
     return base +
       markString(
-        (vowelUpsilonVF && transferredAccents(rendered, index, options)) ||
+        (vowelUpsilonVF &&
+          transferredAccents(rendered, doc, index, options, context)) ||
           token,
         separation,
         vowelUpsilonVF && token.letter === "upsilon" &&
-          isVowelUpsilonAt(doc, index - 1),
+          writesUpsilonAsVF(rendered, doc, index - 1, options, context),
       );
   });
   if (apostrophes !== undefined) {
@@ -1534,8 +1535,7 @@ function transliterationBase(
         return "y";
       case "y-with-ou-v-f": {
         if (
-          isVowelUpsilonAt(document, index - 1) &&
-          !roughInNumeral(rendered, index - 1, options, document, context)
+          writesUpsilonAsVF(rendered, document, index - 1, options, context)
         ) {
           return precedesVoicedSound(document, index) ? "v" : "f";
         }
@@ -1706,6 +1706,24 @@ interface BnfRun {
   readsBack: boolean;
 }
 
+/**
+ * Whether the upsilon after the vowel at `start` is written `v` or `f`, under
+ * `upsilon: "y-with-ou-v-f"`: that of a diphthong in the document (`doc`,
+ * before the options remove its marks of hiatus), but in a numeral whose
+ * upsilon has a rough breathing (roughInNumeral()). The letter, its accents,
+ * and its quantity follow it alike.
+ */
+function writesUpsilonAsVF(
+  rendered: Document,
+  doc: Document,
+  start: number,
+  options: ConversionOptions,
+  context?: DocumentContext,
+): boolean {
+  return isVowelUpsilonAt(doc, start) &&
+    !roughInNumeral(rendered, start, options, doc, context);
+}
+
 /** The marks of an upsilon written `v` or `f`: its accents and quantity. */
 const UPSILON_AS_CONSONANT_OMITS = [...ACCENTS, "macron", "breve"] as const;
 
@@ -1718,8 +1736,10 @@ const UPSILON_AS_CONSONANT_OMITS = [...ACCENTS, "macron", "breve"] as const;
  */
 function transferredAccents(
   rendered: Document,
+  doc: Document,
   index: number,
   options: ConversionOptions,
+  context?: DocumentContext,
 ): Grapheme | undefined {
   if (options.transliteration?.upsilon !== "y-with-ou-v-f") return undefined;
   const token = rendered[index];
@@ -1728,7 +1748,10 @@ function transferredAccents(
   const next = rendered[index + 1];
   const beforeUpsilon = next?.kind === "grapheme" && next.letter === "upsilon";
   if (token.letter !== "upsilon" && !beforeUpsilon) return undefined;
-  if (token.letter === "upsilon" && isVowelUpsilonAt(rendered, index - 1)) {
+  if (
+    token.letter === "upsilon" &&
+    writesUpsilonAsVF(rendered, doc, index - 1, options, context)
+  ) {
     let diacritics = token.diacritics;
     for (const mark of UPSILON_AS_CONSONANT_OMITS) {
       diacritics = withoutDiacritic(diacritics, mark);
@@ -1737,7 +1760,9 @@ function transferredAccents(
       ? undefined
       : { ...token, diacritics };
   }
-  if (beforeUpsilon && isVowelUpsilonAt(rendered, index)) {
+  if (
+    beforeUpsilon && writesUpsilonAsVF(rendered, doc, index, options, context)
+  ) {
     let diacritics = token.diacritics;
     for (const accent of ACCENTS) {
       if (next.diacritics.has(accent)) {

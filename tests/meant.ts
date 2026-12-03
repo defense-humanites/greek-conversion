@@ -33,10 +33,12 @@ export const MEANT: readonly MeantChange[] = [
   // f is left out, rather than written on the consonant.
   {
     input: "zEŭ2íTïY",
+    label: /^(iso-843-type-2|source)$/,
     reason: "the quantity of an upsilon written v or f is left out",
   },
   {
     input: "āīêūy\u0301bʹtZ",
+    label: "source",
     reason: "the quantity of an upsilon written v or f is left out",
   },
 ];
