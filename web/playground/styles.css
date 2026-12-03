@@ -323,9 +323,21 @@ footer {
 .site-bar:not(.scrolled):has(> .masthead:not(.stacked)) {
   height: calc(var(--bar) + var(--space));
 }
+/* There, the symbol and the name are a fifth larger (48px, about 29px),
+   as the playground's heading; they come down to the documentation's size
+   with the bar. fitMasthead keeps their room, scrolled or not. */
+:root {
+  --lead-scale: 1.2;
+}
+.site-bar:not(.scrolled):has(> .masthead:not(.stacked)) .identity {
+  scale: var(--lead-scale);
+}
 @media (prefers-reduced-motion: reduce) {
   .site-bar {
     transition: border-color 0.2s ease;
+  }
+  .identity {
+    transition: none;
   }
 }
 /* With the links in it, the bar keeps its 24px margins on a narrow screen
@@ -347,6 +359,7 @@ footer {
 .masthead > .identity {
   grid-row: 1;
   grid-column: 2;
+  transform-origin: center;
 }
 .masthead > .links {
   grid-row: 1;
@@ -373,6 +386,8 @@ footer {
   display: flex;
   align-items: center;
   gap: 10px;
+  transform-origin: left center;
+  transition: scale 0.2s ease;
 }
 .identity img {
   display: block;

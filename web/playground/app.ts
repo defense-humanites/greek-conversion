@@ -2997,16 +2997,30 @@ function fitMasthead(): void {
   masthead.classList.remove("stacked", "compact", "tight");
   mastheadLinks.classList.remove("brief");
   masthead.insertBefore(mastheadLinks, pageActions);
-  // The links and the buttons keep clear of the name in the centre.
-  const identity = masthead.querySelector(".identity")!;
-  const clear = (): boolean => {
+  // The links and the buttons keep clear of the name in the centre, which
+  // is larger at the top of the page (--lead-scale, from its centre): its
+  // room is kept whether the page has scrolled or not, so that scrolling
+  // changes nothing but the size.
+  const identity = masthead.querySelector<HTMLElement>(".identity")!;
+  const scale = parseFloat(
+    getComputedStyle(document.documentElement).getPropertyValue(
+      "--lead-scale",
+    ),
+  ) || 1;
+  const name = (grow: number): { left: number; right: number } => {
+    const box = identity.getBoundingClientRect();
+    const centre = box.left + box.width / 2;
+    const half = identity.offsetWidth * grow / 2;
+    return { left: centre - half, right: centre + half };
+  };
+  const clear = (grow: number): boolean => {
     const actions = pageActions.getBoundingClientRect();
-    return actions.left >= identity.getBoundingClientRect().right + 24 &&
+    return actions.left >= name(grow).right + 24 &&
       actions.right <= masthead.getBoundingClientRect().right + 0.5;
   };
   const fits = (): boolean =>
-    mastheadLinks.getBoundingClientRect().right <=
-      identity.getBoundingClientRect().left - 24 && clear();
+    mastheadLinks.getBoundingClientRect().right <= name(scale).left - 24 &&
+    clear(scale);
   const tryIn = (step: string): boolean => {
     masthead.classList.add(step);
     return fits();
@@ -3015,7 +3029,7 @@ function fitMasthead(): void {
   masthead.classList.remove("compact");
   masthead.classList.add("stacked");
   linksSlot.append(mastheadLinks);
-  if (!clear()) masthead.classList.add("compact");
+  if (!clear(1)) masthead.classList.add("compact");
   // On one line, with Docs if it must.
   const links = [...mastheadLinks.children] as HTMLElement[];
   const wraps = () =>
