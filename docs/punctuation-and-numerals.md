@@ -187,9 +187,11 @@ when:
 
 - the letters carry no mark (under `numerals: "decimal"`, no mark that the
   output keeps, as said below) and follow no other letter;
-- no digit stands right before or after the numeral, which would make one
-  number with it once written as a number (`͵α1`, `1αʹ`);
-- their values go down from one letter to the next: hundreds, tens, units;
+- no digit and no other numeral stands right before or after the numeral,
+  which would make one number with it once written as a number (`͵α1`,
+  `1αʹ`, `αʹβʹ`, `Α΄Β΄`): the letters stay letters;
+- they have one letter for each order, going down: hundreds, tens, units
+  (`βαʹ` and `ολʹ` are no numerals);
 - a right keraia `ʹ` closes the group;
 - thousands, if any, come first, as a left keraia `͵` and a letter from 1
   to 9. A group that has them needs no right keraia (`͵α` is 1000).
@@ -281,10 +283,10 @@ import { convert } from "@humanities/greek-conversion";
 
 const decimal = { text: { numerals: "decimal" } } as const;
 
-// Values that do not go down, a letter with a mark, a tonos for an
-// apostrophe.
-convert("αιʹ ἁʹ σ΄ αγαπώ", "greek", "transliteration", decimal);
-// → aiʹ haʹ s΄ agapṓ
+// Values that do not go down, two letters of one order, two numerals side
+// by side, a letter with a mark, a tonos for an apostrophe.
+convert("αιʹ βαʹ αʹβʹ ἁʹ σ΄ αγαπώ", "greek", "transliteration", decimal);
+// → aiʹ baʹ aʹbʹ haʹ s΄ agapṓ
 ```
 
 A final sigma that is not the units before the keraia is a sigma: `ςαʹ` is

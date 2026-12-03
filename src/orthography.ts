@@ -995,12 +995,13 @@ export function readTonosKeraiai(tokens: Token[]): boolean {
 /** Whether the spacing tonos at `index` is the keraia of a numeral. */
 function isTonosKeraiaAt(tokens: Token[], index: number): boolean {
   if (tokens[index - 1]?.kind !== "grapheme") return false;
-  // A vowel right after the sign makes it an apostrophe (`σ΄αγαπώ`), but
-  // for that of a numeral, which may be written as a number.
+  // A vowel right after the sign makes it an apostrophe (`σ΄αγαπώ`), and
+  // a numeral right after it, a sign between two numerals (`Α΄Β΄`), which
+  // written as numbers would make one: it stays as typed.
   const next = tokens[index + 1];
   if (
-    next?.kind === "grapheme" && isVowel(next.letter) &&
-    !startsNumeral(tokens, index + 1)
+    next?.kind === "grapheme" &&
+    (isVowel(next.letter) || numeralFollows(tokens, index + 1))
   ) return false;
   let start = index;
   while (tokens[start - 1]?.kind === "grapheme") start--;
@@ -1037,8 +1038,8 @@ function readsAsNumeral(window: Token[], start: number): boolean {
 /**
  * Whether each letter of the numeral that the window reads from `start` is
  * of a lower order than the one before, as numerals are written (`ιβ΄`,
- * `ΣΤ΄`, `͵ασ΄`): `όλ΄` (70 and 30), which the reader of numerals takes as
- * 100, is a word whose apostrophe the spacing tonos types.
+ * `ΣΤ΄`, `͵ασ΄`): `όλ΄` (70 and 30) is a word whose apostrophe the spacing
+ * tonos types.
  */
 function hasOneLetterPerOrder(window: Token[], start: number): boolean {
   let order = 4;
@@ -1100,6 +1101,25 @@ function isElisionOfTonos(
   const vowel = document[next];
   return vowel?.kind === "grapheme" && isVowel(vowel.letter) &&
     !startsNumeral(document, next);
+}
+
+/**
+ * Whether a numeral starts at `start`, whatever comes before it: letters
+ * before a keraia or a spacing tonos, or a left keraia and its letter.
+ */
+function numeralFollows(document: Document, start: number): boolean {
+  if (isLiteral(document[start], ARISTERI_KERAIA)) {
+    return document[start + 1]?.kind === "grapheme";
+  }
+  let end = start;
+  while (document[end]?.kind === "grapheme") end++;
+  const sign = document[end];
+  return end > start &&
+    (isLiteral(sign, TONOS_SIGN) || isLiteral(sign, DEXIA_KERAIA)) &&
+    readsAsNumeral(
+      [literal(" "), ...document.slice(start, end), literal(DEXIA_KERAIA)],
+      1,
+    );
 }
 
 /**
@@ -1307,10 +1327,12 @@ function readNumeral(
   if (
     isWordLetter(previousToken) ||
     isLiteral(previousToken, ARISTERI_KERAIA) ||
-    // A numeral next to a digit would make one number with it once written
-    // as a number, which a second conversion would read otherwise: `͵α͵β`
-    // gives `1000͵β`, whose `͵β` follows a digit then.
-    isDigit(previousToken)
+    // A numeral next to a digit, or right after another numeral (`αʹβʹ`,
+    // `Α΄Β΄`), would make one number with it once written as a number:
+    // the letters stay letters.
+    isDigit(previousToken) ||
+    isLiteral(previousToken, DEXIA_KERAIA) ||
+    isLiteral(previousToken, TONOS_SIGN)
   ) {
     return undefined;
   }
@@ -1328,6 +1350,9 @@ function readNumeral(
   }
 
   let previous = 1000;
+  // One letter for each order, hundreds, tens, units: `βαʹ` or `ολʹ` is
+  // no numeral, which values that go down would read as 3 and 100.
+  let previousOrder = 3;
   let digits = 0;
   while (index < document.length) {
     // Both ALA-LC Greek tables list στʹ as an alternate sign for six
@@ -1342,22 +1367,29 @@ function readNumeral(
       return { value: value + 6, end: index + 3 };
     }
     const current = numericValue(document, index, reading);
-    if (current === undefined || current >= previous) break;
+    if (current === undefined) break;
+    const order = current >= 100 ? 2 : current >= 10 ? 1 : 0;
+    if (order >= previousOrder) break;
     value += current;
     previous = current;
+    previousOrder = order;
     digits++;
     index++;
   }
 
   if (value === 0 || (digits === 0 && !hasThousands)) return undefined;
   if (isLiteral(document[index], DEXIA_KERAIA)) {
-    return isDigit(document[index + 1]) ? undefined : { value, end: index + 1 };
+    // Nor a numeral before a digit or another numeral (`ιαʹιβʹ`).
+    return isDigit(document[index + 1]) || numeralFollows(document, index + 1)
+      ? undefined
+      : { value, end: index + 1 };
   }
   // A leading thousands sign suffices in the ALA-LC tables. Do not convert
-  // a prefix of a longer sequence that fails the numeral ordering rule.
+  // a prefix of a longer sequence that fails the numeral ordering rule, nor
+  // a numeral before another (`͵α͵β`).
   if (
     hasThousands && !isWordLetter(document[index]) &&
-    !isDigit(document[index])
+    !isDigit(document[index]) && !numeralFollows(document, index)
   ) {
     return { value, end: index };
   }
