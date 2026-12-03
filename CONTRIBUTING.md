@@ -77,8 +77,8 @@ a temporary worktree. `--aa` measures a copy of the first version as a
 control:
 
 ```sh
-npm run bench:ab -- --aa v1.0.0-rc.16 .
-npm run bench:ab -- --mode word --from beta-code --to greek v1.0.0-rc.16 .
+npm run bench:ab -- --aa v1.0.0-rc.18 .
+npm run bench:ab -- --mode word --from beta-code --to greek v1.0.0-rc.18 .
 ```
 
 The modes are `long` (Thucydides 1.1–10), `short` (its first clause),
