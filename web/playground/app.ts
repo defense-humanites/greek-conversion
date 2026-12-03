@@ -2980,6 +2980,8 @@ shareButton.addEventListener("click", share);
  */
 const masthead = shareButton.closest<HTMLElement>(".masthead")!;
 const mastheadLinks = masthead.querySelector<HTMLElement>(".links")!;
+const siteBar = masthead.closest<HTMLElement>(".site-bar")!;
+let settling = 0;
 const linksSlot = document.querySelector<HTMLElement>(".links-slot")!;
 const pageActions = masthead.querySelector<HTMLElement>(".page-actions")!;
 
@@ -2993,6 +2995,15 @@ const pageActions = masthead.querySelector<HTMLElement>(".page-actions")!;
  * back if there is room for them.
  */
 function fitMasthead(): void {
+  // No transition while the bar is laid out: on a phone, the bar starts in
+  // its taller form, with the larger name, until the links go under it,
+  // and the name shrank at each loading.
+  siteBar.classList.add("fitting");
+  siteBar.classList.remove("loading");
+  cancelAnimationFrame(settling);
+  settling = requestAnimationFrame(() => {
+    settling = requestAnimationFrame(() => siteBar.classList.remove("fitting"));
+  });
   closeRegistries();
   masthead.classList.remove("stacked", "compact", "tight");
   mastheadLinks.classList.remove("brief");
@@ -3070,7 +3081,7 @@ registries.addEventListener("focusout", (event) => {
 });
 
 /** The bar's rule comes in once the page has scrolled. */
-const siteBar = masthead.closest<HTMLElement>(".site-bar")!;
+
 function watchScroll(): void {
   siteBar.classList.toggle("scrolled", scrollY > 0);
 }
