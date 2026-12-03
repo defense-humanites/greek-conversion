@@ -2979,16 +2979,35 @@ shareButton.addEventListener("click", share);
  * beside it, as icons if need be, rather than alone under the name.
  */
 const masthead = shareButton.closest<HTMLElement>(".masthead")!;
+const mastheadLinks = masthead.querySelector<HTMLElement>(".links")!;
+const linksSlot = document.querySelector<HTMLElement>(".links-slot")!;
+const pageActions = masthead.querySelector<HTMLElement>(".page-actions")!;
+
+/**
+ * Lays out the header bar on one line: the name, the links, Reset and
+ * Share. Without the room, the links go to the top of the page, under the
+ * bar, which keeps its height; still without it, the buttons keep only
+ * their icons.
+ */
 function fitMasthead(): void {
   masthead.classList.remove("stacked", "compact");
-  const below = (selector: string): boolean =>
-    masthead.querySelector(selector)!.getBoundingClientRect().top >=
+  masthead.insertBefore(mastheadLinks, pageActions);
+  const below = (element: Element): boolean =>
+    element.getBoundingClientRect().top >=
     masthead.querySelector(".identity")!.getBoundingClientRect().bottom;
-  if (!below(".links") && !below(".page-actions")) return;
+  if (!below(mastheadLinks) && !below(pageActions)) return;
   masthead.classList.add("stacked");
-  // Beside the name, the buttons keep only their icons if they must.
-  if (below(".page-actions")) masthead.classList.add("compact");
+  linksSlot.append(mastheadLinks);
+  if (below(pageActions)) masthead.classList.add("compact");
 }
+
+/** The bar's rule comes in once the page has scrolled. */
+const siteBar = masthead.closest<HTMLElement>(".site-bar")!;
+function watchScroll(): void {
+  siteBar.classList.toggle("scrolled", scrollY > 0);
+}
+watchScroll();
+addEventListener("scroll", watchScroll, { passive: true });
 
 function placeHeader(): void {
   fitMasthead();

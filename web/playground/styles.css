@@ -248,6 +248,18 @@ code {
   --space-tight: 16px;
   --space: 28px;
   --space-section: 56px;
+  /* The header bar, as the documentation's: 72px high (4.5rem), its
+     contents 24px from the edges, 16px on a phone. */
+  --bar: 72px;
+  --bar-pad: 24px;
+}
+@media (max-width: 49.99rem) {
+  :root {
+    --bar-pad: 16px;
+  }
+}
+html {
+  scroll-padding-top: var(--bar);
 }
 @media (max-width: 640px) {
   :root {
@@ -262,10 +274,12 @@ code {
   gap: var(--space);
   max-width: 1200px;
   margin: 0 auto;
-  /* As much room under the footer as over the masthead. */
-  padding: 32px clamp(16px, 4vw, 48px);
+  /* Under the header bar, the usual space; as much under the footer. */
+  padding: calc(var(--bar) + var(--space)) clamp(16px, 4vw, 48px)
+    var(--space);
 }
-/* The masthead and the introduction, spaced as the rest of the page. */
+/* The links, when the header bar has no room for them, and the
+   introduction, spaced as the rest of the page. */
 .page-head {
   display: flex;
   flex-direction: column;
@@ -285,8 +299,30 @@ footer {
   margin-top: calc(var(--space-section) - var(--space));
 }
 
-/* Masthead */
+/*
+ * The header bar, fixed as the documentation's, with the same margins, the
+ * same symbol, name, and label, so that going from one to the other feels
+ * like going on in one site. Its rule comes in once the page has scrolled
+ * (watchScroll): at the top, the bar is the page.
+ */
+.site-bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  height: var(--bar);
+  padding-inline: var(--bar-pad);
+  border-bottom: 1px solid transparent;
+  background: var(--surface);
+  transition: border-color 0.2s ease;
+}
+.site-bar.scrolled {
+  border-bottom-color: var(--line);
+}
 .masthead {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -295,7 +331,7 @@ footer {
 .identity {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 .identity img {
   display: block;
@@ -303,7 +339,7 @@ footer {
 }
 h1 {
   margin: 0;
-  font-size: 28px;
+  font-size: 24px;
   font-weight: 700;
   font-variation-settings: "opsz" 72;
   line-height: 1;
@@ -315,10 +351,10 @@ h1 span {
   color: var(--to);
 }
 .product {
-  padding: 6px 8px;
-  border: 1.5px solid var(--line);
+  padding: 5px 7px;
+  border: 1px solid var(--line);
   border-radius: var(--radius);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
   line-height: 1;
   letter-spacing: 0.12em;
@@ -1936,12 +1972,13 @@ footer strong {
   color: var(--ink);
 }
 
-/* When the masthead has no room for one line (fitMasthead), the links go
-   under the name, and Share stays beside it. */
-.masthead.stacked .links {
+/* When the header bar has no room for one line (fitMasthead), the links
+   go under it, at the top of the page, and Share stays beside the name. */
+.links-slot:empty {
+  display: none;
+}
+.links-slot .links {
   margin-left: 0;
-  order: 3;
-  width: 100%;
 }
 .masthead.stacked .page-actions {
   margin-left: auto;
@@ -2005,7 +2042,7 @@ footer strong {
   .identity h1 {
     font-size: 20px;
   }
-  .masthead .links {
+  .links {
     column-gap: 16px;
   }
 }
@@ -2089,7 +2126,7 @@ footer strong {
     overflow-wrap: anywhere;
   }
   .shell {
-    padding-block: 20px;
+    padding-block: calc(var(--bar) + var(--space)) var(--space);
   }
   h1 {
     font-size: 22px;
