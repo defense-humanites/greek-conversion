@@ -1282,6 +1282,19 @@ test("writes no numeral as a number beside another", () => {
     assertNfcEquals(once, input);
     assertEquals(convert(once, "greek", "greek", decimal), once);
   }
+  // A letter that character options keep out of scope is a link of its
+  // chain, where the output reads it back as a letter (#290).
+  const kept = [
+    { ...decimal, characters: { exclude: ["alpha"] } },
+    { ...decimal, preset: "perseus", characters: { scope: "preset" } },
+  ] as const;
+  for (const input of ["͵α͵βʹγʹ", "αʹαʹιʹ", "αʹιϝʹϝʹ", "ϝʹαʹ"]) {
+    for (const options of kept) {
+      const once = convert(input, "greek", "greek", options);
+      assertNfcEquals(once, input);
+      assertEquals(convert(once, "greek", "greek", options), once);
+    }
+  }
   // Beside what is no numeral, a numeral is one.
   assertEquals(convert("αʹ͵ι", "greek", "greek", decimal), "1͵ι");
   assertEquals(convert("͵α͵ρ", "greek", "greek", decimal), "1000͵ρ");

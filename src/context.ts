@@ -122,6 +122,23 @@ export function isKeptLetter(token: Token): boolean {
   return KEPT_LETTERS.has(token);
 }
 
+/**
+ * The kept letters of a numeral that the document read held, and that
+ * `numerals: "decimal"` did not write as a number, beside another: the
+ * writer of numerals takes them as a link of their chain.
+ */
+const KEPT_IN_NUMERALS = new WeakSet<Token>();
+
+/** Marks a kept letter as one of a numeral that stays letters. */
+export function markKeptInNumeral(token: Token): void {
+  KEPT_IN_NUMERALS.add(token);
+}
+
+/** Whether a kept letter is one of a numeral that stays letters. */
+export function isKeptInNumeral(token: Token | undefined): boolean {
+  return token !== undefined && KEPT_IN_NUMERALS.has(token);
+}
+
 /** The case of a letter kept as it was, or undefined for another token. */
 export function keptLetterCase(token: Token): boolean | undefined {
   return KEPT_LETTERS.get(token);

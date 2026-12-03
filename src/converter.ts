@@ -21,6 +21,7 @@ import {
   isKeptLetter,
   isVowel,
   keptLetter,
+  markKeptInNumeral,
   sigmaEndsWord,
   startsTitleCaseWord,
 } from "./context.ts";
@@ -1815,7 +1816,16 @@ function inDecimalNumeral(kept: KeptLetters, index: number): boolean {
 function keptTokens(kept: KeptLetters, index: number): readonly Token[] {
   const uppercase = keptCase(kept, index);
   const spelling = keptSpelling(kept, index, uppercase);
-  return spelling === "" ? [] : [keptLetter(spelling, uppercase)];
+  if (spelling === "") return [];
+  const token = keptLetter(spelling, uppercase);
+  // A letter of a chain of numerals that stays letters: the writer of
+  // numerals keeps the chain whole (`writtenNumerals()`), where the output
+  // reads it back as a letter, in the format it is spelled in. In another
+  // format, it reads back as a literal, which ends the chain there too.
+  if (kept.numerals?.[index] === 2 && kept.format === kept.target) {
+    markKeptInNumeral(token);
+  }
+  return [token];
 }
 
 /** Whether the letter at `index` is a capital in the output: `text.letterCase` applies to it. */
