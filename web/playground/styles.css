@@ -2035,8 +2035,11 @@ footer strong {
   color: var(--ink);
 }
 
-/* Tighter still (fitMasthead): the name over the product label, beside the
-   symbol, the label without its frame. */
+/* Tighter still (fitMasthead): a smaller name over the product label,
+   beside the symbol, the label without its frame. */
+.masthead.tight h1 {
+  font-size: 22px;
+}
 .masthead.tight .identity {
   display: grid;
   grid-template-columns: auto auto;
@@ -2117,7 +2120,7 @@ footer strong {
 /* A narrow phone: a smaller name, so that the buttons fit beside it, and
    closer links, on one line. */
 @media (max-width: 380px) {
-  .identity h1 {
+  .masthead.tight h1 {
     font-size: 20px;
   }
   .links {
@@ -2205,9 +2208,6 @@ footer strong {
   }
   .shell {
     padding-block: calc(var(--bar) + var(--space)) var(--space);
-  }
-  h1 {
-    font-size: 22px;
   }
   .target-group {
     width: 100%;
