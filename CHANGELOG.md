@@ -37,11 +37,11 @@ change.
   it started, which left it unusable once that loop closed: both happened
   with `set_engine("v8")` too, as in a pool of threads, or inside
   `asyncio.run()`. A conversion interrupted, by Ctrl+C for instance, is now
-  cancelled in V8, which starts again at the next call, rather than going
-  on and holding up the calls that follow. When mini-racer was loaded
-  outside the main thread, or by other code, V8 is closed before a fork,
-  where the child would crash, and starts again in both processes; if
-  another thread converts at the fork, the fork waits for its call, up to
+  cancelled in V8, which starts again at the next call given to it, rather
+  than going on and holding up the calls that follow. When mini-racer was
+  loaded outside the main thread, or by other code, V8 is closed before a
+  fork, where the child would crash, and starts again in both processes;
+  if another thread converts at the fork, the fork waits for its call, up to
   a second, after which the child converts with QuickJS in the auto mode,
   and raises a `RuntimeError` in the v8 mode. This applies to every fork of
   the process, `subprocess` with `preexec_fn` included.
