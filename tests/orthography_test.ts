@@ -1282,6 +1282,10 @@ test("writes no numeral as a number beside another", () => {
     assertNfcEquals(once, input);
     assertEquals(convert(once, "greek", "greek", decimal), once);
   }
+  // Beside what is no numeral, a numeral is one.
+  assertEquals(convert("αʹ͵ι", "greek", "greek", decimal), "1͵ι");
+  assertEquals(convert("͵α͵ρ", "greek", "greek", decimal), "1000͵ρ");
+  assertEquals(convert("χʹΓ", "greek", "greek", decimal), "600Γ");
   // Apart, each is one.
   assertEquals(convert("αʹ βʹ", "greek", "greek", decimal), "1 2");
 });
