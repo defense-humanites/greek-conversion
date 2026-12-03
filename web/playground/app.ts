@@ -2998,10 +2998,23 @@ function fitMasthead(): void {
   masthead.classList.remove("stacked", "compact", "collapsed", "tight");
   mastheadLinks.classList.remove("brief");
   masthead.insertBefore(mastheadLinks, pageActions);
+  const identity = masthead.querySelector<HTMLElement>(".identity")!;
   const below = (element: Element): boolean =>
     element.getBoundingClientRect().top >=
-    masthead.querySelector(".identity")!.getBoundingClientRect().bottom;
-  const fits = () => !below(mastheadLinks) && !below(pageActions);
+    identity.getBoundingClientRect().bottom;
+  // The name is larger at the top of the page (--lead-scale, from its left
+  // edge): its room is kept whether the page has scrolled or not, so that
+  // scrolling changes nothing but the size.
+  const scale = parseFloat(
+    getComputedStyle(document.documentElement).getPropertyValue(
+      "--lead-scale",
+    ),
+  ) || 1;
+  const clearOfName = (): boolean =>
+    identity.getBoundingClientRect().left + identity.offsetWidth * scale +
+      24 <= mastheadLinks.getBoundingClientRect().left;
+  const fits = () =>
+    !below(mastheadLinks) && !below(pageActions) && clearOfName();
   const tryIn = (step: string): boolean => {
     masthead.classList.add(step);
     return fits();
