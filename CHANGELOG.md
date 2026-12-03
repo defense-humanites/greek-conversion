@@ -44,13 +44,14 @@ change.
   a second, after which the child converts with QuickJS in the auto mode,
   and raises a `RuntimeError` in the v8 mode. This applies to every fork of
   the process, `subprocess` with `preexec_fn` included.
-- **Reading transliteration under JavaScriptCore.** The reader splits the
-  text into characters and lowercases them in one pass, sharing the string
-  of each Latin character and combining mark among its occurrences, rather
-  than with `Array.from()` and a second loop: under Bun, it reads
-  transliteration about 8 % faster, which transliteration into Greek and
-  `convertDetailed()` into transliteration gain too. Under Node.js, the
-  speed is unchanged.
+- **Reading transliteration in one pass.** The reader splits the text into
+  characters and lowercases them in one pass, from two tables filled when
+  the module loads, which share the string of each Latin character and
+  combining mark among its occurrences, rather than with `Array.from()`
+  and a second loop: it reads transliteration about 12 % faster under Bun,
+  and 2 to 3 % faster under Node.js; transliteration into Greek and
+  `convertDetailed()` into transliteration gain a part of it. Filling the
+  tables adds less than a millisecond to loading the library.
 - **Python: `mini-racer` 0.14.1 or later.** The `[v8]` extra requires it:
   0.14 cancels a call, and 0.13.0 to 0.14.0 abort in a forked process at
   its exit.
