@@ -323,16 +323,14 @@ function readTransliteration(
         // Without a length mark, eta is written `i` under `eta: "i"`; `ιυ` is
         // never written with `v` or `f`, so the `i` was that eta.
         if (previous.letter === "iota") previous.letter = "eta";
-        let diacritics = diacriticsFromMask(0);
+        let diacritics = diacriticsFromMask(quantityAfter(chars, i + 1));
         for (const accent of ["acute", "grave", "circumflex"] as const) {
           if (!previous.diacritics.has(accent)) continue;
           previous.diacritics = withoutDiacritic(previous.diacritics, accent);
           diacritics = withDiacritic(diacritics, accent);
         }
-        out.push(
-          ownedGrapheme("upsilon", chars[i] !== lowered[i], diacritics),
-        );
-        i++;
+        out.push(ownedGrapheme("upsilon", chars[i] !== lowered[i], diacritics));
+        i = afterQuantity(chars, i + 1);
         continue;
       }
 
@@ -503,12 +501,12 @@ function readTransliteration(
           ownedGrapheme(
             "upsilon",
             chars[i] !== lowered[i],
-            diacriticsFromMask(CIRCUMFLEX),
+            diacriticsFromMask(CIRCUMFLEX | quantityAfter(chars, i + 1)),
           ),
         );
         if (smooth) smoothedByApostrophe.add(epsilon);
         if (starts !== undefined) starts.push(i);
-        i++;
+        i = afterQuantity(chars, i + 1);
         continue;
       }
     }
@@ -667,6 +665,26 @@ function readTransliteration(
   );
 
   return out;
+}
+
+/**
+ * The quantity, a macron or a breve, that follows the `v` or `f` of an
+ * upsilon at `start` under `upsilon: "y-with-ou-v-f"`, as a mask: the
+ * writer of rc.17 wrote it there (`ef̄`), and it is that upsilon's, not a
+ * literal after it. {@link afterQuantity} is where it ends.
+ */
+function quantityAfter(chars: readonly string[], start: number): number {
+  let mask = 0;
+  for (let i = start; chars[i] === "\u0304" || chars[i] === "\u0306"; i++) {
+    mask |= markBit(chars[i]);
+  }
+  return mask;
+}
+
+function afterQuantity(chars: readonly string[], start: number): number {
+  let i = start;
+  while (chars[i] === "\u0304" || chars[i] === "\u0306") i++;
+  return i;
 }
 
 /**

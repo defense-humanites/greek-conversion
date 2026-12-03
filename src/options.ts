@@ -197,8 +197,10 @@ export type ElidedStopOrthography = "preserve" | "aspirate";
  * that upsilon moves to the preceding vowel (`Εύβοια` → `Évvoia`), and a
  * macron or breve on it is left out, which the conversion reports. The `v`
  * and `f` are read back as beta and phi under `beta: "v"` and `phi: "f"`, as
- * in the `iso-843-type-2` preset, where the spelling is not reversible.
- * Otherwise they read back as that upsilon, with its accent.
+ * in the `iso-843-type-2` preset, where the spelling is not reversible, but
+ * after an `e` with a circumflex under `longVowels: "omit"`, which gives
+ * that circumflex back to the upsilon (`êf` → `εῦ`). Otherwise they read
+ * back as that upsilon, with its accent and its quantity.
  */
 export type UpsilonTransliteration =
   | "u"

@@ -80,7 +80,6 @@ change.
   keraia already required: after the keraia `ʹ`, and `#` in Beta Code,
   letters of one order were added up, `βαʹ` read as 3 and `ολʹ` as 100.
   They are now no numerals.
-
 - **The quantity of an upsilon written `v` or `f`.** Under
   `transliteration.upsilon: "y-with-ou-v-f"`, as in ISO 843 Type 2, the
   macron or breve of the upsilon of a diphthong went onto the consonant
@@ -97,6 +96,14 @@ change.
   "decimal"`, a numeral whose upsilon written `v` or `f` has a quantity is
   written as a number, since the output reads back as one (`͵εῡ` →
   `5400`, not `͵ef̄`, which read back as `5400̄`).
+- **A quantity after `v` or `f`.** Under `transliteration.upsilon:
+  "y-with-ou-v-f"`, where the reader takes the `v` or `f` after a vowel for
+  the upsilon of `αυ`, `ευ`, `ηυ`, a macron or breve after it, as rc.17
+  wrote that upsilon's quantity (`ef̄`), is read as that quantity (`εῡ`),
+  rather than as a literal after it: the Greek output was `εὐ̄`, which did
+  not convert to itself. So is one after the `e` with a circumflex that
+  the upsilon gives back under `longVowels: "omit"`, as in ISO 843 Type 2
+  (`êf̄` → `εῡ͂`, not `εῦ̄`).
 
 ## [1.0.0-rc.17] - 2026-11-30
 

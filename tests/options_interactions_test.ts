@@ -722,6 +722,46 @@ test("under upsilon: y-with-ou-v-f, v and f carry no quantity", () => {
   );
 });
 
+test("under upsilon: y-with-ou-v-f, a quantity after v or f is the upsilon's", () => {
+  // The writer of rc.17 wrote the macron or breve of that upsilon on the
+  // `v` or `f`: it is read back as the upsilon's, rather than as a literal
+  // after it, which made `εὐ̄`, a Greek output that did not convert to
+  // itself.
+  const options = {
+    transliteration: { upsilon: "y-with-ou-v-f" },
+  } as const;
+  // Where eta is written `i`, a circumflex on the `e` before `v` or `f` is
+  // that upsilon's (`εῦ`): so is the quantity after them.
+  const etaAsI = {
+    transliteration: {
+      upsilon: "y-with-ou-v-f",
+      eta: "i",
+      longVowels: "omit",
+    },
+  } as const;
+  for (
+    const [latin, greek, caseOptions] of [
+      ["ef̄", "εῡ", options],
+      ["ev̄r", "εῡρ", options],
+      ["ef̆", "εῠ", options],
+      ["év̄r", "εῡ́ρ", options],
+      ["eF̄", "εῩ", options],
+      ["ẽf̄", "εῡ͂", etaAsI],
+      ["êf̄", "εῡ͂", { preset: "iso-843-type-2" }],
+    ] as const
+  ) {
+    const result = convertDetailed(
+      latin,
+      "transliteration",
+      "greek",
+      caseOptions,
+    );
+    assertNfcEquals(result.output, greek);
+    assertEquals(result.lossy, false, latin);
+    assertNfcEquals(convert(result.output, "greek", "greek"), result.output);
+  }
+});
+
 test("under upsilon: y-with-ou-v-f alone, v and f read back as upsilon", () => {
   // ISO 843 Type 2 writes the upsilon of αυ, ευ, ηυ as v or f, with its
   // accent on the vowel. Without beta: "v" or phi: "f", nothing else claims
