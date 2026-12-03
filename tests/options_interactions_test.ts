@@ -639,6 +639,29 @@ test("vowel pairs stay idempotent next to breathings, diphthongs, and capitals",
   assertEquals(failures, []);
 });
 
+test("under upsilon: y-with-ou-v-f, a quantity after v or f is the upsilon's", () => {
+  // Earlier releases wrote the macron or breve of that upsilon on the `v`
+  // or `f`: it is read back as the upsilon's, rather than as a literal
+  // after it, which made `εὐ̄`, a Greek output that did not convert to
+  // itself.
+  const options = {
+    transliteration: { upsilon: "y-with-ou-v-f" },
+  } as const;
+  for (
+    const [latin, greek] of [
+      ["ef̄", "εῡ"],
+      ["ev̄r", "εῡρ"],
+      ["ef̆", "εῠ"],
+      ["év̄r", "εῡ́ρ"],
+    ] as const
+  ) {
+    const result = convertDetailed(latin, "transliteration", "greek", options);
+    assertNfcEquals(result.output, greek);
+    assertEquals(result.lossy, false, latin);
+    assertNfcEquals(convert(result.output, "greek", "greek"), result.output);
+  }
+});
+
 test("under upsilon: y-with-ou-v-f alone, v and f read back as upsilon", () => {
   // ISO 843 Type 2 writes the upsilon of αυ, ευ, ηυ as v or f, with its
   // accent on the vowel. Without beta: "v" or phi: "f", nothing else claims

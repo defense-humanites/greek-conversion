@@ -65,6 +65,15 @@ change.
   table: since the character options went into the main entry point, `core`
   gives a bundle a quarter to seven tenths smaller.
 
+### Fixed
+
+- **A quantity after `v` or `f`.** Under `transliteration.upsilon:
+  "y-with-ou-v-f"`, where beta and phi do not claim the letters, a macron
+  or breve after the `v` or `f` that writes the upsilon of `αυ`, `ευ`,
+  `ηυ`, as earlier releases wrote it (`ef̄`), is read as that upsilon's
+  quantity (`εῡ`), rather than as a literal after it: the Greek output was
+  `εὐ̄`, which did not convert to itself.
+
 ## [1.0.0-rc.17] - 2026-11-30
 
 Seventeenth release candidate for `1.0.0`. It changes the API: converters

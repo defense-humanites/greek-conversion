@@ -329,10 +329,18 @@ function readTransliteration(
           previous.diacritics = withoutDiacritic(previous.diacritics, accent);
           diacritics = withDiacritic(diacritics, accent);
         }
-        out.push(
-          ownedGrapheme("upsilon", chars[i] !== lowered[i], diacritics),
-        );
+        const uppercase = chars[i] !== lowered[i];
         i++;
+        // A macron or breve after the letter, which earlier releases wrote
+        // there (`ef̄`), is that upsilon's quantity, not a literal after it.
+        while (chars[i] === "\u0304" || chars[i] === "\u0306") {
+          diacritics = withDiacritic(
+            diacritics,
+            chars[i] === "\u0304" ? "macron" : "breve",
+          );
+          i++;
+        }
+        out.push(ownedGrapheme("upsilon", uppercase, diacritics));
         continue;
       }
 
