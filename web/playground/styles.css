@@ -239,8 +239,8 @@ code {
 
 /* Layout */
 /*
- * Three spaces: tight between what belongs together (the name and the
- * introduction, the fields and their verdict, the verdict and its details),
+ * Three spaces: tight between what belongs together (the fields and their
+ * verdict, the verdict and its details),
  * the usual one between the parts of the converter, and a wider one before
  * the tabs and the footer, which are parts of their own.
  */
@@ -284,13 +284,6 @@ html {
   .shell {
     padding-inline: var(--bar-pad);
   }
-}
-/* The links, when the header bar has no room for them, and the
-   introduction, spaced as the rest of the page. */
-.page-head {
-  display: flex;
-  flex-direction: column;
-  gap: inherit;
 }
 main {
   display: flex;
@@ -605,14 +598,6 @@ h1 span {
   color: inherit;
 }
 /* Half the width, clear of the links and the Share button. */
-.intro {
-  max-width: max(55%, 340px);
-  text-wrap: pretty;
-  margin: calc(var(--space-tight) - var(--space)) 0 0;
-  font-size: 18px;
-  line-height: 27px;
-  color: var(--muted);
-}
 
 /* The sentence: Convert [source] to [target] following [standard] */
 .controls {
@@ -2064,12 +2049,6 @@ footer strong {
   clip-path: inset(50%);
   white-space: nowrap;
 }
-/* With the settings in one column, the introduction takes the width. */
-@media (max-width: 1099px) {
-  .intro {
-    max-width: none;
-  }
-}
 /*
  * Without a pointer to hover with, the state of the source format shows
  * under the verb, or beside it on a phone (showDetection): it says what the
@@ -2246,11 +2225,6 @@ footer strong {
     display: none;
   }
 
-  .intro {
-    max-width: none;
-    font-size: 16px;
-    line-height: 24px;
-  }
   /* Every block keeps its content 17px from its outer edge, as tight as the
      settings of the conversion: 16px inside a border of 1px, 15px inside the
      fields' border of 2px. */
