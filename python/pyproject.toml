@@ -50,7 +50,7 @@ classifiers = [
 # QuickJS by default (quickjs-ng, the maintained fork of QuickJS): small
 # abi3 wheels, a low cost per call. Its binding is a 0.x release: below 1, so
 # that a breaking release does not reach users unchecked. V8 on request, for
-# long texts and large batches; when installed, it is preferred.
+# long texts and large batches, which the auto mode gives it when installed.
 dependencies = ["quickjs-ng>=0.18,<1"]
 
 [project.optional-dependencies]

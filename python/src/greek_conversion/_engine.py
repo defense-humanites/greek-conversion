@@ -713,12 +713,18 @@ def _resolve(handle: Handle, name: str, backend: _Backend) -> int:
 
 def _drain() -> None:
     """Releases, in each engine started, the objects collected that it
-    holds. Called with the lock held."""
+    holds. Called with the lock held. An engine interrupted is left alone:
+    it starts again at its next call, without its objects, and a release
+    that succeeded would mark it as sound."""
     ids: dict[str, list[int]] = {}
     while _pending:
         engine, made_by, id_ = _pending.popleft()
         backend = _backends.get(engine)
-        if backend is not None and made_by == _owner(backend):
+        if (
+            backend is not None
+            and made_by == _owner(backend)
+            and not getattr(backend, "interrupted", False)
+        ):
             ids.setdefault(engine, []).append(id_)
     for engine, collected in ids.items():
         _raw(_backends[engine], "release", (collected,))

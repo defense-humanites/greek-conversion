@@ -17,18 +17,19 @@ change.
   calls V8 makes several times slower, and V8 the longer texts and the
   lists of strings; the two cross from about 150 characters into
   transliteration, 300 into Beta Code, and 50 with `convert_detailed()`.
-  QuickJS starts at the first call, and V8, some 70 ms and 60 MB, once the
-  time it would have saved pays for its start: a program that converts
-  words and sentences, or one text of up to some 30,000 characters into
-  transliteration (58,000 into Beta Code, 9,000 with `convert_detailed()`),
-  never starts it, and one that converts a corpus starts it after a few
-  texts. A mini-racer that fails to start leaves QuickJS to convert, with a
-  warning. Both give the same results. `set_engine("auto")` or
-  `GREEK_CONVERSION_ENGINE=auto` asks for this mode, which needs V8, and
-  `"quickjs"` or `"v8"` still gives every call to one; `engine_name()`
-  returns `"auto"` in this mode. `python/scripts/engine_costs.py` measures
-  the costs that the choice estimates. The `greek_conversion` logger, at
-  the `DEBUG` level, tells when each engine starts, and why V8 does.
+  QuickJS starts at the first call given to it, and V8, some 70 ms and
+  60 MB, once the time it would have saved pays for its start: a program
+  that converts words and sentences, or one text of up to some 30,000
+  characters into transliteration (58,000 into Beta Code, 9,000 with
+  `convert_detailed()`), never starts it, and one that converts a corpus
+  starts it after a few texts. A mini-racer that fails to start leaves
+  QuickJS to convert, with a warning. Both give the same results.
+  `set_engine("auto")` or `GREEK_CONVERSION_ENGINE=auto` asks for this
+  mode, which needs V8, and `"quickjs"` or `"v8"` still gives every call
+  to one; `engine_name()` returns `"auto"` in this mode.
+  `python/scripts/engine_costs.py` measures the costs that the choice
+  estimates. The `greek_conversion` logger, at the `DEBUG` level, tells
+  when each engine starts, and why V8 does.
 - **Python: V8 in a thread of its own.** V8 runs in a thread that makes
   it, closes it, and runs the event loop of its context; calls are made
   from any thread. mini-racer crashed at exit when V8 had been started in a
@@ -55,6 +56,14 @@ change.
 - **Python: `mini-racer` 0.14.1 or later.** The `[v8]` extra requires it:
   0.14 cancels a call, and 0.13.0 to 0.14.0 abort in a forked process at
   its exit.
+- **Documentation.** Getting started, in TypeScript and in Python, normalizes
+  a text right after the first conversion, with two examples that need no
+  preset, polytonic Greek made monotonic and Beta Code in capitals brought
+  back to the library's form; the transliteration in the BnF's convention
+  goes to "Options and presets", after the presets it needs. The guide on
+  smaller bundles now says that `core` is worth it in every case of its
+  table: since the character options went into the main entry point, `core`
+  gives a bundle a quarter to seven tenths smaller.
 
 ## [1.0.0-rc.17] - 2026-11-30
 

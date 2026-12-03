@@ -163,7 +163,7 @@ python -m pip install -e "python[v8]"
 python -m pip install --group python/pyproject.toml:test
 ruff check python
 mypy python/src/greek_conversion
-pytest python                             # on both engines
+pytest python                             # in each mode: auto, quickjs, v8
 ```
 
 Its outputs, losses, positions, and errors must be the library's: the
