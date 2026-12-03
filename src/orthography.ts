@@ -1189,7 +1189,11 @@ export function isNumeralUnits(document: Document, index: number): boolean {
     stigma,
     document[index + 1],
   ];
-  return readNumeral(window, start - from) !== undefined;
+  // By values that go down, as before one letter for each order was
+  // required: which `ς` is a stigma is reading, which stays as it was
+  // (`ηςʹ`, eight and six, is `ηϛʹ`, though no numeral to write as one).
+  return readNumeral(window, start - from, AS_READ, false, false) !==
+    undefined;
 }
 
 /**
@@ -1319,12 +1323,9 @@ function readWrittenNumeral(
   if (closesNumeral(document, start - 1, reading)) return undefined;
   const numeral = readNumeral(document, start, reading);
   if (numeral === undefined) return undefined;
-  const next = numeral.end;
-  // A left keraia right after a numeral without a right one starts the
-  // next (`͵α͵β`), which its letter before would keep from being read.
-  return readNumeral(document, next, reading) !== undefined ||
-      isLiteral(document[next], ARISTERI_KERAIA) &&
-        numericValue(document, next + 1, reading) !== undefined
+  // Read whatever precedes it: after a numeral without a right keraia, the
+  // next follows a letter (`͵α͵β`).
+  return readNumeral(document, numeral.end, reading, true) !== undefined
     ? undefined
     : numeral;
 }
@@ -1347,10 +1348,12 @@ function readNumeral(
   document: Document,
   start: number,
   reading: NumeralReading = AS_READ,
+  afterNumeral = false,
+  byOrders = true,
 ): { value: number; end: number } | undefined {
   const previousToken = document[start - 1];
   if (
-    isWordLetter(previousToken) ||
+    !afterNumeral && isWordLetter(previousToken) ||
     isLiteral(previousToken, ARISTERI_KERAIA) ||
     // A numeral next to a digit would make one number with it once written
     // as a number, which a second conversion would read otherwise (`1αʹ`).
@@ -1394,7 +1397,7 @@ function readNumeral(
     const current = numericValue(document, index, reading);
     if (current === undefined) break;
     const order = current >= 100 ? 2 : current >= 10 ? 1 : 0;
-    if (order >= previousOrder) break;
+    if (byOrders ? order >= previousOrder : current >= previous) break;
     value += current;
     previous = current;
     previousOrder = order;

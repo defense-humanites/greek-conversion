@@ -33,9 +33,9 @@ export const MEANT: readonly MeantChange[] = [
     // In Greek, Beta Code, and transliteration.
     input: new RegExp(
       [
-        "Α΄Β΄|ιαʹιςʹ|ΣΤ΄Α΄|ιστʹιζʹ|͵α͵β|βαʹ",
-        "\\*a#\\*b#|ia#i#2#|\\*s\\*t#\\*a#|ist#iz#|#22a#22b|ba#",
-        "AʹBʹ|iaʹic̄ʹ|STʹAʹ|istʹizʹ|͵a͵b|baʹ",
+        "Α΄Β΄|ιαʹιςʹ|ΣΤ΄Α΄|ιστʹιζʹ|ιστʹ1|͵α͵β|βαʹ|ηςʹ|ηϛʹ",
+        "\\*a#\\*b#|ia#i#2#|\\*s\\*t#\\*a#|ist#iz#|ist#1|#22a#22b|ba#|h#2#",
+        "AʹBʹ|iaʹic̄ʹ|STʹAʹ|istʹizʹ|istʹ1|͵a͵b|baʹ|ēc̄ʹ",
       ].join("|"),
     ),
     label: /ala-lc-|decimal/,
