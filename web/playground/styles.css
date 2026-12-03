@@ -332,6 +332,23 @@ footer {
 .site-bar:not(.scrolled):has(> .masthead:not(.stacked)) .identity {
   scale: var(--lead-scale);
 }
+/* While fitMasthead lays the bar out (on loading, on resizing), its height
+   and the name's size change at once: only scrolling animates them. */
+.site-bar.fitting,
+.site-bar.fitting .identity {
+  transition: none;
+}
+/* Before the script has laid it out, a bar narrower than its links in
+   full (about 830px) starts in the form it will take, the links under it,
+   rather than show the larger name for a frame. */
+@media (max-width: 830px) {
+  .site-bar.loading:not(.scrolled):has(> .masthead:not(.stacked)) {
+    height: var(--bar);
+  }
+  .site-bar.loading:not(.scrolled):has(> .masthead:not(.stacked)) .identity {
+    scale: none;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .site-bar {
     transition: border-color 0.2s ease;
