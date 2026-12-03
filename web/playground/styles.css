@@ -320,13 +320,35 @@ footer {
 .site-bar.scrolled {
   border-bottom-color: var(--line);
 }
+/* The links at the left, the name in the centre, Reset and Share at the
+   right: three columns, the outer two of equal width. */
 .masthead {
   flex: 1;
   min-width: 0;
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  gap: 12px 24px;
+  column-gap: 24px;
+}
+.masthead > .identity {
+  grid-row: 1;
+  grid-column: 2;
+}
+.masthead > .links {
+  grid-row: 1;
+  grid-column: 1;
+  justify-self: start;
+  flex-wrap: nowrap;
+  margin-left: 0;
+}
+.masthead > .page-actions {
+  grid-row: 1;
+  grid-column: 3;
+  justify-self: end;
+}
+/* Once the links are under the bar, the name comes back to the left. */
+.masthead.stacked {
+  display: flex;
 }
 .identity {
   display: flex;

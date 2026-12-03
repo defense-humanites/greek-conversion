@@ -2998,10 +2998,13 @@ function fitMasthead(): void {
   masthead.classList.remove("stacked", "compact", "collapsed", "tight");
   mastheadLinks.classList.remove("brief");
   masthead.insertBefore(mastheadLinks, pageActions);
-  const below = (element: Element): boolean =>
-    element.getBoundingClientRect().top >=
-    masthead.querySelector(".identity")!.getBoundingClientRect().bottom;
-  const fits = () => !below(mastheadLinks) && !below(pageActions);
+  // The links and the buttons keep clear of the name in the centre.
+  const identity = masthead.querySelector(".identity")!;
+  const fits = (): boolean => {
+    const name = identity.getBoundingClientRect();
+    return mastheadLinks.getBoundingClientRect().right <= name.left - 24 &&
+      pageActions.getBoundingClientRect().left >= name.right + 24;
+  };
   const tryIn = (step: string): boolean => {
     masthead.classList.add(step);
     return fits();
