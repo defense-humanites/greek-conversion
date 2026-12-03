@@ -37,11 +37,11 @@ change.
   it started, which left it unusable once that loop closed: both happened
   with `set_engine("v8")` too, as in a pool of threads, or inside
   `asyncio.run()`. A conversion interrupted, by Ctrl+C for instance, is now
-  cancelled in V8, which starts again at the next call, rather than going
-  on and holding up the calls that follow. When mini-racer was loaded
-  outside the main thread, or by other code, V8 is closed before a fork,
-  where the child would crash, and starts again in both processes; if
-  another thread converts at the fork, the fork waits for its call, up to
+  cancelled in V8, which starts again at the next call given to it, rather
+  than going on and holding up the calls that follow. When mini-racer was
+  loaded outside the main thread, or by other code, V8 is closed before a
+  fork, where the child would crash, and starts again in both processes;
+  if another thread converts at the fork, the fork waits for its call, up to
   a second, after which the child converts with QuickJS in the auto mode,
   and raises a `RuntimeError` in the v8 mode. This applies to every fork of
   the process, `subprocess` with `preexec_fn` included.
@@ -67,6 +67,35 @@ change.
 
 ### Fixed
 
+- **Numerals side by side.** Two numerals with nothing between them were
+  written as one number, without a loss to tell it: `Α΄Β΄ Γυμνασίου`, the
+  first and second years, gave `12 Gymnasiou` under the ALA-LC presets,
+  and `κεφ. ιαʹιβʹ` gave `keph. 1112`, as `͵α͵β` gave `1000͵β`. Their
+  letters now stay letters, as next to a digit, and so do those of a
+  numeral whose units are `στ`, which ended it before the checks:
+  `ιστʹ1` gave `161`. Reading is unchanged: the keraiai and stigmas of
+  such numerals are read as before.
+- **Numerals of one letter for each order.** A numeral has one letter for
+  each order, hundreds, tens, units, as the spacing tonos typed for the
+  keraia already required: after the keraia `ʹ`, and `#` in Beta Code,
+  letters of one order were added up, `βαʹ` read as 3 and `ολʹ` as 100.
+  They are now no numerals.
+- **The quantity of an upsilon written `v` or `f`.** Under
+  `transliteration.upsilon: "y-with-ou-v-f"`, as in ISO 843 Type 2, the
+  macron or breve of the upsilon of a diphthong went onto the consonant
+  that writes it: `εῡ` gave `ef̄`, which read back as `εὐ̄`, and
+  `Εῡ̓βοια` gave `’Ev̄voia`, which read back as an invalid document. It is
+  now left out, as its accents are moved, and reported as lost. The accents
+  and the quantity now follow the letter: an upsilon written `y`, in a
+  numeral after a rough breathing or where the options remove the
+  diaeresis of a hiatus, keeps them, where its accent went onto the vowel
+  before it (`αὕʹ` → `ahýʹ`, not `áhyʹ`; `Ταΰγετος` → `Taýgetos` under
+  `iso-843-type-2` with `diacritics.diaeresis: "remove"`, not `Táygetos`),
+  and its coronis is written `᾽` under `coronis: "greek"` (`καὐ̔ʹ` →
+  `kahy᾽ʹ`, not `kahy’ʹ`, which lost it). Under `text.numerals:
+  "decimal"`, a numeral whose upsilon written `v` or `f` has a quantity is
+  written as a number, since the output reads back as one (`͵εῡ` →
+  `5400`, not `͵ef̄`, which read back as `5400̄`).
 - **A quantity after `v` or `f`.** Under `transliteration.upsilon:
   "y-with-ou-v-f"`, where the reader takes the `v` or `f` after a vowel for
   the upsilon of `αυ`, `ευ`, `ηυ`, a macron or breve after it, as rc.17
@@ -74,9 +103,7 @@ change.
   rather than as a literal after it: the Greek output was `εὐ̄`, which did
   not convert to itself. So is one after the `e` with a circumflex that
   the upsilon gives back under `longVowels: "omit"`, as in ISO 843 Type 2
-  (`êf̄` → `εῡ͂`, not `εῦ̄`). Converting into transliteration, which reads
-  its output back for the losses, no longer reports the quantity of such
-  an upsilon as lost where it is written (`εῡ` → `ef̄`).
+  (`êf̄` → `εῡ͂`, not `εῦ̄`).
 
 ## [1.0.0-rc.17] - 2026-11-30
 

@@ -84,7 +84,7 @@ class _V8Backend:
     that made it has ended, and binds a context to the event loop running
     where it is made, which may close before it. Calls are made from any
     thread, and a call interrupted, by Ctrl+C for instance, is cancelled in
-    V8, which then starts again at the next call."""
+    V8, which then starts again at the next call given to it."""
 
     name = "v8"
     serial: int

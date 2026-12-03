@@ -6,6 +6,7 @@ import {
   isDiphthongAt,
   isGreekNumeralContext,
   isVowel,
+  isVowelUpsilonAt,
   isWordInitial,
   isWordLetter,
   keptLetterCase,
@@ -834,8 +835,9 @@ export function applyNumeralOrthography(
   const next = targets === undefined
     ? undefined
     : new Array<number>(cased.length).fill(0);
+  const written = writtenNumerals(cased, reading);
   for (let index = 0; index < cased.length;) {
-    const numeral = readNumeral(cased, index, reading);
+    const numeral = written.get(index);
     if (numeral === undefined) {
       if (next !== undefined) next[index] = output.length;
       output.push(cased[index]);
@@ -867,14 +869,8 @@ export function decimalNumeralTokens(
   const marks = new Uint8Array(document.length);
   if (!document.some(isKeraia)) return marks;
   const reading = writtenReading(options, format);
-  for (let index = 0; index < document.length;) {
-    const numeral = readNumeral(document, index, reading);
-    if (numeral === undefined) {
-      index++;
-      continue;
-    }
+  for (const [index, numeral] of writtenNumerals(document, reading)) {
     marks.fill(1, index, numeral.end);
-    index = numeral.end;
   }
   return marks;
 }
@@ -1029,6 +1025,13 @@ function readsAsNumeral(window: Token[], start: number): boolean {
     units.kind !== "grapheme" || units.letter !== "sigma" ||
     units.glyphVariant !== "final-sigma"
   ) return false;
+  // After a hundred above 200, a final sigma ends a word (`ως΄`): the
+  // letters, of values that go down, were never a stigma before the tonos.
+  const before = window[window.length - 3];
+  if (
+    before?.kind === "grapheme" &&
+    (NUMERAL_VALUES.get(before.letter) ?? 0) > 200
+  ) return false;
   window[window.length - 2] = { ...units, letter: "stigma" };
   return readNumeral(window, start, ANY_MARKS)?.end === window.length &&
     hasOneLetterPerOrder(window, start);
@@ -1037,8 +1040,8 @@ function readsAsNumeral(window: Token[], start: number): boolean {
 /**
  * Whether each letter of the numeral that the window reads from `start` is
  * of a lower order than the one before, as numerals are written (`ιβ΄`,
- * `ΣΤ΄`, `͵ασ΄`): `όλ΄` (70 and 30), which the reader of numerals takes as
- * 100, is a word whose apostrophe the spacing tonos types.
+ * `ΣΤ΄`, `͵ασ΄`): `όλ΄` (70 and 30) is a word whose apostrophe the spacing
+ * tonos types.
  */
 function hasOneLetterPerOrder(window: Token[], start: number): boolean {
   let order = 4;
@@ -1182,7 +1185,11 @@ export function isNumeralUnits(document: Document, index: number): boolean {
     stigma,
     document[index + 1],
   ];
-  return readNumeral(window, start - from) !== undefined;
+  // By values that go down, as before one letter for each order was
+  // required: which `ς` is a stigma is reading, which stays as it was
+  // (`ηςʹ`, eight and six, is `ηϛʹ`, though no numeral to write as one).
+  return readNumeral(window, start - from, AS_READ, false, false) !==
+    undefined;
 }
 
 /**
@@ -1191,7 +1198,12 @@ export function isNumeralUnits(document: Document, index: number): boolean {
  * is a stigma, as `ς` reads back (`ιςʹ`, 16).
  */
 interface NumeralReading {
-  readonly bare: (token: Grapheme) => boolean;
+  /** Whether `token`, at `index` of `document` when given, is bare. */
+  readonly bare: (
+    token: Grapheme,
+    document?: Document,
+    index?: number,
+  ) => boolean;
   readonly finalSigma: boolean;
 }
 
@@ -1244,10 +1256,25 @@ function writtenReading(
   if (removed.size === 0 && omitted === undefined) {
     return { bare: AS_READ.bare, finalSigma };
   }
+  // Under `upsilon: "y-with-ou-v-f"`, the upsilon of `αυ`, `ευ`, `ηυ` is
+  // written `v` or `f`, without its quantity, which the output reads back
+  // without: but in a numeral whose upsilon has a rough breathing that the
+  // output keeps, written `y`, as transliterationBase() does in the common
+  // case.
+  const upsilonVF = format === "transliteration" &&
+    options.transliteration?.upsilon === "y-with-ou-v-f";
+  const quantity = diacriticBit("macron") | diacriticBit("breve");
+  const roughKept = (removedMask & diacriticBit("rough")) === 0;
   return {
-    bare: (token) => {
+    bare: (token, document, index) => {
       if (token.diacritics.size === 0) return true;
-      const letterMask = omitted?.(token.letter) ?? removedMask;
+      let letterMask = omitted?.(token.letter) ?? removedMask;
+      if (
+        upsilonVF && token.letter === "upsilon" && document !== undefined &&
+        index !== undefined &&
+        !(roughKept && token.diacritics.has("rough")) &&
+        isVowelUpsilonAt(document, index - 1)
+      ) letterMask |= quantity;
       // Marks read from text share a set that carries their mask.
       const mask = sharedMask(token.diacritics);
       if (mask !== undefined) return (mask & ~letterMask) === 0;
@@ -1298,18 +1325,54 @@ function transliterationOmits(
   };
 }
 
+/**
+ * The numerals written as numbers, by start: a numeral beside another
+ * (`αʹβʹ`, `Α΄Β΄`, `͵α͵β`), which written as a number would make one with
+ * it, and which nothing would tell, is not, and neither is any numeral of
+ * such a chain: their letters stay letters. A numeral after the first is
+ * read whatever precedes it (`afterNumeral`), and the chain is decided as
+ * a whole, so that the output, read again, makes the same chains.
+ */
+function writtenNumerals(
+  document: Document,
+  reading: NumeralReading,
+): Map<number, { value: number; end: number }> {
+  const written = new Map<number, { value: number; end: number }>();
+  for (let index = 0; index < document.length;) {
+    const first = readNumeral(document, index, reading);
+    if (first === undefined) {
+      index++;
+      continue;
+    }
+    let end = first.end;
+    let alone = true;
+    for (
+      let next = readNumeral(document, end, reading, true);
+      next !== undefined;
+      next = readNumeral(document, end, reading, true)
+    ) {
+      end = next.end;
+      alone = false;
+    }
+    if (alone) written.set(index, first);
+    index = end;
+  }
+  return written;
+}
+
 function readNumeral(
   document: Document,
   start: number,
   reading: NumeralReading = AS_READ,
+  afterNumeral = false,
+  byOrders = true,
 ): { value: number; end: number } | undefined {
   const previousToken = document[start - 1];
   if (
-    isWordLetter(previousToken) ||
+    !afterNumeral && isWordLetter(previousToken) ||
     isLiteral(previousToken, ARISTERI_KERAIA) ||
     // A numeral next to a digit would make one number with it once written
-    // as a number, which a second conversion would read otherwise: `͵α͵β`
-    // gives `1000͵β`, whose `͵β` follows a digit then.
+    // as a number, which a second conversion would read otherwise (`1αʹ`).
     isDigit(previousToken)
   ) {
     return undefined;
@@ -1328,6 +1391,9 @@ function readNumeral(
   }
 
   let previous = 1000;
+  // One letter for each order, hundreds, tens, units: `βαʹ` or `ολʹ` is
+  // no numeral, which values that go down would read as 3 and 100.
+  let previousOrder = 3;
   let digits = 0;
   while (index < document.length) {
     // Both ALA-LC Greek tables list στʹ as an alternate sign for six
@@ -1339,12 +1405,18 @@ function readNumeral(
       isLetter(document[index + 1], "tau", reading) &&
       isLiteral(document[index + 2], DEXIA_KERAIA)
     ) {
-      return { value: value + 6, end: index + 3 };
+      value += 6;
+      digits++;
+      index += 2;
+      break;
     }
     const current = numericValue(document, index, reading);
-    if (current === undefined || current >= previous) break;
+    if (current === undefined) break;
+    const order = current >= 100 ? 2 : current >= 10 ? 1 : 0;
+    if (byOrders ? order >= previousOrder : current >= previous) break;
     value += current;
     previous = current;
+    previousOrder = order;
     digits++;
     index++;
   }
@@ -1392,7 +1464,9 @@ function numericValue(
   reading: NumeralReading,
 ): number | undefined {
   const token = document[index];
-  if (token?.kind !== "grapheme" || !reading.bare(token)) return undefined;
+  if (token?.kind !== "grapheme" || !reading.bare(token, document, index)) {
+    return undefined;
+  }
   if (
     reading.finalSigma && token.glyphVariant === "final-sigma" &&
     !token.uppercase && isLiteral(document[index + 1], DEXIA_KERAIA)

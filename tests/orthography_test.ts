@@ -1224,7 +1224,7 @@ test("writes as a number a numeral whose marks transliteration leaves out", () =
     const [greek, number, options] of [
       ["ἀʹ", "1", decimal],
       ["͵αἰ", "1010", decimal],
-      ["ο̄ιʹ", "80", decimal],
+      ["ο̄αʹ", "71", decimal],
       ["ῤκγʹ", "123", {
         ...decimal,
         transliteration: { smoothBreathing: "apostrophe" },
@@ -1245,15 +1245,80 @@ test("writes as a number a numeral whose marks transliteration leaves out", () =
   }
 });
 
+test("writes no numeral as a number beside another", () => {
+  // Written as numbers, two numerals side by side would make one, which
+  // nothing would tell: their letters stay letters.
+  const decimal = { text: { numerals: "decimal" } } as const;
+  assertEquals(
+    convert("Α΄Β΄ Γυμνασίου", "greek", "transliteration", {
+      preset: "ala-lc-modern",
+    }),
+    "AʹVʹ Gymnasiou",
+  );
+  // Read all the same: their keraiai and stigmas are those of numerals.
+  assertEquals(
+    convert("Α΄Β΄ Γυμνασίου", "greek", "beta-code"),
+    "*a#*b# *gumnasi/ou",
+  );
+  assertEquals(convert("ιαʹιςʹ", "greek", "transliteration"), "iaʹic̄ʹ");
+  for (
+    const [input, format] of [
+      ["αʹβʹ", "greek"],
+      ["κεφ. ιαʹιβʹ", "greek"],
+      ["ρʹκʹ", "greek"],
+      ["κεφ. ιστʹιζʹ", "greek"],
+      ["στʹαʹ", "greek"],
+      ["ιστʹ1", "greek"],
+      ["͵α͵β", "greek"],
+      ["a#b#", "beta-code"],
+    ] as const
+  ) {
+    assertNfcEquals(convert(input, format, format, decimal), input);
+  }
+  // A chain of numerals is decided as a whole: the output, read again,
+  // makes the same chain (`͵α͵βʹγʹ` gave `͵α͵βʹ3`, then `1000͵βʹ3`).
+  for (const input of ["͵α͵βʹγʹ", "͵β͵ηʹαʹ"]) {
+    const once = convert(input, "greek", "greek", decimal);
+    assertNfcEquals(once, input);
+    assertEquals(convert(once, "greek", "greek", decimal), once);
+  }
+  // Beside what is no numeral, a numeral is one.
+  assertEquals(convert("αʹ͵ι", "greek", "greek", decimal), "1͵ι");
+  assertEquals(convert("͵α͵ρ", "greek", "greek", decimal), "1000͵ρ");
+  assertEquals(convert("χʹΓ", "greek", "greek", decimal), "600Γ");
+  // Apart, each is one.
+  assertEquals(convert("αʹ βʹ", "greek", "greek", decimal), "1 2");
+});
+
+test("reads a numeral of one letter for each order only", () => {
+  const decimal = { text: { numerals: "decimal" } } as const;
+  for (const input of ["βαʹ", "κιʹ", "ολʹ", "ϡωʹ", "θηζʹ"]) {
+    assertNfcEquals(convert(input, "greek", "greek", decimal), input);
+  }
+  assertEquals(convert("b#a#", "beta-code", "beta-code", decimal), "b#a#");
+  // A final sigma after a hundred above 200 ends a word before a spacing
+  // tonos, as it did: no stigma.
+  assertEquals(
+    convert("ως΄ τότε", "greek", "transliteration", {
+      preset: "ala-lc-modern",
+    }),
+    "ōs΄ tote",
+  );
+  assertEquals(
+    convert("ιβʹ ρκγʹ ͵αωκαʹ ιστʹ ϡϙθʹ", "greek", "greek", decimal),
+    "12 123 1821 16 999",
+  );
+});
+
 test("writes no numeral as a number next to a digit", () => {
   const decimal = { text: { numerals: "decimal" } } as const;
-  // The second thousands sign follows a letter, then a digit: either way,
-  // it is no numeral, and the output converts to itself.
+  // Two numerals side by side would make one number: both stay letters, and
+  // the output converts to itself.
   for (const format of ["greek", "beta-code", "transliteration"] as const) {
     const once = convert("͵α͵β", "greek", format, decimal);
     assertEquals(convert(once, format, format, decimal), once);
   }
-  assertNfcEquals(convert("͵α͵β", "greek", "greek", decimal), "1000͵β");
+  assertNfcEquals(convert("͵α͵β", "greek", "greek", decimal), "͵α͵β");
   assertNfcEquals(
     convert("1αʹ αʹ1 ͵α1 2͵β αʹ", "greek", "greek", decimal),
     "1αʹ αʹ1 ͵α1 2͵β 1",

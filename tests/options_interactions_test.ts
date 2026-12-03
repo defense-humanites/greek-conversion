@@ -7,6 +7,7 @@ import {
   convertDetailed,
   reencode,
 } from "../src/mod.ts";
+import { parse, validateDocument } from "../src/document.ts";
 import { converterFor } from "./characters.ts";
 
 test("writes the marks of each call with its own options", () => {
@@ -637,6 +638,88 @@ test("vowel pairs stay idempotent next to breathings, diphthongs, and capitals",
     }
   }
   assertEquals(failures, []);
+});
+
+test("under upsilon: y-with-ou-v-f, v and f carry no quantity", () => {
+  // The quantity of the upsilon written v or f is left out, and reported,
+  // rather than written on the consonant, which read back as a mark of
+  // the upsilon that an idempotent output could not keep.
+  const options = {
+    transliteration: { upsilon: "y-with-ou-v-f" },
+  } as const;
+  for (
+    const [greek, latin] of [
+      ["εῡ", "ef"],
+      ["αῠ", "af"],
+      ["ΕῩΡΕΥΣ.", "EVREFS."],
+    ] as const
+  ) {
+    const result = convertDetailed(greek, "greek", "transliteration", options);
+    assertNfcEquals(result.output, latin);
+    assertEquals(
+      result.losses.map(({ code }) => code),
+      ["removed-diacritic"],
+      greek,
+    );
+    // Read back, the Greek converts to itself: `εὐ̄` did not.
+    const back = convert(latin, "transliteration", "greek", options);
+    assertNfcEquals(convert(back, "greek", "greek"), back);
+  }
+  const iso = { preset: "iso-843-type-2" } as const;
+  const once = convert("Εῡ̓βοια", "greek", "transliteration", iso);
+  assertNfcEquals(once, "’Evvoia");
+  assertEquals(validateDocument(parse(once, "transliteration", iso)), []);
+  // An upsilon written y keeps its quantity: in a numeral, after a rough
+  // breathing, and where the options remove the diaeresis of a hiatus.
+  for (
+    const [greek, latin, caseOptions] of [
+      ["αῡ̔ʹ", "ahȳʹ", options],
+      ["αῡ̈ρ", "aȳr", { ...iso, diacritics: { diaeresis: "remove" } }],
+    ] as const
+  ) {
+    const result = convertDetailed(
+      greek,
+      "greek",
+      "transliteration",
+      caseOptions,
+    );
+    assertNfcEquals(result.output, latin);
+    assertEquals(result.lossy, false, greek);
+  }
+  // Under decimal numerals, a numeral whose quantity the letters leave out
+  // is written as a number: its letters would read back as one.
+  const decimal = { ...options, text: { numerals: "decimal" } } as const;
+  for (const greek of ["͵εῡ", "͵εῠ"]) {
+    const once = convert(greek, "greek", "transliteration", decimal);
+    assertEquals(once, "5400", greek);
+    assertEquals(
+      convert(once, "transliteration", "transliteration", decimal),
+      once,
+    );
+  }
+  // So is one whose rough breathing the options remove, which the upsilon
+  // no longer keeps written y.
+  const noRough = {
+    ...iso,
+    text: { numerals: "decimal" },
+    diacritics: { roughBreathing: "remove" },
+  } as const;
+  for (const [greek, number] of [["͵αῡ̔ʹ", "1400"], ["͵εῡ̔", "5400"]]) {
+    const once = convert(greek, "greek", "transliteration", noRough);
+    assertEquals(once, number, greek);
+    assertEquals(
+      convert(once, "transliteration", "transliteration", noRough),
+      once,
+    );
+  }
+  // Nor does its accent move then.
+  assertNfcEquals(
+    convert("Ταΰγετος", "greek", "transliteration", {
+      ...iso,
+      diacritics: { diaeresis: "remove" },
+    }),
+    "Taýgetos",
+  );
 });
 
 test("under upsilon: y-with-ou-v-f, a quantity after v or f is the upsilon's", () => {

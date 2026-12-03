@@ -285,7 +285,12 @@ reads otherwise:
   are both Latin, this is frequent;
 - under decimal numerals, a numeral after a kept letter whose combining mark
   the target reads apart: `μὰςʹ`, with alpha out of scope, gives `mὰsʹ` in
-  transliteration, whose `sʹ` reads back as the numeral 200.
+  transliteration, whose `sʹ` reads back as the numeral 200;
+- under decimal numerals, a kept letter in a chain of numerals side by side,
+  which stay letters: it splits the chain when written, so that a numeral
+  after it is written as a number, and the output reads back as another
+  chain: `͵α͵βʹγʹ`, with alpha out of scope, gives `͵α͵βʹ3` in Greek, then
+  `1000͵βʹ3`.
 
 `convertDetailed()` reports a kept letter whose output does not convert back
 to its spelling in the source as a literal that the target does not
