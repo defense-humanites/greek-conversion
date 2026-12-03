@@ -1819,13 +1819,28 @@ function keptTokens(kept: KeptLetters, index: number): readonly Token[] {
   if (spelling === "") return [];
   const token = keptLetter(spelling, uppercase);
   // A letter of a chain of numerals that stays letters: the writer of
-  // numerals keeps the chain whole (`writtenNumerals()`), where the output
-  // reads it back as a letter, in the format it is spelled in. In another
-  // format, it reads back as a literal, which ends the chain there too.
-  if (kept.numerals?.[index] === 2 && kept.format === kept.target) {
+  // numerals keeps the chain whole (`writtenNumerals()`) where the output
+  // reads the letter back as that letter. A spelling it does not read so
+  // (another format, or a transliteration restyled: iso-843's `v` under
+  // sbl) gets no mark, and the chain is ended there as without the letter.
+  if (
+    kept.numerals?.[index] === 2 && kept.format === kept.target &&
+    readsBackAsLetter(kept, spelling, index)
+  ) {
     markKeptInNumeral(token);
   }
   return [token];
+}
+
+/** Whether the output's reader reads `spelling` alone as the letter at `index`. */
+function readsBackAsLetter(
+  kept: KeptLetters,
+  spelling: string,
+  index: number,
+): boolean {
+  const read = parseResolved(spelling, kept.target!, kept.options);
+  return read.length === 1 && read[0].kind === "grapheme" &&
+    read[0].letter === (kept.parsed[index] as Grapheme).letter;
 }
 
 /** Whether the letter at `index` is a capital in the output: `text.letterCase` applies to it. */

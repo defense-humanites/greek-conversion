@@ -1295,6 +1295,40 @@ test("writes no numeral as a number beside another", () => {
       assertEquals(convert(once, "greek", "greek", options), once);
     }
   }
+  for (
+    const [input, format] of [
+      ["a#a#i#", "beta-code"],
+      ["v#a#", "beta-code"],
+      ["͵a͵bʹgʹ", "transliteration"],
+      ["aʹaʹiʹ", "transliteration"],
+      ["wʹaʹ", "transliteration"],
+    ] as const
+  ) {
+    const once = convert(input, format, format, kept[0]);
+    assertNfcEquals(once, input);
+    assertEquals(convert(once, format, format, kept[0]), once);
+  }
+  // Restyled, a kept letter the output does not read as that letter ends
+  // the chain: iso-843-type-2's `v` is a literal under sbl-general.
+  const restyled = {
+    ...decimal,
+    preset: "sbl-general",
+    source: { preset: "iso-843-type-2" },
+    characters: { exclude: ["beta"] },
+  } as const;
+  const result = convertDetailed(
+    "vʹaʹ",
+    "transliteration",
+    "transliteration",
+    restyled,
+  );
+  assertEquals(result.output, "vʹ1");
+  assertEquals(result.lossy, true);
+  const { source: _, ...target } = restyled;
+  assertEquals(
+    convert(result.output, "transliteration", "transliteration", target),
+    result.output,
+  );
   // Beside what is no numeral, a numeral is one.
   assertEquals(convert("αʹ͵ι", "greek", "greek", decimal), "1͵ι");
   assertEquals(convert("͵α͵ρ", "greek", "greek", decimal), "1000͵ρ");
