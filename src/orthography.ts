@@ -6,6 +6,7 @@ import {
   isDiphthongAt,
   isGreekNumeralContext,
   isVowel,
+  isVowelUpsilonAt,
   isWordInitial,
   isWordLetter,
   keptLetterCase,
@@ -1191,7 +1192,12 @@ export function isNumeralUnits(document: Document, index: number): boolean {
  * is a stigma, as `ς` reads back (`ιςʹ`, 16).
  */
 interface NumeralReading {
-  readonly bare: (token: Grapheme) => boolean;
+  /** Whether `token`, at `index` of `document` when given, is bare. */
+  readonly bare: (
+    token: Grapheme,
+    document?: Document,
+    index?: number,
+  ) => boolean;
   readonly finalSigma: boolean;
 }
 
@@ -1244,10 +1250,22 @@ function writtenReading(
   if (removed.size === 0 && omitted === undefined) {
     return { bare: AS_READ.bare, finalSigma };
   }
+  // Under `upsilon: "y-with-ou-v-f"`, the upsilon of `αυ`, `ευ`, `ηυ` is
+  // written `v` or `f`, without its quantity, which the output reads back
+  // without: but in a numeral whose upsilon has a rough breathing, written
+  // `y`, as transliterationBase() does in the common case.
+  const upsilonVF = format === "transliteration" &&
+    options.transliteration?.upsilon === "y-with-ou-v-f";
+  const quantity = diacriticBit("macron") | diacriticBit("breve");
   return {
-    bare: (token) => {
+    bare: (token, document, index) => {
       if (token.diacritics.size === 0) return true;
-      const letterMask = omitted?.(token.letter) ?? removedMask;
+      let letterMask = omitted?.(token.letter) ?? removedMask;
+      if (
+        upsilonVF && token.letter === "upsilon" && document !== undefined &&
+        index !== undefined && !token.diacritics.has("rough") &&
+        isVowelUpsilonAt(document, index - 1)
+      ) letterMask |= quantity;
       // Marks read from text share a set that carries their mask.
       const mask = sharedMask(token.diacritics);
       if (mask !== undefined) return (mask & ~letterMask) === 0;
@@ -1392,7 +1410,9 @@ function numericValue(
   reading: NumeralReading,
 ): number | undefined {
   const token = document[index];
-  if (token?.kind !== "grapheme" || !reading.bare(token)) return undefined;
+  if (token?.kind !== "grapheme" || !reading.bare(token, document, index)) {
+    return undefined;
+  }
   if (
     reading.finalSigma && token.glyphVariant === "final-sigma" &&
     !token.uppercase && isLiteral(document[index + 1], DEXIA_KERAIA)

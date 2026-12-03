@@ -686,6 +686,17 @@ test("under upsilon: y-with-ou-v-f, v and f carry no quantity", () => {
     assertNfcEquals(result.output, latin);
     assertEquals(result.lossy, false, greek);
   }
+  // Under decimal numerals, a numeral whose quantity the letters leave out
+  // is written as a number: its letters would read back as one.
+  const decimal = { ...options, text: { numerals: "decimal" } } as const;
+  for (const greek of ["͵εῡ", "͵εῠ"]) {
+    const once = convert(greek, "greek", "transliteration", decimal);
+    assertEquals(once, "5400", greek);
+    assertEquals(
+      convert(once, "transliteration", "transliteration", decimal),
+      once,
+    );
+  }
   // Nor does its accent move then.
   assertNfcEquals(
     convert("Ταΰγετος", "greek", "transliteration", {

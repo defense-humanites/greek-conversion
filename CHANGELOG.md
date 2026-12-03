@@ -68,7 +68,12 @@ change.
   numeral after a rough breathing or where the options remove the
   diaeresis of a hiatus, keeps them, where its accent went onto the vowel
   before it (`αὕʹ` → `ahýʹ`, not `áhyʹ`; `Ταΰγετος` → `Taýgetos` under
-  `iso-843-type-2` with `diacritics.diaeresis: "remove"`, not `Táygetos`).
+  `iso-843-type-2` with `diacritics.diaeresis: "remove"`, not `Táygetos`),
+  and its coronis is written `᾽` under `coronis: "greek"` (`καὐ̔ʹ` →
+  `kahy᾽ʹ`, not `kahy’ʹ`, which lost it). Under `text.numerals:
+  "decimal"`, a numeral whose upsilon written `v` or `f` has a quantity is
+  written as a number, since the output reads back as one (`͵εῡ` →
+  `5400`, not `͵ef`).
 
 ## [1.0.0-rc.17] - 2026-11-30
 
