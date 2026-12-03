@@ -28,4 +28,18 @@ export interface MeantChange {
 }
 
 /** The changes of output that are meant. */
-export const MEANT: readonly MeantChange[] = [];
+export const MEANT: readonly MeantChange[] = [
+  {
+    // In Greek, Beta Code, and transliteration.
+    input: new RegExp(
+      [
+        "Α΄Β΄|ιαʹιςʹ|ΣΤ΄Α΄|ιστʹιζʹ|ιστʹ1|͵α͵β|βαʹ|ηςʹ|ηϛʹ",
+        "\\*a#\\*b#|ia#i#2#|\\*s\\*t#\\*a#|ist#iz#|ist#1|#22a#22b|ba#|h#2#",
+        "AʹBʹ|iaʹic̄ʹ|STʹAʹ|istʹizʹ|istʹ1|͵a͵b|baʹ|ēc̄ʹ",
+      ].join("|"),
+    ),
+    label: /ala-lc-|decimal/,
+    reason: "numerals side by side, or with two letters of one order, are " +
+      "not written as numbers",
+  },
+];

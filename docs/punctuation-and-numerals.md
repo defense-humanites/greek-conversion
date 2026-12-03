@@ -189,7 +189,8 @@ when:
   output keeps, as said below) and follow no other letter;
 - no digit stands right before or after the numeral, which would make one
   number with it once written as a number (`͵α1`, `1αʹ`);
-- their values go down from one letter to the next: hundreds, tens, units;
+- they have one letter for each order, going down: hundreds, tens, units
+  (`βαʹ` and `ολʹ` are no numerals);
 - a right keraia `ʹ` closes the group;
 - thousands, if any, come first, as a left keraia `͵` and a letter from 1
   to 9. A group that has them needs no right keraia (`͵α` is 1000).
@@ -201,7 +202,10 @@ tables list it. The highest numeral is 9999.
 
 A final sigma `ς` before the keraia, as the units, is a stigma written with
 the sign it resembles, which keyboards have: `ςʹ` is 6 and `ιςʹ` 16, while
-200 is `σʹ`, the final sigma being no numeral sign of its own. Greek output
+200 is `σʹ`, the final sigma being no numeral sign of its own. It is read
+as a stigma after letters whose values go down even where they are no
+numeral to write as a number, one letter for each order: `ηςʹ` stays
+`ηςʹ` in Greek output, and gives `h#2#` in Beta Code. Greek output
 writes it `ς`, as the source does, or `ϛ` under `greek.symbolForms:
 "standard"`; Beta Code and transliteration write a stigma (`i#2#`, `ic̄ʹ`),
 and `convertDetailed()` reports the form as lost (`final-sigma-stigma`).
@@ -240,7 +244,9 @@ Before a capital vowel, at the start of a word, the sign is its tonos
 
 `text.numerals: "decimal"` writes a numeral as a number, in every format. The
 letters cannot be recovered from it, and `convertDetailed()` reports them as
-lost. The ALA-LC presets select it:
+lost. Two numerals side by side (`αʹβʹ`, `Α΄Β΄`, `͵α͵β`) are not: written
+as numbers, they would make one, and their letters stay letters. The ALA-LC
+presets select it:
 
 ```ts
 import { convert, convertDetailed } from "@humanities/greek-conversion";
@@ -281,10 +287,10 @@ import { convert } from "@humanities/greek-conversion";
 
 const decimal = { text: { numerals: "decimal" } } as const;
 
-// Values that do not go down, a letter with a mark, a tonos for an
-// apostrophe.
-convert("αιʹ ἁʹ σ΄ αγαπώ", "greek", "transliteration", decimal);
-// → aiʹ haʹ s΄ agapṓ
+// Values that do not go down, two letters of one order, two numerals side
+// by side, a letter with a mark, a tonos for an apostrophe.
+convert("αιʹ βαʹ αʹβʹ ἁʹ σ΄ αγαπώ", "greek", "transliteration", decimal);
+// → aiʹ baʹ aʹbʹ haʹ s΄ agapṓ
 ```
 
 A final sigma that is not the units before the keraia is a sigma: `ςαʹ` is

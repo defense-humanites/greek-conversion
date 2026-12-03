@@ -65,6 +65,22 @@ change.
   table: since the character options went into the main entry point, `core`
   gives a bundle a quarter to seven tenths smaller.
 
+### Fixed
+
+- **Numerals side by side.** Two numerals with nothing between them were
+  written as one number, without a loss to tell it: `Α΄Β΄ Γυμνασίου`, the
+  first and second years, gave `12 Gymnasiou` under the ALA-LC presets,
+  and `κεφ. ιαʹιβʹ` gave `keph. 1112`, as `͵α͵β` gave `1000͵β`. Their
+  letters now stay letters, as next to a digit, and so do those of a
+  numeral whose units are `στ`, which ended it before the checks:
+  `ιστʹ1` gave `161`. Reading is unchanged: the keraiai and stigmas of
+  such numerals are read as before.
+- **Numerals of one letter for each order.** A numeral has one letter for
+  each order, hundreds, tens, units, as the spacing tonos typed for the
+  keraia already required: after the keraia `ʹ`, and `#` in Beta Code,
+  letters of one order were added up, `βαʹ` read as 3 and `ολʹ` as 100.
+  They are now no numerals.
+
 ## [1.0.0-rc.17] - 2026-11-30
 
 Seventeenth release candidate for `1.0.0`. It changes the API: converters

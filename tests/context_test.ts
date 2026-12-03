@@ -582,11 +582,12 @@ test("does not contract separated, marked, or numeric pairs", () => {
     "π ς κ ς",
   );
   assertNfcEquals(convert("τσʹ", "greek", "greek", assimilate), "τσʹ");
+  // Two hundreds: no numeral, which has one letter for each order.
   assertNfcEquals(
     convert("τσʹ", "greek", "greek", {
       text: { numerals: "decimal" },
     }),
-    "500",
+    "τσʹ",
   );
   assertNfcEquals(
     encode(
