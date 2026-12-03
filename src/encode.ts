@@ -1706,11 +1706,15 @@ interface BnfRun {
   readsBack: boolean;
 }
 
+/** The marks of an upsilon written `v` or `f`: its accents and quantity. */
+const UPSILON_AS_CONSONANT_OMITS = [...ACCENTS, "macron", "breve"] as const;
+
 /**
  * Under `upsilon: "y-with-ou-v-f"`, the accent of the upsilon of `αυ`, `ευ`,
  * `ηυ`, written `v` or `f`, moves to the preceding vowel (ISO 843, note 10:
- * `Εύβοια` → `Évvoia`). Returns the token whose marks are written at `index`
- * when they differ from its own, or undefined.
+ * `Εύβοια` → `Évvoia`). Its quantity, which a consonant cannot carry, is
+ * left out. Returns the token whose marks are written at `index` when they
+ * differ from its own, or undefined.
  */
 function transferredAccents(
   rendered: Document,
@@ -1726,8 +1730,8 @@ function transferredAccents(
   if (token.letter !== "upsilon" && !beforeUpsilon) return undefined;
   if (token.letter === "upsilon" && isVowelUpsilonAt(rendered, index - 1)) {
     let diacritics = token.diacritics;
-    for (const accent of ACCENTS) {
-      diacritics = withoutDiacritic(diacritics, accent);
+    for (const mark of UPSILON_AS_CONSONANT_OMITS) {
+      diacritics = withoutDiacritic(diacritics, mark);
     }
     return diacritics === token.diacritics
       ? undefined

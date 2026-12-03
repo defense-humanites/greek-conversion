@@ -28,4 +28,15 @@ export interface MeantChange {
 }
 
 /** The changes of output that are meant. */
-export const MEANT: readonly MeantChange[] = [];
+export const MEANT: readonly MeantChange[] = [
+  // Under upsilon: "y-with-ou-v-f", the quantity of an upsilon written v or
+  // f is left out, rather than written on the consonant.
+  {
+    input: "zEŭ2íTïY",
+    reason: "the quantity of an upsilon written v or f is left out",
+  },
+  {
+    input: "āīêūy\u0301bʹtZ",
+    reason: "the quantity of an upsilon written v or f is left out",
+  },
+];

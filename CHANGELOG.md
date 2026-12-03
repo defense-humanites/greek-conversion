@@ -56,6 +56,15 @@ change.
   0.14 cancels a call, and 0.13.0 to 0.14.0 abort in a forked process at
   its exit.
 
+### Fixed
+
+- **The quantity of an upsilon written `v` or `f`.** Under
+  `transliteration.upsilon: "y-with-ou-v-f"`, as in ISO 843 Type 2, the
+  macron or breve of the upsilon of a diphthong went onto the consonant
+  that writes it: `εῡ` gave `ef̄`, which read back as `εὐ̄`, and
+  `Εῡ̓βοια` gave `’Ev̄voia`, which read back as an invalid document. It is
+  now left out, as its accents are moved, and reported as lost.
+
 ## [1.0.0-rc.17] - 2026-11-30
 
 Seventeenth release candidate for `1.0.0`. It changes the API: converters
