@@ -187,9 +187,8 @@ when:
 
 - the letters carry no mark (under `numerals: "decimal"`, no mark that the
   output keeps, as said below) and follow no other letter;
-- no digit and no other numeral stands right before or after the numeral,
-  which would make one number with it once written as a number (`͵α1`,
-  `1αʹ`, `αʹβʹ`, `Α΄Β΄`): the letters stay letters;
+- no digit stands right before or after the numeral, which would make one
+  number with it once written as a number (`͵α1`, `1αʹ`);
 - they have one letter for each order, going down: hundreds, tens, units
   (`βαʹ` and `ολʹ` are no numerals);
 - a right keraia `ʹ` closes the group;
@@ -242,7 +241,9 @@ Before a capital vowel, at the start of a word, the sign is its tonos
 
 `text.numerals: "decimal"` writes a numeral as a number, in every format. The
 letters cannot be recovered from it, and `convertDetailed()` reports them as
-lost. The ALA-LC presets select it:
+lost. Two numerals side by side (`αʹβʹ`, `Α΄Β΄`, `͵α͵β`) are not: written
+as numbers, they would make one, and their letters stay letters. The ALA-LC
+presets select it:
 
 ```ts
 import { convert, convertDetailed } from "@humanities/greek-conversion";

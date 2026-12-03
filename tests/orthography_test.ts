@@ -1253,13 +1253,23 @@ test("writes no numeral as a number beside another", () => {
     convert("Α΄Β΄ Γυμνασίου", "greek", "transliteration", {
       preset: "ala-lc-modern",
     }),
-    "A΄V΄ Gymnasiou",
+    "AʹVʹ Gymnasiou",
   );
+  // Read all the same: their keraiai and stigmas are those of numerals.
+  assertEquals(
+    convert("Α΄Β΄ Γυμνασίου", "greek", "beta-code"),
+    "*a#*b# *gumnasi/ou",
+  );
+  assertEquals(convert("ιαʹιςʹ", "greek", "transliteration"), "iaʹic̄ʹ");
   for (
     const [input, format] of [
       ["αʹβʹ", "greek"],
       ["κεφ. ιαʹιβʹ", "greek"],
       ["ρʹκʹ", "greek"],
+      ["κεφ. ιστʹιζʹ", "greek"],
+      ["στʹαʹ", "greek"],
+      ["ιστʹ1", "greek"],
+      ["͵α͵β", "greek"],
       ["a#b#", "beta-code"],
     ] as const
   ) {
@@ -1275,6 +1285,14 @@ test("reads a numeral of one letter for each order only", () => {
     assertNfcEquals(convert(input, "greek", "greek", decimal), input);
   }
   assertEquals(convert("b#a#", "beta-code", "beta-code", decimal), "b#a#");
+  // A final sigma after a hundred above 200 ends a word before a spacing
+  // tonos, as it did: no stigma.
+  assertEquals(
+    convert("ως΄ τότε", "greek", "transliteration", {
+      preset: "ala-lc-modern",
+    }),
+    "ōs΄ tote",
+  );
   assertEquals(
     convert("ιβʹ ρκγʹ ͵αωκαʹ ιστʹ ϡϙθʹ", "greek", "greek", decimal),
     "12 123 1821 16 999",

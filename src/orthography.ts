@@ -835,7 +835,7 @@ export function applyNumeralOrthography(
     ? undefined
     : new Array<number>(cased.length).fill(0);
   for (let index = 0; index < cased.length;) {
-    const numeral = readNumeral(cased, index, reading);
+    const numeral = readWrittenNumeral(cased, index, reading);
     if (numeral === undefined) {
       if (next !== undefined) next[index] = output.length;
       output.push(cased[index]);
@@ -868,7 +868,7 @@ export function decimalNumeralTokens(
   if (!document.some(isKeraia)) return marks;
   const reading = writtenReading(options, format);
   for (let index = 0; index < document.length;) {
-    const numeral = readNumeral(document, index, reading);
+    const numeral = readWrittenNumeral(document, index, reading);
     if (numeral === undefined) {
       index++;
       continue;
@@ -995,13 +995,12 @@ export function readTonosKeraiai(tokens: Token[]): boolean {
 /** Whether the spacing tonos at `index` is the keraia of a numeral. */
 function isTonosKeraiaAt(tokens: Token[], index: number): boolean {
   if (tokens[index - 1]?.kind !== "grapheme") return false;
-  // A vowel right after the sign makes it an apostrophe (`σ΄αγαπώ`), and
-  // a numeral right after it, a sign between two numerals (`Α΄Β΄`), which
-  // written as numbers would make one: it stays as typed.
+  // A vowel right after the sign makes it an apostrophe (`σ΄αγαπώ`), but
+  // for that of a numeral, which may be written as a number.
   const next = tokens[index + 1];
   if (
-    next?.kind === "grapheme" &&
-    (isVowel(next.letter) || numeralFollows(tokens, index + 1))
+    next?.kind === "grapheme" && isVowel(next.letter) &&
+    !startsNumeral(tokens, index + 1)
   ) return false;
   let start = index;
   while (tokens[start - 1]?.kind === "grapheme") start--;
@@ -1029,6 +1028,13 @@ function readsAsNumeral(window: Token[], start: number): boolean {
   if (
     units.kind !== "grapheme" || units.letter !== "sigma" ||
     units.glyphVariant !== "final-sigma"
+  ) return false;
+  // After a hundred above 200, a final sigma ends a word (`ως΄`): the
+  // letters, of values that go down, were never a stigma before the tonos.
+  const before = window[window.length - 3];
+  if (
+    before?.kind === "grapheme" &&
+    (NUMERAL_VALUES.get(before.letter) ?? 0) > 200
   ) return false;
   window[window.length - 2] = { ...units, letter: "stigma" };
   return readNumeral(window, start, ANY_MARKS)?.end === window.length &&
@@ -1101,25 +1107,6 @@ function isElisionOfTonos(
   const vowel = document[next];
   return vowel?.kind === "grapheme" && isVowel(vowel.letter) &&
     !startsNumeral(document, next);
-}
-
-/**
- * Whether a numeral starts at `start`, whatever comes before it: letters
- * before a keraia or a spacing tonos, or a left keraia and its letter.
- */
-function numeralFollows(document: Document, start: number): boolean {
-  if (isLiteral(document[start], ARISTERI_KERAIA)) {
-    return document[start + 1]?.kind === "grapheme";
-  }
-  let end = start;
-  while (document[end]?.kind === "grapheme") end++;
-  const sign = document[end];
-  return end > start &&
-    (isLiteral(sign, TONOS_SIGN) || isLiteral(sign, DEXIA_KERAIA)) &&
-    readsAsNumeral(
-      [literal(" "), ...document.slice(start, end), literal(DEXIA_KERAIA)],
-      1,
-    );
 }
 
 /**
@@ -1318,6 +1305,44 @@ function transliterationOmits(
   };
 }
 
+/**
+ * The numeral at `start` that is written as a number: none beside another
+ * numeral (`αʹβʹ`, `Α΄Β΄`, `͵α͵β`), which written as a number would make
+ * one with it, and which nothing would tell; their letters stay letters.
+ * Reading keeps both numerals, so that their keraiai and stigmas are read.
+ */
+function readWrittenNumeral(
+  document: Document,
+  start: number,
+  reading: NumeralReading,
+): { value: number; end: number } | undefined {
+  if (closesNumeral(document, start - 1, reading)) return undefined;
+  const numeral = readNumeral(document, start, reading);
+  if (numeral === undefined) return undefined;
+  const next = numeral.end;
+  // A left keraia right after a numeral without a right one starts the
+  // next (`͵α͵β`), which its letter before would keep from being read.
+  return readNumeral(document, next, reading) !== undefined ||
+      isLiteral(document[next], ARISTERI_KERAIA) &&
+        numericValue(document, next + 1, reading) !== undefined
+    ? undefined
+    : numeral;
+}
+
+/** Whether the token at `index` is the right keraia of a numeral. */
+function closesNumeral(
+  document: Document,
+  index: number,
+  reading: NumeralReading,
+): boolean {
+  if (!isLiteral(document[index], DEXIA_KERAIA)) return false;
+  let start = index;
+  while (document[start - 1]?.kind === "grapheme") start--;
+  if (isLiteral(document[start - 1], ARISTERI_KERAIA)) start--;
+  return start < index &&
+    readNumeral(document, start, reading)?.end === index + 1;
+}
+
 function readNumeral(
   document: Document,
   start: number,
@@ -1327,12 +1352,9 @@ function readNumeral(
   if (
     isWordLetter(previousToken) ||
     isLiteral(previousToken, ARISTERI_KERAIA) ||
-    // A numeral next to a digit, or right after another numeral (`αʹβʹ`,
-    // `Α΄Β΄`), would make one number with it once written as a number:
-    // the letters stay letters.
-    isDigit(previousToken) ||
-    isLiteral(previousToken, DEXIA_KERAIA) ||
-    isLiteral(previousToken, TONOS_SIGN)
+    // A numeral next to a digit would make one number with it once written
+    // as a number, which a second conversion would read otherwise (`1αʹ`).
+    isDigit(previousToken)
   ) {
     return undefined;
   }
@@ -1364,7 +1386,10 @@ function readNumeral(
       isLetter(document[index + 1], "tau", reading) &&
       isLiteral(document[index + 2], DEXIA_KERAIA)
     ) {
-      return { value: value + 6, end: index + 3 };
+      value += 6;
+      digits++;
+      index += 2;
+      break;
     }
     const current = numericValue(document, index, reading);
     if (current === undefined) break;
@@ -1379,17 +1404,13 @@ function readNumeral(
 
   if (value === 0 || (digits === 0 && !hasThousands)) return undefined;
   if (isLiteral(document[index], DEXIA_KERAIA)) {
-    // Nor a numeral before a digit or another numeral (`ιαʹιβʹ`).
-    return isDigit(document[index + 1]) || numeralFollows(document, index + 1)
-      ? undefined
-      : { value, end: index + 1 };
+    return isDigit(document[index + 1]) ? undefined : { value, end: index + 1 };
   }
   // A leading thousands sign suffices in the ALA-LC tables. Do not convert
-  // a prefix of a longer sequence that fails the numeral ordering rule, nor
-  // a numeral before another (`͵α͵β`).
+  // a prefix of a longer sequence that fails the numeral ordering rule.
   if (
     hasThousands && !isWordLetter(document[index]) &&
-    !isDigit(document[index]) && !numeralFollows(document, index)
+    !isDigit(document[index])
   ) {
     return { value, end: index };
   }
