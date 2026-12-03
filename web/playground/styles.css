@@ -278,6 +278,13 @@ html {
   padding: calc(var(--bar) + var(--space)) clamp(16px, 4vw, 48px)
     var(--space);
 }
+/* Below 800px, the page 16px from the edges, as the documentation's text
+   and the bar's contents. */
+@media (max-width: 49.99rem) {
+  .shell {
+    padding-inline: var(--bar-pad);
+  }
+}
 /* The links, when the header bar has no room for them, and the
    introduction, spaced as the rest of the page. */
 .page-head {
@@ -384,6 +391,57 @@ h1 span {
   color: var(--ink);
   text-decoration: underline;
   text-decoration-thickness: 2px;
+}
+/* With less room in the header bar (fitMasthead), npm, JSR, and PyPI
+   fold into a list under Packages, so that the links stay in the bar. */
+.registries {
+  position: relative;
+  display: none;
+}
+.masthead.collapsed .links > .registry {
+  display: none;
+}
+.masthead.collapsed .registries {
+  display: flex;
+}
+#registries {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--link);
+  font: inherit;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  #registries:hover {
+    color: var(--ink);
+  }
+}
+.registry-list {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 30;
+  min-width: 8rem;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--raised);
+  box-shadow: var(--shadow);
+}
+.registry-list[hidden] {
+  display: none;
+}
+.links .registry-list a {
+  display: flex;
+  min-height: 40px;
+  padding: 0 10px;
+  border-radius: calc(var(--radius) - 2px);
 }
 /* Reset and Share act on the whole page: they sit together, top right. */
 .page-actions {
@@ -1976,6 +2034,11 @@ footer strong {
    go under it, at the top of the page, and Share stays beside the name. */
 .links-slot:empty {
   display: none;
+}
+/* Close under the bar: the links' 44px targets start at its edge, their
+   text some 12px below it. */
+.links-slot {
+  margin-top: calc(-1 * var(--space));
 }
 .links-slot .links {
   margin-left: 0;

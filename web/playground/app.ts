@@ -2985,21 +2985,61 @@ const pageActions = masthead.querySelector<HTMLElement>(".page-actions")!;
 
 /**
  * Lays out the header bar on one line: the name, the links, Reset and
- * Share. Without the room, the links go to the top of the page, under the
- * bar, which keeps its height; still without it, the buttons keep only
- * their icons.
+ * Share. With less room, npm, JSR, and PyPI fold under Packages, then the
+ * buttons keep only their icons; still without it, the links go to the top
+ * of the page, under the bar, which keeps its height.
  */
 function fitMasthead(): void {
-  masthead.classList.remove("stacked", "compact");
+  closeRegistries();
+  masthead.classList.remove("stacked", "compact", "collapsed");
   masthead.insertBefore(mastheadLinks, pageActions);
   const below = (element: Element): boolean =>
     element.getBoundingClientRect().top >=
     masthead.querySelector(".identity")!.getBoundingClientRect().bottom;
-  if (!below(mastheadLinks) && !below(pageActions)) return;
+  const fits = () => !below(mastheadLinks) && !below(pageActions);
+  if (fits()) return;
+  masthead.classList.add("collapsed");
+  if (fits()) return;
+  masthead.classList.add("compact");
+  if (fits()) return;
+  // Under the bar, with room for every link.
+  masthead.classList.remove("collapsed", "compact");
   masthead.classList.add("stacked");
   linksSlot.append(mastheadLinks);
   if (below(pageActions)) masthead.classList.add("compact");
 }
+
+/** The list of the registries, under Packages, in a narrower header bar. */
+const registriesButton = document.querySelector<HTMLButtonElement>(
+  "#registries",
+)!;
+const registryList = document.querySelector<HTMLElement>("#registry-list")!;
+const registries = registriesButton.parentElement!;
+function closeRegistries(): void {
+  registriesButton.setAttribute("aria-expanded", "false");
+  registryList.hidden = true;
+}
+registriesButton.addEventListener("click", () => {
+  const open = registryList.hidden;
+  registriesButton.setAttribute("aria-expanded", String(open));
+  registryList.hidden = !open;
+});
+registryList.addEventListener("click", (event) => {
+  if ((event.target as Element).closest("a")) closeRegistries();
+});
+document.addEventListener("click", (event) => {
+  if (!registries.contains(event.target as Node)) closeRegistries();
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !registryList.hidden) {
+    closeRegistries();
+    registriesButton.focus();
+  }
+});
+registries.addEventListener("focusout", (event) => {
+  const next = event.relatedTarget as Node | null;
+  if (next !== null && !registries.contains(next)) closeRegistries();
+});
 
 /** The bar's rule comes in once the page has scrolled. */
 const siteBar = masthead.closest<HTMLElement>(".site-bar")!;
