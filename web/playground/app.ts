@@ -3049,8 +3049,21 @@ function watchScroll(): void {
 watchScroll();
 addEventListener("scroll", watchScroll, { passive: true });
 
+/** The packages' lines align on the side they are on: right beside the
+ * first paragraph of the footer, left under it. */
+const footerPackage = document.querySelector<HTMLElement>("footer .package")!;
+function fitFooter(): void {
+  footerPackage.classList.remove("below");
+  footerPackage.classList.toggle(
+    "below",
+    footerPackage.offsetTop >
+      (footerPackage.previousElementSibling as HTMLElement).offsetTop,
+  );
+}
+
 function placeHeader(): void {
   fitMasthead();
+  fitFooter();
   placeShareNote();
 }
 placeHeader();

@@ -369,11 +369,16 @@ h1 span {
   font-size: 15px;
   font-weight: 500;
 }
+/* The underline is there, transparent, so that it comes in with the ink
+   on hover rather than at once. */
 .links a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  text-decoration: none;
+  text-decoration-color: transparent;
+  transition:
+    color 0.15s ease,
+    text-decoration-color 0.15s ease;
 }
 /* Documentation, the playground's companion, in bold, as the
    documentation's header sets Playground. */
@@ -382,8 +387,7 @@ h1 span {
 }
 .links a:hover {
   color: var(--ink);
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
+  text-decoration-color: currentColor;
 }
 /* With less room in the header bar (fitMasthead), npm, JSR, and PyPI
    fold into a list under Packages, so that the links stay in the bar. */
@@ -407,6 +411,7 @@ h1 span {
   color: var(--link);
   font: inherit;
   cursor: pointer;
+  transition: color 0.15s ease;
 }
 @media (hover: hover) {
   #registries:hover {
@@ -2004,8 +2009,13 @@ footer p {
   line-height: 20px;
   color: var(--muted);
 }
+/* At the right, aligned on it, beside the first paragraph; under it, at
+   the left, aligned on it (fitFooter). */
 footer .package {
   text-align: right;
+}
+footer .package.below {
+  text-align: left;
 }
 /* A line for each distribution: the TypeScript package, the Python one. */
 footer .package > span {
@@ -2243,9 +2253,6 @@ footer strong {
   .text {
     --text-size: 24px;
     min-height: 96px;
-  }
-  footer .package {
-    text-align: left;
   }
 }
 
