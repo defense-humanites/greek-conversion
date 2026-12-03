@@ -35,7 +35,7 @@ import type { ConversionOptions } from "../options.ts";
 import { parsePunctuation } from "../punctuation.ts";
 import { perKey } from "../profile_cache.ts";
 import { Trie } from "../trie.ts";
-import { codeUnitTable } from "./code_units.ts";
+import { codePointAt, codeUnitTable } from "./code_units.ts";
 import { knownMarkAfterIn, knownMarksFirst } from "./mark_order.ts";
 import type { ReadPositions } from "./positions.ts";
 import { mayHaveSpacingSigns, readSpacingMarks } from "./spacing_marks.ts";
@@ -71,21 +71,20 @@ const CANONICAL_ENTRIES = [
 const TRIE = new Trie<Letter>(CANONICAL_ENTRIES);
 
 /**
- * `toLowerCase()` of each one-unit character below U+0400, memoized: the
- * reader compares the lowercase form of every character several times, and
- * transliteration lives in that range (Latin, combining marks). Other
- * characters are lowercased directly. The memo is preallocated and bounded:
- * an empty array indexed by a high code unit would switch to slow dictionary
- * elements for the rest of the process.
+ * Each one-unit character below U+0400 (`CHAR`) and its `toLowerCase()`
+ * (`LOWER`), for splitCharacters(): transliteration lives in that range
+ * (Latin, combining marks). Other characters are split and lowercased
+ * directly. Both tables are filled at load, rather than memoized as the
+ * characters come, which spares a check for a hole at every character.
  */
 const LOWER_END = 0x400;
-const LOWER: (string | undefined)[] = new Array(LOWER_END).fill(undefined);
-function lowercase(char: string): string {
-  const unit = char.charCodeAt(0);
-  return char.length === 1 && unit < LOWER_END
-    ? LOWER[unit] ??= char.toLowerCase()
-    : char.toLowerCase();
-}
+const CHAR: readonly string[] = /* @__PURE__ */ Array.from(
+  { length: LOWER_END },
+  (_, unit) => String.fromCharCode(unit),
+);
+const LOWER: readonly string[] = /* @__PURE__ */ CHAR.map((char) =>
+  char.toLowerCase()
+);
 
 /**
  * Bit of each combining mark the reader accepts, by code unit. They all lie
@@ -165,7 +164,8 @@ function readTransliteration(
   positions: ReadPositions | undefined,
   ordered: boolean,
 ): Document | undefined {
-  const chars = prioritizeEtaMark(Array.from(text), options);
+  const { chars, lowered } = splitCharacters(text);
+  prioritizeEtaMark(chars, lowered, options);
   // Starts are recorded as indices in `chars` and converted to code units at
   // the end. prioritizeEtaMark() only reorders the marks of a letter, which
   // are one unit each, so the offset of a character in `text` is its offset
@@ -174,13 +174,6 @@ function readTransliteration(
   if (starts !== undefined) starts.length = 0;
   // Whether a letter has marks the reader knows after one it does not.
   let misordered = false;
-  // Lowercased once, after prioritizeEtaMark() has reordered the marks.
-  // Built with a loop rather than `chars.map()`: once this function is
-  // optimized, V8's inlined `map` returns arrays of a different elements kind
-  // from the builtin's, and the reads of `lowered` below then deoptimize the
-  // whole function every few hundred calls.
-  const lowered: string[] = [];
-  for (let k = 0; k < chars.length; k++) lowered.push(lowercase(chars[k]));
   const out: Token[] = [];
   const trie = transliterationTrie(options);
   const contextualY = new Set<number>();
@@ -677,22 +670,55 @@ function readTransliteration(
 }
 
 /**
+ * The characters of `text`, as `Array.from()` splits it, and their
+ * lowercase forms, read in one pass, a character below U+0400 shared by all
+ * its occurrences. `Array.from()`, which makes a string of each character,
+ * and a second loop to lowercase cost the reader a tenth of its time under
+ * JavaScriptCore (Bun, Safari), and a little under V8.
+ *
+ * Both are built with `push()` rather than `map()`: once readTransliteration()
+ * is optimized, V8's inlined `map` returns arrays of a different elements
+ * kind from the builtin's, and the reads of `lowered` then deoptimize the
+ * whole function every few hundred calls.
+ */
+function splitCharacters(
+  text: string,
+): { chars: string[]; lowered: string[] } {
+  const chars: string[] = [];
+  const lowered: string[] = [];
+  for (let i = 0; i < text.length; i++) {
+    const unit = text.charCodeAt(i);
+    if (unit < LOWER_END) {
+      chars.push(CHAR[unit]);
+      lowered.push(LOWER[unit]);
+    } else {
+      const char = codePointAt(text, i);
+      i += char.length - 1;
+      chars.push(char);
+      lowered.push(char.toLowerCase());
+    }
+  }
+  return { chars, lowered };
+}
+
+/**
  * Under `eta: "i"`, the length mark makes the letter: `ī` (or `î` under
  * `longVowels: "circumflex"`, `ì` under `"grave-circumflex"`) is eta, not
  * iota with a mark. The mark is moved
  * to the front of the letter's marks so that the reader matches it with the
- * `i` as one letter, whatever the order of marks in the input.
+ * `i` as one letter, whatever the order of marks in the input. The marks
+ * move in `chars` and in `lowered` alike: a mark is its own lowercase.
  */
 function prioritizeEtaMark(
-  input: string[],
+  chars: string[],
+  lowered: string[],
   options: ConversionOptions,
-): string[] {
+): void {
   const mark = etaMark(options);
-  if (options.transliteration?.eta !== "i" || mark === undefined) return input;
+  if (options.transliteration?.eta !== "i" || mark === undefined) return;
 
-  const chars = [...input];
   for (let start = 0; start < chars.length; start++) {
-    if (lowercase(chars[start]) !== "i") continue;
+    if (lowered[start] !== "i") continue;
 
     // The marks that the reader reads with this letter: those before a mark
     // that it does not know, after which marks are text (`i⃝̄` is not eta).
@@ -705,13 +731,15 @@ function prioritizeEtaMark(
     while (found < end && chars[found] !== mark) found++;
     if (found < end && found > start + 1) {
       // Move the mark to the front of the marks, shifting the others right.
-      for (let j = found; j > start + 1; j--) chars[j] = chars[j - 1];
+      for (let j = found; j > start + 1; j--) {
+        chars[j] = chars[j - 1];
+        lowered[j] = lowered[j - 1];
+      }
       chars[start + 1] = mark;
+      lowered[start + 1] = mark;
     }
     start = end - 1;
   }
-
-  return chars;
 }
 
 /**
