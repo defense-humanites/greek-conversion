@@ -272,18 +272,12 @@ html {
   display: flex;
   flex-direction: column;
   gap: var(--space);
-  max-width: 1200px;
+  /* The blocks are at most 1104px wide; below, they span the width of the
+     header bar's contents, 24px from the edges, 16px below 800px. */
+  max-width: calc(1104px + 2 * var(--bar-pad));
   margin: 0 auto;
   /* Under the header bar, the usual space; as much under the footer. */
-  padding: calc(var(--bar) + var(--space)) clamp(16px, 4vw, 48px)
-    var(--space);
-}
-/* Below 800px, the page 16px from the edges, as the documentation's text
-   and the bar's contents. */
-@media (max-width: 49.99rem) {
-  .shell {
-    padding-inline: var(--bar-pad);
-  }
+  padding: calc(var(--bar) + var(--space)) var(--bar-pad) var(--space);
 }
 main {
   display: flex;
