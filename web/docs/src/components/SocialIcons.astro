@@ -53,13 +53,18 @@ const links = [
     font-size: 15px;
     font-weight: 500;
   }
+  /* The underline is there, transparent, so that it comes in with the ink
+     on hover rather than at once, as the other links of the site do. */
   a {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
     color: var(--link);
-    text-decoration: none;
+    text-decoration: underline 2px transparent;
     text-underline-offset: 0.15em;
+    transition:
+      color 0.15s ease,
+      text-decoration-color 0.15s ease;
   }
 
   .lead {
@@ -67,7 +72,6 @@ const links = [
   }
   a:hover {
     color: var(--ink);
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
+    text-decoration-color: currentColor;
   }
 </style>
