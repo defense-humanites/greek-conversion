@@ -472,6 +472,10 @@ h1 span {
     color: var(--ink);
   }
 }
+/* Open, it keeps the colour of a link under the pointer. */
+#registries[aria-expanded="true"] {
+  color: var(--ink);
+}
 .registry-list {
   position: absolute;
   top: 100%;
