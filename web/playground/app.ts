@@ -2974,81 +2974,13 @@ copyCodeButton.addEventListener("click", () => copy(codeText, copyCodeButton));
 shareButton.addEventListener("click", share);
 
 /**
- * Lays the masthead out on one line when the name, the links, Reset and
- * Share fit on it; otherwise the links go under the name, with the buttons
- * beside it, as icons if need be, rather than alone under the name.
+ * The header bar takes its form from the width it has, by breakpoints
+ * (styles.css): the script only says when the page has scrolled.
  */
 const masthead = shareButton.closest<HTMLElement>(".masthead")!;
-const mastheadLinks = masthead.querySelector<HTMLElement>(".links")!;
 const siteBar = masthead.closest<HTMLElement>(".site-bar")!;
-let settling = 0;
-const linksSlot = document.querySelector<HTMLElement>(".links-slot")!;
-const pageActions = masthead.querySelector<HTMLElement>(".page-actions")!;
 
-/**
- * Lays out the header bar on one line: the links at the left, in their
- * short form (Docs, Source, and npm, JSR, and PyPI under Packages), the
- * name in the centre, Reset and Share at the right. With less room, the
- * name gets smaller, then the buttons keep only their icons. Still without
- * the room, the links go to the top of the page, under the bar, in full,
- * and the name to the left of the bar, where the buttons get their names
- * back if there is room for them.
- */
-function fitMasthead(): void {
-  // No transition while the bar is laid out: on a phone, the bar starts in
-  // its taller form, with the larger name, until the links go under it,
-  // and the name shrank at each loading.
-  siteBar.classList.add("fitting");
-  siteBar.classList.remove("loading");
-  cancelAnimationFrame(settling);
-  settling = requestAnimationFrame(() => {
-    settling = requestAnimationFrame(() => siteBar.classList.remove("fitting"));
-  });
-  closeRegistries();
-  masthead.classList.remove("stacked", "compact", "tight");
-  mastheadLinks.classList.remove("brief");
-  masthead.insertBefore(mastheadLinks, pageActions);
-  // The links and the buttons keep clear of the name in the centre, which
-  // is larger at the top of the page (--lead-scale, from its centre): its
-  // room is kept whether the page has scrolled or not, so that scrolling
-  // changes nothing but the size.
-  const identity = masthead.querySelector<HTMLElement>(".identity")!;
-  const scale = parseFloat(
-    getComputedStyle(document.documentElement).getPropertyValue(
-      "--lead-scale",
-    ),
-  ) || 1;
-  const name = (grow: number): { left: number; right: number } => {
-    const box = identity.getBoundingClientRect();
-    const centre = box.left + box.width / 2;
-    const half = identity.offsetWidth * grow / 2;
-    return { left: centre - half, right: centre + half };
-  };
-  const clear = (grow: number): boolean => {
-    const actions = pageActions.getBoundingClientRect();
-    return actions.left >= name(grow).right + 24 &&
-      actions.right <= masthead.getBoundingClientRect().right + 0.5;
-  };
-  const fits = (): boolean =>
-    mastheadLinks.getBoundingClientRect().right <= name(scale).left - 24 &&
-    clear(scale);
-  const tryIn = (step: string): boolean => {
-    masthead.classList.add(step);
-    return fits();
-  };
-  if (fits() || tryIn("tight") || tryIn("compact")) return;
-  masthead.classList.remove("compact");
-  masthead.classList.add("stacked");
-  linksSlot.append(mastheadLinks);
-  if (!clear(1)) masthead.classList.add("compact");
-  // On one line, with Docs if it must.
-  const links = [...mastheadLinks.children] as HTMLElement[];
-  const wraps = () =>
-    links.some((link) => link.offsetTop > links[0]!.offsetTop);
-  if (wraps()) mastheadLinks.classList.add("brief");
-}
-
-/** The list of the registries, under Packages, in a narrower header bar. */
+/** The list of the registries, under Packages, in the header bar. */
 const registriesButton = document.querySelector<HTMLButtonElement>(
   "#registries",
 )!;
@@ -3080,13 +3012,16 @@ registries.addEventListener("focusout", (event) => {
   if (next !== null && !registries.contains(next)) closeRegistries();
 });
 
-/** The bar's rule comes in once the page has scrolled. */
-
+/** The bar's rule comes in once the page has scrolled. Its transitions
+ * wait for the page to have been drawn once (.loading). */
 function watchScroll(): void {
   siteBar.classList.toggle("scrolled", scrollY > 0);
 }
 watchScroll();
 addEventListener("scroll", watchScroll, { passive: true });
+requestAnimationFrame(() =>
+  requestAnimationFrame(() => siteBar.classList.remove("loading"))
+);
 
 /** The packages' lines align on the side they are on: right beside the
  * first paragraph of the footer, left under it. */
@@ -3101,7 +3036,7 @@ function fitFooter(): void {
 }
 
 function placeHeader(): void {
-  fitMasthead();
+  closeRegistries();
   fitFooter();
   placeShareNote();
 }

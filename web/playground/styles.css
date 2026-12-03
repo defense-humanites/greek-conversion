@@ -316,38 +316,25 @@ footer {
 .site-bar.scrolled {
   border-bottom-color: var(--line);
 }
-/* At the top of the page, with the links in it, the bar is as high as the
-   page's first block is far from the top: its contents have as much room
-   above them as below, before the block. Once the page scrolls, it takes
-   the documentation's height again, with its rule. */
-.site-bar:not(.scrolled):has(> .masthead:not(.stacked)) {
-  height: calc(var(--bar) + var(--space));
+/* At the top of the page, with the links in it (from 856px), the bar is as
+   high as the page's first block is far from the top: its contents have as
+   much room above them as below, before the block. There, the symbol and
+   the name are a fifth larger (48px, about 29px), as the playground's
+   heading. Once the page scrolls, the bar takes the documentation's height
+   again, with its rule, and the name its size. */
+@media (min-width: 856px) {
+  .site-bar:not(.scrolled) {
+    height: calc(var(--bar) + var(--space));
+  }
+  .site-bar:not(.scrolled) .identity {
+    scale: 1.2;
+  }
 }
-/* There, the symbol and the name are a fifth larger (48px, about 29px),
-   as the playground's heading; they come down to the documentation's size
-   with the bar. fitMasthead keeps their room, scrolled or not. */
-:root {
-  --lead-scale: 1.2;
-}
-.site-bar:not(.scrolled):has(> .masthead:not(.stacked)) .identity {
-  scale: var(--lead-scale);
-}
-/* While fitMasthead lays the bar out (on loading, on resizing), its height
-   and the name's size change at once: only scrolling animates them. */
-.site-bar.fitting,
-.site-bar.fitting .identity {
+/* Until the page has been drawn once, nothing moves: a page opened
+   scrolled shows the bar in its scrolled form at once. */
+.site-bar.loading,
+.site-bar.loading .identity {
   transition: none;
-}
-/* Before the script has laid it out, a bar narrower than its links in
-   full (about 830px) starts in the form it will take, the links under it,
-   rather than show the larger name for a frame. */
-@media (max-width: 830px) {
-  .site-bar.loading:not(.scrolled):has(> .masthead:not(.stacked)) {
-    height: var(--bar);
-  }
-  .site-bar.loading:not(.scrolled):has(> .masthead:not(.stacked)) .identity {
-    scale: none;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .site-bar {
@@ -356,12 +343,6 @@ footer {
   .identity {
     transition: none;
   }
-}
-/* With the links in it, the bar keeps its 24px margins on a narrow screen
-   too, and the page with it: the room it would gain would bring the steps
-   of fitMasthead back as the window narrows. */
-:root:has(.masthead:not(.stacked)) {
-  --bar-pad: 24px;
 }
 /* The links at the left, the name in the centre, Reset and Share at the
    right: three columns, the outer two of equal width. */
@@ -389,11 +370,6 @@ footer {
   grid-row: 1;
   grid-column: 3;
   justify-self: end;
-}
-/* Once the links are under the bar, the name comes back to the left. Neither
-   it nor the buttons shrink, so that fitMasthead sees when they meet. */
-.masthead.stacked {
-  display: flex;
 }
 .masthead > .identity,
 .masthead > .page-actions {
@@ -447,29 +423,18 @@ h1 span {
 .links .documentation {
   font-weight: 700;
 }
-/* In the header bar, Docs; under it, on a phone, Documentation, or Docs
-   if the links would take two lines (fitMasthead). */
-.documentation .short,
-:is(.masthead, .links.brief) .documentation .long {
+/* Under the bar, Documentation, or Docs on a narrow phone; in the bar,
+   always Docs. */
+.documentation .short {
   display: none;
-}
-:is(.masthead, .links.brief) .documentation .short {
-  display: inline;
 }
 .links a:hover {
   color: var(--ink);
   text-decoration-color: currentColor;
 }
-/* In the header bar, npm, JSR, and PyPI fold into a list under Packages;
-   under it, on a phone, they unfold. */
+/* In the header bar, npm, JSR, and PyPI fold into a list under Packages. */
 .registries {
   position: relative;
-  display: none;
-}
-.masthead .links > .registry {
-  display: none;
-}
-.masthead .registries {
   display: flex;
 }
 #registries {
@@ -2110,43 +2075,67 @@ footer strong {
   color: var(--ink);
 }
 
-/* Tighter (fitMasthead): a smaller name. */
-.masthead.tight h1 {
-  font-size: 22px;
-}
-/* When the header bar has no room for one line (fitMasthead), the links
-   go under it, at the top of the page, and Share stays beside the name. */
-.links-slot:empty {
+/*
+ * The header bar's forms, by the width it has, from the widest down (the
+ * links, the name, and the buttons were measured at each width):
+ * - from 856px, the links in the bar, at the left, short (Docs, Source,
+ *   Packages), the name in the centre;
+ * - up to 855px, the links go under the bar, in full, the name to its left
+ *   at 22px, and the bar stays 72px high;
+ * - up to 479px, Reset and Share keep their icons, and their names for
+ *   screen readers;
+ * - up to 439px, Documentation becomes Docs, so that the links hold on one
+ *   line;
+ * - up to 380px, the name is 20px.
+ */
+.page-links {
   display: none;
 }
-/* Close under the bar: the links' 44px targets start at its edge, their
-   text some 12px below it. */
-.links-slot {
-  margin-top: calc(-1 * var(--space));
+@media (max-width: 855px) {
+  .masthead {
+    display: flex;
+  }
+  .masthead > .bar-links {
+    display: none;
+  }
+  .masthead .page-actions {
+    margin-left: auto;
+  }
+  h1 {
+    font-size: 22px;
+  }
+  /* Close under the bar: the links' 44px targets start at its edge, their
+     text some 12px below it. */
+  .page-links {
+    display: flex;
+    margin: calc(-1 * var(--space)) 0 0;
+  }
 }
-.links-slot .links {
-  margin-left: 0;
+@media (max-width: 479px) {
+  .masthead {
+    column-gap: 12px;
+  }
+  .masthead .page-actions .button {
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+  .masthead .page-actions .button-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
-.masthead.stacked .page-actions {
-  margin-left: auto;
-}
-/* Still no room beside the name: Reset and Share keep their icons, and their
-   names for screen readers. */
-.masthead.compact {
-  column-gap: 12px;
-}
-.masthead.compact .page-actions .button {
-  width: 44px;
-  padding: 0;
-  justify-content: center;
-}
-.masthead.compact .page-actions .button-label {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+@media (max-width: 439px) {
+  .page-links .documentation .long {
+    display: none;
+  }
+  .page-links .documentation .short {
+    display: inline;
+  }
 }
 /*
  * Without a pointer to hover with, the state of the source format shows
@@ -2180,7 +2169,7 @@ footer strong {
 /* A narrow phone: a smaller name, so that the buttons fit beside it, and
    closer links, on one line. */
 @media (max-width: 380px) {
-  .masthead.tight h1 {
+  h1 {
     font-size: 20px;
   }
   .links {
