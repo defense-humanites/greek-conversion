@@ -197,7 +197,8 @@ export type ElidedStopOrthography = "preserve" | "aspirate";
  * that upsilon moves to the preceding vowel (`Εύβοια` → `Évvoia`). The `v`
  * and `f` are read back as beta and phi under `beta: "v"` and `phi: "f"`, as
  * in the `iso-843-type-2` preset, where the spelling is not reversible.
- * Otherwise they read back as that upsilon, with its accent.
+ * Otherwise they read back as that upsilon, with its accent and its
+ * quantity.
  */
 export type UpsilonTransliteration =
   | "u"

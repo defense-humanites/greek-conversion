@@ -68,11 +68,15 @@ change.
 ### Fixed
 
 - **A quantity after `v` or `f`.** Under `transliteration.upsilon:
-  "y-with-ou-v-f"`, where beta and phi do not claim the letters, a macron
-  or breve after the `v` or `f` that writes the upsilon of `αυ`, `ευ`,
-  `ηυ`, as earlier releases wrote it (`ef̄`), is read as that upsilon's
-  quantity (`εῡ`), rather than as a literal after it: the Greek output was
-  `εὐ̄`, which did not convert to itself.
+  "y-with-ou-v-f"`, where the reader takes the `v` or `f` after a vowel for
+  the upsilon of `αυ`, `ευ`, `ηυ`, a macron or breve after it, as rc.17
+  wrote that upsilon's quantity (`ef̄`), is read as that quantity (`εῡ`),
+  rather than as a literal after it: the Greek output was `εὐ̄`, which did
+  not convert to itself. So is one after the `e` with a circumflex that
+  the upsilon gives back under `longVowels: "omit"`, as in ISO 843 Type 2
+  (`êf̄` → `εῡ͂`, not `εῦ̄`). Converting into transliteration, which reads
+  its output back for the losses, no longer reports the quantity of such
+  an upsilon as lost where it is written (`εῡ` → `ef̄`).
 
 ## [1.0.0-rc.17] - 2026-11-30
 
