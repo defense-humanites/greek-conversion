@@ -52,6 +52,17 @@ export const DIFFICULT_WORDS = [
   "αςʹ",
   "ϟʹ",
   "ϡʹ",
+  // Numerals side by side, which stay letters once written as numbers, and
+  // a word before a spacing tonos.
+  "Α΄Β΄ Γυμνασίου",
+  "ιαʹιςʹ",
+  "ΣΤ΄Α΄",
+  "κεφ. ιστʹιζʹ",
+  "͵α͵β",
+  "βαʹ",
+  "ως΄ τότε",
+  "ιστʹ1",
+  "ηςʹ",
   "ϝάναξ",
   "τί;",
   "ὅτι·",

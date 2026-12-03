@@ -2974,24 +2974,70 @@ copyCodeButton.addEventListener("click", () => copy(codeText, copyCodeButton));
 shareButton.addEventListener("click", share);
 
 /**
- * Lays the masthead out on one line when the name, the links, Reset and
- * Share fit on it; otherwise the links go under the name, with the buttons
- * beside it, as icons if need be, rather than alone under the name.
+ * The header bar takes its form from the width it has, by breakpoints
+ * (styles.css): the script only says when the page has scrolled.
  */
 const masthead = shareButton.closest<HTMLElement>(".masthead")!;
-function fitMasthead(): void {
-  masthead.classList.remove("stacked", "compact");
-  const below = (selector: string): boolean =>
-    masthead.querySelector(selector)!.getBoundingClientRect().top >=
-    masthead.querySelector(".identity")!.getBoundingClientRect().bottom;
-  if (!below(".links") && !below(".page-actions")) return;
-  masthead.classList.add("stacked");
-  // Beside the name, the buttons keep only their icons if they must.
-  if (below(".page-actions")) masthead.classList.add("compact");
+const siteBar = masthead.closest<HTMLElement>(".site-bar")!;
+
+/** The list of the registries, under Packages, in the header bar. */
+const registriesButton = document.querySelector<HTMLButtonElement>(
+  "#registries",
+)!;
+const registryList = document.querySelector<HTMLElement>("#registry-list")!;
+const registries = registriesButton.parentElement!;
+function closeRegistries(): void {
+  registriesButton.setAttribute("aria-expanded", "false");
+  registryList.hidden = true;
+}
+registriesButton.addEventListener("click", () => {
+  const open = registryList.hidden;
+  registriesButton.setAttribute("aria-expanded", String(open));
+  registryList.hidden = !open;
+});
+registryList.addEventListener("click", (event) => {
+  if ((event.target as Element).closest("a")) closeRegistries();
+});
+document.addEventListener("click", (event) => {
+  if (!registries.contains(event.target as Node)) closeRegistries();
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !registryList.hidden) {
+    closeRegistries();
+    registriesButton.focus();
+  }
+});
+registries.addEventListener("focusout", (event) => {
+  const next = event.relatedTarget as Node | null;
+  if (next !== null && !registries.contains(next)) closeRegistries();
+});
+
+/** The bar's rule comes in once the page has scrolled. Its transitions
+ * wait for the page to have been drawn once (.loading). */
+function watchScroll(): void {
+  siteBar.classList.toggle("scrolled", scrollY > 0);
+}
+watchScroll();
+addEventListener("scroll", watchScroll, { passive: true });
+requestAnimationFrame(() =>
+  requestAnimationFrame(() => siteBar.classList.remove("loading"))
+);
+
+/** The packages' lines align on the side they are on: right beside the
+ * first paragraph of the footer, left under it. */
+const footerPackage = document.querySelector<HTMLElement>("footer .package")!;
+function fitFooter(): void {
+  footerPackage.classList.remove("below");
+  footerPackage.classList.toggle(
+    "below",
+    footerPackage.offsetTop >
+      (footerPackage.previousElementSibling as HTMLElement).offsetTop,
+  );
 }
 
 function placeHeader(): void {
-  fitMasthead();
+  closeRegistries();
+  fitFooter();
   placeShareNote();
 }
 placeHeader();

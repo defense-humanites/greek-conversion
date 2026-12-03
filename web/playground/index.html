@@ -52,25 +52,30 @@
     <script type="module" src="./app.js"></script>
   </head>
   <body>
-    <div class="shell">
-      <header class="page-head">
+    <header class="site-bar loading">
       <div class="masthead">
         <div class="identity">
           <picture>
             <source media="(prefers-color-scheme: dark)"
               srcset="./assets/greek-conversion-symbol-sombre.svg">
             <img src="./assets/greek-conversion-symbol-clair.svg" alt=""
-              width="48" height="48">
+              width="40" height="40">
           </picture>
           <h1>greek <span>conversion</span></h1>
-          <span class="product">playground</span>
         </div>
-        <nav class="links" aria-label="Project">
+        <nav class="links bar-links" aria-label="Project">
           <a href="../" class="documentation">Docs</a>
           <a href="https://github.com/defense-humanites/greek-conversion">Source</a>
-          <a href="https://www.npmjs.com/package/@humanities/greek-conversion">npm</a>
-          <a href="https://jsr.io/@humanities/greek-conversion">JSR</a>
-          <a href="https://pypi.org/project/greek-conversion/">PyPI</a>
+          <div class="registries">
+            <button id="registries" type="button" aria-expanded="false"
+              aria-controls="registry-list">Packages<span
+                class="disclosure-mark" aria-hidden="true"></span></button>
+            <ul id="registry-list" class="registry-list" hidden>
+              <li><a href="https://www.npmjs.com/package/@humanities/greek-conversion">npm</a></li>
+              <li><a href="https://jsr.io/@humanities/greek-conversion">JSR</a></li>
+              <li><a href="https://pypi.org/project/greek-conversion/">PyPI</a></li>
+            </ul>
+          </div>
         </nav>
         <div class="page-actions">
         <div class="reset">
@@ -94,9 +99,16 @@
         </div>
         </div>
       </div>
+    </header>
 
-      <p class="intro">Convert in any direction, follow a published standard, and see exactly what a conversion keeps. Everything runs in your browser.</p>
-      </header>
+    <div class="shell">
+      <nav class="links page-links" aria-label="Project">
+        <a href="../" class="documentation"><span class="long">Documentation</span><span class="short">Docs</span></a>
+        <a href="https://github.com/defense-humanites/greek-conversion">Source</a>
+        <a href="https://www.npmjs.com/package/@humanities/greek-conversion">npm</a>
+        <a href="https://jsr.io/@humanities/greek-conversion">JSR</a>
+        <a href="https://pypi.org/project/greek-conversion/">PyPI</a>
+      </nav>
 
       <main>
         <section class="controls" aria-label="Conversion">

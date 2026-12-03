@@ -518,6 +518,59 @@ except KeyboardInterrupt:
     assert (float(elapsed) < 0.75, engine) == (True, "v8"), elapsed
 
 
+def test_v8_interrupted_starts_again_after_a_release():
+    # Options prepared in V8 and collected after an interrupted call are
+    # released at the next call: that release no longer marks V8 as sound,
+    # which starts again rather than convert with its state perhaps
+    # half-changed.
+    script = textwrap.dedent(
+        PRELUDE.format(mode="v8")
+        + """
+import _thread
+import gc as collector
+
+import time
+
+prepared = gc.prepare_options(preset="sbl-general")
+gc.convert(long, "greek", "transliteration", prepared)
+backend = _engine._backends["v8"]
+huge = long * 6000
+
+
+def interrupt():
+    # Once V8 converts: interrupted while the text is being serialized, the
+    # call would not reach V8, which would rightly not start again.
+    while not backend._interrupted:
+        time.sleep(0.005)
+    time.sleep(0.2)
+    _thread.interrupt_main()
+
+
+threading.Thread(target=interrupt, daemon=True).start()
+try:
+    gc.convert(huge, "greek", "transliteration")
+    print("not interrupted")
+except KeyboardInterrupt:
+    print(backend.interrupted)
+    del prepared
+    collector.collect()
+    print(len(_engine._pending))
+    gc.convert(long, "greek", "transliteration")
+    print(_engine._backends["v8"] is not backend)
+"""
+    )
+    completed = subprocess.run(
+        [sys.executable, "-c", script],
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    assert (completed.returncode, completed.stderr) == (0, "")
+    # V8 interrupted, one object to release, V8 started again.
+    assert completed.stdout.split() == ["True", "1", "True"]
+
+
 def test_a_daemon_thread_converting_at_exit():
     # Its call is cancelled, rather than waited for, and it ends quietly:
     # the conversion, of seconds, never ends.
