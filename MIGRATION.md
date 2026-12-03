@@ -7,13 +7,13 @@ a 1.0 prerelease.
 
 ## Installation
 
-The release candidate `1.0.0-rc.17` is published on JSR, and on npm under the
+The release candidate `1.0.0-rc.18` is published on JSR, and on npm under the
 `next` distribution tag; the stable `1.0.0` will follow with the same content
 unless a problem is found:
 
 ```sh
 npm install @humanities/greek-conversion@next
-npx jsr add @humanities/greek-conversion@1.0.0-rc.17
+npx jsr add @humanities/greek-conversion@1.0.0-rc.18
 ```
 
 The package is ESM-only. CommonJS code loads it with `require()`, as Node.js
@@ -185,6 +185,18 @@ Its ownership, validation, and option boundaries are documented in
   current engine.
 
 ## From a 1.0 prerelease
+
+### Updating from `1.0.0-rc.17`
+
+Nothing changes in the API. Three fixes change outputs (see the
+[changelog](CHANGELOG.md)): under `text.numerals: "decimal"`, two numerals
+side by side (`αʹβʹ`, `Α΄Β΄`) and a numeral with two letters of one order
+(`βαʹ`) stay letters; under `transliteration.upsilon: "y-with-ou-v-f"`, an
+upsilon written `v` or `f` loses its macron or breve (`εῡ` → `ef`), and the
+reader takes one after `v` or `f` for that upsilon's (`ef̄` → `εῡ`). In
+Python, with the `v8` extra installed, the engine is chosen for each call
+(`engine_name()` returns `"auto"`): `set_engine("v8")` or
+`GREEK_CONVERSION_ENGINE=v8` gives every call to V8, as before.
 
 ### Updating from `1.0.0-rc.16`
 
