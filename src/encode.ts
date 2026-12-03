@@ -1724,8 +1724,18 @@ function writesUpsilonAsVF(
     !roughInNumeral(rendered, start, options, doc, context);
 }
 
-/** The marks of an upsilon written `v` or `f`: its accents and quantity. */
-const UPSILON_AS_CONSONANT_OMITS = [...ACCENTS, "macron", "breve"] as const;
+/**
+ * The marks of an upsilon written `v` or `f`: its accents and quantity. A
+ * literal, which esbuild can prove pure: spread from `ACCENTS`, the bundles
+ * that write no transliteration kept both.
+ */
+const UPSILON_AS_CONSONANT_OMITS: readonly Diacritic[] = [
+  "acute",
+  "grave",
+  "circumflex",
+  "macron",
+  "breve",
+];
 
 /**
  * Under `upsilon: "y-with-ou-v-f"`, the accent of the upsilon of `αυ`, `ευ`,
