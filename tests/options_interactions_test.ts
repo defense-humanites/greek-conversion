@@ -844,6 +844,23 @@ test("under upsilon: y-with-ou-v-f, a breathing after v or f is the upsilon's", 
     convert(keraia, "transliteration", "transliteration", bnf),
     keraia,
   );
+  // Before a mark that stays a literal, the breathing does too: read as the
+  // upsilon's, it made the writer write `y`, which then took the literal
+  // mark as its own (`av̔͂ʹ`, `ahy͂ʹ`, `ahỹʹ`).
+  const iso2 = { preset: "iso-843-type-2" } as const;
+  for (
+    const [latin, written, opts] of [
+      ["av̔͂ʹ", "af̔͂ʹ", options],
+      ["êv̔́ʹ", "êf̔́ʹ", iso2],
+    ] as const
+  ) {
+    const once = convert(latin, "transliteration", "transliteration", opts);
+    assertNfcEquals(once, written);
+    assertNfcEquals(
+      convert(once, "transliteration", "transliteration", opts),
+      once,
+    );
+  }
 });
 
 test("under upsilon: y-with-ou-v-f alone, v and f read back as upsilon", () => {

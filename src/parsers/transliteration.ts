@@ -690,17 +690,25 @@ function upsilonMarkAfter(char: string | undefined): number {
 
 function upsilonMarksAfter(chars: readonly string[], start: number): number {
   let mask = 0;
-  for (let i = start;; i++) {
-    const bit = upsilonMarkAfter(chars[i]);
-    if (bit === 0) break;
-    mask |= bit;
-  }
+  const end = afterUpsilonMarks(chars, start);
+  for (let i = start; i < end; i++) mask |= upsilonMarkAfter(chars[i]);
   return mask;
 }
 
+/**
+ * Where the marks of {@link upsilonMarksAfter} end. Before a mark that
+ * stays a literal, a breathing stays one too; the quantity and the overline
+ * are still read. Read, the breathing would have the writer write that
+ * upsilon `y`, in a numeral or after an `h` or `’` before the pair, and the
+ * literal after it would then read back as the upsilon's (`av̔͂ʹ`, `ahy͂ʹ`).
+ */
 function afterUpsilonMarks(chars: readonly string[], start: number): number {
   let i = start;
   while (upsilonMarkAfter(chars[i]) !== 0) i++;
+  if (i < chars.length && markBit(chars[i]) !== 0) {
+    i = start;
+    while ((upsilonMarkAfter(chars[i]) & ~BREATHINGS) !== 0) i++;
+  }
   return i;
 }
 

@@ -32,9 +32,15 @@ change.
   "greek"` (`αὐτός` gives `af̓tós`), which the reader read as a literal
   after it: the conversion was lossy. A breathing after the `v` or `f`,
   before or after the quantity, is now that upsilon's, as its quantity and
-  overline are; a target that does not write it leaves it out and reports
-  it. An accent there stays a literal: the writer moves it onto the vowel
-  before (part of #292).
+  overline are. An accent there stays a literal: the writer moves it onto
+  the vowel before. Before such a literal, the breathing stays one too, as
+  before: read as the upsilon's, it could have the writer write that
+  upsilon `y`, whose mark the literal would then become. Marks that passed
+  through as literals are now converted, and a target that does not write
+  one leaves it out and reports it: a breathing, a quantity typed after the
+  breathing (`av̓̄` gives `af`, as `av̄̓` does), the case of a capital whose
+  breathing is written `H` (`aF̔` gives `Haf`), a rough breathing within a
+  word, written `h` after the consonant (`tav̔` gives `thaf`) (part of #292).
 - **A final sigma before the keraia, without the marks that kept it a
   sigma.** In Beta Code, `s2` before the keraia reads back as the stigma
   where the letters before it make a numeral with it, as `ς` does in Greek.
