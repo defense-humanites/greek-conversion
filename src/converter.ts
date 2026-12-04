@@ -1775,6 +1775,8 @@ interface KeptLetters {
   numerals?: Uint8Array;
   /** What a writer finds once in the parsed document (`sigmaEndsWord()`). */
   context?: DocumentContext;
+  /** How the output reads each kept spelling alone (`readsBackAsLetter()`). */
+  readBack?: Map<string, Grapheme | null>;
 }
 
 /**
@@ -1832,15 +1834,39 @@ function keptTokens(kept: KeptLetters, index: number): readonly Token[] {
   return [token];
 }
 
-/** Whether the output's reader reads `spelling` alone as the letter at `index`. */
+/**
+ * Whether the output's reader reads `spelling` alone as the letter at `index`,
+ * with its marks: a reader that reads `ô` as a bare omega (sbl-general) would
+ * read the chain back with another letter. A smooth breathing is left aside,
+ * which a reader infers on a vowel read alone, at the start of a word.
+ */
 function readsBackAsLetter(
   kept: KeptLetters,
   spelling: string,
   index: number,
 ): boolean {
-  const read = parseResolved(spelling, kept.target!, kept.options);
-  return read.length === 1 && read[0].kind === "grapheme" &&
-    read[0].letter === (kept.parsed[index] as Grapheme).letter;
+  kept.readBack ??= new Map();
+  let read = kept.readBack.get(spelling);
+  if (read === undefined) {
+    const tokens = parseResolved(spelling, kept.target!, kept.options);
+    read = tokens.length === 1 && tokens[0].kind === "grapheme"
+      ? tokens[0]
+      : null;
+    kept.readBack.set(spelling, read);
+  }
+  const letter = kept.parsed[index] as Grapheme;
+  return read !== null && read.letter === letter.letter &&
+    sameMarksButSmooth(read, letter);
+}
+
+function sameMarksButSmooth(a: Grapheme, b: Grapheme): boolean {
+  for (const mark of a.diacritics) {
+    if (mark !== "smooth" && !b.diacritics.has(mark)) return false;
+  }
+  for (const mark of b.diacritics) {
+    if (mark !== "smooth" && !a.diacritics.has(mark)) return false;
+  }
+  return true;
 }
 
 /** Whether the letter at `index` is a capital in the output: `text.letterCase` applies to it. */

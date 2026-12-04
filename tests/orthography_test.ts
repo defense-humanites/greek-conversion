@@ -1329,6 +1329,14 @@ test("writes no numeral as a number beside another", () => {
     convert(result.output, "transliteration", "transliteration", target),
     result.output,
   );
+  // Nor one it reads as that letter without its marks: sbl-general reads
+  // iso-843-type-2's `ô` as a bare omega.
+  const marked = convertDetailed("ôʹvʹ", "transliteration", "transliteration", {
+    ...restyled,
+    characters: { exclude: ["omega"] },
+  });
+  assertEquals(marked.output, "ôʹ2");
+  assertEquals(marked.lossy, true);
   // Beside what is no numeral, a numeral is one.
   assertEquals(convert("αʹ͵ι", "greek", "greek", decimal), "1͵ι");
   assertEquals(convert("͵α͵ρ", "greek", "greek", decimal), "1000͵ρ");

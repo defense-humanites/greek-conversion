@@ -1343,7 +1343,9 @@ function transliterationOmits(
  * here: a numeral that held one in the document read stays letters, but is
  * a link of its chain all the same (`keptNumeral()`), lest the numeral
  * after it be written as a number alone, which the output read again would
- * join to it. `chained` receives the start and end of each chain that stays
+ * join to it. That holds for a kept letter the converter marks
+ * (`isKeptInNumeral()`): one the output reads back as that letter, with its
+ * marks. `chained` receives the start and end of each chain that stays
  * letters.
  */
 function writtenNumerals(
