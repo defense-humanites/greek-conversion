@@ -4,7 +4,11 @@
  * Internal: exported by the `./transliteration` entry point.
  */
 import { makeWriter, type Writer, type WriterHooks } from "../codec.ts";
-import { encodeTransliteration, transliterationGlyphForm } from "../encode.ts";
+import {
+  encodeTransliteration,
+  transliterationGlyphForm,
+  transliterationReadBack,
+} from "../encode.ts";
 import { kaiAccents } from "../steps.ts";
 import { applyNumeralOrthography } from "../orthography.ts";
 
@@ -19,6 +23,8 @@ export const TRANSLITERATION_WRITING: WriterHooks & {
       options,
       targets,
       "transliteration",
+      undefined,
+      transliterationReadBack,
     ),
   write: encodeTransliteration,
   form: () => "NFC",

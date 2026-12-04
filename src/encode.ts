@@ -14,6 +14,7 @@ import {
   type DocumentContext,
   elidedAspirate,
   followsCoronisApostrophe,
+  followsNasalGamma,
   hasHiatusMark,
   isAmongCapitals,
   isAuEuOuAt,
@@ -42,6 +43,7 @@ import {
 } from "./diacritics.ts";
 import {
   GLYPH_VARIANTS,
+  literal,
   NO_DIACRITICS,
   sharedMask,
   withDiacritic,
@@ -69,6 +71,7 @@ import {
   amongCapitalWords,
   isNumeralUnits,
   type NearCases,
+  writeNumeralsReadAlone,
 } from "./orthography.ts";
 import { betaLigature, writtenLigature } from "./ligatures.ts";
 import { isMarkCode, isUnreadCode } from "./parsers/beta_code.ts";
@@ -1652,6 +1655,146 @@ function isMonosyllable(document: Document, end: number): boolean {
     syllables++;
   }
   return syllables === 1;
+}
+
+/**
+ * How transliteration reads back the letters of numerals, where it reads
+ * them otherwise than the document (see `NumeralReadBack`): under `keraia:
+ * "bnf"`, the acute of a right keraia after a vowel reads back as its accent
+ * (bnfRightKeraia()), and the comma of a left keraia as a comma, but before
+ * the stigma or sampi (`c̄`, `s̄`), before which a comma reads back as the
+ * left keraia; under `longVowels: "omit"`, eta and omega read back as
+ * epsilon, or iota, and omicron (readBackLetter()), but before an iota
+ * subscript that the output writes; under `upsilon: "y-with-ou-v-f"`, the
+ * upsilon written `v` or `f` as beta or phi, where the options write them
+ * so, and as the upsilon otherwise, before which eta, written `i`, stays
+ * eta; and, as in every style, a nu
+ * before a velar as gamma (`νγ`, `ng`). The letters that character
+ * options keep out of their scope are literals of the document here.
+ */
+export function transliterationReadBack(
+  document: Document,
+  written: Map<number, { value: number; end: number }>,
+  options: ConversionOptions,
+  format: Format,
+): void {
+  const transliteration = options.transliteration;
+  const bnf = transliteration?.keraia === "bnf";
+  const upsilonVF = transliteration?.upsilon === "y-with-ou-v-f";
+  if (
+    !bnf && !upsilonVF && transliteration?.longVowels !== "omit" &&
+    transliteration?.nasalGamma === "literal"
+  ) return;
+  // An iota subscript that the output leaves out leaves eta and omega to
+  // read back as other letters (readBackLetter()).
+  const subscriptGone =
+    !preservesDiacritic("iota-subscript", options, "transliteration") ||
+    options.greek?.accentuation === "monotonic";
+  // The stigma and sampi, written `c̄` and `s̄`.
+  const beforeArchaic = (index: number): boolean => {
+    const next = document[index + 1];
+    return next?.kind === "grapheme" &&
+      (next.letter === "stigma" || next.letter === "sampi");
+  };
+  // Whether beta or phi claims the `v` or `f` of the upsilon at `index`.
+  const claimsUpsilon = (index: number): boolean =>
+    precedesVoicedSound(document, index)
+      ? transliteration?.beta === "v"
+      : transliteration?.phi === "f";
+  const readBackToken = (index: number): Token => {
+    const token = document[index] as Grapheme;
+    // The upsilon of `αυ`, `ευ`, `ηυ`, written `v` or `f`, reads back as
+    // beta or phi, where the options write them so, or as that letter.
+    if (
+      upsilonVF && token.letter === "upsilon" &&
+      writesUpsilonAsVF(document, document, index - 1, options)
+    ) {
+      const voiced = precedesVoicedSound(document, index);
+      const letter = voiced
+        ? (transliteration?.beta === "v" ? "beta" : undefined)
+        : (transliteration?.phi === "f" ? "phi" : undefined);
+      // Where beta or phi does not claim `v` or `f`, the reader reads it as
+      // the upsilon itself.
+      return letter === undefined
+        ? token
+        : { ...token, letter, diacritics: NO_DIACRITICS };
+    }
+    // Before such an upsilon, the reader reads an `i` as eta.
+    if (
+      token.letter === "eta" && upsilonVF &&
+      writesUpsilonAsVF(document, document, index, options) &&
+      !claimsUpsilon(index + 1)
+    ) return token;
+    const letter = readBackLetter(
+      subscriptGone && token.diacritics.has("iota-subscript")
+        ? { ...token, diacritics: NO_DIACRITICS }
+        : token,
+      options,
+    );
+    return letter === token.letter ? token : { ...token, letter };
+  };
+  writeNumeralsReadAlone(document, written, options, format, (from, to) => {
+    const view: Token[] = [];
+    const starts: number[] = [];
+    const ends: number[] = [];
+    for (let index = from; index < to;) {
+      const numeral = written.get(index);
+      if (numeral !== undefined) {
+        view.push(literal(String(numeral.value)));
+        starts.push(index);
+        ends.push(numeral.end);
+        index = numeral.end;
+        continue;
+      }
+      const token = document[index];
+      const last = view.length - 1;
+      const previous = view[last];
+      if (
+        bnf && token.kind === "literal" && token.value === DEXIA_KERAIA &&
+        previous?.kind === "grapheme" && ends[last] === index &&
+        isVowel(previous.letter) &&
+        bnfRightKeraia(options, document, index) !== DEXIA_KERAIA
+      ) {
+        view[last] = {
+          ...previous,
+          diacritics: withDiacritic(previous.diacritics, "acute"),
+        };
+        ends[last] = index + 1;
+        index++;
+        continue;
+      }
+      let read: Token = token;
+      if (token.kind === "grapheme") {
+        read = readBackToken(index);
+      } else if (bnf && token.value === ARISTERI_KERAIA) {
+        if (!beforeArchaic(index)) read = literal(",");
+      } else if (bnf && token.value === "," && beforeArchaic(index)) {
+        // The reader reads a comma before them as the left keraia.
+        read = literal(ARISTERI_KERAIA);
+      }
+      view.push(read);
+      starts.push(index);
+      ends.push(index + 1);
+      index++;
+    }
+    // The reader reads `n` before a velar as gamma (inferNasalGammas()).
+    const nasalGamma = transliteration?.nasalGamma;
+    if (nasalGamma !== "literal") {
+      for (let index = 0; index < view.length - 1; index++) {
+        const token = view[index];
+        const next = view[index + 1];
+        if (
+          token.kind === "grapheme" && token.letter === "nu" &&
+          next.kind === "grapheme" &&
+          followsNasalGamma(next.letter, nasalGamma === "nasal-except-kappa") &&
+          !(nasalGamma === "nasal-medial-kappa" && next.letter === "kappa" &&
+            token.diacritics.size === 0 && next.diacritics.size === 0 &&
+            (isWordInitial(view, index) || isWordFinal(view, index + 1)))
+        ) view[index] = { ...token, letter: "gamma" };
+      }
+    }
+    return { view, starts, ends };
+  });
 }
 
 /**

@@ -815,7 +815,8 @@ function endsThousands(document: Document, index: number): boolean {
  * remove is a digit (`σόʹ` is 270 with the accents removed), since the
  * output would read back as one. `capitals`, which the writer of Greek
  * gives, writes the words in capitals before their numerals are read: it is
- * a parameter, so that a bundle that writes no Greek leaves it out.
+ * a parameter, so that a bundle that writes no Greek leaves it out, as is
+ * `readBack`, which the writer of transliteration gives (`NumeralReadBack`).
  */
 export function applyNumeralOrthography(
   document: Document,
@@ -823,6 +824,7 @@ export function applyNumeralOrthography(
   targets?: TokenTargets,
   format: Format = "greek",
   capitals?: CapitalOrthography,
+  readBack?: NumeralReadBack,
 ): Document {
   const spaced = whitespace(document, options, targets);
   const lettered = letterCase(spaced, options);
@@ -831,12 +833,11 @@ export function applyNumeralOrthography(
     return cased;
   }
 
-  const reading = writtenReading(options, format);
   const output: Token[] = [];
   const next = targets === undefined
     ? undefined
     : new Array<number>(cased.length).fill(0);
-  const written = writtenNumerals(cased, reading);
+  const written = decidedNumerals(cased, options, format, readBack);
   for (let index = 0; index < cased.length;) {
     const numeral = written.get(index);
     if (numeral === undefined) {
@@ -1429,6 +1430,111 @@ function keptNumeral(
       !isDigit(document[index])
     ? index
     : undefined;
+}
+
+/**
+ * What a writer adds to the numerals written as numbers, as its output
+ * reads them back (`writeNumeralsReadAlone()`). A parameter, so that a
+ * bundle that writes no transliteration leaves out the one it gives
+ * (`transliterationReadBack()`).
+ */
+export type NumeralReadBack = (
+  document: Document,
+  written: Map<number, { value: number; end: number }>,
+  options: ConversionOptions,
+  format: Format,
+) => void;
+
+/**
+ * Tokens `from` to `to` of a document as the output reads them back, with
+ * the numerals written as numbers, and, for each, the first token of the
+ * document it stands for and the end of the last.
+ */
+export type NumeralView = (
+  from: number,
+  to: number,
+) => { view: Document; starts: number[]; ends: number[] };
+
+function decidedNumerals(
+  document: Document,
+  options: ConversionOptions,
+  format: Format,
+  readBack?: NumeralReadBack,
+): Map<number, { value: number; end: number }> {
+  const written = writtenNumerals(document, writtenReading(options, format));
+  readBack?.(document, written, options, format);
+  return written;
+}
+
+/**
+ * Whether tokens `start` to `end` of a view have the letters of the tokens
+ * of the document they stand for (`starts`).
+ */
+function sameLetters(
+  view: Document,
+  start: number,
+  end: number,
+  document: Document,
+  starts: readonly number[],
+): boolean {
+  for (let index = start; index < end; index++) {
+    const token = view[index];
+    const own = document[starts[index]];
+    if (
+      token.kind === "grapheme" &&
+      (own.kind !== "grapheme" || own.letter !== token.letter)
+    ) return false;
+  }
+  return true;
+}
+
+/**
+ * Adds to the numerals written as numbers (`writtenNumerals()`) those that
+ * the output, read again (`read`), would read alone, which a second
+ * conversion would write as numbers: they are written as numbers at once,
+ * so that the output converts to itself. `βʹαʹ` stays letters in Greek, but
+ * gives `2á` under `bnf-ancient`, where `b́á` would read back as `2á`. Only
+ * a numeral of the document is, with its value: one whose letters the
+ * output reads as the document has them, its keraiai as the output reads
+ * them, or one whose letters make it on their own (`ηʹωιʹ` gives `8oiʹ`
+ * under `iso-843-type-2`). Letters that make no numeral, but that the output
+ * reads as one, stay letters (`ηαʹ` gives `iaʹ`, which reads back as `11`).
+ * A numeral holds no whitespace: only the runs of tokens between whitespace
+ * that hold a keraia are read back.
+ */
+export function writeNumeralsReadAlone(
+  document: Document,
+  written: Map<number, { value: number; end: number }>,
+  options: ConversionOptions,
+  format: Format,
+  read: NumeralView,
+): void {
+  const reading = writtenReading(options, format);
+  const found: [number, { value: number; end: number }][] = [];
+  for (let index = 0; index < document.length; index++) {
+    if (!isKeraia(document[index])) continue;
+    let from = index;
+    while (from > 0 && !isWhitespace(document[from - 1])) from--;
+    let to = index + 1;
+    while (to < document.length && !isWhitespace(document[to])) to++;
+    index = to;
+    const { view, starts, ends } = read(from, to);
+    for (const [start, numeral] of writtenNumerals(view, reading)) {
+      const first = starts[start];
+      const end = ends[numeral.end - 1];
+      if (sameLetters(view, start, numeral.end, document, starts)) {
+        found.push([first, { value: numeral.value, end }]);
+        continue;
+      }
+      // One that the output reads with other letters is a numeral of the
+      // document only if its letters, read on their own, make it.
+      const own = readNumeral(document.slice(first, end), 0, reading, true);
+      if (own?.end === end - first) {
+        found.push([first, { value: own.value, end }]);
+      }
+    }
+  }
+  for (const [first, numeral] of found) written.set(first, numeral);
 }
 
 function readNumeral(

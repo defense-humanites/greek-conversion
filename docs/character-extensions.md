@@ -293,7 +293,13 @@ represent (`unrepresented-literal`). It reports so the kept letters with
 marks of a conversion that would otherwise be lossless, when the output does
 not convert back as a whole. A conversion that it reports as lossless
 therefore converts back to its source, as the [guarantees](guarantees.md)
-say.
+say, but for a restyled transliteration under decimal numerals, when a kept
+letter that the output reads back alone as itself reads otherwise beside
+the letter before it, in a chain of numerals that stays letters: from
+`iso-843-type-1` to `ala-lc-modern`, with iota out of scope, `aʹ͵wui` gives
+`aʹ͵wyi`, whose `yi` `ala-lc-modern` reads back as upsilon and iota with a
+diaeresis, which is no numeral for `iso-843-type-1`: restyled back, the
+output gives `1͵wyi`.
 
 `convertDetailed()` keeps scope diagnostics separate from conversion losses:
 

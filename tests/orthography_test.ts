@@ -1354,6 +1354,93 @@ test("writes no numeral as a number beside another", () => {
   assertEquals(convert("αʹ βʹ", "greek", "greek", decimal), "1 2");
 });
 
+test("writes a numeral that the output reads alone as a number (#300)", () => {
+  for (
+    const [input, preset, output] of [
+      // The BnF acute of a keraia after a vowel reads back as its accent.
+      ["βʹαʹ", "bnf-ancient", "2á"],
+      // The BnF comma reads back as a left keraia before c̄ and s̄ only.
+      ["τβʹ͵β", "bnf-ancient", "302,b"],
+      ["α͵βʹ", "bnf-ancient", "a,2"],
+      // Eta, written `i`, reads back as iota: `͵ι` is no numeral.
+      ["αʹ͵η", "iso-843-type-2", "1͵i"],
+      // The upsilon of `αυ`, written `v`, reads back as beta.
+      ["αʹ͵αυιʹ", "iso-843-type-2", "1͵aviʹ"],
+      // A comma before the stigma reads back as the left keraia.
+      ["αβʹ,ϛ", "bnf-ancient", "ab́6000"],
+      // A nu before a velar reads back as gamma: `γγʹ` is no numeral.
+      ["βʹνγʹ", "bnf-ancient", "2nǵ"],
+      ["αʹνγʹ", "sbl-general", "1ngʹ"],
+      // A numeral whose letters read back as others, which make none.
+      ["ηʹωιʹ", "iso-843-type-2", "8oiʹ"],
+      ["͵ηʹηʹ", "iso-843-type-2", "͵iʹ8"],
+    ] as const
+  ) {
+    const options = { preset, text: { numerals: "decimal" } } as const;
+    const once = convert(input, "greek", "transliteration", options);
+    assertNfcEquals(once, output);
+    assertEquals(
+      convert(once, "transliteration", "transliteration", options),
+      once,
+    );
+  }
+  // Chains that read back as chains stay letters.
+  const bnf = { preset: "bnf-ancient", text: { numerals: "decimal" } } as const;
+  for (const [input, output] of [["βʹγʹ", "b́ǵ"], ["αʹ͵ϛ", "á,c̄"]]) {
+    const once = convert(input, "greek", "transliteration", bnf);
+    assertNfcEquals(once, output);
+    assertEquals(
+      convert(once, "transliteration", "transliteration", bnf),
+      once,
+    );
+  }
+  // Letters that make no numeral stay letters, which the output reads as
+  // one (an exception to idempotence, which the guarantees list).
+  assertEquals(
+    convert("ηαʹ", "greek", "transliteration", {
+      preset: "iso-843-type-2",
+      text: { numerals: "decimal" },
+    }),
+    "iaʹ",
+  );
+  for (
+    const [input, options, output] of [
+      // An iota subscript that the output leaves out leaves the letter to
+      // read back as another: `ῃ` is `i`.
+      ["αʹ͵ῃ", {
+        preset: "iso-843-type-2",
+        greek: { accentuation: "monotonic" },
+      }, "1͵i"],
+      // A letter that character options keep out of their scope reads back
+      // as itself.
+      ["ηθʹ", {
+        preset: "iso-843-type-2",
+        characters: { exclude: ["eta"] },
+      }, "ηthʹ"],
+      // Where phi is not `f`, the reader reads the `f` of `αυ` as the
+      // upsilon: the chain stays one.
+      ["αʹ͵αυ", {
+        preset: "sbl-general",
+        transliteration: { upsilon: "y-with-ou-v-f" },
+      }, "aʹ͵af"],
+      ["αʹ͵ηυ", {
+        preset: "iso-843-type-2",
+        transliteration: { phi: "ph" },
+      }, "aʹ͵if"],
+      // Where phi is `f`, the eta is written `i` and reads back as iota.
+      ["αʹ͵ηυ", { preset: "iso-843-type-2" }, "1͵if"],
+    ] as const
+  ) {
+    const decimal = { ...options, text: { numerals: "decimal" } } as const;
+    const once = convert(input, "greek", "transliteration", decimal);
+    assertNfcEquals(once, output);
+    assertEquals(
+      convert(once, "transliteration", "transliteration", decimal),
+      once,
+    );
+  }
+});
+
 test("reads a numeral of one letter for each order only", () => {
   const decimal = { text: { numerals: "decimal" } } as const;
   for (const input of ["βαʹ", "κιʹ", "ολʹ", "ϡωʹ", "θηζʹ"]) {
