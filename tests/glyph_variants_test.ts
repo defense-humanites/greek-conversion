@@ -468,6 +468,22 @@ test("a final sigma as the units of a numeral is a stigma", () => {
     convert("αςʹ ςαʹ ς́ʹ", "greek", "beta-code"),
     "as2# s2a# s2/#",
   );
+  // Before the keraia, a final sigma that the marks of the source keep from
+  // a numeral is written as the stigma where the output leaves them out:
+  // `is2#` would read back as 16, as Greek output, `ιςʹ`, does (#291).
+  for (
+    const [input, options, output] of [
+      ["ἰςʹ", { diacritics: { all: "remove" } }, "i#2#"],
+      ["ἰςʹ", { greek: { accentuation: "monotonic" } }, "i#2#"],
+      ["ιαʹἰςʹ", { preset: "ala-lc-modern" }, "ia#i#2#"],
+      // Kept, the marks keep it a sigma.
+      ["ἰςʹ", {}, "i)s2#"],
+    ] as const
+  ) {
+    const once = convert(input, "greek", "beta-code", options);
+    assertNfcEquals(once, output);
+    assertEquals(convert(once, "beta-code", "beta-code", options), once);
+  }
   assertNfcEquals(convert("as2# s2a#", "beta-code", "greek"), "αςʹ ςαʹ");
 
   // Elsewhere, where `ς` would read back as a sigma, the stigma is written.

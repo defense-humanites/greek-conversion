@@ -70,6 +70,7 @@ import { monotonic } from "./steps.ts";
 import {
   amongCapitalWords,
   isNumeralUnits,
+  isWrittenNumeralUnits,
   type NearCases,
   writeNumeralsReadAlone,
 } from "./orthography.ts";
@@ -535,6 +536,29 @@ export function betaSigma(
 }
 
 /**
+ * Whether a final sigma before a right keraia is written as the stigma in
+ * Beta Code: where the letters before it, with the marks that the output
+ * keeps, make a numeral with it, `s2` would read back as the stigma that it
+ * resembles (`readFinalSigmaStigmas()`), as `ις` does in Greek. `ἰςʹ`, with
+ * the breathings removed, gives `i#2#`, as Greek output, `ιςʹ`, reads back.
+ * Where the marks of the document keep it from a numeral, it is a sigma,
+ * and `s2` is right.
+ */
+function betaStigma(
+  document: Document,
+  index: number,
+  token: Grapheme,
+  options: ConversionOptions,
+): boolean {
+  return !token.uppercase && token.glyphVariant === "final-sigma" &&
+    (options.greek?.finalSigma ?? "preserve") === "preserve" &&
+    document[index + 1]?.kind === "literal" &&
+    (document[index + 1] as { value: string }).value === DEXIA_KERAIA &&
+    isWrittenNumeralUnits(document, index, options, "beta-code") &&
+    !isNumeralUnits(document, index);
+}
+
+/**
  * Whether Greek output writes the iota subscript of `token` on the line, as a
  * letter after its vowel (`greek.iotaSubscript`). The iota is a capital among
  * capitals and in text set in capitals (`ΤΗΙ ΩΙΔΗΙ`), and small after a capital
@@ -796,7 +820,9 @@ export function encodeBetaCode(
     }
     // The codes of the alphabet are small letters.
     const code = token.letter === "sigma"
-      ? betaSigma(doc, index, token, options, context)
+      ? (betaStigma(doc, index, token, options)
+        ? ALPHABET.stigma.beta
+        : betaSigma(doc, index, token, options, context))
       : token.letter === "yot" && yotCode
       ? "#401"
       : ALPHABET[token.letter].beta;
