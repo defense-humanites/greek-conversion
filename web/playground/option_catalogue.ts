@@ -169,16 +169,42 @@ export function withSettings(
   );
 }
 
-/** Keeps the known options of a parsed value and drops anything else. */
+/**
+ * The current spelling of a value that the library renamed, as its error
+ * names it (`replacement`, as for `keraia: "bnf"`, now `"acute-comma"`), or
+ * undefined.
+ */
+function renamedValue(
+  group: OptionGroup,
+  key: string,
+  value: string,
+): string | undefined {
+  try {
+    resolveConversionOptions({ [group]: { [key]: value } } as StyleOptions);
+  } catch (error) {
+    if (error instanceof OptionError) return error.replacement;
+  }
+  return undefined;
+}
+
+/**
+ * Keeps the known options of a parsed value and drops anything else. A value
+ * that the library renamed is read by its new spelling, so that a link
+ * shared before the rename keeps the setting.
+ */
 export function knownOptions(value: unknown): StyleOptions {
   let options: StyleOptions = {};
   if (typeof value !== "object" || value === null) return options;
   for (const { group, key, values } of OPTION_ENTRIES) {
     const field = (value as Record<string, unknown>)[group];
-    const setting = typeof field === "object" && field !== null
+    const given = typeof field === "object" && field !== null
       ? (field as Record<string, unknown>)[key]
       : undefined;
-    if (typeof setting === "string" && values.includes(setting)) {
+    if (typeof given !== "string") continue;
+    const setting = values.includes(given)
+      ? given
+      : renamedValue(group, key, given);
+    if (setting !== undefined && values.includes(setting)) {
       options = withSetting(options, group, key, setting);
     }
   }

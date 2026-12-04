@@ -33,7 +33,8 @@ protects these behaviors.
     without a length mark (`longVowels: "omit"`, as `iso-843-type-2` does),
     where a word read back with an iota or an omicron may be a monosyllable,
     whose accent goes (`ή` gives `í`, then `i`);
-  - the BnF keraia after a word with an accent, under monotonic
+  - the right keraia written as an acute (`keraia: "acute-comma"`, as
+    `bnf-ancient` does) after a word with an accent, under monotonic
     accentuation: its acute reads back as a second accent, which monotonic
     accentuation removes (under `bnf-ancient` with
     `accentuation: "monotonic"`, `λόγοιʹ` gives `lógoí`, then `lógoi`);

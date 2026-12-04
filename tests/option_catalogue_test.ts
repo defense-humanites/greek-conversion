@@ -99,6 +99,11 @@ test("keeps only known options from a shared link", () => {
     { transliteration: { upsilon: "u" } },
   );
   assertEquals(knownOptions("text"), {});
+  // A value renamed before 1.0.0 is read by its new spelling.
+  assertEquals(
+    knownOptions({ transliteration: { keraia: "bnf", eta: "i-macron" } }),
+    { transliteration: { keraia: "acute-comma", eta: "i" } },
+  );
 });
 
 test("gives the standard's value of an option", () => {
