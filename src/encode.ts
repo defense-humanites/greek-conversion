@@ -1681,7 +1681,10 @@ export function transliterationReadBack(
   const transliteration = options.transliteration;
   const bnf = transliteration?.keraia === "bnf";
   const upsilonVF = transliteration?.upsilon === "y-with-ou-v-f";
-  if (!bnf && !upsilonVF && transliteration?.longVowels !== "omit") return;
+  if (
+    !bnf && !upsilonVF && transliteration?.longVowels !== "omit" &&
+    transliteration?.nasalGamma === "literal"
+  ) return;
   // An iota subscript that the output leaves out leaves eta and omega to
   // read back as other letters (readBackLetter()).
   const subscriptGone =

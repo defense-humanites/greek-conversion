@@ -1370,6 +1370,7 @@ test("writes a numeral that the output reads alone as a number (#300)", () => {
       ["αβʹ,ϛ", "bnf-ancient", "ab́6000"],
       // A nu before a velar reads back as gamma: `γγʹ` is no numeral.
       ["βʹνγʹ", "bnf-ancient", "2nǵ"],
+      ["αʹνγʹ", "sbl-general", "1ngʹ"],
       // A numeral whose letters read back as others, which make none.
       ["ηʹωιʹ", "iso-843-type-2", "8oiʹ"],
       ["͵ηʹηʹ", "iso-843-type-2", "͵iʹ8"],
@@ -1426,6 +1427,8 @@ test("writes a numeral that the output reads alone as a number (#300)", () => {
         preset: "iso-843-type-2",
         transliteration: { phi: "ph" },
       }, "aʹ͵if"],
+      // Where phi is `f`, the eta is written `i` and reads back as iota.
+      ["αʹ͵ηυ", { preset: "iso-843-type-2" }, "1͵if"],
     ] as const
   ) {
     const decimal = { ...options, text: { numerals: "decimal" } } as const;

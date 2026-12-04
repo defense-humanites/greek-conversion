@@ -1467,20 +1467,6 @@ function decidedNumerals(
 }
 
 /**
- * Adds to the numerals written as numbers (`writtenNumerals()`) those that
- * the output, read again (`read`), would read alone, which a second
- * conversion would write as numbers: they are written as numbers at once,
- * so that the output converts to itself. `βʹαʹ` stays letters in Greek, but
- * gives `2á` under `bnf-ancient`, where `b́á` would read back as `2á`. Only
- * a numeral of the document is, with its value: one whose letters the
- * output reads as the document has them, its keraiai as the output reads
- * them, or one whose letters make it on their own (`ηʹωιʹ` gives `8oiʹ`
- * under `iso-843-type-2`). Letters that make no numeral, but that the output
- * reads as one, stay letters (`ηαʹ` gives `iaʹ`, which reads back as `11`).
- * A numeral holds no whitespace: only the runs of tokens between whitespace
- * that hold a keraia are read back.
- */
-/**
  * Whether tokens `start` to `end` of a view have the letters of the tokens
  * of the document they stand for (`starts`).
  */
@@ -1502,6 +1488,20 @@ function sameLetters(
   return true;
 }
 
+/**
+ * Adds to the numerals written as numbers (`writtenNumerals()`) those that
+ * the output, read again (`read`), would read alone, which a second
+ * conversion would write as numbers: they are written as numbers at once,
+ * so that the output converts to itself. `βʹαʹ` stays letters in Greek, but
+ * gives `2á` under `bnf-ancient`, where `b́á` would read back as `2á`. Only
+ * a numeral of the document is, with its value: one whose letters the
+ * output reads as the document has them, its keraiai as the output reads
+ * them, or one whose letters make it on their own (`ηʹωιʹ` gives `8oiʹ`
+ * under `iso-843-type-2`). Letters that make no numeral, but that the output
+ * reads as one, stay letters (`ηαʹ` gives `iaʹ`, which reads back as `11`).
+ * A numeral holds no whitespace: only the runs of tokens between whitespace
+ * that hold a keraia are read back.
+ */
 export function writeNumeralsReadAlone(
   document: Document,
   written: Map<number, { value: number; end: number }>,

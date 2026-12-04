@@ -41,10 +41,11 @@ protects these behaviors.
     numerals: it reads back as punctuation, after which the letters before
     it are a number (under `iso-843-type-2` with `numerals: "decimal"`,
     `͵αἀʹ` gives `͵aa’ʹ`, then `1001’ʹ`);
-  - letters that make no numeral, but that a transliteration writing eta or
-    omega like another letter makes one of, under decimal numerals: they
-    stay letters, which read back as a number (under `iso-843-type-2` with
-    `numerals: "decimal"`, `ηαʹ` gives `iaʹ`, then `11`);
+  - letters that make no numeral, but that a transliteration makes one of,
+    writing eta or omega like another letter, or nu before a velar like
+    gamma, under decimal numerals: they stay letters, which read back as a
+    number (under `iso-843-type-2` with `numerals: "decimal"`, `ηαʹ` gives
+    `iaʹ`, then `11`, and `͵νγ` gives `͵ng`, then `3003`);
   - a combining mark that no reader knows, on a vowel whose coronis
     transliteration writes as an apostrophe: the mark follows the
     apostrophe, and an elision after it then reads back as the start of a
