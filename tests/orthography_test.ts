@@ -1337,6 +1337,15 @@ test("writes no numeral as a number beside another", () => {
   });
   assertEquals(marked.output, "ôʹ2");
   assertEquals(marked.lossy, true);
+  // Nor one whose spelling lost a mark of the letter: `Ἀ` kept as `Α`.
+  const capital = convertDetailed("ἈʹΩʹ", "greek", "greek", {
+    ...decimal,
+    preset: "sbl-general",
+    text: { numerals: "decimal", letterCase: "uppercase" },
+    characters: { exclude: ["alpha"] },
+  });
+  assertEquals(capital.output, "Αʹ800");
+  assertEquals(capital.lossy, true);
   // Beside what is no numeral, a numeral is one.
   assertEquals(convert("αʹ͵ι", "greek", "greek", decimal), "1͵ι");
   assertEquals(convert("͵α͵ρ", "greek", "greek", decimal), "1000͵ρ");

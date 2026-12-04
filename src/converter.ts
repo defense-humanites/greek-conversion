@@ -1837,8 +1837,10 @@ function keptTokens(kept: KeptLetters, index: number): readonly Token[] {
 /**
  * Whether the output's reader reads `spelling` alone as the letter at `index`,
  * with its marks: a reader that reads `ô` as a bare omega (sbl-general) would
- * read the chain back with another letter. A smooth breathing is left aside,
- * which a reader infers on a vowel read alone, at the start of a word.
+ * read the chain back with another letter. A smooth breathing that the
+ * reader adds is left aside, which it infers on a vowel read alone, at the
+ * start of a word; one that the letter has and the spelling lost is not
+ * (`Ἀ` kept as `Α` under `letterCase: "uppercase"`).
  */
 function readsBackAsLetter(
   kept: KeptLetters,
@@ -1859,12 +1861,12 @@ function readsBackAsLetter(
     sameMarksButSmooth(read, letter);
 }
 
-function sameMarksButSmooth(a: Grapheme, b: Grapheme): boolean {
-  for (const mark of a.diacritics) {
-    if (mark !== "smooth" && !b.diacritics.has(mark)) return false;
+function sameMarksButSmooth(read: Grapheme, letter: Grapheme): boolean {
+  for (const mark of read.diacritics) {
+    if (mark !== "smooth" && !letter.diacritics.has(mark)) return false;
   }
-  for (const mark of b.diacritics) {
-    if (mark !== "smooth" && !a.diacritics.has(mark)) return false;
+  for (const mark of letter.diacritics) {
+    if (!read.diacritics.has(mark)) return false;
   }
   return true;
 }
