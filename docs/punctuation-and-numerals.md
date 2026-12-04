@@ -209,6 +209,10 @@ numeral to write as a number, one letter for each order: `ηςʹ` stays
 writes it `ς`, as the source does, or `ϛ` under `greek.symbolForms:
 "standard"`; Beta Code and transliteration write a stigma (`i#2#`, `ic̄ʹ`),
 and `convertDetailed()` reports the form as lost (`final-sigma-stigma`).
+A final sigma that a mark keeps from a numeral (`ἰςʹ`) is a sigma; where
+the output leaves that mark out, it reads back as a stigma, and Beta Code,
+or Greek under `"standard"`, writes it so (`i#2#`, `ιϛʹ` with the breathings
+removed).
 
 The right keraia is read from U+0374 or U+02B9, which are canonically
 equivalent, and written U+02B9; the left keraia is U+0375. An apostrophe or
