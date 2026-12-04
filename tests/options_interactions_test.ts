@@ -797,6 +797,27 @@ test("under upsilon: y-with-ou-v-f, an overline after v or f is the upsilon's", 
   assertEquals(sbl.lossy, true);
 });
 
+test("under upsilon: y-with-ou-v-f, any mark after v or f is the upsilon's", () => {
+  // An accent or a breathing typed after the `v` or `f` of such an upsilon,
+  // before or after its quantity, was a literal after it (#292).
+  const options = {
+    transliteration: { upsilon: "y-with-ou-v-f" },
+  } as const;
+  for (
+    const [latin, greek] of [
+      ["ef́̄", "εῡ́"],
+      ["ef̄́", "εῡ́"],
+      ["áf̄̓", "αῡ̓́"],
+      ["ef̓", "εὐ"],
+    ] as const
+  ) {
+    const result = convertDetailed(latin, "transliteration", "greek", options);
+    assertNfcEquals(result.output, greek);
+    assertEquals(result.lossy, false, latin);
+    assertNfcEquals(convert(result.output, "greek", "greek"), result.output);
+  }
+});
+
 test("under upsilon: y-with-ou-v-f alone, v and f read back as upsilon", () => {
   // ISO 843 Type 2 writes the upsilon of αυ, ευ, ηυ as v or f, with its
   // accent on the vowel. Without beta: "v" or phi: "f", nothing else claims

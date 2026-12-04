@@ -19,6 +19,20 @@ change.
 
 ### Fixed
 
+- **Numeral signs read through what does not show, in the readers too.**
+  Since #304, a numeral reads through a zero-width character or a mark on a
+  keraia or digit when it looks at its neighbours. The readers' own windows
+  did not, where they decide whether a final sigma before the keraia is a
+  stigma or a spacing tonos a keraia: `1\u200Bςʹ` gave `1\u200B#2#` in Beta
+  Code, where `1ςʹ` gives `1s2#`, and `α\u200BΒ΄` gave `a\u200B*b#`, where
+  `αΒ΄` gives `a*b΄`. They now give the same (part of #306).
+- **Any mark after the `v` or `f` of an upsilon.** Under
+  `transliteration.upsilon: "y-with-ou-v-f"`, an accent or a breathing typed
+  after the `v` or `f` of such an upsilon, before or after its quantity,
+  was read as a literal after it (`ef́̄` gave `εὔ̄`, then `εῡ̓́`). Every mark
+  there is now that upsilon's, as its quantity and its overline are; a
+  target that does not write it leaves it out and reports it (part of
+  #292).
 - **A final sigma before the keraia, without the marks that kept it a
   sigma.** In Beta Code, `s2` before the keraia reads back as the stigma
   where the letters before it make a numeral with it, as `ς` does in Greek.

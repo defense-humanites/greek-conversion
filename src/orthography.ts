@@ -1009,7 +1009,9 @@ function isTonosKeraiaAt(tokens: Token[], index: number): boolean {
   while (tokens[start - 1]?.kind === "grapheme") start--;
   if (isElisionOfTonos(tokens, start, index)) return false;
   if (isLiteral(tokens[start - 1], ARISTERI_KERAIA)) start--;
-  const from = Math.max(0, start - 1);
+  // From the token before the letters that shows, which the numeral reads
+  // through invisible ones to (`readNumeral()`).
+  const from = Math.max(0, visibleIndexBefore(tokens, start));
   const window = [...tokens.slice(from, index), literal(DEXIA_KERAIA)];
   return readsAsNumeral(window, start - from);
 }
@@ -1186,7 +1188,7 @@ export function isNumeralUnits(document: Document, index: number): boolean {
     uppercase: false,
     diacritics: token.diacritics,
   };
-  const from = Math.max(0, start - 1);
+  const from = Math.max(0, visibleIndexBefore(document, start));
   const window = [
     ...document.slice(from, index),
     stigma,
@@ -1427,14 +1429,19 @@ function onSign(document: Document, end: number): boolean {
  * that sign, and marks on anything else show.
  */
 function visibleBefore(document: Document, index: number): Token | undefined {
+  return document[visibleIndexBefore(document, index)];
+}
+
+/** {@link visibleBefore}'s index, -1 at the start of the document. */
+function visibleIndexBefore(document: Document, index: number): number {
   let at = index - 1;
   while (at >= 0 && isIgnorable(document[at])) at--;
-  if (!isMarkLiteral(document[at])) return document[at];
+  if (!isMarkLiteral(document[at])) return at;
   let base = at - 1;
   while (base >= 0 && isMarkLiteral(document[base])) base--;
   return base >= 0 && (isKeraia(document[base]) || isDigit(document[base]))
-    ? document[base]
-    : document[at];
+    ? base
+    : at;
 }
 
 /** The index of the first token from `index` that shows. */

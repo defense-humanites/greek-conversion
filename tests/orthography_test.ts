@@ -1388,6 +1388,19 @@ test("writes no numeral as a number beside another", () => {
   for (const input of ["α\u200Bβʹ", "͵α\u200Bβ"]) {
     assertNfcEquals(convert(input, "greek", "greek", decimal), input);
   }
+  // The readers read through them too: a final sigma after a digit, or a
+  // spacing tonos after a letter of the word, as without them (#306).
+  for (
+    const [input, output] of [
+      ["1\u200Bςʹ", "1\u200Bs2#"],
+      ["α\u200BΒ΄", "a\u200B*b΄"],
+      ["α\u200Bςʹ", "a\u200Bs2#"],
+    ] as const
+  ) {
+    const once = convert(input, "greek", "beta-code", decimal);
+    assertEquals(once, output);
+    assertEquals(convert(once, "beta-code", "beta-code", decimal), once);
+  }
   // A mark on a letter belongs to its word: the numeral after it is one.
   assertNfcEquals(
     convert("ΑΑ\u0307 βʹ", "greek", "greek", decimal),
