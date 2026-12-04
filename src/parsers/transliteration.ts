@@ -668,23 +668,30 @@ function readTransliteration(
 }
 
 /**
- * The quantity, a macron or a breve, that follows the `v` or `f` of an
- * upsilon at `start` under `upsilon: "y-with-ou-v-f"`, as a mask: the
- * writer of rc.17 wrote it there (`ef̄`), and it is that upsilon's, not a
- * literal after it. {@link afterQuantity} is where it ends.
+ * The marks that follow the `v` or `f` of an upsilon at `start` under
+ * `upsilon: "y-with-ou-v-f"`, as a mask: its quantity, a macron or a breve,
+ * which the writer of rc.17 wrote there (`ef̄`), and its overline, which the
+ * writer writes there (`ef̅`, an abbreviation); they are that upsilon's, not
+ * literals after it. {@link afterQuantity} is where they end.
  */
 function quantityAfter(chars: readonly string[], start: number): number {
   let mask = 0;
-  for (let i = start; chars[i] === "\u0304" || chars[i] === "\u0306"; i++) {
-    mask |= markBit(chars[i]);
+  for (let i = start; isUpsilonMarkAfter(chars[i]); i++) {
+    mask |= chars[i] === "\u0305" ? OVERLINE_BIT : markBit(chars[i]);
   }
   return mask;
 }
 
 function afterQuantity(chars: readonly string[], start: number): number {
   let i = start;
-  while (chars[i] === "\u0304" || chars[i] === "\u0306") i++;
+  while (isUpsilonMarkAfter(chars[i])) i++;
   return i;
+}
+
+const OVERLINE_BIT = diacriticBit("overline");
+
+function isUpsilonMarkAfter(char: string | undefined): boolean {
+  return char === "\u0304" || char === "\u0306" || char === "\u0305";
 }
 
 /**

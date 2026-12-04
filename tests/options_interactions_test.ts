@@ -762,6 +762,33 @@ test("under upsilon: y-with-ou-v-f, a quantity after v or f is the upsilon's", (
   }
 });
 
+test("under upsilon: y-with-ou-v-f, an overline after v or f is the upsilon's", () => {
+  // The writer writes the overline of that upsilon on the `v` or `f`
+  // (`ευ̅`, an abbreviation, gives `ef̅`), which the reader read as a
+  // literal after it, and the conversion was lossy (#292).
+  const iso = {
+    preset: "iso-843-type-2",
+    transliteration: { beta: "b", phi: "ph" },
+  } as const;
+  for (const greek of ["ευ̅", "αυ̅ε", "εύ̅", "ευ̅ς", "εῦ̅"]) {
+    const forward = convertDetailed(greek, "greek", "transliteration", iso);
+    assertEquals(forward.lossy, false, greek);
+    assertNfcEquals(
+      convert(forward.output, "transliteration", "greek", iso),
+      convert(greek, "greek", "greek", iso),
+    );
+  }
+  // In either order with a quantity.
+  const options = {
+    transliteration: { upsilon: "y-with-ou-v-f" },
+  } as const;
+  for (const latin of ["ef̄̅", "ef̅̄"]) {
+    const result = convertDetailed(latin, "transliteration", "greek", options);
+    assertNfcEquals(result.output, "εῡ̅");
+    assertEquals(result.lossy, false, latin);
+  }
+});
+
 test("under upsilon: y-with-ou-v-f alone, v and f read back as upsilon", () => {
   // ISO 843 Type 2 writes the upsilon of αυ, ευ, ηυ as v or f, with its
   // accent on the vowel. Without beta: "v" or phi: "f", nothing else claims

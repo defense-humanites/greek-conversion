@@ -19,6 +19,12 @@ change.
 
 ### Fixed
 
+- **The overline of an upsilon written `v` or `f`.** Under
+  `transliteration.upsilon: "y-with-ou-v-f"`, the writer writes the overline
+  of such an upsilon on the `v` or `f` (`ευ̅` gives `ef̅`), which the reader
+  read as a literal after it: the conversion was lossy. An overline after
+  the `v` or `f` of such an upsilon now reads back as the upsilon's, as a
+  quantity there does (part of #292).
 - **Numerals side by side with letters out of scope.** Under
   `text.numerals: "decimal"`, a letter that character options keep out of
   their scope split a chain of numerals side by side, which stay letters,
