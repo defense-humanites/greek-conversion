@@ -47,7 +47,11 @@ import {
   type Preset,
   type ResolvedConversionOptions,
 } from "./options.ts";
-import { betaSigma, greekGlyphForm } from "./encode.ts";
+import {
+  betaSigma,
+  greekGlyphForm,
+  transliterationReadBack,
+} from "./encode.ts";
 import { decimalNumeralTokens } from "./orthography.ts";
 import { perProfile, sealProfile } from "./profile_cache.ts";
 import {
@@ -1804,6 +1808,7 @@ function inDecimalNumeral(kept: KeptLetters, index: number): boolean {
     kept.parsed,
     kept.options,
     kept.target ?? "greek",
+    kept.target === "transliteration" ? transliterationReadBack : undefined,
   );
   return kept.numerals[index] === 1;
 }

@@ -42,6 +42,7 @@ import {
 } from "./diacritics.ts";
 import {
   GLYPH_VARIANTS,
+  literal,
   NO_DIACRITICS,
   sharedMask,
   withDiacritic,
@@ -69,6 +70,8 @@ import {
   amongCapitalWords,
   isNumeralUnits,
   type NearCases,
+  type NumeralReadBack,
+  writeNumeralsReadAlone,
 } from "./orthography.ts";
 import { betaLigature, writtenLigature } from "./ligatures.ts";
 import { isMarkCode, isUnreadCode } from "./parsers/beta_code.ts";
@@ -1653,6 +1656,72 @@ function isMonosyllable(document: Document, end: number): boolean {
   }
   return syllables === 1;
 }
+
+/**
+ * How transliteration reads back the letters of numerals, where it reads
+ * them otherwise than the document (see `NumeralReadBack`): under `keraia:
+ * "bnf"`, the acute of a right keraia after a vowel reads back as its accent
+ * (bnfRightKeraia()), and the comma of a left keraia as a comma, but before
+ * the stigma or sampi (`c̄`, `s̄`); under `longVowels: "omit"`, eta and omega
+ * read back as epsilon, or iota, and omicron (readBackLetter()).
+ */
+export const transliterationReadBack: NumeralReadBack = (
+  document,
+  written,
+  options,
+  format,
+) => {
+  const bnf = options.transliteration?.keraia === "bnf";
+  if (!bnf && options.transliteration?.longVowels !== "omit") return;
+  writeNumeralsReadAlone(document, written, options, format, (from, to) => {
+    const view: Token[] = [];
+    const starts: number[] = [];
+    const ends: number[] = [];
+    for (let index = from; index < to;) {
+      const numeral = written.get(index);
+      if (numeral !== undefined) {
+        view.push(literal(String(numeral.value)));
+        starts.push(index);
+        ends.push(numeral.end);
+        index = numeral.end;
+        continue;
+      }
+      const token = document[index];
+      const last = view.length - 1;
+      const previous = view[last];
+      if (
+        bnf && token.kind === "literal" && token.value === DEXIA_KERAIA &&
+        previous?.kind === "grapheme" && ends[last] === index &&
+        isVowel(previous.letter) &&
+        bnfRightKeraia(options, document, index) !== DEXIA_KERAIA
+      ) {
+        view[last] = {
+          ...previous,
+          diacritics: withDiacritic(previous.diacritics, "acute"),
+        };
+        ends[last] = index + 1;
+        index++;
+        continue;
+      }
+      let read: Token = token;
+      if (token.kind === "grapheme") {
+        const letter = readBackLetter(token, options);
+        if (letter !== token.letter) read = { ...token, letter };
+      } else if (bnf && token.value === ARISTERI_KERAIA) {
+        const next = document[index + 1];
+        if (
+          next?.kind !== "grapheme" ||
+          next.letter !== "stigma" && next.letter !== "sampi"
+        ) read = literal(",");
+      }
+      view.push(read);
+      starts.push(index);
+      ends.push(index + 1);
+      index++;
+    }
+    return { view, starts, ends };
+  });
+};
 
 /**
  * Whether the BnF numeral of the stigma or sampi at `index` reads back as a

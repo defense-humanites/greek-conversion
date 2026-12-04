@@ -1354,6 +1354,40 @@ test("writes no numeral as a number beside another", () => {
   assertEquals(convert("αʹ βʹ", "greek", "greek", decimal), "1 2");
 });
 
+test("writes a numeral that the output reads alone as a number (#300)", () => {
+  for (
+    const [input, preset, output] of [
+      // The BnF acute of a keraia after a vowel reads back as its accent.
+      ["βʹαʹ", "bnf-ancient", "2á"],
+      // The BnF comma reads back as a left keraia before c̄ and s̄ only.
+      ["τβʹ͵β", "bnf-ancient", "302,b"],
+      ["α͵βʹ", "bnf-ancient", "a,2"],
+      // Eta, written `i`, reads back as iota: `͵ι` is no numeral.
+      ["αʹ͵η", "iso-843-type-2", "1͵i"],
+      // Letters that make no numeral, but that the output reads as one.
+      ["ηαʹ", "iso-843-type-2", "11"],
+    ] as const
+  ) {
+    const options = { preset, text: { numerals: "decimal" } } as const;
+    const once = convert(input, "greek", "transliteration", options);
+    assertNfcEquals(once, output);
+    assertEquals(
+      convert(once, "transliteration", "transliteration", options),
+      once,
+    );
+  }
+  // Chains that read back as chains stay letters.
+  const bnf = { preset: "bnf-ancient", text: { numerals: "decimal" } } as const;
+  for (const [input, output] of [["βʹγʹ", "b́ǵ"], ["αʹ͵ϛ", "á,c̄"]]) {
+    const once = convert(input, "greek", "transliteration", bnf);
+    assertNfcEquals(once, output);
+    assertEquals(
+      convert(once, "transliteration", "transliteration", bnf),
+      once,
+    );
+  }
+});
+
 test("reads a numeral of one letter for each order only", () => {
   const decimal = { text: { numerals: "decimal" } } as const;
   for (const input of ["βαʹ", "κιʹ", "ολʹ", "ϡωʹ", "θηζʹ"]) {
