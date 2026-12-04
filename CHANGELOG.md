@@ -19,6 +19,15 @@ change.
 
 ### Fixed
 
+- **Numerals parted by what does not show.** Under
+  `text.numerals: "decimal"`, a zero-width space, joiner, or non-joiner, a
+  word joiner, a soft hyphen, the combining grapheme joiner, or a combining
+  mark on the keraia or on a digit kept two numerals, or a numeral and a digit, from
+  being side by side, and both were written as numbers, which show as one:
+  `αʹ\u200Bβʹ` gave `1\u200B2`, shown `12`. A numeral now reads through
+  them when it looks at its neighbours, and such numerals stay letters, as
+  do letters after a letter of their word that such a character follows
+  (`α\u200Bβʹ`, shown `αβʹ`, gave `α\u200B2`) (part of #291).
 - **The overline of an upsilon written `v` or `f`.** Under
   `transliteration.upsilon: "y-with-ou-v-f"`, the writer writes the overline
   of such an upsilon on the `v` or `f` (`ευ̅` gives `ef̅`), which the reader
