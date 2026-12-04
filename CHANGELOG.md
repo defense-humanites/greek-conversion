@@ -28,6 +28,16 @@ change.
   them when it looks at its neighbours, and such numerals stay letters, as
   do letters after a letter of their word that such a character follows
   (`α\u200Bβʹ`, shown `αβʹ`, gave `α\u200B2`) (part of #291).
+- **The overline of an upsilon written `v` or `f`.** Under
+  `transliteration.upsilon: "y-with-ou-v-f"`, the writer writes the overline
+  of such an upsilon on the `v` or `f` (`ευ̅` gives `ef̅`), which the reader
+  read as a literal after it: the conversion was lossy. An overline after
+  the `v` or `f` of such an upsilon now reads back as the upsilon's, as a
+  quantity there does (part of #292). From transliteration, such an overline
+  is therefore left out, and reported, where the target does not write it
+  (`af̅` gives `af` under `sbl-general` with that upsilon, where it gave
+  `af̅`), and a quantity after it is that upsilon's, which no style writes
+  on `v` or `f`.
 - **Numerals side by side with letters out of scope.** Under
   `text.numerals: "decimal"`, a letter that character options keep out of
   their scope split a chain of numerals side by side, which stay letters,
