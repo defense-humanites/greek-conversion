@@ -1168,11 +1168,7 @@ export function readFinalSigmaStigmas(document: Document): Document {
  * a mark, at the end of letters that read as a numeral with it. Greek output
  * writes such a stigma `ς` only there, where it reads back as one.
  */
-export function isNumeralUnits(
-  document: Document,
-  index: number,
-  reading: NumeralReading = AS_READ,
-): boolean {
+export function isNumeralUnits(document: Document, index: number): boolean {
   const token = document[index];
   if (
     token?.kind !== "grapheme" ||
@@ -1199,24 +1195,8 @@ export function isNumeralUnits(
   // By values that go down, as before one letter for each order was
   // required: which `ς` is a stigma is reading, which stays as it was
   // (`ηςʹ`, eight and six, is `ηϛʹ`, though no numeral to write as one).
-  return readNumeral(window, start - from, reading, false, false) !==
+  return readNumeral(window, start - from, AS_READ, false, false) !==
     undefined;
-}
-
-/**
- * Whether a final sigma at `index`, before a right keraia, is read back as
- * the units of a numeral from the output of `format` under these options:
- * the letters before it read with the marks that the output keeps
- * (`writtenReading()`). `ἰςʹ`, with the breathings removed, is written `ις`
- * before the keraia, which reads back as 16.
- */
-export function isWrittenNumeralUnits(
-  document: Document,
-  index: number,
-  options: ConversionOptions,
-  format: Format,
-): boolean {
-  return isNumeralUnits(document, index, writtenReading(options, format));
 }
 
 /**

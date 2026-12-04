@@ -70,7 +70,6 @@ import { monotonic } from "./steps.ts";
 import {
   amongCapitalWords,
   isNumeralUnits,
-  isWrittenNumeralUnits,
   type NearCases,
   writeNumeralsReadAlone,
 } from "./orthography.ts";
@@ -254,6 +253,7 @@ export function encodeGreek(
   const aspirates = options.greek?.elidedStop === "aspirate";
   const adscript = options.greek?.iotaSubscript;
   const writesAdscript = adscriptUnder(adscript);
+  const standardSymbols = options.greek?.symbolForms === "standard";
 
   for (let i = 0; i < doc.length; i++) {
     const token = rendered[i];
@@ -321,6 +321,15 @@ export function encodeGreek(
     let base = outputLetter === token.letter
       ? greekGlyph(doc, i, token, options, context)
       : ALPHABET[outputLetter].greek;
+    // A final sigma that reads back as the stigma, where the marks that kept
+    // it from a numeral are not written, is written as the stigma would be
+    // written again under `symbolForms: "standard"` (`ιςʹ` gives `ιϛʹ`), as
+    // in Beta Code (betaStigma()).
+    if (
+      base === "ς" && standardSymbols && doc[i + 1]?.kind === "literal" &&
+      (doc[i + 1] as { value: string }).value === DEXIA_KERAIA &&
+      isNumeralUnits(rendered, i) && !isNumeralUnits(doc, i)
+    ) base = ALPHABET.stigma.greek;
     // greekGlyph() writes a symbol form only in its own case, which
     // greekUpper() leaves as it is (ϴ, ϒ).
     if (token.uppercase) base = greekUpper(base);
@@ -538,14 +547,16 @@ export function betaSigma(
 /**
  * Whether a final sigma before a right keraia is written as the stigma in
  * Beta Code: where the letters before it, with the marks that the output
- * keeps, make a numeral with it, `s2` would read back as the stigma that it
- * resembles (`readFinalSigmaStigmas()`), as `ις` does in Greek. `ἰςʹ`, with
+ * writes (`rendered`, after monotonic accentuation and the options), make a
+ * numeral with it, `s2` would read back as the stigma that it resembles
+ * (`readFinalSigmaStigmas()`), as `ις` does in Greek. `ἰςʹ`, with
  * the breathings removed, gives `i#2#`, as Greek output, `ιςʹ`, reads back.
  * Where the marks of the document keep it from a numeral, it is a sigma,
  * and `s2` is right.
  */
 function betaStigma(
   document: Document,
+  rendered: Document,
   index: number,
   token: Grapheme,
   options: ConversionOptions,
@@ -554,7 +565,7 @@ function betaStigma(
     (options.greek?.finalSigma ?? "preserve") === "preserve" &&
     document[index + 1]?.kind === "literal" &&
     (document[index + 1] as { value: string }).value === DEXIA_KERAIA &&
-    isWrittenNumeralUnits(document, index, options, "beta-code") &&
+    isNumeralUnits(rendered, index) &&
     !isNumeralUnits(document, index);
 }
 
@@ -820,7 +831,7 @@ export function encodeBetaCode(
     }
     // The codes of the alphabet are small letters.
     const code = token.letter === "sigma"
-      ? (betaStigma(doc, index, token, options)
+      ? (betaStigma(doc, rendered, index, token, options)
         ? ALPHABET.stigma.beta
         : betaSigma(doc, index, token, options, context))
       : token.letter === "yot" && yotCode

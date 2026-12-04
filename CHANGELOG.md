@@ -24,8 +24,10 @@ change.
   where the letters before it make a numeral with it, as `ς` does in Greek.
   The writer decided on the marks of the source: `ἰςʹ`, with the breathings
   removed, gave `is2#`, which read back as `i#2#`. It now reads the letters
-  with the marks that the output keeps, and writes such a sigma as the
-  stigma, as Greek output, `ιςʹ`, reads back (part of #291).
+  with the marks that the output writes, and writes such a sigma as the
+  stigma, as Greek output, `ιςʹ`, reads back. Greek output under
+  `greek.symbolForms: "standard"` does so too: it gave `ιςʹ`, then `ιϛʹ`
+  (part of #291).
 - **Numerals parted by what does not show.** Under
   `text.numerals: "decimal"`, a zero-width space, joiner, or non-joiner, a
   word joiner, a soft hyphen, the combining grapheme joiner, or a combining

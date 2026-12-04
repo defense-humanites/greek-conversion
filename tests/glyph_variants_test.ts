@@ -476,14 +476,26 @@ test("a final sigma as the units of a numeral is a stigma", () => {
       ["ἰςʹ", { diacritics: { all: "remove" } }, "i#2#"],
       ["ἰςʹ", { greek: { accentuation: "monotonic" } }, "i#2#"],
       ["ιαʹἰςʹ", { preset: "ala-lc-modern" }, "ia#i#2#"],
-      // Kept, the marks keep it a sigma.
+      // Kept, the marks keep it a sigma: the breathing, an overline, or the
+      // diaeresis that monotonic accentuation writes for a hiatus.
       ["ἰςʹ", {}, "i)s2#"],
+      ["ι̅ςʹ", { greek: { accentuation: "monotonic" } }, "<i>s2#"],
+      ["ὁιςʹ", { greek: { accentuation: "monotonic" } }, "oi+s2#"],
     ] as const
   ) {
     const once = convert(input, "greek", "beta-code", options);
     assertNfcEquals(once, output);
     assertEquals(convert(once, "beta-code", "beta-code", options), once);
   }
+  // Greek output writes it as the stigma under `symbolForms: "standard"`,
+  // which `ιςʹ` gives.
+  const standard = {
+    diacritics: { all: "remove" },
+    greek: { symbolForms: "standard" },
+  } as const;
+  const greek = convert("ἰςʹ", "greek", "greek", standard);
+  assertNfcEquals(greek, "ιϛʹ");
+  assertEquals(convert(greek, "greek", "greek", standard), greek);
   assertNfcEquals(convert("as2# s2a#", "beta-code", "greek"), "αςʹ ςαʹ");
 
   // Elsewhere, where `ς` would read back as a sigma, the stigma is written.
