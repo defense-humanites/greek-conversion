@@ -50,6 +50,13 @@
       type="font/woff2" crossorigin>
     <link rel="stylesheet" href="./styles.css">
     <script type="module" src="./app.js"></script>
+    <!-- Cloudflare Web Analytics, as in the documentation
+      (web/docs/astro.config.mjs): visits counted without cookies, the
+      script run when it comes, and the address the playground rewrites at
+      each key and click (saveState) not counted as a view. -->
+    <script type="module" async
+      src="https://static.cloudflareinsights.com/beacon.min.js"
+      data-cf-beacon='{"token": "e83caf738bbd4a2f8c9092d900ca6809", "spa": false}'></script>
   </head>
   <body>
     <header class="site-bar loading">

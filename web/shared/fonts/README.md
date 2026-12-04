@@ -1,7 +1,7 @@
 # Fonts of the playground and the documentation site
 
 The playground and the documentation site serve their typefaces themselves,
-so that they load nothing from another site. `web/shared/tokens.css` declares
+so that they load no font from another site. `web/shared/tokens.css` declares
 them. All are under the
 [SIL Open Font License 1.1](../../../LICENSES/OFL-1.1.txt); none declares a
 Reserved Font Name.

@@ -561,6 +561,28 @@ const SIDEBAR = [
   },
 ];
 
+/**
+ * Cloudflare Web Analytics, the snippet Cloudflare gives, in the head, with
+ * two changes. `async`: a module script runs after the ones before it and
+ * before the ones after it, so that a slow beacon would hold back the
+ * page's scripts (search, menu, copy buttons); asynchronous, it runs when it
+ * comes. `spa: false`: the beacon counts each change of address as a view;
+ * the playground writes its text and settings in the address at each key
+ * and click.
+ */
+const ANALYTICS = [
+  {
+    tag: "script",
+    attrs: {
+      type: "module",
+      async: true,
+      src: "https://static.cloudflareinsights.com/beacon.min.js",
+      "data-cf-beacon":
+        '{"token": "e83caf738bbd4a2f8c9092d900ca6809", "spa": false}',
+    },
+  },
+];
+
 export default defineConfig({
   site: SITE,
   base: BASE || "/",
@@ -645,6 +667,9 @@ export default defineConfig({
         ...(CHANNEL === "next"
           ? [{ tag: "meta", attrs: { name: "robots", content: "noindex" } }]
           : []),
+        // Cloudflare Web Analytics: visits counted without cookies, as on the
+        // playground (web/playground/index.html).
+        ...ANALYTICS,
       ],
       routeMiddleware: "./src/routeData.ts",
       plugins: [
