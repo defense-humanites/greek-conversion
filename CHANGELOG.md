@@ -104,6 +104,9 @@ runtimes.
   The bar takes its form from the width of the page, without a script, so
   that it no longer moves at each loading. The header links of the
   documentation site ease their hover in, as the site's other links do.
+- **Site analytics.** The documentation site and the playground count their
+  visits with Cloudflare Web Analytics, without cookies; the playground's
+  address, which carries its text, is not counted as a view at each change.
 - **Documentation.** Getting started, in TypeScript and in Python, normalizes
   a text right after the first conversion, with two examples that need no
   preset, polytonic Greek made monotonic and Beta Code in capitals brought
