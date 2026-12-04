@@ -1033,7 +1033,7 @@ export function encodeTransliteration(
   // The tests of options that every letter would make otherwise, made once
   // for the whole call.
   const separatesVowels = separatesUnder(upsilonRule);
-  const bnfKeraia = options.transliteration?.keraia === "bnf";
+  const bnfKeraia = options.transliteration?.keraia === "acute-comma";
   const lunateC = options.transliteration?.lunateSigma === "c";
   const systematicRho = options.transliteration?.rho === "systematic";
   const markedRho = options.transliteration?.rho === "marked";
@@ -1697,7 +1697,7 @@ function isMonosyllable(document: Document, end: number): boolean {
 /**
  * How transliteration reads back the letters of numerals, where it reads
  * them otherwise than the document (see `NumeralReadBack`): under `keraia:
- * "bnf"`, the acute of a right keraia after a vowel reads back as its accent
+ * "acute-comma"`, the acute of a right keraia after a vowel reads back as its accent
  * (bnfRightKeraia()), and the comma of a left keraia as a comma, but before
  * the stigma or sampi (`c̄`, `s̄`), before which a comma reads back as the
  * left keraia; under `longVowels: "omit"`, eta and omega read back as
@@ -1716,7 +1716,7 @@ export function transliterationReadBack(
   format: Format,
 ): void {
   const transliteration = options.transliteration;
-  const bnf = transliteration?.keraia === "bnf";
+  const bnf = transliteration?.keraia === "acute-comma";
   const upsilonVF = transliteration?.upsilon === "y-with-ou-v-f";
   if (
     !bnf && !upsilonVF && transliteration?.longVowels !== "omit" &&
@@ -2177,7 +2177,7 @@ function roughInNumeral(
     (first.diacritics.has("coronis") || second.diacritics.has("coronis"))
   ) return false;
   if (!isGreekNumeralContext(numerals, start, context)) return false;
-  return options.transliteration?.keraia !== "bnf" ||
+  return options.transliteration?.keraia !== "acute-comma" ||
     bnfKeraiaReadsBack(document, start, options, context);
 }
 

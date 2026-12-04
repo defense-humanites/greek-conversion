@@ -186,6 +186,12 @@ Its ownership, validation, and option boundaries are documented in
 
 ## From a 1.0 prerelease
 
+### Updating from `1.0.0-rc.18`
+
+`transliteration.keraia: "bnf"` is now `transliteration.keraia:
+"acute-comma"`; the old value throws an `OptionError` that names the new one.
+The `bnf-ancient` preset selects it, and nothing changes in the output.
+
 ### Updating from `1.0.0-rc.17`
 
 Nothing changes in the API. Three fixes change outputs (see the

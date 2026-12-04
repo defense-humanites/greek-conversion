@@ -114,7 +114,7 @@ export const bnfAncient: PreparedOptions = /* @__PURE__ */ preset(
       smoothBreathing: "greek",
       coronis: "greek",
       hyphen: "typographic",
-      keraia: "bnf",
+      keraia: "acute-comma",
       lunateSigma: "c",
       archaicKoppa: "q",
     },

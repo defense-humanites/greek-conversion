@@ -168,6 +168,24 @@ test("option errors are OptionErrors that locate the option", () => {
   );
   assertEquals(renamedSource.path, "source.preset");
   assertEquals(renamedSource.replacement, "bnf-ancient");
+  // A value renamed before 1.0.0 names its new spelling.
+  const renamedValue = assertThrows(
+    () =>
+      convert(
+        "αʹ",
+        "greek",
+        "transliteration",
+        { transliteration: { keraia: "bnf" } } as never,
+      ),
+    OptionError,
+  );
+  assertEquals(renamedValue.path, "transliteration.keraia");
+  assertEquals(renamedValue.received, "bnf");
+  assertEquals(renamedValue.replacement, "acute-comma");
+  assertEquals(
+    renamedValue.message,
+    'Invalid value for transliteration.keraia: "bnf"; expected one of "greek", "acute-comma". "bnf" is now "acute-comma".',
+  );
 
   const incompatible = assertThrows(
     () =>

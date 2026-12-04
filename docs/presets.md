@@ -200,7 +200,7 @@ BnF adaptation of ISO 843 for Ancient Greek, with its variant letters.
     "coronis": "greek",
     "circumflexAccent": "circumflex",
     "hyphen": "typographic",
-    "keraia": "bnf",
+    "keraia": "acute-comma",
     "lunateSigma": "c",
     "quantity": "omit",
     "rho": "marked",
@@ -473,7 +473,7 @@ vowel carries the separation, as Greek writes a hiatus (`ay → ἀυ`,
 diaeresis carries it (`kay → kaÿ`), and the encoder writes that diaeresis at
 once so the output is canonical.
 
-`bnf-ancient` also selects `transliteration.keraia: "bnf"` for transliteration: the
+`bnf-ancient` also selects `transliteration.keraia: "acute-comma"` for transliteration: the
 right numeral mark becomes an acute accent and the left numeral mark becomes
 a comma. This matches BnF spelling, but a vowel with an acute accent can be
 indistinguishable from a vowel followed by the right keraia. Forward

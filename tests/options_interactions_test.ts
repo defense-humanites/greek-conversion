@@ -897,7 +897,7 @@ test("BnF numerals stay as written under every letter case and mark removal", ()
       ] as const
     ) {
       const options = {
-        transliteration: { keraia: "bnf" },
+        transliteration: { keraia: "acute-comma" },
         text: { letterCase },
         ...marks,
       } as const;

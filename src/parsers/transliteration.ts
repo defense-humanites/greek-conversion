@@ -226,7 +226,7 @@ function readTransliteration(
   // is kappa followed by a rough breathing (`γκἡ` → `gkhē`), not chi.
   // BnF writes the right keraia as an acute, which a consonant cannot bear as
   // an accent: there, it is the keraia. The left keraia: see below.
-  const bnfKeraia = transliteration?.keraia === "bnf";
+  const bnfKeraia = transliteration?.keraia === "acute-comma";
   const kappaAfterG = transliteration?.chi === "kh" &&
     (nasalGamma === "nasal-except-kappa" ||
       nasalGamma === "nasal-medial-kappa");
