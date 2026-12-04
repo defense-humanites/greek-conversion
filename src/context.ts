@@ -125,7 +125,9 @@ export function isKeptLetter(token: Token): boolean {
 /**
  * The kept letters of a numeral that the document read held, and that
  * `numerals: "decimal"` did not write as a number, beside another: the
- * writer of numerals takes them as a link of their chain.
+ * writer of numerals takes them as a link of their chain. The converter
+ * marks only those that the output reads back as the same letter, with the
+ * same marks, in the format they are spelled in (`keptTokens()`).
  */
 const KEPT_IN_NUMERALS = new WeakSet<Token>();
 

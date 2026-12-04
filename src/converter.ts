@@ -1775,6 +1775,8 @@ interface KeptLetters {
   numerals?: Uint8Array;
   /** What a writer finds once in the parsed document (`sigmaEndsWord()`). */
   context?: DocumentContext;
+  /** How the output reads each kept spelling alone (`readsBackAsLetter()`). */
+  readBack?: Map<string, Grapheme | null>;
 }
 
 /**
@@ -1819,13 +1821,54 @@ function keptTokens(kept: KeptLetters, index: number): readonly Token[] {
   if (spelling === "") return [];
   const token = keptLetter(spelling, uppercase);
   // A letter of a chain of numerals that stays letters: the writer of
-  // numerals keeps the chain whole (`writtenNumerals()`), where the output
-  // reads it back as a letter, in the format it is spelled in. In another
-  // format, it reads back as a literal, which ends the chain there too.
-  if (kept.numerals?.[index] === 2 && kept.format === kept.target) {
+  // numerals keeps the chain whole (`writtenNumerals()`) where the output
+  // reads the letter back as that letter. A spelling it does not read so
+  // (another format, or a transliteration restyled: iso-843's `v` under
+  // sbl) gets no mark, and the chain is ended there as without the letter.
+  if (
+    kept.numerals?.[index] === 2 && kept.format === kept.target &&
+    readsBackAsLetter(kept, spelling, index)
+  ) {
     markKeptInNumeral(token);
   }
   return [token];
+}
+
+/**
+ * Whether the output's reader reads `spelling` alone as the letter at `index`,
+ * with its marks: a reader that reads `ô` as a bare omega (sbl-general) would
+ * read the chain back with another letter. A smooth breathing that the
+ * reader adds is left aside, which it infers on a vowel read alone, at the
+ * start of a word; one that the letter has and the spelling lost is not
+ * (`Ἀ` kept as `Α` under `letterCase: "uppercase"`).
+ */
+function readsBackAsLetter(
+  kept: KeptLetters,
+  spelling: string,
+  index: number,
+): boolean {
+  kept.readBack ??= new Map();
+  let read = kept.readBack.get(spelling);
+  if (read === undefined) {
+    const tokens = parseResolved(spelling, kept.target!, kept.options);
+    read = tokens.length === 1 && tokens[0].kind === "grapheme"
+      ? tokens[0]
+      : null;
+    kept.readBack.set(spelling, read);
+  }
+  const letter = kept.parsed[index] as Grapheme;
+  return read !== null && read.letter === letter.letter &&
+    sameMarksButSmooth(read, letter);
+}
+
+function sameMarksButSmooth(read: Grapheme, letter: Grapheme): boolean {
+  for (const mark of read.diacritics) {
+    if (mark !== "smooth" && !letter.diacritics.has(mark)) return false;
+  }
+  for (const mark of letter.diacritics) {
+    if (!read.diacritics.has(mark)) return false;
+  }
+  return true;
 }
 
 /** Whether the letter at `index` is a capital in the output: `text.letterCase` applies to it. */
