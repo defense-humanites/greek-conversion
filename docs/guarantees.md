@@ -50,7 +50,27 @@ protects these behaviors.
     transliteration writes as an apostrophe: the mark follows the
     apostrophe, and an elision after it then reads back as the start of a
     word, which title case capitalizes (under `iso-843-type-1` with
-    `letterCase: "title"`, `κἀ̇’ψ` gives `Ka’̇’ps`, then `Ka’̇’Ps`).
+    `letterCase: "title"`, `κἀ̇’ψ` gives `Ka’̇’ps`, then `Ka’̇’Ps`);
+  - under `transliteration.upsilon: "y-with-ou-v-f"`, an accented upsilon
+    written `y` in a numeral with a rough breathing that does not read back
+    as a numeral: the output reads back as a diphthong (under
+    `iso-843-type-2`, `εὕὦʹ` gives `ehýô’ʹ`, then `hévô’ʹ`), and, under
+    `bnf-ancient` with decimal numerals, the keraia after the `f` of such an
+    upsilon, whose acute reads back on it (`afʹa` gives `af́a`, which reads
+    back otherwise);
+  - under that upsilon option and `sbl-general`, a diaeresis on the vowel
+    before `f`, which makes no diphthong, with a quantity after the `f`
+    (`äf̄` gives `af̄`, then `af`), and a literal `v` in Beta Code after a
+    numeral (`͵afv`, from that transliteration with `numerals: "decimal"`,
+    gives `#22auv`, then `1406`);
+  - under that upsilon option, an accent typed after its `v` or `f`, which
+    the writer writes on the vowel before and the reader leaves as a
+    literal (`ef́̄`, from transliteration, gives `εὔ̄` in Greek, then `εῡ̓́`),
+    and such an upsilon with two breathings, which `validateDocument()`
+    rejects (`αὐ̔` gives `haf̓`);
+  - under `bnf-ancient`, a combining acute typed on a keraia, which the
+    acute of the keraia takes onto its letter (`αʹ́ 1` gives
+    `á́ 1`, then `á 1`).
 - **A lossless conversion is reversible.** When `convertDetailed()` reports
   `lossy: false`, converting the output back with the same options gives the
   same canonical text, a letter that character options keep out of their
