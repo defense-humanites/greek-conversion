@@ -1389,8 +1389,68 @@ function linkAfter(
   reading: NumeralReading,
   kept: boolean,
 ): number | undefined {
-  return readNumeral(document, start, reading, true)?.end ??
-    (kept ? keptNumeral(document, start, true) : undefined);
+  const from = visibleAfter(document, start);
+  return readNumeral(document, from, reading, true)?.end ??
+    (kept ? keptNumeral(document, from, true) : undefined);
+}
+
+/**
+ * Characters that show nothing between numerals, and which a numeral reads
+ * through when it looks at its neighbours: a default-ignorable code point
+ * (a zero-width space, joiner or non-joiner, a word joiner, a soft hyphen,
+ * the combining grapheme joiner), and a combining mark on a keraia or a
+ * digit. Written as numbers on each side of one, two numerals would show as
+ * one number (`αʹ\u200Bβʹ`, `1\u200B2`). A mark on a letter belongs to its
+ * word.
+ */
+const IGNORABLE = /^\p{Default_Ignorable_Code_Point}+$/u;
+const MARKS = /^\p{M}+$/u;
+
+function isIgnorable(token: Token | undefined): boolean {
+  return token?.kind === "literal" && IGNORABLE.test(token.value);
+}
+
+function isMarkLiteral(token: Token | undefined): boolean {
+  return token?.kind === "literal" && MARKS.test(token.value);
+}
+
+/** Whether the run of marks that ends at `end` (excluded) is on a sign. */
+function onSign(document: Document, end: number): boolean {
+  let at = end - 1;
+  while (at >= 0 && isMarkLiteral(document[at])) at--;
+  return at >= 0 && (isKeraia(document[at]) || isDigit(document[at]));
+}
+
+/**
+ * The token before `index` that shows, invisible ones read through. Each
+ * run is walked once: the marks of a run on a keraia or a digit lead to
+ * that sign, and marks on anything else show.
+ */
+function visibleBefore(document: Document, index: number): Token | undefined {
+  let at = index - 1;
+  while (at >= 0 && isIgnorable(document[at])) at--;
+  if (!isMarkLiteral(document[at])) return document[at];
+  let base = at - 1;
+  while (base >= 0 && isMarkLiteral(document[base])) base--;
+  return base >= 0 && (isKeraia(document[base]) || isDigit(document[base]))
+    ? document[base]
+    : document[at];
+}
+
+/** The index of the first token from `index` that shows. */
+function visibleAfter(document: Document, index: number): number {
+  let at = index;
+  while (at < document.length) {
+    const token = document[at];
+    if (isIgnorable(token)) {
+      at++;
+    } else if (isMarkLiteral(token) && onSign(document, at)) {
+      while (isMarkLiteral(document[at])) at++;
+    } else {
+      break;
+    }
+  }
+  return at;
 }
 
 /**
@@ -1405,7 +1465,12 @@ function keptNumeral(
   start: number,
   afterNumeral: boolean,
 ): number | undefined {
-  const previous = document[start - 1];
+  const first = document[start];
+  if (
+    first?.kind !== "grapheme" && !isLiteral(first, ARISTERI_KERAIA) &&
+    !isKeptInNumeral(first)
+  ) return undefined;
+  const previous = visibleBefore(document, start);
   if (
     !afterNumeral &&
     (isWordLetter(previous) || isLiteral(previous, ARISTERI_KERAIA) ||
@@ -1426,10 +1491,8 @@ function keptNumeral(
   }
   if (!kept) return undefined;
   if (isLiteral(document[index], DEXIA_KERAIA)) return index + 1;
-  return thousands && !isWordLetter(document[index]) &&
-      !isDigit(document[index])
-    ? index
-    : undefined;
+  const next = document[visibleAfter(document, index)];
+  return thousands && !isWordLetter(next) && !isDigit(next) ? index : undefined;
 }
 
 /**
@@ -1544,7 +1607,13 @@ function readNumeral(
   afterNumeral = false,
   byOrders = true,
 ): { value: number; end: number } | undefined {
-  const previousToken = document[start - 1];
+  // Only a letter or a left keraia begins a numeral: the neighbours of no
+  // other token are looked at.
+  const first = document[start];
+  if (first?.kind !== "grapheme" && !isLiteral(first, ARISTERI_KERAIA)) {
+    return undefined;
+  }
+  const previousToken = visibleBefore(document, start);
   if (
     !afterNumeral && isWordLetter(previousToken) ||
     isLiteral(previousToken, ARISTERI_KERAIA) ||
@@ -1600,14 +1669,14 @@ function readNumeral(
 
   if (value === 0 || (digits === 0 && !hasThousands)) return undefined;
   if (isLiteral(document[index], DEXIA_KERAIA)) {
-    return isDigit(document[index + 1]) ? undefined : { value, end: index + 1 };
+    return isDigit(document[visibleAfter(document, index + 1)])
+      ? undefined
+      : { value, end: index + 1 };
   }
   // A leading thousands sign suffices in the ALA-LC tables. Do not convert
   // a prefix of a longer sequence that fails the numeral ordering rule.
-  if (
-    hasThousands && !isWordLetter(document[index]) &&
-    !isDigit(document[index])
-  ) {
+  const next = document[visibleAfter(document, index)];
+  if (hasThousands && !isWordLetter(next) && !isDigit(next)) {
     return { value, end: index };
   }
   return undefined;

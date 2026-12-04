@@ -357,6 +357,7 @@ test("a long run of tokens that a conversion reads as one is linear", () => {
   // repeated, makes one.
   const bnf = { preset: "bnf-ancient" } as const;
   const collapse = { text: { whitespace: "collapse" } } as const;
+  const decimal = { text: { numerals: "decimal" } } as const;
   for (
     const [name, unit, run] of [
       [
@@ -379,6 +380,23 @@ test("a long run of tokens that a conversion reads as one is linear", () => {
         " ".repeat(16),
         (text: string) =>
           convertDetailed(`α${text}β`, "greek", "greek", collapse),
+      ],
+      // A numeral reads through what does not show between it and its
+      // neighbours (#291): each run of it is walked once.
+      [
+        "a long run of marks on a digit, decimal numerals",
+        "\u0301".repeat(4),
+        (text: string) => convert(`1${text} βʹ`, "greek", "greek", decimal),
+      ],
+      [
+        "a long run of marks on a keraia, decimal numerals",
+        "\u0301".repeat(4),
+        (text: string) => convert(`αʹ${text} βʹ`, "greek", "greek", decimal),
+      ],
+      [
+        "a long run of zero-width spaces, decimal numerals",
+        "\u200B".repeat(16),
+        (text: string) => convert(`αʹ${text}βʹ`, "greek", "greek", decimal),
       ],
     ] as const
   ) {
