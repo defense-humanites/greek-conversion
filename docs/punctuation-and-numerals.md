@@ -284,7 +284,7 @@ would read back as that number). A final sigma before the
 keraia is a stigma where the output writes it `ς`, in Greek and Beta Code
 under `greek.finalSigma: "preserve"`.
 
-Under `transliteration.keraia: "bnf"`, transliteration writes the right
+Under `transliteration.keraia: "acute-comma"`, transliteration writes the right
 keraia as an acute and the left one as a comma (see
 [Scope limits](presets.md#scope-limits)).
 

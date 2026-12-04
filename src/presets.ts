@@ -97,7 +97,7 @@ const PRESET_OPTIONS = {
       coronis: "greek",
       circumflexAccent: "circumflex",
       hyphen: "typographic",
-      keraia: "bnf",
+      keraia: "acute-comma",
       lunateSigma: "c",
       quantity: "omit",
       rho: "marked",
@@ -561,6 +561,7 @@ const RENAMED_VALUES: Readonly<
   Record<string, Readonly<Record<string, string>>>
 > = {
   "transliteration.eta": { "e-macron": "e", "i-macron": "i" },
+  "transliteration.keraia": { bnf: "acute-comma" },
 };
 
 function registeredPreset(preset: Preset, prefix = ""): ExpandedOptions {

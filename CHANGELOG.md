@@ -9,6 +9,12 @@ change.
 
 ### Changed
 
+- **`transliteration.keraia: "bnf"` is now `"acute-comma"`.** The value says
+  how the keraiai are written, the right one as the combining acute and the
+  left one as the comma, as `longVowels: "grave-circumflex"` says how eta and
+  omega are; it was the only value of an option named after a standard.
+  `bnf-ancient` selects it, and its output does not change. `"bnf"` throws
+  an `OptionError` whose `replacement` is `"acute-comma"`.
 - **Python: argument errors in Python's terms.** A text, or a string of a
   list, that is not a `str` raises a `TypeError` that names its Python type,
   and the string's rank in the list (`received NoneType at index 1`); bytes

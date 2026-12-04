@@ -984,7 +984,7 @@ const OPTION_SETS: StyleOptions[] = [
     },
   },
   { transliteration: { upsilon: "y-with-ou-v-f", longVowels: "omit" } },
-  { transliteration: { keraia: "bnf", smoothBreathing: "apostrophe" } },
+  { transliteration: { keraia: "acute-comma", smoothBreathing: "apostrophe" } },
   { greek: { accentuation: "monotonic", acute: "oxia" } },
   { greek: { composition: "decomposed" } },
   {

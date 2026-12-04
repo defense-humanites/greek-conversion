@@ -160,8 +160,8 @@ export type FinalSigmaOrthography = "preserve" | "contextual" | "medial";
 export type NumeralOrthography = "alphabetic" | "decimal";
 
 /**
- * Selects Greek keraia marks or the BnF comma and combining acute in Latin
- * output. Under `"bnf"`, an acute after a consonant reads back as the right
+ * Selects Greek keraia marks, or the combining acute and the comma that the
+ * BnF writes for them, in Latin output. Under `"acute-comma"`, an acute after a consonant reads back as the right
  * keraia, which a consonant cannot bear as an accent, and a comma before
  * `c̄` or `s̄`, the stigma and sampi of numerals, as the left keraia; after a
  * vowel, the acute reads back as an accent (`αʹ` and `ά` are both `á`). When
@@ -170,7 +170,7 @@ export type NumeralOrthography = "alphabetic" | "decimal";
  * the vowel of a numeral of one syllable, whose accent would go (`καʹ` →
  * `kaʹ`).
  */
-export type KeraiaTransliteration = "greek" | "bnf";
+export type KeraiaTransliteration = "greek" | "acute-comma";
 
 /** Preserves a dental before sigma or applies the lossy assimilation. */
 export type DentalSigmaOrthography = "preserve" | "assimilate";
@@ -465,7 +465,7 @@ export interface TransliterationOptions {
   coronis?: CoronisTransliteration;
   /** Transliteration hyphen. Defaults to `"ascii"`. */
   hyphen?: HyphenTransliteration;
-  /** Keraia marks in transliteration. Defaults to `"greek"`; `"bnf"` is not always reversible. */
+  /** Keraia marks in transliteration. Defaults to `"greek"`; `"acute-comma"` is not always reversible. */
   keraia?: KeraiaTransliteration;
   /** Transliteration of Greek enotikon (U+203F). Defaults to `"preserve"`. */
   enotikon?: EnotikonTransliteration;
@@ -814,7 +814,7 @@ export const CONVERSION_OPTION_VALUES: ConversionOptionValues =
       smoothBreathing: ["omit", "greek", "apostrophe"],
       coronis: ["omit", "apostrophe", "greek"],
       hyphen: ["ascii", "typographic"],
-      keraia: ["greek", "bnf"],
+      keraia: ["greek", "acute-comma"],
       enotikon: ["preserve", "hyphen"],
       anoTeleia: ["semicolon", "middle-dot"],
       lunateSigma: ["s", "c"],
