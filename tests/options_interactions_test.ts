@@ -797,18 +797,34 @@ test("under upsilon: y-with-ou-v-f, an overline after v or f is the upsilon's", 
   assertEquals(sbl.lossy, true);
 });
 
-test("under upsilon: y-with-ou-v-f, any mark after v or f is the upsilon's", () => {
-  // An accent or a breathing typed after the `v` or `f` of such an upsilon,
-  // before or after its quantity, was a literal after it (#292).
+test("under upsilon: y-with-ou-v-f, a breathing after v or f is the upsilon's", () => {
+  // The writer writes the smooth breathing of that upsilon on the `v` or `f`
+  // under `smoothBreathing: "greek"` (`αὐτός`, `af̓tós`), which the reader
+  // read as a literal after it, as a breathing typed there before or after
+  // its quantity (#292).
   const options = {
     transliteration: { upsilon: "y-with-ou-v-f" },
   } as const;
+  const greekBreathing = {
+    transliteration: { upsilon: "y-with-ou-v-f", smoothBreathing: "greek" },
+  } as const;
+  const written = convertDetailed(
+    "αὐτός",
+    "greek",
+    "transliteration",
+    greekBreathing,
+  );
+  assertNfcEquals(written.output, "af̓tós");
+  assertEquals(written.lossy, false);
+  assertNfcEquals(
+    convert(written.output, "transliteration", "greek", greekBreathing),
+    "αὐτός",
+  );
   for (
     const [latin, greek] of [
-      ["ef́̄", "εῡ́"],
-      ["ef̄́", "εῡ́"],
       ["áf̄̓", "αῡ̓́"],
       ["ef̓", "εὐ"],
+      ["ef̄̔", "εῡ̔"],
     ] as const
   ) {
     const result = convertDetailed(latin, "transliteration", "greek", options);
@@ -816,6 +832,18 @@ test("under upsilon: y-with-ou-v-f, any mark after v or f is the upsilon's", () 
     assertEquals(result.lossy, false, latin);
     assertNfcEquals(convert(result.output, "greek", "greek"), result.output);
   }
+  // An accent there is no upsilon's: the writer moves it onto the vowel
+  // before, and under the BnF keraia the acute after `f` is the keraia.
+  const bnf = {
+    preset: "bnf-ancient",
+    transliteration: { upsilon: "y-with-ou-v-f" },
+  } as const;
+  const keraia = convert("αυʹ", "greek", "transliteration", bnf);
+  assertNfcEquals(keraia, "af́");
+  assertEquals(
+    convert(keraia, "transliteration", "transliteration", bnf),
+    keraia,
+  );
 });
 
 test("under upsilon: y-with-ou-v-f alone, v and f read back as upsilon", () => {

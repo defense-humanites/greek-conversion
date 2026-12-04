@@ -1395,6 +1395,8 @@ test("writes no numeral as a number beside another", () => {
       ["1\u200Bςʹ", "1\u200Bs2#"],
       ["α\u200BΒ΄", "a\u200B*b΄"],
       ["α\u200Bςʹ", "a\u200Bs2#"],
+      // A mark on a digit, read through as by the numeral.
+      ["1\u0301\u200Bςʹ", "1\u0301\u200Bs2#"],
     ] as const
   ) {
     const once = convert(input, "greek", "beta-code", decimal);

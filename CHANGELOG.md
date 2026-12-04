@@ -26,13 +26,15 @@ change.
   stigma or a spacing tonos a keraia: `1\u200Bςʹ` gave `1\u200B#2#` in Beta
   Code, where `1ςʹ` gives `1s2#`, and `α\u200BΒ΄` gave `a\u200B*b#`, where
   `αΒ΄` gives `a*b΄`. They now give the same (part of #306).
-- **Any mark after the `v` or `f` of an upsilon.** Under
-  `transliteration.upsilon: "y-with-ou-v-f"`, an accent or a breathing typed
-  after the `v` or `f` of such an upsilon, before or after its quantity,
-  was read as a literal after it (`ef́̄` gave `εὔ̄`, then `εῡ̓́`). Every mark
-  there is now that upsilon's, as its quantity and its overline are; a
-  target that does not write it leaves it out and reports it (part of
-  #292).
+- **A breathing after the `v` or `f` of an upsilon.** Under
+  `transliteration.upsilon: "y-with-ou-v-f"`, the writer writes the smooth
+  breathing of such an upsilon on the `v` or `f` under `smoothBreathing:
+  "greek"` (`αὐτός` gives `af̓tós`), which the reader read as a literal
+  after it: the conversion was lossy. A breathing after the `v` or `f`,
+  before or after the quantity, is now that upsilon's, as its quantity and
+  overline are; a target that does not write it leaves it out and reports
+  it. An accent there stays a literal: the writer moves it onto the vowel
+  before (part of #292).
 - **A final sigma before the keraia, without the marks that kept it a
   sigma.** In Beta Code, `s2` before the keraia reads back as the stigma
   where the letters before it make a numeral with it, as `ς` does in Greek.
