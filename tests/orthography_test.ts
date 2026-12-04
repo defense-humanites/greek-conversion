@@ -1368,6 +1368,11 @@ test("writes a numeral that the output reads alone as a number (#300)", () => {
       ["αʹ͵αυιʹ", "iso-843-type-2", "1͵aviʹ"],
       // A comma before the stigma reads back as the left keraia.
       ["αβʹ,ϛ", "bnf-ancient", "ab́6000"],
+      // A nu before a velar reads back as gamma: `γγʹ` is no numeral.
+      ["βʹνγʹ", "bnf-ancient", "2nǵ"],
+      // A numeral whose letters read back as others, which make none.
+      ["ηʹωιʹ", "iso-843-type-2", "8oiʹ"],
+      ["͵ηʹηʹ", "iso-843-type-2", "͵iʹ8"],
     ] as const
   ) {
     const options = { preset, text: { numerals: "decimal" } } as const;
@@ -1388,19 +1393,6 @@ test("writes a numeral that the output reads alone as a number (#300)", () => {
       once,
     );
   }
-  // The converter of character options writes as numbers what the output
-  // reads alone: a kept `b` reads back as beta, the BnF `á` as alpha.
-  const keptBeta = {
-    preset: "bnf-ancient",
-    text: { numerals: "decimal" },
-    characters: { exclude: ["beta"] },
-  } as const;
-  const kept = convert("bʹaʹ", "transliteration", "transliteration", keptBeta);
-  assertNfcEquals(kept, "2á");
-  assertEquals(
-    convert(kept, "transliteration", "transliteration", keptBeta),
-    kept,
-  );
   // Letters that make no numeral stay letters, which the output reads as
   // one (an exception to idempotence, which the guarantees list).
   assertEquals(
@@ -1424,6 +1416,16 @@ test("writes a numeral that the output reads alone as a number (#300)", () => {
         preset: "iso-843-type-2",
         characters: { exclude: ["eta"] },
       }, "ηthʹ"],
+      // Where phi is not `f`, the reader reads the `f` of `αυ` as the
+      // upsilon: the chain stays one.
+      ["αʹ͵αυ", {
+        preset: "sbl-general",
+        transliteration: { upsilon: "y-with-ou-v-f" },
+      }, "aʹ͵af"],
+      ["αʹ͵ηυ", {
+        preset: "iso-843-type-2",
+        transliteration: { phi: "ph" },
+      }, "aʹ͵if"],
     ] as const
   ) {
     const decimal = { ...options, text: { numerals: "decimal" } } as const;

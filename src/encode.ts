@@ -1666,18 +1666,17 @@ function isMonosyllable(document: Document, end: number): boolean {
  * left keraia; under `longVowels: "omit"`, eta and omega read back as
  * epsilon, or iota, and omicron (readBackLetter()), but before an iota
  * subscript that the output writes; under `upsilon: "y-with-ou-v-f"`, the
- * upsilon written `v` or `f` as beta or phi; and, as in every style, a nu
- * before a velar as gamma (`νγ`, `ng`). A letter that character
- * options keep out of their scope (`keeps`) is written as it was read, and
- * reads back as itself or as a literal (`keptReading()`), after which the
- * keraia is written `ʹ`.
+ * upsilon written `v` or `f` as beta or phi, where the options write them
+ * so, and as the upsilon otherwise, before which eta, written `i`, stays
+ * eta; and, as in every style, a nu
+ * before a velar as gamma (`νγ`, `ng`). The letters that character
+ * options keep out of their scope are literals of the document here.
  */
 export function transliterationReadBack(
   document: Document,
   written: Map<number, { value: number; end: number }>,
   options: ConversionOptions,
   format: Format,
-  keeps?: (index: number) => "letter" | "literal" | undefined,
 ): void {
   const transliteration = options.transliteration;
   const bnf = transliteration?.keraia === "bnf";
@@ -1694,6 +1693,11 @@ export function transliterationReadBack(
     return next?.kind === "grapheme" &&
       (next.letter === "stigma" || next.letter === "sampi");
   };
+  // Whether beta or phi claims the `v` or `f` of the upsilon at `index`.
+  const claimsUpsilon = (index: number): boolean =>
+    precedesVoicedSound(document, index)
+      ? transliteration?.beta === "v"
+      : transliteration?.phi === "f";
   const readBackToken = (index: number): Token => {
     const token = document[index] as Grapheme;
     // The upsilon of `αυ`, `ευ`, `ηυ`, written `v` or `f`, reads back as
@@ -1706,10 +1710,18 @@ export function transliterationReadBack(
       const letter = voiced
         ? (transliteration?.beta === "v" ? "beta" : undefined)
         : (transliteration?.phi === "f" ? "phi" : undefined);
+      // Where beta or phi does not claim `v` or `f`, the reader reads it as
+      // the upsilon itself.
       return letter === undefined
-        ? literal(voiced ? "v" : "f")
+        ? token
         : { ...token, letter, diacritics: NO_DIACRITICS };
     }
+    // Before such an upsilon, the reader reads an `i` as eta.
+    if (
+      token.letter === "eta" && upsilonVF &&
+      writesUpsilonAsVF(document, document, index, options) &&
+      !claimsUpsilon(index + 1)
+    ) return token;
     const letter = readBackLetter(
       subscriptGone && token.diacritics.has("iota-subscript")
         ? { ...token, diacritics: NO_DIACRITICS }
@@ -1737,7 +1749,7 @@ export function transliterationReadBack(
       if (
         bnf && token.kind === "literal" && token.value === DEXIA_KERAIA &&
         previous?.kind === "grapheme" && ends[last] === index &&
-        isVowel(previous.letter) && keeps?.(starts[last]) === undefined &&
+        isVowel(previous.letter) &&
         bnfRightKeraia(options, document, index) !== DEXIA_KERAIA
       ) {
         view[last] = {
@@ -1750,10 +1762,7 @@ export function transliterationReadBack(
       }
       let read: Token = token;
       if (token.kind === "grapheme") {
-        const kept = keeps?.(index);
-        if (kept === undefined) read = readBackToken(index);
-        // A letter of its word all the same, which is no numeral.
-        else if (kept === "literal") read = literal("x");
+        read = readBackToken(index);
       } else if (bnf && token.value === ARISTERI_KERAIA) {
         if (!beforeArchaic(index)) read = literal(",");
       } else if (bnf && token.value === "," && beforeArchaic(index)) {

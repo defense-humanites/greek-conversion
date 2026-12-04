@@ -37,11 +37,13 @@ change.
   gave `a,b́`, then `a,2`. Under `longVowels: "omit"`, eta and omega without
   an iota subscript that the output writes read back as other letters, and
   under `upsilon: "y-with-ou-v-f"`, an upsilon written `v` or `f` as beta or
-  phi: `αʹ͵η` gave `aʹ͵i` under `iso-843-type-2`, then `1͵i`. The numerals
-  that the output would read alone are now written as numbers at once.
-  Letters that make no numeral, which such an output reads as one, stay
-  letters, an exception that the guarantees list (`ηαʹ` gives `iaʹ`, then
-  `11`) (#300).
+  phi where the options write them so: `αʹ͵η` gave `aʹ͵i` under
+  `iso-843-type-2`, then `1͵i`. In every style, a nu before a velar reads
+  back as gamma: `βʹνγʹ` gave `b́nǵ` under `bnf-ancient`, then `2nǵ`. The
+  numerals of the document that the output would read alone are now written
+  as numbers at once. Letters that make no numeral, which such an output
+  reads as one, stay letters, an exception that the guarantees list (`ηαʹ`
+  gives `iaʹ`, then `11`) (#300).
 - **Python: the objects to release, after an interrupted release.** Options
   prepared and collected are released in each engine at the next call. If
   that release was interrupted (Ctrl+C) or failed, the objects of the

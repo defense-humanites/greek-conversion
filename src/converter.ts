@@ -47,11 +47,7 @@ import {
   type Preset,
   type ResolvedConversionOptions,
 } from "./options.ts";
-import {
-  betaSigma,
-  greekGlyphForm,
-  transliterationReadBack,
-} from "./encode.ts";
+import { betaSigma, greekGlyphForm } from "./encode.ts";
 import { decimalNumeralTokens } from "./orthography.ts";
 import { perProfile, sealProfile } from "./profile_cache.ts";
 import {
@@ -988,21 +984,6 @@ export class Converter {
       target,
       value: input.value,
       read,
-      keeps: (index) => {
-        const token = parsed[index];
-        return token.kind === "grapheme" &&
-          (!this.#isAllowed(token.letter, parsed, index, kept) ||
-            this.#preset !== undefined && target !== undefined &&
-              presetMappingIssue(
-                this.#preset,
-                token.letter,
-                parsed,
-                index,
-                target,
-                options,
-                kept.context ??= {},
-              ) !== undefined);
-      },
     };
 
     let document: Document = parsed;
@@ -1794,8 +1775,6 @@ interface KeptLetters {
   numerals?: Uint8Array;
   /** What a writer finds once in the parsed document (`sigmaEndsWord()`). */
   context?: DocumentContext;
-  /** Whether the letter at `index` is kept out of the converter's scope. */
-  readonly keeps: (index: number) => boolean;
   /** How the output reads each kept spelling alone (`readsBackAsLetter()`). */
   readBack?: Map<string, Grapheme | null>;
 }
@@ -1825,37 +1804,8 @@ function inDecimalNumeral(kept: KeptLetters, index: number): boolean {
     kept.parsed,
     kept.options,
     kept.target ?? "greek",
-    kept.target === "transliteration"
-      ? (document, written, options, format) =>
-        transliterationReadBack(
-          document,
-          written,
-          options,
-          format,
-          (at) => keptReading(kept, at),
-        )
-      : undefined,
   );
   return kept.numerals[index] === 1;
-}
-
-/**
- * How the output reads back the letter at `index`, when it is kept out of
- * the converter's scope: as that letter, where it is spelled in the output's
- * format and reads back so (`readsBackAsLetter()`), or as a literal of
- * another script, which no numeral holds (`αʹ`, with alpha out of scope,
- * keeps its Greek letter in transliteration).
- */
-function keptReading(
-  kept: KeptLetters,
-  index: number,
-): "letter" | "literal" | undefined {
-  if (!kept.keeps(index)) return undefined;
-  if (kept.format !== kept.target) return "literal";
-  const spelling = keptSpelling(kept, index, keptCase(kept, index));
-  return spelling !== "" && readsBackAsLetter(kept, spelling, index)
-    ? "letter"
-    : "literal";
 }
 
 /**

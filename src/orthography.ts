@@ -868,23 +868,16 @@ export function decimalNumeralTokens(
   document: Document,
   options: ConversionOptions,
   format: Format,
-  readBack?: NumeralReadBack,
 ): Uint8Array {
   const marks = new Uint8Array(document.length);
   if (!document.some(isKeraia)) return marks;
+  const reading = writtenReading(options, format);
   const chained: number[] = [];
-  const written = decidedNumerals(
-    document,
-    options,
-    format,
-    readBack,
-    chained,
-  );
+  for (const [index, numeral] of writtenNumerals(document, reading, chained)) {
+    marks.fill(1, index, numeral.end);
+  }
   for (let k = 0; k < chained.length; k += 2) {
     marks.fill(2, chained[k], chained[k + 1]);
-  }
-  for (const [index, numeral] of written) {
-    marks.fill(1, index, numeral.end);
   }
   return marks;
 }
@@ -1467,13 +1460,8 @@ function decidedNumerals(
   options: ConversionOptions,
   format: Format,
   readBack?: NumeralReadBack,
-  chained?: number[],
 ): Map<number, { value: number; end: number }> {
-  const written = writtenNumerals(
-    document,
-    writtenReading(options, format),
-    chained,
-  );
+  const written = writtenNumerals(document, writtenReading(options, format));
   readBack?.(document, written, options, format);
   return written;
 }
@@ -1484,12 +1472,36 @@ function decidedNumerals(
  * conversion would write as numbers: they are written as numbers at once,
  * so that the output converts to itself. `βʹαʹ` stays letters in Greek, but
  * gives `2á` under `bnf-ancient`, where `b́á` would read back as `2á`. Only
- * a numeral whose letters the output reads as the document has them is, its
- * keraiai as the output reads them: letters that the output reads as other
- * letters stay letters (`ηαʹ` gives `iaʹ` under `iso-843-type-2`, which
- * reads back as `11`). A numeral holds no whitespace: only the runs of
- * tokens between whitespace that hold a keraia are read back.
+ * a numeral of the document is, with its value: one whose letters the
+ * output reads as the document has them, its keraiai as the output reads
+ * them, or one whose letters make it on their own (`ηʹωιʹ` gives `8oiʹ`
+ * under `iso-843-type-2`). Letters that make no numeral, but that the output
+ * reads as one, stay letters (`ηαʹ` gives `iaʹ`, which reads back as `11`).
+ * A numeral holds no whitespace: only the runs of tokens between whitespace
+ * that hold a keraia are read back.
  */
+/**
+ * Whether tokens `start` to `end` of a view have the letters of the tokens
+ * of the document they stand for (`starts`).
+ */
+function sameLetters(
+  view: Document,
+  start: number,
+  end: number,
+  document: Document,
+  starts: readonly number[],
+): boolean {
+  for (let index = start; index < end; index++) {
+    const token = view[index];
+    const own = document[starts[index]];
+    if (
+      token.kind === "grapheme" &&
+      (own.kind !== "grapheme" || own.letter !== token.letter)
+    ) return false;
+  }
+  return true;
+}
+
 export function writeNumeralsReadAlone(
   document: Document,
   written: Map<number, { value: number; end: number }>,
@@ -1507,21 +1519,19 @@ export function writeNumeralsReadAlone(
     while (to < document.length && !isWhitespace(document[to])) to++;
     index = to;
     const { view, starts, ends } = read(from, to);
-    numerals: for (const [start, numeral] of writtenNumerals(view, reading)) {
-      // Only a numeral of the letters of the document: one that the output
-      // reads with other letters is none.
-      for (let index = start; index < numeral.end; index++) {
-        const token = view[index];
-        const own = document[starts[index]];
-        if (
-          token.kind === "grapheme" &&
-          (own.kind !== "grapheme" || own.letter !== token.letter)
-        ) continue numerals;
+    for (const [start, numeral] of writtenNumerals(view, reading)) {
+      const first = starts[start];
+      const end = ends[numeral.end - 1];
+      if (sameLetters(view, start, numeral.end, document, starts)) {
+        found.push([first, { value: numeral.value, end }]);
+        continue;
       }
-      found.push([starts[start], {
-        value: numeral.value,
-        end: ends[numeral.end - 1],
-      }]);
+      // One that the output reads with other letters is a numeral of the
+      // document only if its letters, read on their own, make it.
+      const own = readNumeral(document.slice(first, end), 0, reading, true);
+      if (own?.end === end - first) {
+        found.push([first, { value: own.value, end }]);
+      }
     }
   }
   for (const [first, numeral] of found) written.set(first, numeral);
