@@ -345,10 +345,13 @@ footer {
   }
 }
 /* The links at the left, the name in the centre, Reset and Share at the
-   right: three columns, the outer two of equal width. */
+   right: three columns, the outer two of equal width. The contents are as
+   wide as the page's blocks, at most 1104px, centred in the bar. */
 .masthead {
   flex: 1;
   min-width: 0;
+  max-width: 1104px;
+  margin-inline: auto;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
@@ -418,15 +421,10 @@ h1 span {
     color 0.15s ease,
     text-decoration-color 0.15s ease;
 }
-/* Documentation, the playground's companion, in bold, as the
+/* Docs, the documentation, the playground's companion, in bold, as the
    documentation's header sets Playground. */
 .links .documentation {
   font-weight: 700;
-}
-/* Under the bar, Documentation, or Docs on a narrow phone; in the bar,
-   always Docs. */
-.documentation .short {
-  display: none;
 }
 .links a:hover {
   color: var(--ink);
@@ -2080,12 +2078,11 @@ footer strong {
  * links, the name, and the buttons were measured at each width):
  * - from 856px, the links in the bar, at the left, short (Docs, Source,
  *   Packages), the name in the centre;
- * - up to 855px, the links go under the bar, in full, the name to its left
+ * - up to 855px, the links go under the bar, npm, JSR, and PyPI each
+ *   in its own link, Docs still Docs, the name to its left
  *   at 22px, and the bar stays 72px high;
  * - up to 479px, Reset and Share keep their icons, and their names for
  *   screen readers;
- * - up to 439px, Documentation becomes Docs, so that the links hold on one
- *   line;
  * - up to 380px, the name is 20px.
  */
 .page-links {
@@ -2127,14 +2124,6 @@ footer strong {
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
-  }
-}
-@media (max-width: 439px) {
-  .page-links .documentation .long {
-    display: none;
-  }
-  .page-links .documentation .short {
-    display: inline;
   }
 }
 /*
