@@ -19,6 +19,14 @@ change.
 
 ### Fixed
 
+- **Numerals side by side with letters out of scope.** Under
+  `text.numerals: "decimal"`, a letter that character options keep out of
+  their scope split a chain of numerals side by side, which stay letters,
+  so that a numeral after it was written as a number, and the output read
+  back as another chain: `͵α͵βʹγʹ`, with alpha out of scope, gave `͵α͵βʹ3`
+  in Greek, then `1000͵βʹ3`. The kept letters of such a chain are now a
+  link of it, where the output reads them back as letters, in the format
+  they are spelled in (#290).
 - **Python: the objects to release, after an interrupted release.** Options
   prepared and collected are released in each engine at the next call. If
   that release was interrupted (Ctrl+C) or failed, the objects of the

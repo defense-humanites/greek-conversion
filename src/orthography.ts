@@ -5,6 +5,7 @@ import {
   isBoundaryTransparent,
   isDiphthongAt,
   isGreekNumeralContext,
+  isKeptInNumeral,
   isVowel,
   isVowelUpsilonAt,
   isWordInitial,
@@ -859,7 +860,8 @@ export function applyNumeralOrthography(
 /**
  * Marks the tokens that `numerals: "decimal"` writes as numbers in `format`:
  * `marks[i]` is 1 when token `i` is a letter or keraia of a numeral, as
- * `applyNumeralOrthography()` reads them.
+ * `applyNumeralOrthography()` reads them, and 2 when it is one of a chain
+ * of numerals that stays letters.
  */
 export function decimalNumeralTokens(
   document: Document,
@@ -869,8 +871,12 @@ export function decimalNumeralTokens(
   const marks = new Uint8Array(document.length);
   if (!document.some(isKeraia)) return marks;
   const reading = writtenReading(options, format);
-  for (const [index, numeral] of writtenNumerals(document, reading)) {
+  const chained: number[] = [];
+  for (const [index, numeral] of writtenNumerals(document, reading, chained)) {
     marks.fill(1, index, numeral.end);
+  }
+  for (let k = 0; k < chained.length; k += 2) {
+    marks.fill(2, chained[k], chained[k + 1]);
   }
   return marks;
 }
@@ -1332,32 +1338,97 @@ function transliterationOmits(
  * such a chain: their letters stay letters. A numeral after the first is
  * read whatever precedes it (`afterNumeral`), and the chain is decided as
  * a whole, so that the output, read again, makes the same chains.
+ *
+ * A letter that character options keep out of their scope is a literal
+ * here: a numeral that held one in the document read stays letters, but is
+ * a link of its chain all the same (`keptNumeral()`), lest the numeral
+ * after it be written as a number alone, which the output read again would
+ * join to it. That holds for a kept letter the converter marks
+ * (`isKeptInNumeral()`): one the output reads back as that letter, with its
+ * marks. `chained` receives the start and end of each chain that stays
+ * letters.
  */
 function writtenNumerals(
   document: Document,
   reading: NumeralReading,
+  chained?: number[],
 ): Map<number, { value: number; end: number }> {
   const written = new Map<number, { value: number; end: number }>();
+  // Kept letters of numerals there are only with character options.
+  const kept = document.some(isKeptInNumeral);
   for (let index = 0; index < document.length;) {
     const first = readNumeral(document, index, reading);
-    if (first === undefined) {
+    const firstEnd = first?.end ??
+      (kept ? keptNumeral(document, index, false) : undefined);
+    if (firstEnd === undefined) {
       index++;
       continue;
     }
-    let end = first.end;
-    let alone = true;
+    let end = firstEnd;
+    let alone = first !== undefined;
     for (
-      let next = readNumeral(document, end, reading, true);
+      let next = linkAfter(document, end, reading, kept);
       next !== undefined;
-      next = readNumeral(document, end, reading, true)
+      next = linkAfter(document, end, reading, kept)
     ) {
-      end = next.end;
+      end = next;
       alone = false;
     }
-    if (alone) written.set(index, first);
+    if (alone && first !== undefined) written.set(index, first);
+    else chained?.push(index, end);
     index = end;
   }
   return written;
+}
+
+/** Where the numeral of a chain that starts at `start` ends, if one does. */
+function linkAfter(
+  document: Document,
+  start: number,
+  reading: NumeralReading,
+  kept: boolean,
+): number | undefined {
+  return readNumeral(document, start, reading, true)?.end ??
+    (kept ? keptNumeral(document, start, true) : undefined);
+}
+
+/**
+ * Where a numeral that holds letters kept out of the scope of character
+ * options ends, if one starts at `start`: a left keraia or none, letters of
+ * which one at least is kept of a numeral of the document read that stays
+ * letters (`isKeptInNumeral()`), and a right keraia, or, after a left
+ * keraia, what is no letter or digit.
+ */
+function keptNumeral(
+  document: Document,
+  start: number,
+  afterNumeral: boolean,
+): number | undefined {
+  const previous = document[start - 1];
+  if (
+    !afterNumeral &&
+    (isWordLetter(previous) || isLiteral(previous, ARISTERI_KERAIA) ||
+      isDigit(previous))
+  ) return undefined;
+  let index = start;
+  const thousands = isLiteral(document[index], ARISTERI_KERAIA);
+  if (thousands) index++;
+  let kept = false;
+  for (;; index++) {
+    const token = document[index];
+    if (token?.kind === "grapheme") continue;
+    if (isKeptInNumeral(token)) {
+      kept = true;
+      continue;
+    }
+    break;
+  }
+  if (!kept) return undefined;
+  if (isLiteral(document[index], DEXIA_KERAIA)) return index + 1;
+  return thousands && !isWordLetter(document[index]) &&
+      !isDigit(document[index])
+    ? index
+    : undefined;
 }
 
 function readNumeral(
