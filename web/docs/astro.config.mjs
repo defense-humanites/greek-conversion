@@ -561,6 +561,18 @@ const SIDEBAR = [
   },
 ];
 
+/** Cloudflare Web Analytics, the snippet Cloudflare gives, in the head. */
+const ANALYTICS = [
+  {
+    tag: "script",
+    attrs: {
+      type: "module",
+      src: "https://static.cloudflareinsights.com/beacon.min.js",
+      "data-cf-beacon": '{"token": "e83caf738bbd4a2f8c9092d900ca6809"}',
+    },
+  },
+];
+
 export default defineConfig({
   site: SITE,
   base: BASE || "/",
@@ -645,6 +657,9 @@ export default defineConfig({
         ...(CHANNEL === "next"
           ? [{ tag: "meta", attrs: { name: "robots", content: "noindex" } }]
           : []),
+        // Cloudflare Web Analytics: visits counted without cookies, as on the
+        // playground (web/playground/index.html).
+        ...ANALYTICS,
       ],
       routeMiddleware: "./src/routeData.ts",
       plugins: [
