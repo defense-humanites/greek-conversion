@@ -1352,6 +1352,43 @@ test("writes no numeral as a number beside another", () => {
   assertEquals(convert("χʹΓ", "greek", "greek", decimal), "600Γ");
   // Apart, each is one.
   assertEquals(convert("αʹ βʹ", "greek", "greek", decimal), "1 2");
+  // What does not show does not part them, nor a numeral and a digit: a
+  // zero-width space, joiner or non-joiner, a word joiner, a byte order
+  // mark, a soft hyphen, the combining grapheme joiner, a mark on the keraia
+  // (#291).
+  for (
+    const between of [
+      "\u200B",
+      "\u200C",
+      "\u200D",
+      "\u2060",
+      "\uFEFF",
+      "\u00AD",
+      "\u034F",
+      "\u0301",
+      "\u0300\u0301",
+    ]
+  ) {
+    // A mark after `͵α` would be the letter's.
+    const thousands = /\p{M}/u.test(between) ? [] : [`͵α${between}͵β`];
+    for (
+      const input of [
+        `αʹ${between}βʹ`,
+        ...thousands,
+        `αʹ${between}1`,
+        `1${between}αʹ`,
+      ]
+    ) {
+      const once = convert(input, "greek", "greek", decimal);
+      assertNfcEquals(once, input);
+      assertEquals(convert(once, "greek", "greek", decimal), once);
+    }
+  }
+  // A mark on a letter belongs to its word: the numeral after it is one.
+  assertNfcEquals(
+    convert("ΑΑ\u0307 βʹ", "greek", "greek", decimal),
+    "ΑΑ\u0307 2",
+  );
 });
 
 test("writes a numeral that the output reads alone as a number (#300)", () => {

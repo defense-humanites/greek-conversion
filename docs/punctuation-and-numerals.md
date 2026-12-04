@@ -245,8 +245,11 @@ Before a capital vowel, at the start of a word, the sign is its tonos
 `text.numerals: "decimal"` writes a numeral as a number, in every format. The
 letters cannot be recovered from it, and `convertDetailed()` reports them as
 lost. Two numerals side by side (`αʹβʹ`, `Α΄Β΄`, `͵α͵β`) are not: written
-as numbers, they would make one, and their letters stay letters. The ALA-LC
-presets select it:
+as numbers, they would make one, and their letters stay letters. So is a
+numeral next to a digit (`1αʹ`). Side by side means with nothing that shows
+between them: a zero-width space, joiner, or non-joiner, a soft hyphen, or
+a combining mark on the keraia or the digit does not part them. The ALA-LC presets
+select it:
 
 ```ts
 import { convert, convertDetailed } from "@humanities/greek-conversion";

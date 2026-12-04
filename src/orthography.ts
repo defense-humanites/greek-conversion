@@ -1389,8 +1389,49 @@ function linkAfter(
   reading: NumeralReading,
   kept: boolean,
 ): number | undefined {
-  return readNumeral(document, start, reading, true)?.end ??
-    (kept ? keptNumeral(document, start, true) : undefined);
+  const from = visibleAfter(document, start);
+  return readNumeral(document, from, reading, true)?.end ??
+    (kept ? keptNumeral(document, from, true) : undefined);
+}
+
+/**
+ * Characters that show nothing between numerals, and which a numeral reads
+ * through when it looks at its neighbours: a default-ignorable code point
+ * (a zero-width space, joiner or non-joiner, a word joiner, a soft hyphen,
+ * the combining grapheme joiner), and a combining mark on a keraia or a
+ * digit. Written as numbers on each side of one, two numerals would show as
+ * one number (`αʹ\u200Bβʹ`, `1\u200B2`). A mark on a letter belongs to its
+ * word.
+ */
+const IGNORABLE = /^\p{Default_Ignorable_Code_Point}+$/u;
+const MARKS = /^\p{M}+$/u;
+
+function isInvisible(document: Document, index: number): boolean {
+  const token = document[index];
+  if (token?.kind !== "literal") return false;
+  if (IGNORABLE.test(token.value)) return true;
+  if (!MARKS.test(token.value)) return false;
+  let at = index - 1;
+  while (at >= 0 && isLiteralMatching(document[at], MARKS)) at--;
+  return at >= 0 && (isKeraia(document[at]) || isDigit(document[at]));
+}
+
+function isLiteralMatching(token: Token | undefined, pattern: RegExp): boolean {
+  return token?.kind === "literal" && pattern.test(token.value);
+}
+
+/** The token before `index` that shows, invisible ones read through. */
+function visibleBefore(document: Document, index: number): Token | undefined {
+  let at = index - 1;
+  while (at >= 0 && isInvisible(document, at)) at--;
+  return document[at];
+}
+
+/** The index of the first token from `index` that shows. */
+function visibleAfter(document: Document, index: number): number {
+  let at = index;
+  while (at < document.length && isInvisible(document, at)) at++;
+  return at;
 }
 
 /**
@@ -1405,7 +1446,7 @@ function keptNumeral(
   start: number,
   afterNumeral: boolean,
 ): number | undefined {
-  const previous = document[start - 1];
+  const previous = visibleBefore(document, start);
   if (
     !afterNumeral &&
     (isWordLetter(previous) || isLiteral(previous, ARISTERI_KERAIA) ||
@@ -1426,10 +1467,8 @@ function keptNumeral(
   }
   if (!kept) return undefined;
   if (isLiteral(document[index], DEXIA_KERAIA)) return index + 1;
-  return thousands && !isWordLetter(document[index]) &&
-      !isDigit(document[index])
-    ? index
-    : undefined;
+  const next = document[visibleAfter(document, index)];
+  return thousands && !isWordLetter(next) && !isDigit(next) ? index : undefined;
 }
 
 /**
@@ -1544,7 +1583,7 @@ function readNumeral(
   afterNumeral = false,
   byOrders = true,
 ): { value: number; end: number } | undefined {
-  const previousToken = document[start - 1];
+  const previousToken = visibleBefore(document, start);
   if (
     !afterNumeral && isWordLetter(previousToken) ||
     isLiteral(previousToken, ARISTERI_KERAIA) ||
@@ -1600,14 +1639,14 @@ function readNumeral(
 
   if (value === 0 || (digits === 0 && !hasThousands)) return undefined;
   if (isLiteral(document[index], DEXIA_KERAIA)) {
-    return isDigit(document[index + 1]) ? undefined : { value, end: index + 1 };
+    return isDigit(document[visibleAfter(document, index + 1)])
+      ? undefined
+      : { value, end: index + 1 };
   }
   // A leading thousands sign suffices in the ALA-LC tables. Do not convert
   // a prefix of a longer sequence that fails the numeral ordering rule.
-  if (
-    hasThousands && !isWordLetter(document[index]) &&
-    !isDigit(document[index])
-  ) {
+  const next = document[visibleAfter(document, index)];
+  if (hasThousands && !isWordLetter(next) && !isDigit(next)) {
     return { value, end: index };
   }
   return undefined;
