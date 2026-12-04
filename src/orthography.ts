@@ -1406,31 +1406,50 @@ function linkAfter(
 const IGNORABLE = /^\p{Default_Ignorable_Code_Point}+$/u;
 const MARKS = /^\p{M}+$/u;
 
-function isInvisible(document: Document, index: number): boolean {
-  const token = document[index];
-  if (token?.kind !== "literal") return false;
-  if (IGNORABLE.test(token.value)) return true;
-  if (!MARKS.test(token.value)) return false;
-  let at = index - 1;
-  while (at >= 0 && isLiteralMatching(document[at], MARKS)) at--;
+function isIgnorable(token: Token | undefined): boolean {
+  return token?.kind === "literal" && IGNORABLE.test(token.value);
+}
+
+function isMarkLiteral(token: Token | undefined): boolean {
+  return token?.kind === "literal" && MARKS.test(token.value);
+}
+
+/** Whether the run of marks that ends at `end` (excluded) is on a sign. */
+function onSign(document: Document, end: number): boolean {
+  let at = end - 1;
+  while (at >= 0 && isMarkLiteral(document[at])) at--;
   return at >= 0 && (isKeraia(document[at]) || isDigit(document[at]));
 }
 
-function isLiteralMatching(token: Token | undefined, pattern: RegExp): boolean {
-  return token?.kind === "literal" && pattern.test(token.value);
-}
-
-/** The token before `index` that shows, invisible ones read through. */
+/**
+ * The token before `index` that shows, invisible ones read through. Each
+ * run is walked once: the marks of a run on a keraia or a digit lead to
+ * that sign, and marks on anything else show.
+ */
 function visibleBefore(document: Document, index: number): Token | undefined {
   let at = index - 1;
-  while (at >= 0 && isInvisible(document, at)) at--;
-  return document[at];
+  while (at >= 0 && isIgnorable(document[at])) at--;
+  if (!isMarkLiteral(document[at])) return document[at];
+  let base = at - 1;
+  while (base >= 0 && isMarkLiteral(document[base])) base--;
+  return base >= 0 && (isKeraia(document[base]) || isDigit(document[base]))
+    ? document[base]
+    : document[at];
 }
 
 /** The index of the first token from `index` that shows. */
 function visibleAfter(document: Document, index: number): number {
   let at = index;
-  while (at < document.length && isInvisible(document, at)) at++;
+  while (at < document.length) {
+    const token = document[at];
+    if (isIgnorable(token)) {
+      at++;
+    } else if (isMarkLiteral(token) && onSign(document, at)) {
+      while (isMarkLiteral(document[at])) at++;
+    } else {
+      break;
+    }
+  }
   return at;
 }
 
@@ -1446,6 +1465,11 @@ function keptNumeral(
   start: number,
   afterNumeral: boolean,
 ): number | undefined {
+  const first = document[start];
+  if (
+    first?.kind !== "grapheme" && !isLiteral(first, ARISTERI_KERAIA) &&
+    !isKeptInNumeral(first)
+  ) return undefined;
   const previous = visibleBefore(document, start);
   if (
     !afterNumeral &&
@@ -1583,6 +1607,12 @@ function readNumeral(
   afterNumeral = false,
   byOrders = true,
 ): { value: number; end: number } | undefined {
+  // Only a letter or a left keraia begins a numeral: the neighbours of no
+  // other token are looked at.
+  const first = document[start];
+  if (first?.kind !== "grapheme" && !isLiteral(first, ARISTERI_KERAIA)) {
+    return undefined;
+  }
   const previousToken = visibleBefore(document, start);
   if (
     !afterNumeral && isWordLetter(previousToken) ||

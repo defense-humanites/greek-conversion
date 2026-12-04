@@ -1384,6 +1384,10 @@ test("writes no numeral as a number beside another", () => {
       assertEquals(convert(once, "greek", "greek", decimal), once);
     }
   }
+  // Nor do they part letters from the letter of their word before them.
+  for (const input of ["α\u200Bβʹ", "͵α\u200Bβ"]) {
+    assertNfcEquals(convert(input, "greek", "greek", decimal), input);
+  }
   // A mark on a letter belongs to its word: the numeral after it is one.
   assertNfcEquals(
     convert("ΑΑ\u0307 βʹ", "greek", "greek", decimal),
