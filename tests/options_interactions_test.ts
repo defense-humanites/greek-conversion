@@ -787,6 +787,14 @@ test("under upsilon: y-with-ou-v-f, an overline after v or f is the upsilon's", 
     assertNfcEquals(result.output, "εῡ̅");
     assertEquals(result.lossy, false, latin);
   }
+  // Read as the upsilon's, it goes where the target leaves out the overline,
+  // and is reported: sbl-general does not write it.
+  const sbl = convertDetailed("af̅", "transliteration", "transliteration", {
+    preset: "sbl-general",
+    transliteration: { upsilon: "y-with-ou-v-f" },
+  });
+  assertEquals(sbl.output, "af");
+  assertEquals(sbl.lossy, true);
 });
 
 test("under upsilon: y-with-ou-v-f alone, v and f read back as upsilon", () => {
