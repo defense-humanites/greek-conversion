@@ -1483,12 +1483,12 @@ function decidedNumerals(
  * the output, read again (`read`), would read alone, which a second
  * conversion would write as numbers: they are written as numbers at once,
  * so that the output converts to itself. `βʹαʹ` stays letters in Greek, but
- * gives `2á` under `bnf-ancient`, where `b́á` would read back as `2á`. Such a
- * numeral is written with the value of its letters in the document, or,
- * when they make none, with the one that the output reads: `ηαʹ` gives `11`
- * under `iso-843-type-2`, where `iaʹ` would read back as `11`. A numeral
- * holds no whitespace: only the runs of tokens between whitespace that hold
- * a keraia are read back.
+ * gives `2á` under `bnf-ancient`, where `b́á` would read back as `2á`. Only
+ * a numeral whose letters the output reads as the document has them is, its
+ * keraiai as the output reads them: letters that the output reads as other
+ * letters stay letters (`ηαʹ` gives `iaʹ` under `iso-843-type-2`, which
+ * reads back as `11`). A numeral holds no whitespace: only the runs of
+ * tokens between whitespace that hold a keraia are read back.
  */
 export function writeNumeralsReadAlone(
   document: Document,
@@ -1507,14 +1507,20 @@ export function writeNumeralsReadAlone(
     while (to < document.length && !isWhitespace(document[to])) to++;
     index = to;
     const { view, starts, ends } = read(from, to);
-    for (const [start, numeral] of writtenNumerals(view, reading)) {
-      const first = starts[start];
-      const end = ends[numeral.end - 1];
-      // The value of its letters in the document, read on their own.
-      const own = readNumeral(document.slice(first, end), 0, reading, true);
-      found.push([first, {
-        value: own?.end === end - first ? own.value : numeral.value,
-        end,
+    numerals: for (const [start, numeral] of writtenNumerals(view, reading)) {
+      // Only a numeral of the letters of the document: one that the output
+      // reads with other letters is none.
+      for (let index = start; index < numeral.end; index++) {
+        const token = view[index];
+        const own = document[starts[index]];
+        if (
+          token.kind === "grapheme" &&
+          (own.kind !== "grapheme" || own.letter !== token.letter)
+        ) continue numerals;
+      }
+      found.push([starts[start], {
+        value: numeral.value,
+        end: ends[numeral.end - 1],
       }]);
     }
   }

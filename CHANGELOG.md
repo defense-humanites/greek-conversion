@@ -29,15 +29,19 @@ change.
   they are spelled in (#290).
 - **Numerals as a transliteration reads them back.** Under
   `text.numerals: "decimal"`, a transliteration that reads letters of
-  numerals otherwise gave an output that a second conversion changed. Under
-  `keraia: "bnf"`, the acute of a right keraia after a vowel reads back as
-  an accent, and the comma of a left keraia as a comma but before the
-  stigma or sampi: `βʹαʹ` gave `b́á` under `bnf-ancient`, then `2á`, and
-  `α͵βʹ` gave `a,b́`, then `a,2`. Under `longVowels: "omit"`, eta and omega
-  read back as other letters: `αʹ͵η` gave `aʹ͵i` under `iso-843-type-2`,
-  then `1͵i`, and `ηαʹ` gave `iaʹ`, then `11`. The numerals that the output
-  would read alone are now written as numbers at once, with the value of
-  their letters, or, when these make none, the one the output reads (#300).
+  numerals otherwise gave an output that a second conversion changed: the
+  numerals of a chain that stays letters, read back alone, became numbers.
+  Under `keraia: "bnf"`, the acute of a right keraia after a vowel reads
+  back as an accent, and a comma as the left keraia before the stigma or
+  sampi only: `βʹαʹ` gave `b́á` under `bnf-ancient`, then `2á`, and `α͵βʹ`
+  gave `a,b́`, then `a,2`. Under `longVowels: "omit"`, eta and omega without
+  an iota subscript that the output writes read back as other letters, and
+  under `upsilon: "y-with-ou-v-f"`, an upsilon written `v` or `f` as beta or
+  phi: `αʹ͵η` gave `aʹ͵i` under `iso-843-type-2`, then `1͵i`. The numerals
+  that the output would read alone are now written as numbers at once.
+  Letters that make no numeral, which such an output reads as one, stay
+  letters, an exception that the guarantees list (`ηαʹ` gives `iaʹ`, then
+  `11`) (#300).
 - **Python: the objects to release, after an interrupted release.** Options
   prepared and collected are released in each engine at the next call. If
   that release was interrupted (Ctrl+C) or failed, the objects of the

@@ -1364,8 +1364,10 @@ test("writes a numeral that the output reads alone as a number (#300)", () => {
       ["α͵βʹ", "bnf-ancient", "a,2"],
       // Eta, written `i`, reads back as iota: `͵ι` is no numeral.
       ["αʹ͵η", "iso-843-type-2", "1͵i"],
-      // Letters that make no numeral, but that the output reads as one.
-      ["ηαʹ", "iso-843-type-2", "11"],
+      // The upsilon of `αυ`, written `v`, reads back as beta.
+      ["αʹ͵αυιʹ", "iso-843-type-2", "1͵aviʹ"],
+      // A comma before the stigma reads back as the left keraia.
+      ["αβʹ,ϛ", "bnf-ancient", "ab́6000"],
     ] as const
   ) {
     const options = { preset, text: { numerals: "decimal" } } as const;
@@ -1383,6 +1385,52 @@ test("writes a numeral that the output reads alone as a number (#300)", () => {
     assertNfcEquals(once, output);
     assertEquals(
       convert(once, "transliteration", "transliteration", bnf),
+      once,
+    );
+  }
+  // The converter of character options writes as numbers what the output
+  // reads alone: a kept `b` reads back as beta, the BnF `á` as alpha.
+  const keptBeta = {
+    preset: "bnf-ancient",
+    text: { numerals: "decimal" },
+    characters: { exclude: ["beta"] },
+  } as const;
+  const kept = convert("bʹaʹ", "transliteration", "transliteration", keptBeta);
+  assertNfcEquals(kept, "2á");
+  assertEquals(
+    convert(kept, "transliteration", "transliteration", keptBeta),
+    kept,
+  );
+  // Letters that make no numeral stay letters, which the output reads as
+  // one (an exception to idempotence, which the guarantees list).
+  assertEquals(
+    convert("ηαʹ", "greek", "transliteration", {
+      preset: "iso-843-type-2",
+      text: { numerals: "decimal" },
+    }),
+    "iaʹ",
+  );
+  for (
+    const [input, options, output] of [
+      // An iota subscript that the output leaves out leaves the letter to
+      // read back as another: `ῃ` is `i`.
+      ["αʹ͵ῃ", {
+        preset: "iso-843-type-2",
+        greek: { accentuation: "monotonic" },
+      }, "1͵i"],
+      // A letter that character options keep out of their scope reads back
+      // as itself.
+      ["ηθʹ", {
+        preset: "iso-843-type-2",
+        characters: { exclude: ["eta"] },
+      }, "ηthʹ"],
+    ] as const
+  ) {
+    const decimal = { ...options, text: { numerals: "decimal" } } as const;
+    const once = convert(input, "greek", "transliteration", decimal);
+    assertNfcEquals(once, output);
+    assertEquals(
+      convert(once, "transliteration", "transliteration", decimal),
       once,
     );
   }
