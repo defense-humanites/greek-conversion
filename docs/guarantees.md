@@ -63,6 +63,11 @@ protects these behaviors.
     (`äf̄` gives `af̄`, then `af`), and a literal `v` in Beta Code after a
     numeral (`͵afv`, from that transliteration with `numerals: "decimal"`,
     gives `#22auv`, then `1406`);
+  - under that upsilon option, an accent typed after its `v` or `f`, which
+    the writer writes on the vowel before and the reader leaves as a
+    literal (`ef́̄`, from transliteration, gives `εὔ̄` in Greek, then `εῡ̓́`),
+    and such an upsilon with two breathings, which `validateDocument()`
+    rejects (`αὐ̔` gives `haf̓`);
   - under `bnf-ancient`, a combining acute typed on a keraia, which the
     acute of the keraia takes onto its letter (`αʹ́ 1` gives
     `á́ 1`, then `á 1`).
