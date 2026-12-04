@@ -323,14 +323,14 @@ function readTransliteration(
         // Without a length mark, eta is written `i` under `eta: "i"`; `ιυ` is
         // never written with `v` or `f`, so the `i` was that eta.
         if (previous.letter === "iota") previous.letter = "eta";
-        let diacritics = diacriticsFromMask(quantityAfter(chars, i + 1));
+        let diacritics = diacriticsFromMask(upsilonMarksAfter(chars, i + 1));
         for (const accent of ["acute", "grave", "circumflex"] as const) {
           if (!previous.diacritics.has(accent)) continue;
           previous.diacritics = withoutDiacritic(previous.diacritics, accent);
           diacritics = withDiacritic(diacritics, accent);
         }
         out.push(ownedGrapheme("upsilon", chars[i] !== lowered[i], diacritics));
-        i = afterQuantity(chars, i + 1);
+        i = afterUpsilonMarks(chars, i + 1);
         continue;
       }
 
@@ -501,12 +501,12 @@ function readTransliteration(
           ownedGrapheme(
             "upsilon",
             chars[i] !== lowered[i],
-            diacriticsFromMask(CIRCUMFLEX | quantityAfter(chars, i + 1)),
+            diacriticsFromMask(CIRCUMFLEX | upsilonMarksAfter(chars, i + 1)),
           ),
         );
         if (smooth) smoothedByApostrophe.add(epsilon);
         if (starts !== undefined) starts.push(i);
-        i = afterQuantity(chars, i + 1);
+        i = afterUpsilonMarks(chars, i + 1);
         continue;
       }
     }
@@ -669,29 +669,47 @@ function readTransliteration(
 
 /**
  * The marks that follow the `v` or `f` of an upsilon at `start` under
- * `upsilon: "y-with-ou-v-f"`, as a mask: its quantity, a macron or a breve,
- * which the writer of rc.17 wrote there (`ef̄`), and its overline, which the
- * writer writes there (`ef̅`, an abbreviation); they are that upsilon's, not
- * literals after it. {@link afterQuantity} is where they end.
+ * `upsilon: "y-with-ou-v-f"`, as a mask: they are that upsilon's, not
+ * literals after it. The writer writes its overline there (`ef̅`, an
+ * abbreviation) and its smooth breathing under `smoothBreathing: "greek"`
+ * (`af̓tós`), the writer of rc.17 its quantity (`ef̄`), and a rough
+ * breathing may be typed there, before or after the quantity. Not an
+ * accent, which the writer moves onto the vowel before (`áf`), and which,
+ * read there, would be a second one on the upsilon, or, under the BnF
+ * keraia, the keraia written as an acute (`af́`).
+ * {@link afterUpsilonMarks} is where they end.
  */
-function quantityAfter(chars: readonly string[], start: number): number {
+const UPSILON_MARKS_AFTER = MACRON | diacriticBit("breve") |
+  diacriticBit("overline") | BREATHINGS;
+
+function upsilonMarkAfter(char: string | undefined): number {
+  if (char === undefined) return 0;
+  const bit = markBit(char);
+  return (bit & UPSILON_MARKS_AFTER) === bit ? bit : 0;
+}
+
+function upsilonMarksAfter(chars: readonly string[], start: number): number {
   let mask = 0;
-  for (let i = start; isUpsilonMarkAfter(chars[i]); i++) {
-    mask |= chars[i] === "\u0305" ? OVERLINE_BIT : markBit(chars[i]);
-  }
+  const end = afterUpsilonMarks(chars, start);
+  for (let i = start; i < end; i++) mask |= upsilonMarkAfter(chars[i]);
   return mask;
 }
 
-function afterQuantity(chars: readonly string[], start: number): number {
+/**
+ * Where the marks of {@link upsilonMarksAfter} end. Before a mark that
+ * stays a literal, a breathing stays one too; the quantity and the overline
+ * are still read. Read, the breathing would have the writer write that
+ * upsilon `y`, in a numeral or after an `h` or `’` before the pair, and the
+ * literal after it would then read back as the upsilon's (`av̔͂ʹ`, `ahy͂ʹ`).
+ */
+function afterUpsilonMarks(chars: readonly string[], start: number): number {
   let i = start;
-  while (isUpsilonMarkAfter(chars[i])) i++;
+  while (upsilonMarkAfter(chars[i]) !== 0) i++;
+  if (i < chars.length && markBit(chars[i]) !== 0) {
+    i = start;
+    while ((upsilonMarkAfter(chars[i]) & ~BREATHINGS) !== 0) i++;
+  }
   return i;
-}
-
-const OVERLINE_BIT = diacriticBit("overline");
-
-function isUpsilonMarkAfter(char: string | undefined): boolean {
-  return char === "\u0304" || char === "\u0306" || char === "\u0305";
 }
 
 /**

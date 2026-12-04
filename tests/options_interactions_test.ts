@@ -797,6 +797,72 @@ test("under upsilon: y-with-ou-v-f, an overline after v or f is the upsilon's", 
   assertEquals(sbl.lossy, true);
 });
 
+test("under upsilon: y-with-ou-v-f, a breathing after v or f is the upsilon's", () => {
+  // The writer writes the smooth breathing of that upsilon on the `v` or `f`
+  // under `smoothBreathing: "greek"` (`αὐτός`, `af̓tós`), which the reader
+  // read as a literal after it, as a breathing typed there before or after
+  // its quantity (#292).
+  const options = {
+    transliteration: { upsilon: "y-with-ou-v-f" },
+  } as const;
+  const greekBreathing = {
+    transliteration: { upsilon: "y-with-ou-v-f", smoothBreathing: "greek" },
+  } as const;
+  const written = convertDetailed(
+    "αὐτός",
+    "greek",
+    "transliteration",
+    greekBreathing,
+  );
+  assertNfcEquals(written.output, "af̓tós");
+  assertEquals(written.lossy, false);
+  assertNfcEquals(
+    convert(written.output, "transliteration", "greek", greekBreathing),
+    "αὐτός",
+  );
+  for (
+    const [latin, greek] of [
+      ["áf̄̓", "αῡ̓́"],
+      ["ef̓", "εὐ"],
+      ["ef̄̔", "εῡ̔"],
+    ] as const
+  ) {
+    const result = convertDetailed(latin, "transliteration", "greek", options);
+    assertNfcEquals(result.output, greek);
+    assertEquals(result.lossy, false, latin);
+    assertNfcEquals(convert(result.output, "greek", "greek"), result.output);
+  }
+  // An accent there is no upsilon's: the writer moves it onto the vowel
+  // before, and under the BnF keraia the acute after `f` is the keraia.
+  const bnf = {
+    preset: "bnf-ancient",
+    transliteration: { upsilon: "y-with-ou-v-f" },
+  } as const;
+  const keraia = convert("αυʹ", "greek", "transliteration", bnf);
+  assertNfcEquals(keraia, "af́");
+  assertEquals(
+    convert(keraia, "transliteration", "transliteration", bnf),
+    keraia,
+  );
+  // Before a mark that stays a literal, the breathing does too: read as the
+  // upsilon's, it made the writer write `y`, which then took the literal
+  // mark as its own (`av̔͂ʹ`, `ahy͂ʹ`, `ahỹʹ`).
+  const iso2 = { preset: "iso-843-type-2" } as const;
+  for (
+    const [latin, written, opts] of [
+      ["av̔͂ʹ", "af̔͂ʹ", options],
+      ["êv̔́ʹ", "êf̔́ʹ", iso2],
+    ] as const
+  ) {
+    const once = convert(latin, "transliteration", "transliteration", opts);
+    assertNfcEquals(once, written);
+    assertNfcEquals(
+      convert(once, "transliteration", "transliteration", opts),
+      once,
+    );
+  }
+});
+
 test("under upsilon: y-with-ou-v-f alone, v and f read back as upsilon", () => {
   // ISO 843 Type 2 writes the upsilon of αυ, ευ, ηυ as v or f, with its
   // accent on the vowel. Without beta: "v" or phi: "f", nothing else claims

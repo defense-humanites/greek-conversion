@@ -19,6 +19,28 @@ change.
 
 ### Fixed
 
+- **Numeral signs read through what does not show, in the readers too.**
+  Since #304, a numeral reads through a zero-width character or a mark on a
+  keraia or digit when it looks at its neighbours. The readers' own windows
+  did not, where they decide whether a final sigma before the keraia is a
+  stigma or a spacing tonos a keraia: `1\u200Bςʹ` gave `1\u200B#2#` in Beta
+  Code, where `1ςʹ` gives `1s2#`, and `α\u200BΒ΄` gave `a\u200B*b#`, where
+  `αΒ΄` gives `a*b΄`. They now give the same (part of #306).
+- **A breathing after the `v` or `f` of an upsilon.** Under
+  `transliteration.upsilon: "y-with-ou-v-f"`, the writer writes the smooth
+  breathing of such an upsilon on the `v` or `f` under `smoothBreathing:
+  "greek"` (`αὐτός` gives `af̓tós`), which the reader read as a literal
+  after it: the conversion was lossy. A breathing after the `v` or `f`,
+  before or after the quantity, is now that upsilon's, as its quantity and
+  overline are. An accent there stays a literal: the writer moves it onto
+  the vowel before. Before such a literal, the breathing stays one too, as
+  before: read as the upsilon's, it could have the writer write that
+  upsilon `y`, whose mark the literal would then become. Marks that passed
+  through as literals are now converted, and a target that does not write
+  one leaves it out and reports it: a breathing, a quantity typed after the
+  breathing (`av̓̄` gives `af`, as `av̄̓` does), the case of a capital whose
+  breathing is written `H` (`aF̔` gives `Haf`), a rough breathing within a
+  word, written `h` after the consonant (`tav̔` gives `thaf`) (part of #292).
 - **A final sigma before the keraia, without the marks that kept it a
   sigma.** In Beta Code, `s2` before the keraia reads back as the stigma
   where the letters before it make a numeral with it, as `ς` does in Greek.
