@@ -277,10 +277,9 @@ function writePassages(
     if (k % 2 === 1) greek.push(assembled[k]);
   }
 
-  // The Greek passages are finished as one text, so that what the writer
-  // decides for the whole output (the oxia of `greek.acute: "system"`) is
-  // decided for them all; a line break, which normalization leaves alone
-  // and no passage writes, separates them.
+  // The Greek passages are finished as one text, as one output is; a line
+  // break, which normalization leaves alone and no passage writes,
+  // separates them.
   const finished = writer.finish(greek.join("\n"), writing).split("\n");
   const texts: string[] = [];
   const outputs: string[] = [];

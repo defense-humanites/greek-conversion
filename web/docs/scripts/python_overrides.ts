@@ -358,26 +358,20 @@ decomposed = convert(
 \`\`\``,
   },
   "docs/greek-unicode.md#4": {
-    source: "766d95a67917",
+    source: "4cc49f0c5652",
     markdown: `\`\`\`python
-from greek_conversion import convert, reencode
+from greek_conversion import reencode
 
 
 def scalar(text: str, at: int) -> str:
     return f"U+{ord(text[at]):04X}"
 
 
-# No polytonic mark: GREEK SMALL LETTER OMICRON WITH TONOS.
-scalar(reencode("λόγος", "greek"), 1)  # → U+03CC
+# GREEK SMALL LETTER OMICRON WITH TONOS, in every word.
+scalar(reencode("ὁ λόγος", "greek"), 3)  # → U+03CC
 
-# A breathing in the output: GREEK SMALL LETTER OMICRON WITH OXIA.
-scalar(reencode("ὁ λόγος", "greek"), 3)  # → U+1F79
-
-monotonic = convert(
-    "ὁ λόγος", "greek", "greek", greek={"accentuation": "monotonic"}
-)
-monotonic  # → ο λόγος
-scalar(monotonic, 3)  # → U+03CC
+# GREEK SMALL LETTER OMICRON WITH OXIA.
+scalar(reencode("ὁ λόγος", "greek", greek={"acute": "oxia"}), 3)  # → U+1F79
 \`\`\``,
   },
   "docs/greek-unicode.md#5": {

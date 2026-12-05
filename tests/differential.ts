@@ -103,9 +103,22 @@ const RENAMED_VALUES: Readonly<
     kaiAccent: { byzantine: "grave", modern: "contextual" },
     questionMark: { canonical: "semicolon" },
     anoTeleia: { canonical: "middle-dot" },
+    acute: { system: "tonos" },
   },
   transliteration: { keraia: { bnf: "acute-comma" } },
 };
+
+/**
+ * `options` for the reference. It wrote the oxia in polytonic output by
+ * default (`greek.acute: "system"`), which this tree no longer does: it is
+ * given the tonos, this tree's default, so that the rest is compared.
+ * RELEASING.md removes it with `RENAMED_VALUES`.
+ */
+function referenceOptions<T extends object>(options: T): T {
+  const greek = (options as { greek?: { acute?: unknown } }).greek;
+  if (greek?.acute !== undefined && greek.acute !== "system") return options;
+  return { ...options, greek: { ...greek, acute: "tonos" } } as T;
+}
 
 /**
  * `options`, with the current names of the presets that they name and of
@@ -211,6 +224,13 @@ export function optionSets(random = 12): OptionSet[] {
     {
       label: "Greek punctuation",
       options: { greek: { questionMark: "greek", anoTeleia: "greek" } },
+    },
+    { label: "oxia", options: { greek: { acute: "oxia" } } },
+    {
+      label: "system acute",
+      options: {
+        greek: { acute: "system" },
+      } as ReferenceOptions as StyleOptions,
     },
     {
       label: "monotonic, decomposed",
@@ -338,7 +358,12 @@ export function compareConversions(
     for (const input of inputs) {
       for (const to of DIFFERENTIAL_FORMATS) {
         const plain = outcome(() =>
-          reference.convert(input, from, to, options as ReferenceOptions)
+          reference.convert(
+            input,
+            from,
+            to,
+            referenceOptions(options) as ReferenceOptions,
+          )
         );
         record(
           label,
@@ -374,7 +399,7 @@ export function compareConversions(
               input,
               from,
               to,
-              options as ReferenceOptions,
+              referenceOptions(options) as ReferenceOptions,
             )
           ),
           (more) =>
@@ -391,7 +416,11 @@ export function compareConversions(
         `reencode(${from})`,
         input,
         outcome(() =>
-          reference.reencode(input, from, options as ReferenceOptions)
+          reference.reencode(
+            input,
+            from,
+            referenceOptions(options) as ReferenceOptions,
+          )
         ),
         (more) => current.reencode(input, from, withOptions(options, more)),
       );
@@ -434,7 +463,14 @@ export function compareCharacters(
         for (const method of ["convert", "convertDetailed"] as const) {
           compared++;
           const [expected, actual] = releases.map((release) =>
-            outcome(() => release[method](input, from, to, options))
+            outcome(() =>
+              release[method](
+                input,
+                from,
+                to,
+                release === releases[0] ? referenceOptions(options) : options,
+              )
+            )
           );
           const call = `${method}(${from} → ${to}), with characters`;
           if (

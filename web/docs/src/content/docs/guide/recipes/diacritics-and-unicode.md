@@ -106,8 +106,7 @@ reencode("Poũ eĩsai? Ḕ edō̃ ḕ ekeĩ, kaì óchi alloũ.", "transliterati
 The same Greek text can be encoded in more than one way. `greek.composition`
 writes precomposed letters or letters followed by combining marks; `acute`
 writes an acute as a tonos or as an oxia, where Unicode has both (by default,
-an oxia in output that carries a polytonic mark, and a tonos in output that
-carries none, as monotonic Greek is typed); and
+the tonos, which NFC gives); and
 `questionMark` and `anoTeleia` write the forms Unicode normalization gives
 (`;` and `·`, the default) or the Greek punctuation scalars:
 

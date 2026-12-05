@@ -151,14 +151,14 @@ test("places initial breathings on the diphthong target", () => {
 test("diaeresis prevents an initial diphthong", () => {
   assertNfcEquals(
     convert("huḯdion", "transliteration", "greek"),
-    "ὑΐδιον",
+    "ὑΐδιον",
   );
   assertNfcEquals(
     convert("hyḯdion", "transliteration", "greek"),
-    "ὑΐδιον",
+    "ὑΐδιον",
   );
   assertNfcEquals(
-    convert("ὑΐδιον", "greek", "transliteration"),
+    convert("ὑΐδιον", "greek", "transliteration"),
     "hyḯdion",
   );
 });

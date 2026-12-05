@@ -22,6 +22,18 @@ change.
   `greek.finalSigma` and `transliteration.rho` for a choice that depends on the
   position. No preset selects them, and the output does not change. The old
   values throw an `OptionError` whose `replacement` names the new one.
+- **Greek output writes the acute with tonos by default, and
+  `greek.acute: "system"` is removed.** `"system"`, the default, wrote the
+  oxia (U+1F71…) in output that carried a polytonic mark and the tonos
+  (U+03AC…) in output that carried none. The two are one sign, which NFC
+  writes with tonos, so that polytonic output was not NFC, and the form of
+  a word's acute depended on what was converted with it: `λόγος` alone took
+  the tonos, and in `ὁ λόγος` the oxia, which a text converted word by word
+  mixed. `"tonos"`, now the default, writes what NFC gives, and `"oxia"` the
+  oxia in every word. Polytonic output changes code points, not letters: a
+  text that NFC normalizes is unchanged, and most fonts draw the two forms
+  alike. `"system"` throws an
+  `OptionError`, with no `replacement`: no value writes what it wrote.
 - **`greek.questionMark` and `greek.anoTeleia` lose `"canonical"`,** which
   wrote what `"semicolon"` and `"middle-dot"` write, the characters to
   which normalization maps the Greek question mark and ano teleia: those

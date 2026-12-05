@@ -215,6 +215,20 @@ test("option errors are OptionErrors that locate the option", () => {
     assertEquals(canonical.path, `greek.${key}`);
     assertEquals(canonical.replacement, current);
   }
+  // Removed with no value that writes the same: the error names the others.
+  const system = assertThrows(
+    () =>
+      convert("λόγος", "greek", "greek", {
+        greek: { acute: "system" },
+      } as never),
+    OptionError,
+  );
+  assertEquals(system.path, "greek.acute");
+  assertEquals(system.replacement, undefined);
+  assertEquals(
+    system.message,
+    'Invalid value for greek.acute: "system"; expected one of "tonos", "oxia".',
+  );
 
   const incompatible = assertThrows(
     () =>

@@ -117,7 +117,7 @@ test("a rough breathing's h belongs to its vowel", () => {
   assertEquals(pieces(detailed("hodós", "transliteration", "greek")), [
     ["ho", "ὁ"],
     ["d", "δ"],
-    ["ó", "ό"],
+    ["ó", "ό"],
     ["s", "ς"],
   ]);
   assertEquals(pieces(detailed("Ἑλλάς", "greek", "transliteration")), [
@@ -189,7 +189,7 @@ test("collapsed whitespace shares its space or has an empty span", () => {
     text: { whitespace: "collapse" },
   });
 
-  assertEquals(result.output, "λόγος καὶ");
+  assertEquals(result.output, "λόγος καὶ");
   const spans = result.spans!;
   // Leading whitespace: nothing in the output, at the output's start.
   assertEquals(spans[0], {
@@ -325,7 +325,7 @@ test("segments are closed under normalization for every code point", () => {
 test("spans after letters that composition joins across characters", () => {
   // Hangul jamo, a Kaithi letter with nukta, a Kirat Rai vowel sign: the
   // output composes what the reader read as several literals. Greek output
-  // without a polytonic mark writes the acute as tonos.
+  // writes the acute as tonos.
   for (const prefix of ["한", "\u{1109A}", "\u{11099}\u{110BA}", "\u{16D68}"]) {
     assertEquals(
       pieces(detailed(`${prefix} λ\u{3CC}γος`, "greek", "greek")).slice(-5),

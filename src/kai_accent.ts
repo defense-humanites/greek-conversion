@@ -75,9 +75,8 @@ const ELIDED_ENCLITICS: ReadonlySet<string> =
     new Set("m s t q g r( k x sf pot poq kot".split(" ")))();
 
 /**
- * The marks that only polytonic Greek writes, as `greek.acute: "system"`
- * counts them: a breathing, a grave, a circumflex, an iota subscript, a
- * coronis, or a quantity mark. A text with none may be monotonic or
+ * The marks that only polytonic Greek writes: a breathing, a grave, a
+ * circumflex, an iota subscript, a coronis, or a quantity mark. A text with none may be monotonic or
  * unaccented, and no accent of `καί` is written in it.
  */
 const POLYTONIC_MARKS: readonly Diacritic[] = [

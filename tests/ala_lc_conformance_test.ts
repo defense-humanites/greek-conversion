@@ -28,7 +28,7 @@ const CASES = [
   {
     preset: "ala-lc-ancient",
     rule: "examples: omitted diaeresis and contextual upsilon",
-    greek: "ἀΰπνους νύκτας ἴαυον",
+    greek: "ἀΰπνους νύκτας ἴαυον",
     latin: "aypnous nyktas iauon",
     lossy: true,
   },

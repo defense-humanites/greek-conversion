@@ -73,7 +73,7 @@ test("encoding and validation leave an edited document unchanged", () => {
 test("document parsing and encoding share transliteration options", () => {
   const options = { preset: "bnf-ancient" } as const;
   const document = parse("Chará", "transliteration", options);
-  assertNfcEquals(encode(document, "greek", options), "Χαρά");
+  assertNfcEquals(encode(document, "greek", options), "Χαρά");
 });
 
 test("the public Greek orthography helper resolves preset options", () => {

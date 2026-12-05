@@ -92,7 +92,7 @@ export type { PreparedOptions } from "./prepared.ts";
  * import { betaCodeReader } from "@humanities/greek-conversion/beta-code";
  * import { greekWriter } from "@humanities/greek-conversion/greek";
  *
- * convert("*)odusseu/s", betaCodeReader, greekWriter); // → Ὀδυσσεύς
+ * convert("*)odusseu/s", betaCodeReader, greekWriter); // → Ὀδυσσεύς
  * ```
  *
  * @param from The reader of the input's format.

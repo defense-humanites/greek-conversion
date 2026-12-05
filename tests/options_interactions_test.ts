@@ -150,20 +150,20 @@ test("diacritic removal dominates optional double-rho marks", () => {
   } as const;
 
   assertNfcEquals(
-    convert("πολύρριζος", "greek", "greek", options),
+    convert("πολύρριζος", "greek", "greek", options),
     "πολυρριζος",
   );
   assertNfcEquals(
-    convert("πολύρριζος", "greek", "beta-code", options),
+    convert("πολύρριζος", "greek", "beta-code", options),
     "polurrizos",
   );
   assertNfcEquals(
-    convert("πολύρριζος", "greek", "transliteration", options),
+    convert("πολύρριζος", "greek", "transliteration", options),
     "polyrrhizos",
   );
   // A class kept as the exception keeps the marks the policy adds too.
   assertNfcEquals(
-    convert("πολύρριζος", "greek", "greek", {
+    convert("πολύρριζος", "greek", "greek", {
       ...options,
       diacritics: { all: "remove", roughBreathing: "preserve" },
     }),

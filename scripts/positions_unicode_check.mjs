@@ -16,8 +16,8 @@
 export function checkPositionsUnicode(convertDetailed) {
   const tail = " \u{3BB}\u{3CC}\u{3B3}\u{3BF}\u{3C2}"; // " λόγος", with a tonos
   const formats = ["greek", "transliteration"];
-  // The oxia is pinned: by default, a prefix with a polytonic mark would
-  // change the form of the word's acute, which is not a drift of positions.
+  // The oxia, substituted after normalization, is the case where positions
+  // in the normalized text must be those of the output.
   const options = { greek: { acute: "oxia" } };
   const reference = Object.fromEntries(
     formats.map((to) => [to, convertDetailed(tail, "greek", to, options)]),

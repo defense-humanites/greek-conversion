@@ -126,7 +126,7 @@ const PROFILES = [
     },
   },
   {
-    name: "monotonic Greek with system acute",
+    name: "monotonic Greek with the default acute",
     options: {
       greek: { accentuation: "monotonic" },
     },
