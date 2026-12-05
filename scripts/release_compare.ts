@@ -1,6 +1,6 @@
 /**
  * Moves the comparison with the previous release to a published version
- * (RELEASING.md, step 10): `greek-conversion-previous` in `package.json`
+ * (RELEASING.md, step 9): `greek-conversion-previous` in `package.json`
  * and `package-lock.json`, for that alias alone, with the registry's
  * integrity; `MEANT` in `tests/meant.ts`, whose changes the version holds;
  * `RENAMED_PRESETS` and `RENAMED_VALUES` in `tests/differential.ts`, whose

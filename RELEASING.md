@@ -17,7 +17,10 @@ For the canonical `defense-humanites/greek-conversion` repository:
    package with repository `defense-humanites/greek-conversion`, workflow
    `publish.yml`, and environment `release`.
 3. Create the protected GitHub environment `release`, restrict deployment to
-   the intended tags, and add required reviewers.
+   the release tags (`v[1-9]*`), and add required reviewers: without them,
+   a pushed tag publishes as soon as `PUBLISH_ENABLED` allows it, with no
+   approval. Protect those tags too, with a tag ruleset that lets only the
+   maintainers create, move, or delete them.
 4. Keep the repository variable `PUBLISH_ENABLED` absent or set to `false`
    until the first publication is explicitly approved.
 
@@ -59,9 +62,10 @@ Python package, under the same version in the spelling of PEP 440
    `PUBLISH_ENABLED` to `true` only when publication is authorized.
 6. Tag the merge commit with the version, with a `v` prefix, and push the
    tag: `git tag v<version> <commit>`, then `git push origin v<version>`.
-   The workflow checks that the tag names the version of its tree and lies
-   on `main`, waits for the approval of the environment `release`, runs the
-   checks, and publishes JSR first and npm second; the scoped npm package is
+   Push one tag at a time: GitHub starts no workflow for more than three
+   tags pushed at once. The workflow checks that the tag lies on `main` and
+   names the version of its tree, waits for the approval of the environment
+   `release` (setup, step 3), runs the checks, and publishes JSR first and npm second; the scoped npm package is
    explicitly published with public access. The npm dist-tag is `latest` for
    a stable version, `beta` for a beta, and `next` for any other pre-release
    such as a release candidate. PyPI follows
@@ -96,7 +100,11 @@ Python package, under the same version in the spelling of PEP 440
 A correction of the notes of a published release goes through a pull
 request on `release-notes/`, then the workflow *Release notes*
 (`.github/workflows/release-notes.yml`), run by hand with the tag, which
-gives the release the notes of `main`.
+gives the release the notes of `main`; a later run of *Publish* for the tag
+gives it those of `main` too.
+
+A release is published from `main` only: a maintenance release made on
+another branch would need the workflow's check of `main` changed first.
 
 ## The Python package
 
@@ -131,8 +139,8 @@ PyPI page and `pip install greek-conversion` in a new environment.
 A fix of the Python package alone, between two releases, is a post-release:
 a branch from the release's tag with the fix, from which the workflow is run
 by hand (*Run workflow*), with the number of the post-release (`1` publishes
-`1.0.0rc15.post1`) and no release tag. Only `python-build` and `pypi` run;
-the version must be one already released.
+`1.0.0rc15.post1`), on that branch rather than a tag. Only `python-build`
+and `pypi` run; the version must be one already released.
 
 ## A slow JSR step
 
@@ -149,11 +157,12 @@ either registry, and rerunning the same release is safe.
 
 Registry publication is not atomic and published versions are immutable. If
 JSR succeeds and npm fails, do not change the version or move the tag: correct
-the npm configuration and rerun the failed jobs of the run, or, after a
-correction on `main` of what the workflow reads, run *Publish* by hand with
-the tag as `release_tag`. JSR will recognize the already-published version,
-npm skips a version it has, and the run continues to PyPI, the GitHub
-release, and the site.
+the npm configuration and rerun the failed jobs of the run, or run *Publish*
+by hand on the tag (*Use workflow from*, the tag, and no input): the run is
+then the tag's, for the environment `release` and npm's provenance, which
+a run on `main` would not be. JSR will recognize the already-published
+version, npm skips a version it has, and the run continues to PyPI, the
+GitHub release, and the site.
 
 If JSR and npm succeed and PyPI fails, correct the cause and rerun the
 failed jobs of the same run: `python-build` rebuilds the archives from the

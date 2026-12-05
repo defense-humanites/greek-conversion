@@ -25,21 +25,37 @@ const date = dateAt === -1
   ? new Date().toISOString().slice(0, 10)
   : args.splice(dateAt, 2)[1];
 const [version] = args;
-if (
-  version === undefined || args.length !== 1 ||
-  !/^\d+\.\d+\.\d+(-(beta|rc)\.\d+)?$/.test(version)
-) {
+const VERSION =
+  /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-(beta|rc)\.(0|[1-9]\d*))?$/;
+if (version === undefined || args.length !== 1 || !VERSION.test(version)) {
   throw new Error(
     "Usage: npm run release:prepare -- <version> [--date YYYY-MM-DD]",
   );
 }
-if (date === undefined || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+if (
+  date === undefined || !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+  Number.isNaN(Date.parse(`${date}T00:00:00Z`)) ||
+  new Date(`${date}T00:00:00Z`).toISOString().slice(0, 10) !== date
+) {
   throw new Error(`Invalid date: ${date}`);
 }
 
+/** The order of two versions: negative when `a` comes before `b`. */
+function compare(a: string, b: string): number {
+  const [, ...x] = a.match(VERSION)!;
+  const [, ...y] = b.match(VERSION)!;
+  for (const i of [0, 1, 2]) {
+    if (Number(x[i]) !== Number(y[i])) return Number(x[i]) - Number(y[i]);
+  }
+  // A pre-release comes before its version; a beta before a candidate.
+  const rank = (kind?: string) => kind === "beta" ? 0 : kind === "rc" ? 1 : 2;
+  if (rank(x[3]) !== rank(y[3])) return rank(x[3]) - rank(y[3]);
+  return Number(x[4] ?? 0) - Number(y[4] ?? 0);
+}
+
 const previous: string = JSON.parse(await read("package.json")).version;
-if (previous === version) {
-  throw new Error(`package.json already has ${version}.`);
+if (compare(version, previous) <= 0) {
+  throw new Error(`${version} does not come after ${previous}.`);
 }
 
 const changelog = await read("CHANGELOG.md");
@@ -116,6 +132,19 @@ await write(
 );
 await write(notes, `${section}\n\n**Full changelog**: ${comparison}\n`);
 
+// The section describes the release candidates of 1.0.0: a version that it
+// did not name, or a stable one, needs it rewritten by hand.
+if (named === migration.slice(installation, afterInstallation)) {
+  console.warn(
+    `MIGRATION.md: the installation section does not name ${previous}; ` +
+      "update it by hand.",
+  );
+} else if (!version.includes("-")) {
+  console.warn(
+    `MIGRATION.md: the installation section names ${version} now, as a ` +
+      "pre-release; rewrite it for a stable version.",
+  );
+}
 console.log(
   `Prepared ${version} (${date}), after ${previous}. Write the paragraph ` +
     `that opens its CHANGELOG section, and ${notes} from the draft there; ` +
