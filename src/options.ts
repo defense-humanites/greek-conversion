@@ -51,18 +51,19 @@ export type StigmaReading = "letter" | "ligature";
  * Selects the accent written on `καί` where the καί symbol `ϗ`, which marks
  * none, is written as letters: in transliteration, and in Greek and Beta Code
  * under `ligatures: "standard"`. `"none"` writes no accent (`και`, `kai`).
- * `"byzantine"` writes the grave, as Byzantine manuscripts do even before
- * punctuation (`καὶ`). `"modern"` follows modern editions: the acute before
- * punctuation, at the end of the text, and before an enclitic (`καί τινες`,
- * `καί μ’`), and the grave elsewhere (`καὶ ὁ`, `καὶ ἔστι`, `καὶ τίς`). Where
- * the form alone does not decide, it writes the grave before `οἱ` and before
- * an accented enclitic, and the acute before a comma and `σ’`. No accent is
+ * `"grave"` writes the grave, as Byzantine manuscripts do even before
+ * punctuation (`καὶ`). `"contextual"` follows modern editions: the acute
+ * before punctuation, at the end of the text, and before an enclitic
+ * (`καί τινες`, `καί μ’`), and the grave elsewhere (`καὶ ὁ`, `καὶ ἔστι`,
+ * `καὶ τίς`). Where the form alone does not decide, it writes the grave
+ * before `οἱ` and before an accented enclitic, and the acute before a comma
+ * and `σ’`. No accent is
  * written on a sign that has one, in capitals, or in a text with no
  * polytonic mark (a breathing, a grave, a circumflex, an iota subscript, a
  * coronis, or a quantity mark), which may be monotonic or unaccented. Each
  * accent written is reported as an added diacritic.
  */
-export type KaiAccent = "none" | "byzantine" | "modern";
+export type KaiAccent = "none" | "grave" | "contextual";
 
 /**
  * Selects the marks of a word in capitals in Greek output. `"omit"`, the
@@ -253,11 +254,19 @@ export type UnicodeComposition = "composed" | "decomposed";
  */
 export type GreekAcuteForm = "system" | "tonos" | "oxia";
 
-/** Selects the Unicode scalar used for Greek question marks. */
-export type GreekQuestionMarkForm = "canonical" | "semicolon" | "greek";
+/**
+ * Selects the Unicode scalar used for Greek question marks: the semicolon
+ * (U+003B), to which normalization maps the Greek question mark, or the
+ * Greek question mark itself (U+037E).
+ */
+export type GreekQuestionMarkForm = "semicolon" | "greek";
 
-/** Selects the Unicode scalar used for Greek ano teleia. */
-export type GreekAnoTeleiaForm = "canonical" | "middle-dot" | "greek";
+/**
+ * Selects the Unicode scalar used for Greek ano teleia: the middle dot
+ * (U+00B7), to which normalization maps the ano teleia, or the Greek ano
+ * teleia itself (U+0387).
+ */
+export type GreekAnoTeleiaForm = "middle-dot" | "greek";
 
 /**
  * Preserves whitespace, or collapses it: `"collapse"` trims the text and
@@ -373,7 +382,7 @@ export type DiacriticDisposition = "preserve" | "remove";
  * Presets are ordinary partial options applied between engine defaults and
  * caller overrides. They implement only the mechanically expressible subset
  * described by their metadata; an identifier is not a claim of exhaustive
- * conformity. Use `getPresetMetadata()` for scope, references, coverage, and
+ * conformity. Use `getPresetMetadata()` for domains, references, coverage, and
  * limitations, and `getPresetOptions()` for contributed option fields.
  */
 export type Preset =
@@ -422,7 +431,7 @@ export interface DiacriticClassOptions {
  * the length mark that `longVowels` selects (`η` → `ē`, `ω` → `ō` by
  * default), which spells the letter and is not a diacritic.
  */
-export interface DiacriticOptions extends DiacriticClassOptions {
+export interface DiacriticsOptions extends DiacriticClassOptions {
   /** Disposition of every class not named alongside. */
   all?: DiacriticDisposition;
 }
@@ -499,7 +508,7 @@ export interface GreekOptions {
   ligatures?: LigatureOrthography;
   /** How a stigma between two letters is read, in every format. Defaults to `"letter"`; `"ligature"` reads `σ` and `τ`. */
   stigma?: StigmaReading;
-  /** The accent of `καί` written for `ϗ` as letters. Defaults to `"none"`; `"byzantine"` writes the grave, `"modern"` follows modern editions. */
+  /** The accent of `καί` written for `ϗ` as letters. Defaults to `"none"`; `"grave"` writes the grave, `"contextual"` follows modern editions. */
   kaiAccent?: KaiAccent;
   /** Where a kept iota subscript is written. Defaults to `"subscript"`; whether it is kept is `diacritics.iotaSubscript`. */
   iotaSubscript?: IotaSubscriptOrthography;
@@ -517,9 +526,9 @@ export interface GreekOptions {
   composition?: UnicodeComposition;
   /** Tonos/oxia preference for eligible acute vowels. Defaults to `"system"`: oxia in output that carries a polytonic mark, tonos otherwise. */
   acute?: GreekAcuteForm;
-  /** Greek question-mark scalar. Defaults to `"canonical"`. */
+  /** Greek question-mark scalar. Defaults to `"semicolon"`. */
   questionMark?: GreekQuestionMarkForm;
-  /** Greek ano-teleia scalar. Defaults to `"canonical"`. */
+  /** Greek ano-teleia scalar. Defaults to `"middle-dot"`. */
   anoTeleia?: GreekAnoTeleiaForm;
 }
 
@@ -571,7 +580,7 @@ export interface StyleOptions {
   /** Transformations of the whole text, in every format. */
   text?: TextOptions;
   /** Which semantic diacritics are kept. */
-  diacritics?: DiacriticOptions;
+  diacritics?: DiacriticsOptions;
   /**
    * How the input is written, when it is not written as the output: the
    * input is read with these options, resolved on their own, and the output
@@ -715,8 +724,8 @@ export interface DefaultConversionOptions {
     readonly accentuation: "polytonic";
     readonly composition: "composed";
     readonly acute: "system";
-    readonly questionMark: "canonical";
-    readonly anoTeleia: "canonical";
+    readonly questionMark: "semicolon";
+    readonly anoTeleia: "middle-dot";
   };
   /** Literal default Beta Code conventions. */
   readonly betaCode: {
@@ -760,7 +769,7 @@ export interface ConversionOptionValues {
   /** Accepted values of each whole-text transformation. */
   readonly text: OptionValueTable<TextOptions>;
   /** Accepted values of each semantic diacritic class disposition, and of `all`. */
-  readonly diacritics: OptionValueTable<DiacriticOptions>;
+  readonly diacritics: OptionValueTable<DiacriticsOptions>;
 }
 
 const freezeTable = <T>(table: OptionValueTable<T>): OptionValueTable<T> =>
@@ -827,7 +836,7 @@ export const CONVERSION_OPTION_VALUES: ConversionOptionValues =
       symbolForms: ["preserve", "standard"],
       ligatures: ["preserve", "standard"],
       stigma: ["letter", "ligature"],
-      kaiAccent: ["none", "byzantine", "modern"],
+      kaiAccent: ["none", "grave", "contextual"],
       iotaSubscript: ["subscript", "capital-adscript", "adscript"],
       capitalMarks: ["omit", "preserve"],
       doubleRho: ["unmarked", "smooth-rough"],
@@ -836,8 +845,8 @@ export const CONVERSION_OPTION_VALUES: ConversionOptionValues =
       accentuation: ["polytonic", "monotonic"],
       composition: ["composed", "decomposed"],
       acute: ["system", "tonos", "oxia"],
-      questionMark: ["canonical", "semicolon", "greek"],
-      anoTeleia: ["canonical", "middle-dot", "greek"],
+      questionMark: ["semicolon", "greek"],
+      anoTeleia: ["middle-dot", "greek"],
     }),
     betaCode: /* @__PURE__ */ freezeTable<BetaCodeOptions>({
       case: ["lowercase", "uppercase"],
@@ -848,7 +857,7 @@ export const CONVERSION_OPTION_VALUES: ConversionOptionValues =
       whitespace: ["preserve", "collapse"],
       numerals: ["alphabetic", "decimal"],
     }),
-    diacritics: /* @__PURE__ */ freezeTable<DiacriticOptions>({
+    diacritics: /* @__PURE__ */ freezeTable<DiacriticsOptions>({
       all: ["preserve", "remove"],
       accents: ["preserve", "remove"],
       smoothBreathing: ["preserve", "remove"],

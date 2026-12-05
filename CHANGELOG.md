@@ -15,6 +15,37 @@ change.
   omega are; it was the only value of an option named after a standard.
   `bnf-ancient` selects it, and its output does not change. `"bnf"` throws
   an `OptionError` whose `replacement` is `"acute-comma"`.
+- **`greek.kaiAccent: "byzantine"` and `"modern"` are now `"grave"` and
+  `"contextual"`.** The values say what is written on `καί` for `ϗ`: the
+  grave everywhere, or the accent that the context gives, as modern
+  editions write it; `"contextual"` is already a value of
+  `greek.finalSigma` and `transliteration.rho` for a choice that depends on the
+  position. No preset selects them, and the output does not change. The old
+  values throw an `OptionError` whose `replacement` names the new one.
+- **`greek.questionMark` and `greek.anoTeleia` lose `"canonical"`,** which
+  wrote what `"semicolon"` and `"middle-dot"` write, the characters to
+  which normalization maps the Greek question mark and ano teleia: those
+  are now the defaults, and `"greek"` still writes U+037E and U+0387. The
+  output does not change; `"canonical"` throws an `OptionError` whose
+  `replacement` names the value that wrote the same.
+- **Preset metadata: `scope` is now `domains`, and `outOfScope` is
+  removed.** `domains` lists the fields the reference applies to (`Ancient
+  Greek`, `Biblical studies`), which `scope` named as the character options
+  name the boundary of a preset's characters (`characters.scope:
+  "preset"`). `outOfScope` was `"engine-default"` for every preset, which
+  applies the ordinary rules beyond its repertoire, as a preset named in
+  the options always does; `characters.outOfScope` says what happens
+  there. The type `PresetOutOfScopeBehavior` goes with it; in Python, the
+  dictionary loses `out_of_scope` and has `domains`.
+- **Types: one name for each concept in TypeScript and Python.**
+  `DiacriticOptions`, `CharacterAliasDefinition`, and
+  `CustomCharacterDefinition` are now `DiacriticsOptions`, `CharacterAlias`,
+  and `CustomCharacter`, as the Python package names them; the group's type
+  is named after its key, as the others are.
+- **The validation code `incompatible-diaeresis-breathing` is now
+  `conflicting-diaeresis-breathing`**, as the other codes of two marks that
+  cannot go together on one grapheme are (`conflicting-breathings`,
+  `conflicting-coronis-breathing`).
 - **Python: argument errors in Python's terms.** A text, or a string of a
   list, that is not a `str` raises a `TypeError` that names its Python type,
   and the string's rank in the list (`received NoneType at index 1`); bytes
@@ -22,6 +53,16 @@ change.
   (`received null`, `received number`), or JSON for bytes. A format that is
   not a string raises the `ValueError` of an unknown format, with its Python
   value (`Unknown format: None`) (#293).
+
+### Removed
+
+- **`applyGreekOrthography()`, from `@humanities/greek-conversion/document`.**
+  It returned the document with part of the Greek writer's orthography
+  applied (case, numerals, monotonic accentuation, capital marks), but not
+  the rest (the accent of `καί`, the elided stop, the sigma shapes, the iota
+  subscript), which the writer applies itself: exported, that division
+  between the two would have been a promise. `encode(document, "greek",
+  options)` applies the whole of it, to its own copy of the document.
 
 ### Fixed
 

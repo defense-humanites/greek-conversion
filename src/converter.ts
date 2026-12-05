@@ -93,7 +93,7 @@ export type OutOfScopeBehavior = "preserve" | "reject";
 export type CharacterScope = "library" | "preset";
 
 /** One additional input spelling that resolves to a built-in Greek letter. */
-export interface CharacterAliasDefinition {
+export interface CharacterAlias {
   /** Built-in semantic letter that receives the additional spelling. */
   letter: Letter;
   /** Representation in which the spelling is recognized. */
@@ -120,7 +120,7 @@ export interface CustomCharacterForms {
 }
 
 /** Direct spellings of one opaque user-defined character. */
-export interface CustomCharacterDefinition {
+export interface CustomCharacter {
   /** Stable identifier distinct from every built-in {@link Letter}. */
   id: string;
   /** Canonical spellings in every supported representation. */
@@ -157,9 +157,9 @@ export interface CharacterOptions {
   /** Characters left out, after `repertoire`. */
   exclude?: readonly string[];
   /** Additional spellings of built-in letters. */
-  aliases?: readonly CharacterAliasDefinition[];
+  aliases?: readonly CharacterAlias[];
   /** Opaque characters converted only through their declared forms. */
-  custom?: readonly CustomCharacterDefinition[];
+  custom?: readonly CustomCharacter[];
 }
 
 /** The character inventory of a converter. */
@@ -190,9 +190,9 @@ interface ConverterConfiguration extends CharacterRepertoireDefinition {
    */
   outOfScope?: OutOfScopeBehavior;
   /** Additional spellings of built-in semantic letters. */
-  aliases?: readonly CharacterAliasDefinition[];
+  aliases?: readonly CharacterAlias[];
   /** Opaque characters converted only through their declared direct forms. */
-  characters?: readonly CustomCharacterDefinition[];
+  characters?: readonly CustomCharacter[];
 }
 
 /** Stable codes of the diagnostics of character options (`characters`). */
@@ -1383,8 +1383,8 @@ function characterConfiguration(
   return {
     preset: scope === "preset" ? preset : undefined,
     outOfScope: outOfScope as OutOfScopeBehavior | undefined,
-    aliases: aliases as readonly CharacterAliasDefinition[] | undefined,
-    characters: custom as readonly CustomCharacterDefinition[] | undefined,
+    aliases: aliases as readonly CharacterAlias[] | undefined,
+    characters: custom as readonly CustomCharacter[] | undefined,
     repertoire: repertoire as readonly string[] | undefined,
     exclude: exclude as readonly string[] | undefined,
   };
@@ -1471,8 +1471,8 @@ function typeName(value: unknown): string {
 }
 
 function normalizeAliases(
-  definitions: readonly CharacterAliasDefinition[],
-): readonly CharacterAliasDefinition[] {
+  definitions: readonly CharacterAlias[],
+): readonly CharacterAlias[] {
   return definitions.map((definition) => {
     if (definition.spellings.length === 0) {
       throw new TypeError(
@@ -1487,7 +1487,7 @@ function normalizeAliases(
 }
 
 function normalizeCharacters(
-  definitions: readonly CustomCharacterDefinition[],
+  definitions: readonly CustomCharacter[],
 ): readonly NormalizedCustomCharacter[] {
   const ids = new Set<string>();
 
@@ -1530,7 +1530,7 @@ function normalizeCharacters(
 }
 
 function buildEntries(
-  aliases: readonly CharacterAliasDefinition[],
+  aliases: readonly CharacterAlias[],
   characters: readonly NormalizedCustomCharacter[],
 ): readonly (InputEntry & { override?: boolean })[] {
   const entries: Array<InputEntry & { override?: boolean }> = [];

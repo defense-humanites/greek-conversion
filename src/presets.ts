@@ -3,7 +3,7 @@ import {
   type ConversionOptions,
   DEFAULT_CONVERSION_OPTIONS,
   type DiacriticClassOptions,
-  type DiacriticOptions,
+  type DiacriticsOptions,
   OptionError,
   type Preset,
   type ResolvedConversionOptions,
@@ -65,7 +65,7 @@ export function presetChecksLetters(preset: Preset): boolean {
 const OMIT_NON_ROUGH_DIACRITICS = {
   all: "remove",
   roughBreathing: "preserve",
-} as const satisfies DiacriticOptions;
+} as const satisfies DiacriticsOptions;
 
 const PRESET_OPTIONS = {
   "ala-lc-ancient": {
@@ -562,6 +562,9 @@ const RENAMED_VALUES: Readonly<
 > = {
   "transliteration.eta": { "e-macron": "e", "i-macron": "i" },
   "transliteration.keraia": { bnf: "acute-comma" },
+  "greek.kaiAccent": { byzantine: "grave", modern: "contextual" },
+  "greek.questionMark": { canonical: "semicolon" },
+  "greek.anoTeleia": { canonical: "middle-dot" },
 };
 
 function registeredPreset(preset: Preset, prefix = ""): ExpandedOptions {
@@ -842,7 +845,7 @@ function didYouMean(prefix: string, path: string | undefined): string {
  * `undefined` is absent: it does not cancel the shorthand.
  */
 function expandDiacritics(
-  diacritics: DiacriticOptions | undefined,
+  diacritics: DiacriticsOptions | undefined,
 ): DiacriticClassOptions | undefined {
   if (diacritics === undefined) return undefined;
   const all = diacritics.all;

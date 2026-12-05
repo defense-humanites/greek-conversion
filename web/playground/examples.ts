@@ -149,7 +149,7 @@ export const EXAMPLES: Readonly<Record<Preset | "", readonly Example[]>> = {
       text: DOXOLOGY,
       from: "greek",
       to: "transliteration",
-      options: { greek: { kaiAccent: "byzantine" } },
+      options: { greek: { kaiAccent: "grave" } },
       output: "kaì nỹn kaì aeì kaì eis toùs aiō̃nas tō̃n aiṓnōn",
     },
     {
@@ -162,7 +162,7 @@ export const EXAMPLES: Readonly<Record<Preset | "", readonly Example[]>> = {
         greek: {
           ligatures: "standard",
           stigma: "ligature",
-          kaiAccent: "byzantine",
+          kaiAccent: "grave",
         },
       },
       output: "καὶ οὐκ ἔστιν ἄλλος πλὴν αὐτοῦ",
@@ -511,7 +511,7 @@ export const INVALID_MARKS: readonly MarksExample[] = [
       "invalid-accent",
       "conflicting-accents",
       "invalid-iota-subscript",
-      "incompatible-diaeresis-breathing",
+      "conflicting-diaeresis-breathing",
     ],
   },
   {
@@ -524,7 +524,7 @@ export const INVALID_MARKS: readonly MarksExample[] = [
       "invalid-accent",
       "conflicting-accents",
       "invalid-iota-subscript",
-      "incompatible-diaeresis-breathing",
+      "conflicting-diaeresis-breathing",
     ],
   },
   {
@@ -536,7 +536,7 @@ export const INVALID_MARKS: readonly MarksExample[] = [
       "invalid-circumflex",
       "invalid-accent",
       "conflicting-accents",
-      "incompatible-diaeresis-breathing",
+      "conflicting-diaeresis-breathing",
     ],
   },
 ];

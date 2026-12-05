@@ -1,9 +1,9 @@
 import { ALPHABET } from "../../src/alphabet.ts";
 import { FORMATS } from "../../src/mod.ts";
 import type {
-  CharacterAliasDefinition,
+  CharacterAlias,
   CharacterOptions,
-  CustomCharacterDefinition,
+  CustomCharacter,
   Format,
   OutOfScopeBehavior,
 } from "../../src/mod.ts";
@@ -14,8 +14,8 @@ import type {
  * name of their row (`characters`, `custom` in the options).
  */
 export interface Inventory {
-  aliases?: readonly CharacterAliasDefinition[];
-  characters?: readonly CustomCharacterDefinition[];
+  aliases?: readonly CharacterAlias[];
+  characters?: readonly CustomCharacter[];
   repertoire?: readonly string[];
   exclude?: readonly string[];
 }
@@ -106,7 +106,7 @@ export function characterName(id: string): string {
 }
 
 /** "Kappa κ ← c, k̄ · Transliteration, uppercase" */
-export function aliasSummary(alias: CharacterAliasDefinition): string {
+export function aliasSummary(alias: CharacterAlias): string {
   const details = [
     FORMAT_LABELS[alias.format],
     ...(alias.uppercase ? ["uppercase"] : []),
@@ -118,7 +118,7 @@ export function aliasSummary(alias: CharacterAliasDefinition): string {
 }
 
 /** "sho: ϸ · #400 · š" */
-export function customSummary(character: CustomCharacterDefinition): string {
+export function customSummary(character: CustomCharacter): string {
   return `${character.id}: ${
     FORMATS.map((format) => character.forms[format]?.lowercase ?? "")
       .join(" · ")
@@ -160,7 +160,7 @@ export function withoutListItem(
 
 export function withAlias(
   inventory: Inventory,
-  alias: CharacterAliasDefinition,
+  alias: CharacterAlias,
 ): Inventory {
   return compact({
     ...inventory,
@@ -170,7 +170,7 @@ export function withAlias(
 
 export function withCharacter(
   inventory: Inventory,
-  character: CustomCharacterDefinition,
+  character: CustomCharacter,
 ): Inventory {
   return compact({
     ...inventory,
@@ -214,7 +214,7 @@ export function knownInventory(value: unknown): Inventory {
       isRecord(alias) && typeof alias.letter === "string" &&
       (FORMATS as readonly unknown[]).includes(alias.format) &&
       isStrings(alias.spellings)
-    ) as CharacterAliasDefinition[];
+    ) as CharacterAlias[];
   }
   if (Array.isArray(value.characters)) {
     inventory.characters = value.characters.filter((character) =>
@@ -224,7 +224,7 @@ export function knownInventory(value: unknown): Inventory {
         const forms = (character.forms as Record<string, unknown>)[format];
         return isRecord(forms) && typeof forms.lowercase === "string";
       })
-    ) as CustomCharacterDefinition[];
+    ) as CustomCharacter[];
   }
   return compact(inventory);
 }

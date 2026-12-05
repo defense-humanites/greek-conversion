@@ -224,8 +224,9 @@ ACUTE ACCENT.
 ## Greek punctuation scalars
 
 Unicode normalization maps U+037E GREEK QUESTION MARK to U+003B SEMICOLON and
-U+0387 GREEK ANO TELEIA to U+00B7 MIDDLE DOT. The canonical forms remain the
-default. Exact Greek scalars can be requested after composition:
+U+0387 GREEK ANO TELEIA to U+00B7 MIDDLE DOT. These forms are the default
+(`questionMark: "semicolon"`, `anoTeleia: "middle-dot"`). Exact Greek
+scalars can be requested after composition:
 
 ```ts
 import { reencode } from "@humanities/greek-conversion";
@@ -236,9 +237,6 @@ const exact = reencode("ά;·", "greek", {
 [...exact].map((c) => c.codePointAt(0)!.toString(16));
 // → ["1f71","37e","387"]
 ```
-
-The alternatives are `"semicolon"` and `"middle-dot"`; `"canonical"` is the
-default for both punctuation policies.
 
 These preferences belong to the `greek` option group and are applied by the
 Greek encoder itself, after the semantic punctuation rules, not by blind
@@ -387,9 +385,9 @@ transliteration and in Greek and Beta Code under `greek.ligatures:
 "standard"`, `greek.kaiAccent` writes the accent the context gives:
 
 - `"none"`, the default, writes none: `kai`.
-- `"byzantine"` writes the grave, as Byzantine manuscripts do, even before
+- `"grave"` writes the grave, as Byzantine manuscripts do, even before
   punctuation: `καὶ`.
-- `"modern"` follows modern editions (Smyth §§154, 183, 187). It writes the
+- `"contextual"` follows modern editions (Smyth §§154, 183, 187). It writes the
   acute before a comma, a period, a raised dot, a question mark, a colon, or
   an exclamation mark, at the end of the text, and before an enclitic
   without accent (`καί τινες`, `καί ἐστι`) or elided (`καί μ’`, `καί σ’`,
@@ -399,7 +397,7 @@ transliteration and in Greek and Beta Code under `greek.ligatures:
 
 The enclitics are those of Smyth §181, with their poetic and dialect forms
 (`μιν`, `σφε`, `κως`, `κε`, `ῥα`). Where the form alone does not decide,
-`"modern"` writes what modern editions most often have: the grave before
+`"contextual"` writes what modern editions most often have: the grave before
 `οἱ`, which is the article more often than the pronoun; the grave before an
 enclitic that has an accent, which is then more often an interrogative or
 emphatic word than an enclitic accented by the next (`καὶ τί ποτε`); the
@@ -416,11 +414,11 @@ and Beta Code still write `ϗ` and `#1532` where they write the sign;
 ```ts
 import { convert, reencode } from "@humanities/greek-conversion";
 
-const modern = { greek: { kaiAccent: "modern" } } as const;
-convert("ϗ τινες ϗ τοῦ ϗ", "greek", "transliteration", modern);
+const contextual = { greek: { kaiAccent: "contextual" } } as const;
+convert("ϗ τινες ϗ τοῦ ϗ", "greek", "transliteration", contextual);
 // → kaí tines kaì toũ kaí
 reencode("ϗ τοῦ", "greek", {
-  greek: { kaiAccent: "byzantine", ligatures: "standard" },
+  greek: { kaiAccent: "grave", ligatures: "standard" },
 });
 // → καὶ τοῦ
 ```

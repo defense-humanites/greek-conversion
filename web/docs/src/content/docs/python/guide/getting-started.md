@@ -225,7 +225,7 @@ convert(
     "ϗ τὰ λοιπά",
     "greek",
     "transliteration",
-    greek={"kai_accent": "byzantine"},
+    greek={"kai_accent": "grave"},
 )
 # → kaì tà loipá
 

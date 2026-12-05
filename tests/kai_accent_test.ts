@@ -17,14 +17,14 @@ test("writes no accent on the καί of ϗ by default", () => {
   );
 });
 
-test("writes the grave everywhere under the Byzantine convention", () => {
+test("writes the grave everywhere under the grave convention", () => {
   assertNfcEquals(
-    letters("ϗ τοῦ ϗ τινες ϗ, Ϗ ὁ ϗ", "byzantine"),
+    letters("ϗ τοῦ ϗ τινες ϗ, Ϗ ὁ ϗ", "grave"),
     "καὶ τοῦ καὶ τινες καὶ, Καὶ ὁ καὶ",
   );
 });
 
-test("follows modern editions under the modern convention", () => {
+test("follows modern editions under the contextual convention", () => {
   for (
     const [text, expected] of [
       // A word with an accent, a proclitic, ἔστι, and τίς take the grave.
@@ -59,51 +59,54 @@ test("follows modern editions under the modern convention", () => {
   ) {
     // A circumflex marks the text as accented in the polytonic way.
     assertNfcEquals(
-      letters(`τοῦ ${text}`, "modern"),
+      letters(`τοῦ ${text}`, "contextual"),
       `τοῦ ${expected}`,
       text,
     );
   }
   assertNfcEquals(
-    latin("ϗ τινες ϗ τοῦ ϗ", "modern"),
+    latin("ϗ τινες ϗ τοῦ ϗ", "contextual"),
     "kaí tines kaì toũ kaí",
   );
 });
 
 test("accents καί only where ϗ is written as letters", () => {
-  const modern = { greek: { kaiAccent: "modern" } } as const;
+  const contextual = { greek: { kaiAccent: "contextual" } } as const;
   // Greek and Beta Code write the sign unless ligatures are written as
   // letters.
-  assertNfcEquals(reencode("ϗ τοῦ", "greek", modern), "ϗ τοῦ");
-  assertEquals(convert("ϗ τοῦ", "greek", "beta-code", modern), "#1532 tou=");
+  assertNfcEquals(reencode("ϗ τοῦ", "greek", contextual), "ϗ τοῦ");
+  assertEquals(
+    convert("ϗ τοῦ", "greek", "beta-code", contextual),
+    "#1532 tou=",
+  );
   assertEquals(
     convert("ϗ τινες ϗ τοῦ", "greek", "beta-code", {
-      greek: { kaiAccent: "modern", ligatures: "standard" },
+      greek: { kaiAccent: "contextual", ligatures: "standard" },
     }),
     "kai/ tines kai\\ tou=",
   );
   // From Beta Code, as from Greek.
   assertNfcEquals(
-    convert("#1532 tou=", "beta-code", "transliteration", modern),
+    convert("#1532 tou=", "beta-code", "transliteration", contextual),
     "kaì toũ",
   );
   // The letters καί, spelled out in the source, keep the accent they have.
-  assertNfcEquals(latin("και τοῦ", "modern"), "kai toũ");
+  assertNfcEquals(latin("και τοῦ", "contextual"), "kai toũ");
 });
 
 test("keeps the accent of ϗ and writes none where the text has none", () => {
   // An accent written on the sign.
-  assertNfcEquals(letters("ϗ́ τοῦ", "modern"), "καί τοῦ");
+  assertNfcEquals(letters("ϗ́ τοῦ", "contextual"), "καί τοῦ");
   // Capitals, which have no accents.
-  assertNfcEquals(letters("ΤΟΥ ϗ ΤΗΣ τοῦ", "byzantine"), "ΤΟΥ καὶ ΤΗΣ τοῦ");
-  assertNfcEquals(letters("ϏΤΟΥ τοῦ", "byzantine"), "ΚΑΙΤΟΥ τοῦ");
+  assertNfcEquals(letters("ΤΟΥ ϗ ΤΗΣ τοῦ", "grave"), "ΤΟΥ καὶ ΤΗΣ τοῦ");
+  assertNfcEquals(letters("ϏΤΟΥ τοῦ", "grave"), "ΚΑΙΤΟΥ τοῦ");
   // A text with no grave and no circumflex, which may be monotonic.
-  assertNfcEquals(letters("ϗ λόγος", "modern"), "και λόγος");
+  assertNfcEquals(letters("ϗ λόγος", "contextual"), "και λόγος");
   // Monotonic output has no accent on a word of one syllable.
   assertNfcEquals(
     reencode("ϗ τοῦ", "greek", {
       greek: {
-        kaiAccent: "modern",
+        kaiAccent: "contextual",
         ligatures: "standard",
         accentuation: "monotonic",
       },
@@ -114,7 +117,7 @@ test("keeps the accent of ϗ and writes none where the text has none", () => {
 
 test("reports each accent written as an added diacritic", () => {
   const result = convertDetailed("ϗ τοῦ", "greek", "transliteration", {
-    greek: { kaiAccent: "byzantine" },
+    greek: { kaiAccent: "grave" },
   });
   assertNfcEquals(result.output, "kaì toũ");
   assertEquals(
@@ -132,7 +135,7 @@ test("reports each accent written as an added diacritic", () => {
   // The output reads back with its accent, and converts again alike.
   assertNfcEquals(
     convert("kaì toũ", "transliteration", "transliteration", {
-      greek: { kaiAccent: "byzantine" },
+      greek: { kaiAccent: "grave" },
     }),
     "kaì toũ",
   );
@@ -148,9 +151,9 @@ test("takes any polytonic mark for the sign that a text is polytonic", () => {
       ["ϗ ἐστι", "καί ἐστι"],
     ]
   ) {
-    assertNfcEquals(letters(text, "modern"), expected, text);
+    assertNfcEquals(letters(text, "contextual"), expected, text);
   }
-  assertNfcEquals(latin("ϗ ὁ λόγος", "modern"), "kaì ho lógos");
+  assertNfcEquals(latin("ϗ ὁ λόγος", "contextual"), "kaì ho lógos");
   // An acute alone does not tell.
-  assertNfcEquals(letters("ϗ λόγος", "modern"), "και λόγος");
+  assertNfcEquals(letters("ϗ λόγος", "contextual"), "και λόγος");
 });

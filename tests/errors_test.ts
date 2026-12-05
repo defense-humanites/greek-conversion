@@ -186,6 +186,35 @@ test("option errors are OptionErrors that locate the option", () => {
     renamedValue.message,
     'Invalid value for transliteration.keraia: "bnf"; expected one of "greek", "acute-comma". "bnf" is now "acute-comma".',
   );
+  for (
+    const [old, current] of [["byzantine", "grave"], ["modern", "contextual"]]
+  ) {
+    const renamedKai = assertThrows(
+      () =>
+        convert("ϗ", "greek", "transliteration", {
+          greek: { kaiAccent: old },
+        } as never),
+      OptionError,
+    );
+    assertEquals(renamedKai.path, "greek.kaiAccent");
+    assertEquals(renamedKai.replacement, current);
+  }
+  for (
+    const [key, current] of [
+      ["questionMark", "semicolon"],
+      ["anoTeleia", "middle-dot"],
+    ]
+  ) {
+    const canonical = assertThrows(
+      () =>
+        convert("λόγος;", "greek", "greek", {
+          greek: { [key]: "canonical" },
+        } as never),
+      OptionError,
+    );
+    assertEquals(canonical.path, `greek.${key}`);
+    assertEquals(canonical.replacement, current);
+  }
 
   const incompatible = assertThrows(
     () =>

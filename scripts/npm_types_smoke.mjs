@@ -36,7 +36,6 @@ import {
   type CharacterOptions,
 } from "@humanities/greek-conversion";
 import {
-  applyGreekOrthography,
   encode,
   grapheme,
   parse,
@@ -49,10 +48,9 @@ import {
 
 const options: StyleOptions = { preset: "ala-lc-modern" };
 const document: Document = parse("ἄ", "greek", options);
-const view: Document = applyGreekOrthography(document, options);
 const letter: Grapheme = grapheme("alpha", false, ["acute"]);
 const codes: ValidationCode[] = validateDocument([letter]).map((item) => item.code);
-const output: string = encode(view, "greek", options);
+const output: string = encode(document, "greek", options);
 const characters: CharacterOptions = { scope: "preset", outOfScope: "reject" };
 convertText(output, "greek", "transliteration", { ...options, characters });
 void codes;

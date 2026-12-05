@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import { assertEquals, assertNfcEquals } from "./assertions.ts";
 import { convert, convertDetailed, reencode } from "../src/mod.ts";
-import { applyGreekOrthography, encode, parse } from "../src/document.ts";
+import { encode, parse } from "../src/document.ts";
+import { applyGreekOrthography } from "./greek_orthography_view.ts";
 
 // The Greek keyboard has no keraia: it types the spacing tonos U+0384 for
 // one (`Β΄ Παγκόσμιος`), and older encodings typed it before a capital for

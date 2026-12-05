@@ -8,11 +8,11 @@ import {
   resolveConversionOptions,
 } from "../../src/mod.ts";
 import type {
-  CharacterAliasDefinition,
+  CharacterAlias,
   CharacterOptions,
   ConversionLoss,
   ConversionOptions,
-  CustomCharacterDefinition,
+  CustomCharacter,
   Format,
   Preset,
   StyleOptions,
@@ -2378,7 +2378,7 @@ function showSpellingForm(letter: string, query: string): void {
       .value as Format;
     closeInventoryPicker(true);
     setInventory(withAlias(inventory, {
-      letter: letter as CharacterAliasDefinition["letter"],
+      letter: letter as CharacterAlias["letter"],
       format,
       spellings: values,
       ...(uppercase.querySelector("input")!.checked ? { uppercase: true } : {}),
@@ -2430,7 +2430,7 @@ function showCharacterForm(): void {
           lowercase: value(lowercase),
           ...(value(uppercase) ? { uppercase: value(uppercase) } : {}),
         }]),
-      ) as CustomCharacterDefinition["forms"],
+      ) as CustomCharacter["forms"],
       ...(override.querySelector("input")!.checked ? { override: true } : {}),
     }));
   });

@@ -191,7 +191,7 @@ use:
 import { convert } from "@humanities/greek-conversion";
 
 convert("ϗ τὰ λοιπά", "greek", "transliteration", {
-  greek: { kaiAccent: "byzantine" },
+  greek: { kaiAccent: "grave" },
 });
 // → kaì tà loipá
 

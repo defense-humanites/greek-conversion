@@ -382,15 +382,15 @@ Selects how a stigma between two letters is read, in every format (`ϛ`, Beta Co
 
 ### `greek.kaiAccent`
 
-The accent of `καί` written for `ϗ` as letters. Defaults to `"none"`; `"byzantine"` writes the grave, `"modern"` follows modern editions.
+The accent of `καί` written for `ϗ` as letters. Defaults to `"none"`; `"grave"` writes the grave, `"contextual"` follows modern editions.
 
-Selects the accent written on `καί` where the καί symbol `ϗ`, which marks none, is written as letters: in transliteration, and in Greek and Beta Code under `ligatures: "standard"`. `"none"` writes no accent (`και`, `kai`). `"byzantine"` writes the grave, as Byzantine manuscripts do even before punctuation (`καὶ`). `"modern"` follows modern editions: the acute before punctuation, at the end of the text, and before an enclitic (`καί τινες`, `καί μ’`), and the grave elsewhere (`καὶ ὁ`, `καὶ ἔστι`, `καὶ τίς`). Where the form alone does not decide, it writes the grave before `οἱ` and before an accented enclitic, and the acute before a comma and `σ’`. No accent is written on a sign that has one, in capitals, or in a text with no polytonic mark (a breathing, a grave, a circumflex, an iota subscript, a coronis, or a quantity mark), which may be monotonic or unaccented. Each accent written is reported as an added diacritic.
+Selects the accent written on `καί` where the καί symbol `ϗ`, which marks none, is written as letters: in transliteration, and in Greek and Beta Code under `ligatures: "standard"`. `"none"` writes no accent (`και`, `kai`). `"grave"` writes the grave, as Byzantine manuscripts do even before punctuation (`καὶ`). `"contextual"` follows modern editions: the acute before punctuation, at the end of the text, and before an enclitic (`καί τινες`, `καί μ’`), and the grave elsewhere (`καὶ ὁ`, `καὶ ἔστι`, `καὶ τίς`). Where the form alone does not decide, it writes the grave before `οἱ` and before an accented enclitic, and the acute before a comma and `σ’`. No accent is written on a sign that has one, in capitals, or in a text with no polytonic mark (a breathing, a grave, a circumflex, an iota subscript, a coronis, or a quantity mark), which may be monotonic or unaccented. Each accent written is reported as an added diacritic.
 
 | Value | Greek → transliteration | Presets |
 | --- | --- | --- |
 | `"none"` (default) | <span class="conversion"><span lang="el">ϗ</span> <span class="to">→</span> kai</span> |  |
-| `"byzantine"` | <span class="conversion"><span lang="el">ϗ</span> <span class="to">→</span> kaì</span> |  |
-| `"modern"` | <span class="conversion"><span lang="el">ϗ</span> <span class="to">→</span> kaì</span> |  |
+| `"grave"` | <span class="conversion"><span lang="el">ϗ</span> <span class="to">→</span> kaì</span> |  |
+| `"contextual"` | <span class="conversion"><span lang="el">ϗ</span> <span class="to">→</span> kaì</span> |  |
 
 ### `greek.iotaSubscript`
 
@@ -486,26 +486,24 @@ Selects the composed Unicode form of an acute where Unicode has two: the tonos (
 
 ### `greek.questionMark`
 
-Greek question-mark scalar. Defaults to `"canonical"`.
+Greek question-mark scalar. Defaults to `"semicolon"`.
 
-Selects the Unicode scalar used for Greek question marks.
+Selects the Unicode scalar used for Greek question marks: the semicolon (U+003B), to which normalization maps the Greek question mark, or the Greek question mark itself (U+037E).
 
 | Value | Greek → Greek | Presets |
 | --- | --- | --- |
-| `"canonical"` (default) | <span class="conversion"><span lang="el">λέγεις;</span> <span class="to">→</span> <span lang="el">λέγεις;</span></span> (U+003B) |  |
-| `"semicolon"` |  |  |
+| `"semicolon"` (default) | <span class="conversion"><span lang="el">λέγεις;</span> <span class="to">→</span> <span lang="el">λέγεις;</span></span> (U+003B) |  |
 | `"greek"` | <span class="conversion"><span lang="el">λέγεις;</span> <span class="to">→</span> <span lang="el">λέγεις;</span></span> (U+037E) | `bnf-ancient` |
 
 ### `greek.anoTeleia`
 
-Greek ano-teleia scalar. Defaults to `"canonical"`.
+Greek ano-teleia scalar. Defaults to `"middle-dot"`.
 
-Selects the Unicode scalar used for Greek ano teleia.
+Selects the Unicode scalar used for Greek ano teleia: the middle dot (U+00B7), to which normalization maps the ano teleia, or the Greek ano teleia itself (U+0387).
 
 | Value | Greek → Greek | Presets |
 | --- | --- | --- |
-| `"canonical"` (default) | <span class="conversion"><span lang="el">βαρβάρων·</span> <span class="to">→</span> <span lang="el">βαρβάρων·</span></span> (U+00B7) |  |
-| `"middle-dot"` |  |  |
+| `"middle-dot"` (default) | <span class="conversion"><span lang="el">βαρβάρων·</span> <span class="to">→</span> <span lang="el">βαρβάρων·</span></span> (U+00B7) |  |
 | `"greek"` | <span class="conversion"><span lang="el">βαρβάρων·</span> <span class="to">→</span> <span lang="el">βαρβάρων·</span></span> (U+0387) |  |
 
 ## `betaCode`

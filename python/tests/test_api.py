@@ -406,7 +406,7 @@ def test_presets_and_constants():
     resolved = gc.resolve_conversion_options(preset="sbl-general")
     assert set(resolved) >= {"greek", "transliteration", "diacritics", "beta_code"}
     assert "long_vowels" in resolved["transliteration"]
-    assert gc.get_preset_metadata("iso-843-type-2")["out_of_scope"]
+    assert gc.get_preset_metadata("iso-843-type-2")["domains"]
     defaults = gc.DEFAULT_CONVERSION_OPTIONS
     defaults["greek"] = None  # a copy: the module's value is unchanged
     assert gc.DEFAULT_CONVERSION_OPTIONS["greek"] is not None

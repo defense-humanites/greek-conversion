@@ -147,7 +147,7 @@ export function supplyKaiAccents(
       POLYTONIC_MARKS.some((mark) => token.diacritics.has(mark))
     );
     if (!polytonic) return document;
-    const accent = convention === "byzantine"
+    const accent = convention === "grave"
       ? "grave"
       : modernAccent(document, index + 3);
     out ??= [...document];

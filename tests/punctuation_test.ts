@@ -69,7 +69,7 @@ test("keeps a middle dot outside Greek as a literal, lost in Greek output", () =
     ["lo/gos\u0387 e)/sti", "beta-code"],
   ];
   for (const [input, from] of sources) {
-    for (const anoTeleia of ["canonical", "middle-dot", "greek"] as const) {
+    for (const anoTeleia of ["middle-dot", "greek"] as const) {
       const result = convertDetailed(input, from, "greek", {
         greek: { anoTeleia },
       });

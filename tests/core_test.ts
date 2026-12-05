@@ -66,7 +66,7 @@ const OPTION_SETS: readonly {
   })),
   ...([
     { preset: "iso-843-type-2", source: { preset: "ala-lc-modern" } },
-    { greek: { stigma: "ligature", kaiAccent: "modern" } },
+    { greek: { stigma: "ligature", kaiAccent: "contextual" } },
     { greek: { accentuation: "monotonic", composition: "decomposed" } },
     { text: { numerals: "decimal", whitespace: "collapse" } },
     { diacritics: { all: "remove" }, transliteration: { eta: "i" } },

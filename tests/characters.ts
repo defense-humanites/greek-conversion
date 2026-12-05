@@ -7,14 +7,14 @@
  * when it was made: a configuration that is not valid throws there.
  */
 import {
-  type CharacterAliasDefinition,
+  type CharacterAlias,
   type ConversionOptions,
   type ConversionResult,
   convert,
   convertDetailed,
   convertGreekPassages,
   convertGreekPassagesDetailed,
-  type CustomCharacterDefinition,
+  type CustomCharacter,
   type Format,
   type OutOfScopeBehavior,
   type PreparedOptions,
@@ -26,8 +26,8 @@ import {
 export interface ConverterConfiguration {
   preset?: Preset;
   outOfScopeBehavior?: OutOfScopeBehavior;
-  aliases?: readonly CharacterAliasDefinition[];
-  characters?: readonly CustomCharacterDefinition[];
+  aliases?: readonly CharacterAlias[];
+  characters?: readonly CustomCharacter[];
   repertoire?: readonly string[];
   exclude?: readonly string[];
 }

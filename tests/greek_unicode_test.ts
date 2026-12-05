@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import { assertEquals, assertNfcEquals } from "./assertions.ts";
 import { convert, convertDetailed, reencode } from "../src/mod.ts";
-import { applyGreekOrthography, parse } from "../src/document.ts";
+import { parse } from "../src/document.ts";
+import { applyGreekOrthography } from "./greek_orthography_view.ts";
 
 const POLYTONIC = { greek: { accentuation: "polytonic" } } as const;
 const MONOTONIC = { greek: { accentuation: "monotonic" } } as const;

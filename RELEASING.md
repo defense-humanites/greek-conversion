@@ -70,8 +70,8 @@ Python package, under the same version in the spelling of PEP 440
     new release, in a pull request:
     `npm install --save-dev --save-exact greek-conversion-previous@npm:@humanities/greek-conversion@<version>`,
     and empty `MEANT` in `tests/meant.ts`, whose changes the release
-    now holds, and `RENAMED_PRESETS` in `tests/differential.ts`, whose names
-    it now has.
+    now holds, and `RENAMED_PRESETS` and `RENAMED_VALUES` in
+    `tests/differential.ts`, whose names it now has.
 
 ## The Python package
 
