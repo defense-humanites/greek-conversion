@@ -39,6 +39,16 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # A post-release runs on its branch; on a tag, the run would publish
+  # nothing, which it says rather than succeeding.
+  inputs:
+    if: github.ref_type == 'tag' && inputs.python_post_release
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "A post-release runs on its branch, not on a tag." >&2
+          exit 1
+
   publish:
     if: >-
       vars.PUBLISH_ENABLED == 'true' &&

@@ -139,7 +139,7 @@ if (named === migration.slice(installation, afterInstallation)) {
     `MIGRATION.md: the installation section does not name ${previous}; ` +
       "update it by hand.",
   );
-} else if (!version.includes("-")) {
+} else if (!version.includes("-") && previous.includes("-")) {
   console.warn(
     `MIGRATION.md: the installation section names ${version} now, as a ` +
       "pre-release; rewrite it for a stable version.",

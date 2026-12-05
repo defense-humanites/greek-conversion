@@ -125,7 +125,9 @@ One-time setup:
    project at the first upload: repository
    `defense-humanites/greek-conversion`, workflow `publish.yml`, environment
    `pypi`.
-2. Create the protected GitHub environment `pypi`, as `release`.
+2. Create the protected GitHub environment `pypi`, as `release`, but let
+   it deploy from the branches of post-releases (`post-release/*`) as well
+   as the release tags: a post-release runs on its branch.
 3. Keep the repository variable `PYPI_PUBLISH_ENABLED` absent or set to
    `false` until the first publication to PyPI is approved. It is separate
    from `PUBLISH_ENABLED`, so that JSR and npm can publish without PyPI.
@@ -136,11 +138,12 @@ leaves as the artifact `python-dist`, as the npm archive (step 3): the wheel
 holds the package, its bundle, `py.typed`, and the license. After, check the
 PyPI page and `pip install greek-conversion` in a new environment.
 
-A fix of the Python package alone, between two releases, is a post-release:
-a branch from the release's tag with the fix, from which the workflow is run
-by hand (*Run workflow*), with the number of the post-release (`1` publishes
-`1.0.0rc15.post1`), on that branch rather than a tag. Only `python-build`
-and `pypi` run; the version must be one already released.
+A fix of the Python package alone, between two releases, is a post-release: a
+branch `post-release/<version>` from the release's tag with the fix, from
+which the workflow is run by hand (*Run workflow*), with the number of the
+post-release (`1` publishes `1.0.0rc15.post1`), on that branch rather than a
+tag. Only `python-build` and `pypi` run; the version must be one already
+released.
 
 ## A slow JSR step
 
