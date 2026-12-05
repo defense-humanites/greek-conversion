@@ -70,35 +70,43 @@ protects these behaviors.
     and such an upsilon with two breathings, which `validateDocument()`
     rejects (`αὐ̔` gives `haf̓`);
   - under `transliteration.keraia: "acute-comma"`, as `bnf-ancient` writes
-    it, a combining mark typed on a keraia, or an overline on the letter
-    before it, which the acute of the keraia takes onto its letter, where it
-    reads back as the letter's (under `bnf-ancient`, `αʹ́ 1` gives `á́ 1`,
-    then `á 1`, `γʹ̔` gives `ǵ̔`, then `hǵ`, and `α̅ʹ` gives `a̅́`, then
-    `á̅`; with `numerals: "decimal"`, `αʹ̔βʹ` gives `á̔2`, then `há2`);
-  - a nu between two gammas: transliteration writes it `n`, as the gamma
-    before it, and the `ng` it makes with the second reads back as a nasal
-    gamma (`γνγ` gives `gng`, then `nng`);
-  - under `iotaSubscript: "adscript"` and decimal numerals, letters that make
-    a numeral once the iota is written beside its vowel (`ῳαʹ` gives `ωιαʹ`,
-    then `811`), as a transliteration may make one (above);
-  - under `greek.finalSigma: "contextual"`, a sigma before a keraia that the
-    marks of the source keep medial, and that the marks of the output do not
-    (with `diacritics.smoothBreathing: "remove"`, `ἰς΄` gives `ισ΄`, then
-    `ις΄`);
-  - two vowels side by side that each carry a breathing, under
-    `diacritics.smoothBreathing: "remove"`: the breathing of the first goes,
-    and the second, which then belongs to a diphthong, goes at the next
-    conversion (`ἀἰ` gives `αἰ`, then `αι`);
-  - under `bnf-ancient` with decimal numerals and monotonic accentuation, a
-    thousands sign before an accented letter that makes no numeral: written
-    as a comma, it reads back as punctuation, and the letter alone as a
-    monosyllable, whose accent goes (`͵ά` gives `,á`, then `,a`).
+    it, a combining mark typed on a keraia, which the acute of the keraia
+    takes onto its letter, where it reads back as the letter's, or an
+    overline on a vowel before a keraia, after which the acute of the keraia
+    reads back as the vowel's accent (under `bnf-ancient`, `αʹ́ 1` gives
+    `á́ 1`, then `á 1`, `γʹ̔` gives `ǵ̔`, then `hǵ`, and `α̅ʹ` gives `a̅́`,
+    then `á̅`; with `numerals: "decimal"`, `αʹ̔βʹ` gives `á̔2`, then
+    `há2`);
+  - under that keraia option and monotonic accentuation, a thousands sign
+    before accented letters that make no numeral: written as a comma, it
+    reads back as punctuation, and a monosyllable after it loses its accent
+    (under `bnf-ancient` with `accentuation: "monotonic"`, `͵ά` gives `,á`,
+    then `,a`);
+  - a nu between a gamma and a letter before which transliteration writes
+    gamma `n` (by default gamma, kappa, xi, and chi): the nu, written `n`,
+    reads back as a nasal gamma, before which the first gamma is written `n`
+    too (`γνγ` gives `gng`, then `nng`, and `γνκ` gives `gnk`, then `nnk`);
+  - under `greek.iotaSubscript: "adscript"`, or `"capital-adscript"` after a
+    capital, and decimal numerals, letters that make a numeral once the iota
+    is written beside its vowel (`ῳαʹ` gives `ωιαʹ`, then `811`), as a
+    transliteration may make one (above);
+  - under `greek.finalSigma: "contextual"`, a sigma before the tonos typed
+    for a keraia (`΄`, U+0384), which reads as a keraia after `ς` and as a
+    tonos after `σ`: the sigma is written `σ` before the keraia and `ς`
+    before the tonos, so that each conversion turns one into the other
+    (`ἰς΄` gives `ἰσ΄`, then `ἰς΄`; with
+    `diacritics.smoothBreathing: "remove"`, `ἰς΄` gives `ισ΄`, then `ις΄`,
+    a stigma);
+  - two vowels at the start of a word that each carry a smooth breathing,
+    under `diacritics.smoothBreathing: "remove"`: the breathing of the first
+    goes, and the second, which then belongs to a diphthong, goes at the
+    next conversion (`ἀἰ` gives `αἰ`, then `αι`).
 - **A lossless conversion is reversible.** When `convertDetailed()` reports
   `lossy: false`, converting the output back with the same options gives the
   same canonical text, a letter that character options keep out of their
   scope included (see
   [Character extensions](character-extensions.md#restricting-the-repertoire)),
-  but for the text of another format that a source may hold
+  but for text that one format keeps as a literal and another reads
   ([below](#characters-of-another-format)).
   After a restyle, swap `source` and the other options.
   The [information-loss contract](information-loss.md) lists what each format
@@ -255,9 +263,11 @@ Beta Code reads a Latin letter as a Greek one: under ALA-LC, whose numerals
 are decimal, `hʹ` in transliteration gives `h#` in Beta Code, which reads
 back as the numeral 8. Converting such output again may change it, and `convertDetailed()`
 reports the loss of the literal (`unrepresented-literal`), but not in every
-case: under decimal numerals, the `#` that follows a keraia in Beta Code
-(`a##21`) is copied into Greek after the keraia without a reported loss,
-and the Greek reads back otherwise. Type `#1532` in
+case: under decimal numerals (`numerals: "decimal"`), a TLG code that Beta
+Code does not know, a `#` and digits, right after a keraia (`a##21`) is
+copied into Greek or transliteration as text without a reported loss, and
+the letter of the keraia reads back there as a number (`αʹ#21` gives
+`1#21`). Type `#1532` in
 Beta Code, and `kai` in transliteration, or the accent's own code (`a/`)
 rather than U+0301. A combining mark typed on a sign that a reader reads as
 a mark goes with it: in transliteration, the acute after the koronis of
@@ -279,13 +289,14 @@ at the start of a word (`῾Ρωμαῖοι` is `Ῥωμαῖοι`, `΄Ελλη�
   `planned`), and what it does not implement, in the
   [preset reference](presets.md) and at run time (`getPresetMetadata()`).
 - **It does not separate languages**, as described above.
-- **Its polytonic Greek is not NFC by default.** `greek.acute: "system"`
+- **Its polytonic Greek is not always NFC by default.** `greek.acute: "system"`
   writes the acute as the oxia (`ά`, U+1F71) in output that carries a
   polytonic mark, a form that NFC turns into the tonos (`ά`, U+03AC), and
   decides for the whole output of one conversion: `λόγος` alone takes the
   tonos, and `ὁ λόγος` the oxia, so that a polytonic text converted word by
   word may mix the two. `acute: "tonos"` writes what NFC gives, and
-  `"oxia"` the same form in every conversion.
+  `"oxia"` the same form in every conversion (see
+  [Tonos and oxia](greek-unicode.md#tonos-and-oxia)).
 - **It does not lay out text.** Letter shapes, uncial ones included, are a
   matter of font, and removing the spaces between words is left to the
   caller.

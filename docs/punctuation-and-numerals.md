@@ -255,9 +255,10 @@ are no numeral. Next to means with nothing that shows between them: a
 zero-width space, joiner, or non-joiner, a soft hyphen, or a combining mark
 on the keraia or the digit does not part them. Between the letters of one
 numeral, though, such a character ends it, and the letters after it are
-read on their own: `͵ε͵εβ` stays letters, but with a zero-width space
-before its `β`, the first thousands is written 5000. The ALA-LC presets
-select it:
+read on their own, which may leave a numeral beside it alone: `͵ε͵εβ`
+stays letters, but with a zero-width space before its `β`, the first
+thousands is written 5000, and with one after the `ι` of `ιαʹυʹ`, `υʹ` is
+written 400. The ALA-LC presets select decimal numerals:
 
 ```ts
 import { convert, convertDetailed } from "@humanities/greek-conversion";
