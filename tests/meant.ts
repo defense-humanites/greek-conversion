@@ -28,11 +28,4 @@ export interface MeantChange {
 }
 
 /** The changes of output that are meant. */
-export const MEANT: readonly MeantChange[] = [
-  {
-    input: "ΦΚ\u0374\u03453\u0305\u03CE\nΘφ\u2009",
-    reason:
-      "A numeral reads through a combining mark on its keraia: before a " +
-      "digit, it stays letters, where 520 and 3 showed as one number (#291).",
-  },
-];
+export const MEANT: readonly MeantChange[] = [];
