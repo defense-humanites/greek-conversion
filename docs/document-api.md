@@ -43,16 +43,13 @@ when a case policy changes the case. The sigma shapes fit both cases.
 
 `parse()` allocates new tokens on each call. `grapheme()` reads the supplied
 diacritics into the shared set for those marks, so a later change to the
-caller's iterable does not reach the grapheme. `encode()`, `validateDocument()`,
-and `applyGreekOrthography()` do not modify their input document. The public
-helper returns an independent document, with new token objects even if no
-orthographic change was needed. Like `parse()` and `encode()`, it resolves a
-supplied preset before applying its options.
+caller's iterable does not reach the grapheme. `encode()` and
+`validateDocument()` do not modify their input document. Like `parse()`,
+`encode()` resolves a supplied preset before applying its options.
 
-`encode(document, "greek", options)` already applies Greek-output orthography.
-Use `applyGreekOrthography()` when the transformed tokens themselves must be
-inspected or edited. A monotonic or decimal-numeral view can discard source
-distinctions: keep the original parsed document for other output formats.
+`encode(document, "greek", options)` applies Greek-output orthography
+(monotonic accentuation, decimal numerals, case) to its own copy: the
+document stays as parsed, and can be encoded into other formats as well.
 
 When deriving two independent versions from one parse, copy the tokens and
 assign new diacritic sets where the marks change:
@@ -110,9 +107,9 @@ const document = parse("Chará", "transliteration", options);
 encode(document, "greek", options); // → Χαρά
 ```
 
-For multiple target formats, encode each from that same original document.
-Encoding a lossy orthographic view into a second format cannot restore the
-source distinctions removed by the view.
+For multiple target formats, encode each from that same original document:
+a document edited for one of them, with its accents removed say, cannot
+restore the distinctions removed.
 
 `parseDetailed(input, format, options)` returns the same document together with
 `spans`, the range of each token in the input, as offsets in UTF-16 code units

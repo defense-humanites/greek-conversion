@@ -1,7 +1,6 @@
 import { test } from "node:test";
 import { assertEquals } from "./assertions.ts";
 import {
-  applyGreekOrthography,
   type Diacritic,
   type Document,
   encode,
@@ -13,6 +12,7 @@ import {
   validateDocument,
   type ValidationCode,
 } from "../src/document.ts";
+import { applyGreekOrthography } from "../src/greek_orthography_view.ts";
 import { EQUIVALENCES, FORMATS, valueFor } from "./fixtures.ts";
 
 interface InvalidCase {
@@ -70,7 +70,7 @@ const INVALID_CASES = [
   {
     letter: "iota",
     diacritics: ["smooth", "diaeresis"],
-    codes: ["incompatible-diaeresis-breathing"],
+    codes: ["conflicting-diaeresis-breathing"],
   },
   {
     letter: "iota",

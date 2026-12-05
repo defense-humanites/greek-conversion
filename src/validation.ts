@@ -13,8 +13,8 @@ export type ValidationCode =
   | "conflicting-accents"
   | "conflicting-breathings"
   | "conflicting-coronis-breathing"
+  | "conflicting-diaeresis-breathing"
   | "conflicting-quantities"
-  | "incompatible-diaeresis-breathing"
   | "invalid-accent"
   | "invalid-breathing"
   | "invalid-coronis"
@@ -246,7 +246,7 @@ function validateGrapheme(
   if (diacritics.has("diaeresis") && breathingCount > 0) {
     add(
       diagnostics,
-      "incompatible-diaeresis-breathing",
+      "conflicting-diaeresis-breathing",
       index,
       "A grapheme cannot carry both a diaeresis and a breathing.",
     );

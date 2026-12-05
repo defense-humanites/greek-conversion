@@ -104,6 +104,10 @@ test("keeps only known options from a shared link", () => {
     knownOptions({ transliteration: { keraia: "bnf", eta: "i-macron" } }),
     { transliteration: { keraia: "acute-comma", eta: "i" } },
   );
+  assertEquals(
+    knownOptions({ greek: { kaiAccent: "byzantine" } }),
+    { greek: { kaiAccent: "grave" } },
+  );
 });
 
 test("gives the standard's value of an option", () => {

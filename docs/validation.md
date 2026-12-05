@@ -93,8 +93,8 @@ has none of them.
 | `conflicting-accents` | More than one accent on a grapheme |
 | `conflicting-breathings` | Both breathings on a grapheme |
 | `conflicting-coronis-breathing` | A coronis together with a breathing |
+| `conflicting-diaeresis-breathing` | A diaeresis together with a breathing |
 | `conflicting-quantities` | A macron together with a breve |
-| `incompatible-diaeresis-breathing` | A diaeresis together with a breathing |
 | `invalid-accent` | An accent on a consonant |
 | `invalid-circumflex` | A circumflex on a vowel that cannot be long (epsilon, omicron) |
 | `invalid-breathing` | A breathing on a consonant other than rho |

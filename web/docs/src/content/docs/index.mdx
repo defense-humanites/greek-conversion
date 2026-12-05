@@ -25,7 +25,7 @@ convert("*(/ELLHSIN E)GE/NETO", "beta-code", "greek");
 
 // Byzantine Greek: ϗ written kai, with the grave the manuscripts give it
 const kai = convertDetailed("ϗ τὰ λοιπά", "greek", "transliteration", {
-  greek: { kaiAccent: "byzantine" },
+  greek: { kaiAccent: "grave" },
 });
 kai.output; // → kaì tà loipá
 kai.losses[0].code; // → removed-glyph-variant

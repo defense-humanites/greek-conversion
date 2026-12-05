@@ -14,7 +14,8 @@ import { needsSteps } from "../src/steps.ts";
 import { preparedProfiles } from "../src/prepared.ts";
 import * as presets from "../src/prepared_presets.ts";
 import * as main from "../src/mod.ts";
-import { applyGreekOrthography, encode, parse } from "../src/document.ts";
+import { encode, parse } from "../src/document.ts";
+import { applyGreekOrthography } from "../src/greek_orthography_view.ts";
 import { converterFor } from "./characters.ts";
 
 // The sign of καί, which takes the accent of `greek.kaiAccent`, a stigma in
@@ -38,8 +39,8 @@ const PRESETS = [
   ["tlg-core", presets.tlgCore],
 ] as const;
 const CASES = [
-  { greek: { kaiAccent: "byzantine" } },
-  { greek: { kaiAccent: "modern", accentuation: "monotonic" } },
+  { greek: { kaiAccent: "grave" } },
+  { greek: { kaiAccent: "contextual", accentuation: "monotonic" } },
   { greek: { accentuation: "monotonic" } },
   { greek: { stigma: "ligature" } },
   { source: { greek: { stigma: "ligature" } } },

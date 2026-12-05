@@ -90,11 +90,11 @@ const CONFIGURATIONS: readonly { label: string; options: StyleOptions }[] = [
   { label: "stigma ligature", options: { greek: { stigma: "ligature" } } },
   {
     label: "modern accent of καί",
-    options: { greek: { kaiAccent: "modern", ligatures: "standard" } },
+    options: { greek: { kaiAccent: "contextual", ligatures: "standard" } },
   },
   {
     label: "Byzantine accent of καί",
-    options: { greek: { kaiAccent: "byzantine" } },
+    options: { greek: { kaiAccent: "grave" } },
   },
   { label: "no overline", options: { diacritics: { overline: "remove" } } },
 ];

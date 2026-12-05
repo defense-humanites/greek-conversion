@@ -48,7 +48,7 @@ Each convention is a preset: a set of the library's 52 atomic options, which
 states its references and how far it follows them. The options also combine
 beyond the presets, among 126 values: `chi: "kh"` and `upsilon: "u"` write
 `ψυχή` as `psukhḗ`, `iotaSubscript: "adscript"` writes `τῷ` as `τῶι`, and
-`kaiAccent: "byzantine"` gives the καί symbol the grave of the manuscripts.
+`kaiAccent: "grave"` gives the καί symbol the grave of the manuscripts.
 The ALA-LC, BnF, and ISO 843 presets are tested against examples from their
 published tables, and `iso-843-type-2` against every example of the BGN/PCGN
 table. When a conversion cannot be reversed, the library says what was lost

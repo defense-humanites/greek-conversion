@@ -91,7 +91,22 @@ function currentPreset(preset: unknown): unknown {
     : preset;
 }
 
-/** `options`, with the current names of the presets that they name. */
+/**
+ * The option values renamed since the reference, by group and key, from
+ * their name there to the current one. RELEASING.md empties it with
+ * `RENAMED_PRESETS`.
+ */
+const RENAMED_VALUES: Readonly<
+  Record<string, Readonly<Record<string, Readonly<Record<string, string>>>>>
+> = {
+  greek: { kaiAccent: { byzantine: "grave", modern: "contextual" } },
+  transliteration: { keraia: { bnf: "acute-comma" } },
+};
+
+/**
+ * `options`, with the current names of the presets that they name and of
+ * the values that they give.
+ */
 function currentOptions(options: StyleOptions): StyleOptions {
   const { preset, source } = options as {
     preset?: unknown;
@@ -99,6 +114,17 @@ function currentOptions(options: StyleOptions): StyleOptions {
   };
   const renamed: Record<string, unknown> = { ...options };
   let changed = false;
+  for (const [group, keys] of Object.entries(RENAMED_VALUES)) {
+    const values = renamed[group] as Record<string, unknown> | undefined;
+    if (typeof values !== "object" || values === null) continue;
+    for (const [key, names] of Object.entries(keys)) {
+      const value = values[key];
+      if (typeof value === "string" && Object.hasOwn(names, value)) {
+        renamed[group] = { ...renamed[group] as object, [key]: names[value] };
+        changed = true;
+      }
+    }
+  }
   if (currentPreset(preset) !== preset) {
     renamed.preset = currentPreset(preset);
     changed = true;
@@ -158,11 +184,19 @@ export function optionSets(random = 12): OptionSet[] {
       label: "letters for signs",
       options: { greek: { ligatures: "standard" } },
     },
+    // Options in the reference's names, which `currentOptions()` renames.
     {
       label: "stigma ligature, modern καί",
-      options: { greek: { stigma: "ligature", kaiAccent: "modern" } },
+      options: {
+        greek: { stigma: "ligature", kaiAccent: "modern" },
+      } as ReferenceOptions as StyleOptions,
     },
-    { label: "Byzantine καί", options: { greek: { kaiAccent: "byzantine" } } },
+    {
+      label: "Byzantine καί",
+      options: {
+        greek: { kaiAccent: "byzantine" },
+      } as ReferenceOptions as StyleOptions,
+    },
     {
       label: "monotonic, decomposed",
       options: {

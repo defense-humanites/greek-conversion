@@ -122,7 +122,7 @@ const BNF_NUMERAL_WORD = "ϚϠΑ".repeat(12);
 
 /**
  * Signs `ϗ` written without spaces, in a polytonic text, under `greek.kaiAccent:
- * "modern"`: the accent of each read the word after it to its end.
+ * "contextual"`: the accent of each read the word after it to its end.
  */
 const KAI_WORD = "ϗϗϗἀ".repeat(10);
 
@@ -267,7 +267,7 @@ const CASES: readonly {
   {
     format: "greek",
     target: "transliteration",
-    options: { greek: { kaiAccent: "modern" } },
+    options: { greek: { kaiAccent: "contextual" } },
     passage: KAI_WORD,
     name: "signs of καί written without spaces",
   },

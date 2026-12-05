@@ -188,9 +188,16 @@ Its ownership, validation, and option boundaries are documented in
 
 ### Updating from `1.0.0-rc.18`
 
-`transliteration.keraia: "bnf"` is now `transliteration.keraia:
-"acute-comma"`; the old value throws an `OptionError` that names the new one.
-The `bnf-ancient` preset selects it, and nothing changes in the output.
+Three option values are renamed, and nothing changes in the output:
+`transliteration.keraia: "bnf"` is now `"acute-comma"`, which the
+`bnf-ancient` preset selects, and `greek.kaiAccent: "byzantine"` and
+`"modern"` are now `"grave"` and `"contextual"`. An old value throws an
+`OptionError` that names the new one (`replacement`). The validation code
+`incompatible-diaeresis-breathing` is now `conflicting-diaeresis-breathing`.
+
+`applyGreekOrthography()` is removed from
+`@humanities/greek-conversion/document`: `encode(document, "greek",
+options)` writes the Greek orthography, to its own copy of the document.
 
 ### Updating from `1.0.0-rc.17`
 

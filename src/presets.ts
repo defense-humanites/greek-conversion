@@ -562,6 +562,7 @@ const RENAMED_VALUES: Readonly<
 > = {
   "transliteration.eta": { "e-macron": "e", "i-macron": "i" },
   "transliteration.keraia": { bnf: "acute-comma" },
+  "greek.kaiAccent": { byzantine: "grave", modern: "contextual" },
 };
 
 function registeredPreset(preset: Preset, prefix = ""): ExpandedOptions {

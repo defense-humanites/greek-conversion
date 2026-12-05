@@ -382,15 +382,15 @@ Selects how a stigma between two letters is read, in every format (`ϛ`, Beta Co
 
 ### `greek.kaiAccent`
 
-The accent of `καί` written for `ϗ` as letters. Defaults to `"none"`; `"byzantine"` writes the grave, `"modern"` follows modern editions.
+The accent of `καί` written for `ϗ` as letters. Defaults to `"none"`; `"grave"` writes the grave, `"contextual"` follows modern editions.
 
-Selects the accent written on `καί` where the καί symbol `ϗ`, which marks none, is written as letters: in transliteration, and in Greek and Beta Code under `ligatures: "standard"`. `"none"` writes no accent (`και`, `kai`). `"byzantine"` writes the grave, as Byzantine manuscripts do even before punctuation (`καὶ`). `"modern"` follows modern editions: the acute before punctuation, at the end of the text, and before an enclitic (`καί τινες`, `καί μ’`), and the grave elsewhere (`καὶ ὁ`, `καὶ ἔστι`, `καὶ τίς`). Where the form alone does not decide, it writes the grave before `οἱ` and before an accented enclitic, and the acute before a comma and `σ’`. No accent is written on a sign that has one, in capitals, or in a text with no polytonic mark (a breathing, a grave, a circumflex, an iota subscript, a coronis, or a quantity mark), which may be monotonic or unaccented. Each accent written is reported as an added diacritic.
+Selects the accent written on `καί` where the καί symbol `ϗ`, which marks none, is written as letters: in transliteration, and in Greek and Beta Code under `ligatures: "standard"`. `"none"` writes no accent (`και`, `kai`). `"grave"` writes the grave, as Byzantine manuscripts do even before punctuation (`καὶ`). `"contextual"` follows modern editions: the acute before punctuation, at the end of the text, and before an enclitic (`καί τινες`, `καί μ’`), and the grave elsewhere (`καὶ ὁ`, `καὶ ἔστι`, `καὶ τίς`). Where the form alone does not decide, it writes the grave before `οἱ` and before an accented enclitic, and the acute before a comma and `σ’`. No accent is written on a sign that has one, in capitals, or in a text with no polytonic mark (a breathing, a grave, a circumflex, an iota subscript, a coronis, or a quantity mark), which may be monotonic or unaccented. Each accent written is reported as an added diacritic.
 
 | Value | Greek → transliteration | Presets |
 | --- | --- | --- |
 | `"none"` (default) | <span class="conversion"><span lang="el">ϗ</span> <span class="to">→</span> kai</span> |  |
-| `"byzantine"` | <span class="conversion"><span lang="el">ϗ</span> <span class="to">→</span> kaì</span> |  |
-| `"modern"` | <span class="conversion"><span lang="el">ϗ</span> <span class="to">→</span> kaì</span> |  |
+| `"grave"` | <span class="conversion"><span lang="el">ϗ</span> <span class="to">→</span> kaì</span> |  |
+| `"contextual"` | <span class="conversion"><span lang="el">ϗ</span> <span class="to">→</span> kaì</span> |  |
 
 ### `greek.iotaSubscript`
 

@@ -51,18 +51,19 @@ export type StigmaReading = "letter" | "ligature";
  * Selects the accent written on `καί` where the καί symbol `ϗ`, which marks
  * none, is written as letters: in transliteration, and in Greek and Beta Code
  * under `ligatures: "standard"`. `"none"` writes no accent (`και`, `kai`).
- * `"byzantine"` writes the grave, as Byzantine manuscripts do even before
- * punctuation (`καὶ`). `"modern"` follows modern editions: the acute before
- * punctuation, at the end of the text, and before an enclitic (`καί τινες`,
- * `καί μ’`), and the grave elsewhere (`καὶ ὁ`, `καὶ ἔστι`, `καὶ τίς`). Where
- * the form alone does not decide, it writes the grave before `οἱ` and before
- * an accented enclitic, and the acute before a comma and `σ’`. No accent is
+ * `"grave"` writes the grave, as Byzantine manuscripts do even before
+ * punctuation (`καὶ`). `"contextual"` follows modern editions: the acute
+ * before punctuation, at the end of the text, and before an enclitic
+ * (`καί τινες`, `καί μ’`), and the grave elsewhere (`καὶ ὁ`, `καὶ ἔστι`,
+ * `καὶ τίς`). Where the form alone does not decide, it writes the grave
+ * before `οἱ` and before an accented enclitic, and the acute before a comma
+ * and `σ’`. No accent is
  * written on a sign that has one, in capitals, or in a text with no
  * polytonic mark (a breathing, a grave, a circumflex, an iota subscript, a
  * coronis, or a quantity mark), which may be monotonic or unaccented. Each
  * accent written is reported as an added diacritic.
  */
-export type KaiAccent = "none" | "byzantine" | "modern";
+export type KaiAccent = "none" | "grave" | "contextual";
 
 /**
  * Selects the marks of a word in capitals in Greek output. `"omit"`, the
@@ -499,7 +500,7 @@ export interface GreekOptions {
   ligatures?: LigatureOrthography;
   /** How a stigma between two letters is read, in every format. Defaults to `"letter"`; `"ligature"` reads `σ` and `τ`. */
   stigma?: StigmaReading;
-  /** The accent of `καί` written for `ϗ` as letters. Defaults to `"none"`; `"byzantine"` writes the grave, `"modern"` follows modern editions. */
+  /** The accent of `καί` written for `ϗ` as letters. Defaults to `"none"`; `"grave"` writes the grave, `"contextual"` follows modern editions. */
   kaiAccent?: KaiAccent;
   /** Where a kept iota subscript is written. Defaults to `"subscript"`; whether it is kept is `diacritics.iotaSubscript`. */
   iotaSubscript?: IotaSubscriptOrthography;
@@ -827,7 +828,7 @@ export const CONVERSION_OPTION_VALUES: ConversionOptionValues =
       symbolForms: ["preserve", "standard"],
       ligatures: ["preserve", "standard"],
       stigma: ["letter", "ligature"],
-      kaiAccent: ["none", "byzantine", "modern"],
+      kaiAccent: ["none", "grave", "contextual"],
       iotaSubscript: ["subscript", "capital-adscript", "adscript"],
       capitalMarks: ["omit", "preserve"],
       doubleRho: ["unmarked", "smooth-rough"],

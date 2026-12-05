@@ -150,9 +150,9 @@ TLG's codes for `ϗ`, `Ϗ`, and `Ȣ` (`#1532`, `#1531`, `#1521`), and the
 letters for the others.
 
 `ϗ` marks no accent, so `και` has none by default. Where the output writes
-the letters, `greek.kaiAccent` writes the accent of `καί`: `"byzantine"` the
+the letters, `greek.kaiAccent` writes the accent of `καί`: `"grave"` the
 grave everywhere, as the manuscripts do even before punctuation, and
-`"modern"` the acute before punctuation and before an enclitic, as modern
+`"contextual"` the acute before punctuation and before an enclitic, as modern
 editions do (`καί τινες`, `καὶ τοῦ`). The rules and the cases they leave open
 are set out under
 [The accent of `καί`](/reference/greek-unicode/#the-accent-of-καί).
@@ -168,7 +168,7 @@ convert("ἐϛὶ", "greek", "greek", {
 });
 // → ἐστὶ
 convert("ϗ τινες ϗ τοῦ", "greek", "transliteration", {
-  greek: { kaiAccent: "modern" },
+  greek: { kaiAccent: "contextual" },
 });
 // → kaí tines kaì toũ
 ```

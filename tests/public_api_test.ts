@@ -30,7 +30,6 @@ test("the main runtime API stays deliberately small", () => {
 
 test("canonical-document runtime helpers stay in the advanced entry point", () => {
   assertEquals(Object.keys(documentApi).sort(), [
-    "applyGreekOrthography",
     "encode",
     "grapheme",
     "literal",

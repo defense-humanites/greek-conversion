@@ -387,9 +387,9 @@ transliteration and in Greek and Beta Code under `greek.ligatures:
 "standard"`, `greek.kaiAccent` writes the accent the context gives:
 
 - `"none"`, the default, writes none: `kai`.
-- `"byzantine"` writes the grave, as Byzantine manuscripts do, even before
+- `"grave"` writes the grave, as Byzantine manuscripts do, even before
   punctuation: `καὶ`.
-- `"modern"` follows modern editions (Smyth §§154, 183, 187). It writes the
+- `"contextual"` follows modern editions (Smyth §§154, 183, 187). It writes the
   acute before a comma, a period, a raised dot, a question mark, a colon, or
   an exclamation mark, at the end of the text, and before an enclitic
   without accent (`καί τινες`, `καί ἐστι`) or elided (`καί μ’`, `καί σ’`,
@@ -399,7 +399,7 @@ transliteration and in Greek and Beta Code under `greek.ligatures:
 
 The enclitics are those of Smyth §181, with their poetic and dialect forms
 (`μιν`, `σφε`, `κως`, `κε`, `ῥα`). Where the form alone does not decide,
-`"modern"` writes what modern editions most often have: the grave before
+`"contextual"` writes what modern editions most often have: the grave before
 `οἱ`, which is the article more often than the pronoun; the grave before an
 enclitic that has an accent, which is then more often an interrogative or
 emphatic word than an enclitic accented by the next (`καὶ τί ποτε`); the
@@ -416,11 +416,11 @@ and Beta Code still write `ϗ` and `#1532` where they write the sign;
 ```ts
 import { convert, reencode } from "@humanities/greek-conversion";
 
-const modern = { greek: { kaiAccent: "modern" } } as const;
-convert("ϗ τινες ϗ τοῦ ϗ", "greek", "transliteration", modern);
+const contextual = { greek: { kaiAccent: "contextual" } } as const;
+convert("ϗ τινες ϗ τοῦ ϗ", "greek", "transliteration", contextual);
 // → kaí tines kaì toũ kaí
 reencode("ϗ τοῦ", "greek", {
-  greek: { kaiAccent: "byzantine", ligatures: "standard" },
+  greek: { kaiAccent: "grave", ligatures: "standard" },
 });
 // → καὶ τοῦ
 ```

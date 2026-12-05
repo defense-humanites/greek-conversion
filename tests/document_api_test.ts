@@ -1,13 +1,13 @@
 import { test } from "node:test";
 import { assertEquals, assertNfcEquals, assertThrows } from "./assertions.ts";
 import {
-  applyGreekOrthography,
   type Diacritic,
   encode,
   grapheme,
   parse,
   validateDocument,
 } from "../src/document.ts";
+import { applyGreekOrthography } from "../src/greek_orthography_view.ts";
 
 test("parsed and constructed graphemes share read-only diacritic sets", () => {
   const first = parse("ἄ", "greek");
