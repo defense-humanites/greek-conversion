@@ -2,7 +2,7 @@ import { test } from "node:test";
 import { assertEquals, assertNfcEquals } from "./assertions.ts";
 import { convert, convertDetailed, reencode } from "../src/mod.ts";
 import { encode, parse } from "../src/document.ts";
-import { applyGreekOrthography } from "../src/greek_orthography_view.ts";
+import { applyGreekOrthography } from "./greek_orthography_view.ts";
 
 const OMIT = { greek: { capitalMarks: "omit" } } as const;
 const UPPERCASE = {

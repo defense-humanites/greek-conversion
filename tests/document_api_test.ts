@@ -7,7 +7,7 @@ import {
   parse,
   validateDocument,
 } from "../src/document.ts";
-import { applyGreekOrthography } from "../src/greek_orthography_view.ts";
+import { applyGreekOrthography } from "./greek_orthography_view.ts";
 
 test("parsed and constructed graphemes share read-only diacritic sets", () => {
   const first = parse("ἄ", "greek");

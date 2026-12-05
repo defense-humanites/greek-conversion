@@ -19,7 +19,11 @@
 //   detailed form, and `convertDetailed()` with character options, for one
 //   input in fifteen, with and without characters outside the BMP.
 
-import { DIFFERENTIAL_FORMATS, optionSets } from "../../tests/differential.ts";
+import {
+  currentOptions,
+  DIFFERENTIAL_FORMATS,
+  optionSets,
+} from "../../tests/differential.ts";
 import { differentialInputs } from "../../tests/differential_inputs.ts";
 import {
   CharacterScopeError,
@@ -49,7 +53,11 @@ function attempt(run: () => unknown): unknown {
   }
 }
 
-const sets = optionSets();
+// The option sets name presets and values as the reference does.
+const sets = optionSets().map(({ label, options }) => ({
+  label,
+  options: currentOptions(options),
+}));
 const inputs = differentialInputs();
 const lines: string[] = [];
 const write = (record: Record<string, unknown>) =>

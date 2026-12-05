@@ -12,7 +12,7 @@ import {
   validateDocument,
   type ValidationCode,
 } from "../src/document.ts";
-import { applyGreekOrthography } from "../src/greek_orthography_view.ts";
+import { applyGreekOrthography } from "./greek_orthography_view.ts";
 import { EQUIVALENCES, FORMATS, valueFor } from "./fixtures.ts";
 
 interface InvalidCase {

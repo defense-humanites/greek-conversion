@@ -4,13 +4,13 @@
  * @module
  */
 
-import { isTonosKeraia, tonosKeraia } from "./context.ts";
-import { sharedDiacritics } from "./model.ts";
-import type { Document } from "./model.ts";
-import type { StyleOptions } from "./options.ts";
-import type { PreparedOptions } from "./prepared.ts";
-import { applyGreekOrthography as applyResolvedGreekOrthography } from "./orthography.ts";
-import { conversionProfiles } from "./presets.ts";
+import { isTonosKeraia, tonosKeraia } from "../src/context.ts";
+import { sharedDiacritics } from "../src/model.ts";
+import type { Document } from "../src/model.ts";
+import type { StyleOptions } from "../src/options.ts";
+import type { PreparedOptions } from "../src/prepared.ts";
+import { applyGreekOrthography as applyResolvedGreekOrthography } from "../src/orthography.ts";
+import { conversionProfiles } from "../src/presets.ts";
 
 /**
  * Returns a Greek-output orthographic view after resolving preset options:

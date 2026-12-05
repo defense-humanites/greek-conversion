@@ -8,7 +8,7 @@ import {
   reencode,
 } from "../src/mod.ts";
 import { encode, parse, parseDetailed } from "../src/document.ts";
-import { applyGreekOrthography } from "../src/greek_orthography_view.ts";
+import { applyGreekOrthography } from "./greek_orthography_view.ts";
 import { converterFor } from "./characters.ts";
 
 // A text whose default transliteration reads back as itself: no coronis and

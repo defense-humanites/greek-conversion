@@ -109,9 +109,10 @@ const RENAMED_VALUES: Readonly<
 
 /**
  * `options`, with the current names of the presets that they name and of
- * the values that they give.
+ * the values that they give: the option sets name them as the reference
+ * does.
  */
-function currentOptions(options: StyleOptions): StyleOptions {
+export function currentOptions(options: StyleOptions): StyleOptions {
   const { preset, source } = options as {
     preset?: unknown;
     source?: { preset?: unknown };

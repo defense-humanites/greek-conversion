@@ -7,7 +7,7 @@ import {
   type Format,
 } from "../src/mod.ts";
 import { encode, grapheme, literal, parse } from "../src/document.ts";
-import { applyGreekOrthography } from "../src/greek_orthography_view.ts";
+import { applyGreekOrthography } from "./greek_orthography_view.ts";
 import { converterFor } from "./characters.ts";
 
 const noAlpha = converterFor({ exclude: ["alpha"] });

@@ -9,7 +9,7 @@ import {
   reencode,
 } from "../src/mod.ts";
 import { encode, grapheme, parse, validateDocument } from "../src/document.ts";
-import { applyGreekOrthography } from "../src/greek_orthography_view.ts";
+import { applyGreekOrthography } from "./greek_orthography_view.ts";
 import { parseResolved } from "../src/conversion.ts";
 import { resolveConversionOptions } from "../src/presets.ts";
 import { converterFor } from "./characters.ts";
