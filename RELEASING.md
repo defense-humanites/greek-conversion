@@ -1,7 +1,10 @@
 # Releasing greek-conversion
 
-Publication is deliberately disabled between releases. Creating a GitHub
-release cannot publish anything until the repository variable described below
+A release is published from its tag: pushing `v<version>` runs
+`.github/workflows/publish.yml`, which publishes the registries, creates the
+GitHub release from the notes the release's pull request holds, and
+redeploys the site. Publication is deliberately disabled between releases:
+a tag cannot publish anything until the repository variable described below
 is explicitly enabled.
 
 ## One-time registry and repository setup
@@ -30,50 +33,70 @@ Python package, under the same version in the spelling of PEP 440
 
 ## Release checklist
 
-1. Update the version in `package.json` (`npm version --no-git-tag-version
-   <version>`, which updates `package-lock.json` too), `jsr.json`, and
-   `CITATION.cff`, and replace `Unreleased` in `CHANGELOG.md` with the release
-   date. `npm run check` fails while the four versions differ, and the publish
-   workflow refuses a release whose tag differs from `package.json`. In
-   `CHANGELOG.md`, open the release's section with a paragraph that sums it
-   up, and add its comparison link at the end; in `MIGRATION.md`, name the
-   new version in the installation section, which no check reads.
+1. On a branch `release/<version>`, run `npm run release:prepare --
+   <version>` (`--date YYYY-MM-DD` for another day than today). It sets the
+   version in `package.json` and `package-lock.json` (through `npm
+   version`), `jsr.json`, and `CITATION.cff`; dates the `Unreleased`
+   section of `CHANGELOG.md` and turns its comparison link into the
+   release's; names the version in the installation section of
+   `MIGRATION.md`; and drafts the release notes,
+   `release-notes/v<version>.md`, from the CHANGELOG's section. Then write
+   by hand the paragraph that opens the CHANGELOG's section, the section of
+   `MIGRATION.md` on updating from the previous version, and the notes: they
+   are the body of the GitHub release, for its readers (a summary, what to
+   change to upgrade, the entries), and end with the comparison link, which
+   `npm run check` verifies. `npm run check` also fails while the four
+   versions differ, and the publish workflow refuses a tag that differs from
+   `package.json`.
 2. Run `npm run docs:bundles`, which writes the sizes of the release's
    bundles into the guide on smaller bundles, then `npm run check`,
    `npm test`, `npm run jsr:check`, and `npm run npm:check`.
 3. Verify the generated npm archive, especially its ESM exports, declarations,
-   license, README, migration guide, and documentation directory. This file is
-   deliberately excluded from both packages.
-4. Merge the exact release commit and wait for CI to succeed.
-5. Create a draft GitHub release whose tag exactly matches the version with
-   a `v` prefix, for example `v1.0.0`. Publish it as a GitHub release. The npm
-   dist-tag is `latest` for a stable version, `beta` for a beta, and `next`
-   for any other pre-release such as a release candidate. Earlier
-   betas were intentionally published without GitHub's prerelease flag.
-6. Confirm both trusted-publisher configurations and explicitly set
+   license, README, migration guide, and documentation directory. This file
+   and the release notes are deliberately excluded from both packages.
+4. Merge the release's pull request and wait for CI to succeed.
+5. Confirm both trusted-publisher configurations and explicitly set
    `PUBLISH_ENABLED` to `true` only when publication is authorized.
-7. Publish the GitHub release. The workflow publishes JSR first and npm second;
-   the scoped npm package is explicitly published with public access.
-8. Verify both registry pages, provenance, documentation, and installation
-   commands, then reset `PUBLISH_ENABLED` to `false` if releases should require
-   a fresh manual authorization. Until `1.0.0`, npm's `latest` tag has
-   followed each release candidate, which the README's `npm install` and its
-   npm badge then give: move it by hand
+6. Tag the merge commit with the version, with a `v` prefix, and push the
+   tag: `git tag v<version> <commit>`, then `git push origin v<version>`.
+   The workflow checks that the tag names the version of its tree and lies
+   on `main`, waits for the approval of the environment `release`, runs the
+   checks, and publishes JSR first and npm second; the scoped npm package is
+   explicitly published with public access. The npm dist-tag is `latest` for
+   a stable version, `beta` for a beta, and `next` for any other pre-release
+   such as a release candidate. PyPI follows
+   ([The Python package](#the-python-package)). Then the workflow creates
+   the GitHub release, named by the tag, with `release-notes/v<version>.md`
+   as its body, and without GitHub's prerelease flag, as earlier releases;
+   it is the latest release unless it is a pre-release and a stable version
+   exists.
+7. Verify the registry pages, provenance, documentation, installation
+   commands, and the GitHub release, then reset `PUBLISH_ENABLED` to `false`
+   if releases should require a fresh manual authorization. Until `1.0.0`,
+   npm's `latest` tag has followed each release candidate, which the
+   README's `npm install` and its npm badge then give: move it by hand
    (`npm dist-tag add @humanities/greek-conversion@<version> latest`).
-9. Publishing the release also redeploys the site (`.github/workflows/
-   pages.yml`): its root then shows this release's documentation and
-   playground, and `/next/` those of `main`, for a stable version; a release
-   candidate is the next release by nature, and changes nothing there. Check
-   that the header's version selector names the new series (`1.x`), and the
-   banner of `/next/` the new version.
-10. Move the reference of the comparison with the previous release to the
-    new release, in a pull request:
-    `npm install --save-dev --save-exact greek-conversion-previous@npm:@humanities/greek-conversion@<version>`,
-    and empty `MEANT` in `tests/meant.ts`, whose changes the release
-    now holds, and `RENAMED_PRESETS` and `RENAMED_VALUES` in
-    `tests/differential.ts`, whose names it now has; remove there any
-    adaptation of the options given to the reference, such as the form of
-    the acute that rc.19 changed.
+8. The workflow last redeploys the site (`.github/workflows/pages.yml`,
+   which it calls: a release created with the workflow's token starts no
+   workflow of its own). Its root then shows this release's documentation
+   and playground, and `/next/` those of `main`, for a stable version; a
+   release candidate is the next release by nature, and changes nothing
+   there. Check that the header's version selector names the new series
+   (`1.x`), and the banner of `/next/` the new version.
+9. Move the reference of the comparison with the previous release to the
+   new release, in a pull request: `npm run release:compare -- <version>`,
+   then `npm ci`. The script sets `greek-conversion-previous` to the version
+   in `package.json` and `package-lock.json`, for that alias alone, and
+   empties `MEANT` in `tests/meant.ts`, whose changes the release now holds,
+   and `RENAMED_PRESETS` and `RENAMED_VALUES` in `tests/differential.ts`,
+   whose names it now has; remove by hand any other adaptation of the
+   options given to the reference, such as the form of the acute that
+   rc.19 changed.
+
+A correction of the notes of a published release goes through a pull
+request on `release-notes/`, then the workflow *Release notes*
+(`.github/workflows/release-notes.yml`), run by hand with the tag, which
+gives the release the notes of `main`.
 
 ## The Python package
 
@@ -99,7 +122,7 @@ One-time setup:
    `false` until the first publication to PyPI is approved. It is separate
    from `PUBLISH_ENABLED`, so that JSR and npm can publish without PyPI.
 
-At a release, set `PYPI_PUBLISH_ENABLED` as `PUBLISH_ENABLED` (steps 6 to 8)
+At a release, set `PYPI_PUBLISH_ENABLED` as `PUBLISH_ENABLED` (steps 5 to 7)
 to publish the package too. Before, check the archives that `python-build`
 leaves as the artifact `python-dist`, as the npm archive (step 3): the wheel
 holds the package, its bundle, `py.typed`, and the license. After, check the
@@ -108,8 +131,8 @@ PyPI page and `pip install greek-conversion` in a new environment.
 A fix of the Python package alone, between two releases, is a post-release:
 a branch from the release's tag with the fix, from which the workflow is run
 by hand (*Run workflow*), with the number of the post-release (`1` publishes
-`1.0.0rc15.post1`). Only `python-build` and `pypi` run; the version must be
-one already released.
+`1.0.0rc15.post1`) and no release tag. Only `python-build` and `pypi` run;
+the version must be one already released.
 
 ## A slow JSR step
 
@@ -125,10 +148,12 @@ either registry, and rerunning the same release is safe.
 ## Partial publication
 
 Registry publication is not atomic and published versions are immutable. If
-JSR succeeds and npm fails, do not change the version or republish JSR: correct
-the npm configuration or build and rerun the workflow for the same GitHub
-release. JSR will recognize the already-published version, while npm can finish
-the coordinated release.
+JSR succeeds and npm fails, do not change the version or move the tag: correct
+the npm configuration and rerun the failed jobs of the run, or, after a
+correction on `main` of what the workflow reads, run *Publish* by hand with
+the tag as `release_tag`. JSR will recognize the already-published version,
+npm skips a version it has, and the run continues to PyPI, the GitHub
+release, and the site.
 
 If JSR and npm succeed and PyPI fails, correct the cause and rerun the
 failed jobs of the same run: `python-build` rebuilds the archives from the
@@ -138,3 +163,11 @@ that must change after PyPI has accepted it is a post-release
 
 Do not reuse a version after any registry has accepted it. If package
 contents must change, prepare a new version instead.
+
+A tag pushed on a commit that does not declare its version, or that is not
+on `main`, stops the run at its first checks, before any registry. If no
+registry has the version and no GitHub release names the tag, delete the
+tag (`git push --delete origin v<version>`, then `git tag -d v<version>`),
+and push it again on the intended commit. Once anything is published under a
+version, its tag never moves: a wrong publication is corrected by a new
+version.

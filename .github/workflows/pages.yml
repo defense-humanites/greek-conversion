@@ -6,8 +6,9 @@ name: Site
 # candidate is the next release by nature, and is not served on its own.
 # Until a stable release holds the site (1.0.0), main is served at the root
 # alone. A pull
-# request builds its own tree to check it; a push to main, a published
-# release, or a manual run deploys both versions.
+# request builds its own tree to check it; a push to main, the publication
+# of a release (called by publish.yml), or a manual run deploys both
+# versions.
 #
 # The site is served at the root of its own domain,
 # greek-conversion.humanites.fr (SITE in web/docs/astro.config.mjs). The
@@ -33,8 +34,7 @@ on:
       - scripts/build_site.ts
       - src/**
       - web/**
-  release:
-    types: [published]
+  workflow_call:
   workflow_dispatch:
 
 permissions:

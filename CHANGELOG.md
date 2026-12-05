@@ -5,6 +5,19 @@ project follows [Semantic Versioning](https://semver.org/); the
 [stability policy](docs/stability.md) states what each kind of release may
 change.
 
+## [Unreleased]
+
+### Changed
+
+- **Releases are published from their tag.** Pushing `v<version>` runs the
+  publish workflow, which publishes JSR, npm, and PyPI, each skipping a
+  version it has already, then creates the GitHub release from the notes
+  that the release's pull request holds, `release-notes/v<version>.md`, and
+  redeploys the site. `npm run release:prepare` drafts the release commit
+  and its notes, `npm run release:compare` moves the comparison with the
+  previous release to the new one, and the workflow *Release notes* gives a
+  published release its corrected notes (RELEASING.md).
+
 ## [1.0.0-rc.19] - 2026-12-05
 
 Nineteenth release candidate for `1.0.0`. It settles the public surface that
@@ -2739,6 +2752,7 @@ This prerelease is a complete rewrite of the `0.14.x` conversion engine.
   legacy API.
 - Parcel, Jest, and the legacy prebuilt distribution pipeline.
 
+[Unreleased]: https://github.com/defense-humanites/greek-conversion/compare/v1.0.0-rc.19...HEAD
 [1.0.0-rc.19]: https://github.com/defense-humanites/greek-conversion/compare/v1.0.0-rc.18...v1.0.0-rc.19
 [1.0.0-rc.18]: https://github.com/defense-humanites/greek-conversion/compare/v1.0.0-rc.17...v1.0.0-rc.18
 [1.0.0-rc.17]: https://github.com/defense-humanites/greek-conversion/compare/v1.0.0-rc.16...v1.0.0-rc.17
