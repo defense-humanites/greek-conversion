@@ -5,7 +5,26 @@ project follows [Semantic Versioning](https://semver.org/); the
 [stability policy](docs/stability.md) states what each kind of release may
 change.
 
-## [Unreleased]
+## [1.0.0-rc.19] - 2026-12-05
+
+Nineteenth release candidate for `1.0.0`. It settles the public surface that
+`1.0.0` will keep, and breaks it where it had to. Option values are named
+after what they write (`transliteration.keraia: "acute-comma"`,
+`greek.kaiAccent: "grave"` and `"contextual"`), `"canonical"`, which wrote
+what another value writes, goes, and an old value throws an `OptionError`
+that names the new one. Greek output writes the acute with tonos by
+default, the form NFC gives, and `greek.acute: "system"`, which wrote the
+oxia in polytonic output, is removed: polytonic output changes code points,
+not letters. Preset metadata list the fields a reference applies to as
+`domains`, three types take the names that Python gives them, a validation
+code is renamed, and `applyGreekOrthography()` leaves the document entry
+point. Python reports
+argument errors in its own terms. Under decimal numerals, the numerals that
+a transliteration would read back otherwise, and those that letters out of
+scope or characters that do not show border, are written so that a second
+conversion keeps them; a final sigma before a keraia is decided on the marks
+of the output, and the overline and breathing after an upsilon written `v`
+or `f` are that upsilon's. The guarantees list the exceptions that remain.
 
 ### Changed
 
@@ -65,6 +84,13 @@ change.
   (`received null`, `received number`), or JSON for bytes. A format that is
   not a string raises the `ValueError` of an unknown format, with its Python
   value (`Unknown format: None`) (#293).
+- **Playground.** The header's contents are as wide as the page's blocks,
+  and line up with their edges at every width; on a phone, the first link
+  under the bar reads "Docs", as in the bar (#299).
+- **Site analytics.** The documentation site and the playground count their
+  visits with Cloudflare Web Analytics, without cookies; the playground's
+  address, which carries its text, is not counted as a view at each change
+  (#302).
 
 ### Removed
 
@@ -140,8 +166,8 @@ change.
   `text.numerals: "decimal"`, a transliteration that reads letters of
   numerals otherwise gave an output that a second conversion changed: the
   numerals of a chain that stays letters, read back alone, became numbers.
-  Under `keraia: "bnf"`, the acute of a right keraia after a vowel reads
-  back as an accent, and a comma as the left keraia before the stigma or
+  Under `keraia: "acute-comma"`, the acute of a right keraia after a vowel
+  reads back as an accent, and a comma as the left keraia before the stigma or
   sampi only: `βʹαʹ` gave `b́á` under `bnf-ancient`, then `2á`, and `α͵βʹ`
   gave `a,b́`, then `a,2`. Under `longVowels: "omit"`, eta and omega without
   an iota subscript that the output writes read back as other letters, and
@@ -230,9 +256,6 @@ runtimes.
   The bar takes its form from the width of the page, without a script, so
   that it no longer moves at each loading. The header links of the
   documentation site ease their hover in, as the site's other links do.
-- **Site analytics.** The documentation site and the playground count their
-  visits with Cloudflare Web Analytics, without cookies; the playground's
-  address, which carries its text, is not counted as a view at each change.
 - **Documentation.** Getting started, in TypeScript and in Python, normalizes
   a text right after the first conversion, with two examples that need no
   preset, polytonic Greek made monotonic and Beta Code in capitals brought
@@ -2716,7 +2739,7 @@ This prerelease is a complete rewrite of the `0.14.x` conversion engine.
   legacy API.
 - Parcel, Jest, and the legacy prebuilt distribution pipeline.
 
-[Unreleased]: https://github.com/defense-humanites/greek-conversion/compare/v1.0.0-rc.18...HEAD
+[1.0.0-rc.19]: https://github.com/defense-humanites/greek-conversion/compare/v1.0.0-rc.18...v1.0.0-rc.19
 [1.0.0-rc.18]: https://github.com/defense-humanites/greek-conversion/compare/v1.0.0-rc.17...v1.0.0-rc.18
 [1.0.0-rc.17]: https://github.com/defense-humanites/greek-conversion/compare/v1.0.0-rc.16...v1.0.0-rc.17
 [1.0.0-rc.16]: https://github.com/defense-humanites/greek-conversion/compare/v1.0.0-rc.15...v1.0.0-rc.16

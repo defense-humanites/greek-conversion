@@ -7,13 +7,13 @@ a 1.0 prerelease.
 
 ## Installation
 
-The release candidate `1.0.0-rc.18` is published on JSR, and on npm under the
+The release candidate `1.0.0-rc.19` is published on JSR, and on npm under the
 `next` distribution tag; the stable `1.0.0` will follow with the same content
 unless a problem is found:
 
 ```sh
 npm install @humanities/greek-conversion@next
-npx jsr add @humanities/greek-conversion@1.0.0-rc.18
+npx jsr add @humanities/greek-conversion@1.0.0-rc.19
 ```
 
 The package is ESM-only. CommonJS code loads it with `require()`, as Node.js
@@ -202,10 +202,9 @@ Greek output writes the acute with tonos (`ά`, U+03AC), the form NFC
 gives, where it wrote the oxia (`ά`, U+1F71) in output that carried a
 polytonic mark: `greek.acute: "system"`, the former default, is removed,
 and throws an `OptionError` with no `replacement`, since no value writes
-what it wrote.
-Text that is normalized to NFC before it is compared or stored does not
-change. Set `greek: { acute: "oxia" }` to write the oxia, now in every word
-alike.
+what it wrote. Text that is normalized to NFC before it is compared or
+stored does not change. Set `greek: { acute: "oxia" }` to write the oxia,
+now in every word alike.
 
 In preset metadata, `scope` is now `domains`, and `outOfScope`, always
 `"engine-default"`, is removed with its type `PresetOutOfScopeBehavior`.
@@ -216,6 +215,18 @@ and `CustomCharacter`, as in Python.
 `applyGreekOrthography()` is removed from
 `@humanities/greek-conversion/document`: `encode(document, "greek",
 options)` writes the Greek orthography, to its own copy of the document.
+
+Fixes change outputs that a second conversion did not keep (see the
+[changelog](CHANGELOG.md)): under `text.numerals: "decimal"`, numerals
+beside letters out of scope or kept letters, or parted from a numeral or a
+digit by a character that does not show, stay letters, and those that a
+transliteration would read back otherwise are written as numbers; a final
+sigma before a keraia is written as the marks of the output read it, so
+that `ἰςʹ` with the breathings removed gives `i#2#` in Beta Code; under
+`transliteration.upsilon: "y-with-ou-v-f"`, the overline and the breathing
+after a `v` or `f` belong to its upsilon (`ef̅`, `af̓tós`). In Python, a
+text that is not a `str` raises a `TypeError` that names its Python type,
+and a format that is not a string the `ValueError` of an unknown format.
 
 ### Updating from `1.0.0-rc.17`
 
