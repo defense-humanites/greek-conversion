@@ -98,27 +98,7 @@ function currentPreset(preset: unknown): unknown {
  */
 const RENAMED_VALUES: Readonly<
   Record<string, Readonly<Record<string, Readonly<Record<string, string>>>>>
-> = {
-  greek: {
-    kaiAccent: { byzantine: "grave", modern: "contextual" },
-    questionMark: { canonical: "semicolon" },
-    anoTeleia: { canonical: "middle-dot" },
-    acute: { system: "tonos" },
-  },
-  transliteration: { keraia: { bnf: "acute-comma" } },
-};
-
-/**
- * `options` for the reference. It wrote the oxia in polytonic output by
- * default (`greek.acute: "system"`), which this tree no longer does: it is
- * given the tonos, this tree's default, so that the rest is compared.
- * RELEASING.md removes it with `RENAMED_VALUES`.
- */
-function referenceOptions<T extends object>(options: T): T {
-  const greek = (options as { greek?: { acute?: unknown } }).greek;
-  if (greek?.acute !== undefined && greek.acute !== "system") return options;
-  return { ...options, greek: { ...greek, acute: "tonos" } } as T;
-}
+> = {};
 
 /**
  * `options`, with the current names of the presets that they name and of
@@ -202,36 +182,22 @@ export function optionSets(random = 12): OptionSet[] {
       label: "letters for signs",
       options: { greek: { ligatures: "standard" } },
     },
-    // Options in the reference's names, which `currentOptions()` renames.
     {
-      label: "stigma ligature, modern καί",
-      options: {
-        greek: { stigma: "ligature", kaiAccent: "modern" },
-      } as ReferenceOptions as StyleOptions,
+      label: "stigma ligature, contextual καί",
+      options: { greek: { stigma: "ligature", kaiAccent: "contextual" } },
     },
+    { label: "grave καί", options: { greek: { kaiAccent: "grave" } } },
     {
-      label: "Byzantine καί",
+      label: "Unicode punctuation",
       options: {
-        greek: { kaiAccent: "byzantine" },
-      } as ReferenceOptions as StyleOptions,
-    },
-    {
-      label: "canonical punctuation",
-      options: {
-        greek: { questionMark: "canonical", anoTeleia: "canonical" },
-      } as ReferenceOptions as StyleOptions,
+        greek: { questionMark: "semicolon", anoTeleia: "middle-dot" },
+      },
     },
     {
       label: "Greek punctuation",
       options: { greek: { questionMark: "greek", anoTeleia: "greek" } },
     },
     { label: "oxia", options: { greek: { acute: "oxia" } } },
-    {
-      label: "system acute",
-      options: {
-        greek: { acute: "system" },
-      } as ReferenceOptions as StyleOptions,
-    },
     {
       label: "monotonic, decomposed",
       options: {
@@ -362,7 +328,7 @@ export function compareConversions(
             input,
             from,
             to,
-            referenceOptions(options) as ReferenceOptions,
+            options as ReferenceOptions,
           )
         );
         record(
@@ -399,7 +365,7 @@ export function compareConversions(
               input,
               from,
               to,
-              referenceOptions(options) as ReferenceOptions,
+              options as ReferenceOptions,
             )
           ),
           (more) =>
@@ -419,7 +385,7 @@ export function compareConversions(
           reference.reencode(
             input,
             from,
-            referenceOptions(options) as ReferenceOptions,
+            options as ReferenceOptions,
           )
         ),
         (more) => current.reencode(input, from, withOptions(options, more)),
@@ -468,7 +434,7 @@ export function compareCharacters(
                 input,
                 from,
                 to,
-                release === releases[0] ? referenceOptions(options) : options,
+                options,
               )
             )
           );

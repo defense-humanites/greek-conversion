@@ -70,9 +70,10 @@ Python package, under the same version in the spelling of PEP 440
     new release, in a pull request:
     `npm install --save-dev --save-exact greek-conversion-previous@npm:@humanities/greek-conversion@<version>`,
     and empty `MEANT` in `tests/meant.ts`, whose changes the release
-    now holds, `RENAMED_PRESETS` and `RENAMED_VALUES` in
-    `tests/differential.ts`, whose names it now has, and `referenceOptions()`
-    there, which gives the reference this tree's form of the acute.
+    now holds, and `RENAMED_PRESETS` and `RENAMED_VALUES` in
+    `tests/differential.ts`, whose names it now has; remove there any
+    adaptation of the options given to the reference, such as the form of
+    the acute that rc.19 changed.
 
 ## The Python package
 
