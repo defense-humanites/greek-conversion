@@ -42,7 +42,7 @@ scripts:
 
 Each convention is a preset: a set of the library's 52 atomic options, which
 states its references and how far it follows them. The options also combine
-beyond the presets, among 124 values: `transliteration={"chi": "kh",
+beyond the presets, among 123 values: `transliteration={"chi": "kh",
 "upsilon": "u"}` writes `ψυχή` as `psukhḗ`, and
 `greek={"iota_subscript": "adscript"}` writes `τῷ` as `τῶι`. The ALA-LC,
 BnF, and ISO 843 presets are tested against examples from their published
@@ -197,7 +197,7 @@ each, in one call:
 >>> # The lines of an edition, with standard sigmas
 >>> reencode_many(["ἀρχὴ ϲοφίαϲ", "φόβοϲ θεοῦ"], "greek",
 ...               greek={"sigma": "standard"})
-['ἀρχὴ σοφίας', 'φόβος θεοῦ']
+['ἀρχὴ σοφίας', 'φόβος θεοῦ']
 
 ```
 

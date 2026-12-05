@@ -251,7 +251,7 @@ test("a vowel and a capital after it keep their case through a second conversion
 test("applies double-rho orthography on demand", () => {
   assertNfcEquals(
     convert("polúrrhizos", "transliteration", "greek", SMOOTH_ROUGH_DOUBLE_RHO),
-    "πολύῤῥιζος",
+    "πολύῤῥιζος",
   );
   assertNfcEquals(
     convert(
@@ -264,12 +264,12 @@ test("applies double-rho orthography on demand", () => {
   );
   assertNfcEquals(
     convert(
-      "πολύρριζος",
+      "πολύρριζος",
       "greek",
       "greek",
       SMOOTH_ROUGH_DOUBLE_RHO,
     ),
-    "πολύῤῥιζος",
+    "πολύῤῥιζος",
   );
 });
 

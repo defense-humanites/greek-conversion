@@ -331,9 +331,9 @@ Selects the shape of a standard sigma in lowercase Greek output. `"preserve"` wr
 
 | Value | Greek → Greek | Presets |
 | --- | --- | --- |
-| `"preserve"` (default) | <span class="conversion"><span lang="el">λόγοσ</span> <span class="to">→</span> <span lang="el">λόγοσ</span></span><br><span class="conversion"><span lang="el">λέγεις</span> <span class="to">→</span> <span lang="el">λέγεις</span></span> |  |
-| `"contextual"` | <span class="conversion"><span lang="el">λόγοσ</span> <span class="to">→</span> <span lang="el">λόγος</span></span> |  |
-| `"medial"` | <span class="conversion"><span lang="el">λέγεις</span> <span class="to">→</span> <span lang="el">λέγεισ</span></span> |  |
+| `"preserve"` (default) | <span class="conversion"><span lang="el">λόγοσ</span> <span class="to">→</span> <span lang="el">λόγοσ</span></span><br><span class="conversion"><span lang="el">λέγεις</span> <span class="to">→</span> <span lang="el">λέγεις</span></span> |  |
+| `"contextual"` | <span class="conversion"><span lang="el">λόγοσ</span> <span class="to">→</span> <span lang="el">λόγος</span></span> |  |
+| `"medial"` | <span class="conversion"><span lang="el">λέγεις</span> <span class="to">→</span> <span lang="el">λέγεισ</span></span> |  |
 
 ### `greek.medialBeta`
 
@@ -343,9 +343,9 @@ Selects the beta of Greek output. `"preserve"` writes `ϐ` where the source note
 
 | Value | Greek → Greek | Presets |
 | --- | --- | --- |
-| `"preserve"` (default) | <span class="conversion"><span lang="el">ϐίος</span> <span class="to">→</span> <span lang="el">ϐίος</span></span><br><span class="conversion"><span lang="el">βαρβάρων</span> <span class="to">→</span> <span lang="el">βαρβάρων</span></span> |  |
-| `"standard"` | <span class="conversion"><span lang="el">ϐίος</span> <span class="to">→</span> <span lang="el">βίος</span></span> |  |
-| `"symbol"` | <span class="conversion"><span lang="el">βαρβάρων</span> <span class="to">→</span> <span lang="el">βαρϐάρων</span></span> |  |
+| `"preserve"` (default) | <span class="conversion"><span lang="el">ϐίος</span> <span class="to">→</span> <span lang="el">ϐίος</span></span><br><span class="conversion"><span lang="el">βαρβάρων</span> <span class="to">→</span> <span lang="el">βαρβάρων</span></span> |  |
+| `"standard"` | <span class="conversion"><span lang="el">ϐίος</span> <span class="to">→</span> <span lang="el">βίος</span></span> |  |
+| `"symbol"` | <span class="conversion"><span lang="el">βαρβάρων</span> <span class="to">→</span> <span lang="el">βαρϐάρων</span></span> |  |
 
 ### `greek.symbolForms`
 
@@ -355,8 +355,8 @@ Selects the symbol forms of letters in Greek output: `ϑ`, `ϴ`, `ϕ`, `ϖ`, `ϰ
 
 | Value | Greek → Greek | Presets |
 | --- | --- | --- |
-| `"preserve"` (default) | <span class="conversion"><span lang="el">ϑεός</span> <span class="to">→</span> <span lang="el">ϑεός</span></span> |  |
-| `"standard"` | <span class="conversion"><span lang="el">ϑεός</span> <span class="to">→</span> <span lang="el">θεός</span></span> |  |
+| `"preserve"` (default) | <span class="conversion"><span lang="el">ϑεός</span> <span class="to">→</span> <span lang="el">ϑεός</span></span> |  |
+| `"standard"` | <span class="conversion"><span lang="el">ϑεός</span> <span class="to">→</span> <span lang="el">θεός</span></span> |  |
 
 ### `greek.ligatures`
 
@@ -415,7 +415,7 @@ Selects the marks of a word in capitals in Greek output. `"omit"`, the default, 
 | Value | Greek → Greek | Presets |
 | --- | --- | --- |
 | `"omit"` (default) | <span class="conversion"><span lang="el">ΜΆΙΟΣ</span> <span class="to">→</span> <span lang="el">ΜΑΪΟΣ</span></span> |  |
-| `"preserve"` | <span class="conversion"><span lang="el">ΜΆΙΟΣ</span> <span class="to">→</span> <span lang="el">ΜΆΙΟΣ</span></span> |  |
+| `"preserve"` | <span class="conversion"><span lang="el">ΜΆΙΟΣ</span> <span class="to">→</span> <span lang="el">ΜΆΙΟΣ</span></span> |  |
 
 ### `greek.doubleRho`
 
@@ -436,8 +436,8 @@ Preserves a dental before sigma or applies the lossy assimilation.
 
 | Value | Greek → Greek | Presets |
 | --- | --- | --- |
-| `"preserve"` (default) | <span class="conversion"><span lang="el">ἐλπίδσι</span> <span class="to">→</span> <span lang="el">ἐλπίδσι</span></span> |  |
-| `"assimilate"` | <span class="conversion"><span lang="el">ἐλπίδσι</span> <span class="to">→</span> <span lang="el">ἐλπίσι</span></span> |  |
+| `"preserve"` (default) | <span class="conversion"><span lang="el">ἐλπίδσι</span> <span class="to">→</span> <span lang="el">ἐλπίδσι</span></span> |  |
+| `"assimilate"` | <span class="conversion"><span lang="el">ἐλπίδσι</span> <span class="to">→</span> <span lang="el">ἐλπίσι</span></span> |  |
 
 ### `greek.elidedStop`
 
@@ -474,15 +474,14 @@ Selects composed or canonically decomposed Greek Unicode output.
 
 ### `greek.acute`
 
-Tonos/oxia preference for eligible acute vowels. Defaults to `"system"`: oxia in output that carries a polytonic mark, tonos otherwise.
+Tonos/oxia preference for eligible acute vowels. Defaults to `"tonos"`, the form NFC gives.
 
-Selects the composed Unicode form of an acute where Unicode has two: the tonos (`ά`, U+03AC), which is also what NFC gives, or the oxia (`ά`, U+1F71). `"system"` writes the oxia when the Greek output carries a polytonic mark (a breathing, a grave, a circumflex, an iota subscript, a coronis, or a quantity mark) and the tonos when it carries none, as monotonic text is written and as `accentuation: "monotonic"` writes it. The choice is made for the whole output of one conversion: a polytonic text converted word by word needs `"oxia"` to write every acute alike.
+Selects the composed Unicode form of an acute where Unicode has two: the tonos (`ά`, U+03AC), which is what NFC gives, or the oxia (`ά`, U+1F71), which some fonts draw otherwise and which NFC turns back into the tonos. The two are one sign, and `"oxia"` writes it in every word alike.
 
 | Value | Greek → Greek | Presets |
 | --- | --- | --- |
-| `"system"` (default) | <span class="conversion"><span lang="el">ἐγένετο</span> <span class="to">→</span> <span lang="el">ἐγένετο</span></span> (U+1F73)<br><span class="conversion"><span lang="el">ϲοφία</span> <span class="to">→</span> <span lang="el">ϲοφία</span></span> (U+03AF) |  |
-| `"tonos"` | <span class="conversion"><span lang="el">ἐγένετο</span> <span class="to">→</span> <span lang="el">ἐγένετο</span></span> (U+03AD) |  |
-| `"oxia"` | <span class="conversion"><span lang="el">ϲοφία</span> <span class="to">→</span> <span lang="el">ϲοφία</span></span> (U+1F77) |  |
+| `"tonos"` (default) | <span class="conversion"><span lang="el">ἐγένετο</span> <span class="to">→</span> <span lang="el">ἐγένετο</span></span> (U+03AD) |  |
+| `"oxia"` | <span class="conversion"><span lang="el">ἐγένετο</span> <span class="to">→</span> <span lang="el">ἐγένετο</span></span> (U+1F73) |  |
 
 ### `greek.questionMark`
 
@@ -492,8 +491,8 @@ Selects the Unicode scalar used for Greek question marks: the semicolon (U+003B)
 
 | Value | Greek → Greek | Presets |
 | --- | --- | --- |
-| `"semicolon"` (default) | <span class="conversion"><span lang="el">λέγεις;</span> <span class="to">→</span> <span lang="el">λέγεις;</span></span> (U+003B) |  |
-| `"greek"` | <span class="conversion"><span lang="el">λέγεις;</span> <span class="to">→</span> <span lang="el">λέγεις;</span></span> (U+037E) | `bnf-ancient` |
+| `"semicolon"` (default) | <span class="conversion"><span lang="el">λέγεις;</span> <span class="to">→</span> <span lang="el">λέγεις;</span></span> (U+003B) |  |
+| `"greek"` | <span class="conversion"><span lang="el">λέγεις;</span> <span class="to">→</span> <span lang="el">λέγεις;</span></span> (U+037E) | `bnf-ancient` |
 
 ### `greek.anoTeleia`
 
@@ -503,8 +502,8 @@ Selects the Unicode scalar used for Greek ano teleia: the middle dot (U+00B7), t
 
 | Value | Greek → Greek | Presets |
 | --- | --- | --- |
-| `"middle-dot"` (default) | <span class="conversion"><span lang="el">βαρβάρων·</span> <span class="to">→</span> <span lang="el">βαρβάρων·</span></span> (U+00B7) |  |
-| `"greek"` | <span class="conversion"><span lang="el">βαρβάρων·</span> <span class="to">→</span> <span lang="el">βαρβάρων·</span></span> (U+0387) |  |
+| `"middle-dot"` (default) | <span class="conversion"><span lang="el">βαρβάρων·</span> <span class="to">→</span> <span lang="el">βαρβάρων·</span></span> (U+00B7) |  |
+| `"greek"` | <span class="conversion"><span lang="el">βαρβάρων·</span> <span class="to">→</span> <span lang="el">βαρβάρων·</span></span> (U+0387) |  |
 
 ## `betaCode`
 
@@ -605,8 +604,8 @@ Initial smooth breathing marks. Defaults to `"preserve"`.
 
 | Value | Greek → Greek | Presets |
 | --- | --- | --- |
-| `"preserve"` (default) | <span class="conversion"><span lang="el">ἐγένετο</span> <span class="to">→</span> <span lang="el">ἐγένετο</span></span> |  |
-| `"remove"` | <span class="conversion"><span lang="el">ἐγένετο</span> <span class="to">→</span> <span lang="el">εγένετο</span></span> | `ala-lc-ancient`, `ala-lc-modern`, `sbl-general` |
+| `"preserve"` (default) | <span class="conversion"><span lang="el">ἐγένετο</span> <span class="to">→</span> <span lang="el">ἐγένετο</span></span> |  |
+| `"remove"` | <span class="conversion"><span lang="el">ἐγένετο</span> <span class="to">→</span> <span lang="el">εγένετο</span></span> | `ala-lc-ancient`, `ala-lc-modern`, `sbl-general` |
 
 ### `diacritics.roughBreathing`
 
@@ -615,7 +614,7 @@ Initial rough breathing marks. Defaults to `"preserve"`.
 | Value | Greek → Greek | Presets |
 | --- | --- | --- |
 | `"preserve"` (default) | <span class="conversion"><span lang="el">Ἕλλησιν</span> <span class="to">→</span> <span lang="el">Ἕλλησιν</span></span> | `ala-lc-ancient`, `ala-lc-modern`, `sbl-general` |
-| `"remove"` | <span class="conversion"><span lang="el">Ἕλλησιν</span> <span class="to">→</span> <span lang="el">Έλλησιν</span></span> |  |
+| `"remove"` | <span class="conversion"><span lang="el">Ἕλλησιν</span> <span class="to">→</span> <span lang="el">Έλλησιν</span></span> |  |
 
 ### `diacritics.coronis`
 
@@ -623,8 +622,8 @@ Internal coronides marking crasis. Defaults to `"preserve"`.
 
 | Value | Greek → Greek | Presets |
 | --- | --- | --- |
-| `"preserve"` (default) | <span class="conversion"><span lang="el">κἀγώ</span> <span class="to">→</span> <span lang="el">κἀγώ</span></span> |  |
-| `"remove"` | <span class="conversion"><span lang="el">κἀγώ</span> <span class="to">→</span> <span lang="el">καγώ</span></span> | `ala-lc-ancient`, `ala-lc-modern`, `sbl-general` |
+| `"preserve"` (default) | <span class="conversion"><span lang="el">κἀγώ</span> <span class="to">→</span> <span lang="el">κἀγώ</span></span> |  |
+| `"remove"` | <span class="conversion"><span lang="el">κἀγώ</span> <span class="to">→</span> <span lang="el">καγώ</span></span> | `ala-lc-ancient`, `ala-lc-modern`, `sbl-general` |
 
 ### `diacritics.diaeresis`
 
@@ -632,8 +631,8 @@ Diaeresis marks. Defaults to `"preserve"`.
 
 | Value | Greek → Greek | Presets |
 | --- | --- | --- |
-| `"preserve"` (default) | <span class="conversion"><span lang="el">ὑϊός</span> <span class="to">→</span> <span lang="el">ὑϊός</span></span> |  |
-| `"remove"` | <span class="conversion"><span lang="el">ὑϊός</span> <span class="to">→</span> <span lang="el">ὑιός</span></span> | `ala-lc-ancient`, `ala-lc-modern`, `sbl-general` |
+| `"preserve"` (default) | <span class="conversion"><span lang="el">ὑϊός</span> <span class="to">→</span> <span lang="el">ὑϊός</span></span> |  |
+| `"remove"` | <span class="conversion"><span lang="el">ὑϊός</span> <span class="to">→</span> <span lang="el">ὑιός</span></span> | `ala-lc-ancient`, `ala-lc-modern`, `sbl-general` |
 
 ### `diacritics.iotaSubscript`
 

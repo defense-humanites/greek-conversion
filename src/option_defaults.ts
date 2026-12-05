@@ -61,7 +61,7 @@ export const DEFAULT_CONVERSION_OPTIONS: DefaultConversionOptions = Object
         elidedStop: "preserve",
         accentuation: "polytonic",
         composition: "composed",
-        acute: "system",
+        acute: "tonos",
         questionMark: "semicolon",
         anoTeleia: "middle-dot",
       }),

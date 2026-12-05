@@ -59,7 +59,7 @@ const fold = {
 } as const;
 
 reencode("ϐίος λόγοσ ϲῶμα ϑεός", "greek", fold);
-// → βίος λόγοσ σῶμα θεός
+// → βίος λόγοσ σῶμα θεός
 ```
 
 A search key folds them too: see [Build a search key](#build-a-search-key).
@@ -100,11 +100,11 @@ the consonant it replaced:
 ```ts
 import { reencode } from "@humanities/greek-conversion";
 
-reencode("ἀπ’ οὗ κατ’ ἡμέραν", "greek"); // → ἀπ’ οὗ κατ’ ἡμέραν
+reencode("ἀπ’ οὗ κατ’ ἡμέραν", "greek"); // → ἀπ’ οὗ κατ’ ἡμέραν
 reencode("ἀπ’ οὗ κατ’ ἡμέραν", "greek", {
   greek: { elidedStop: "aspirate" },
 });
-// → ἀφ’ οὗ καθ’ ἡμέραν
+// → ἀφ’ οὗ καθ’ ἡμέραν
 ```
 
 ## Normalize case and whitespace

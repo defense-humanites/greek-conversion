@@ -92,7 +92,7 @@ export const EXAMPLES: Readonly<Record<Preset | "", readonly Example[]>> = {
       text: "*mh=nin a)/eide qea\\ *phlhi+a/dew *)axilh=os",
       from: "beta-code",
       to: "greek",
-      output: "Μῆνιν ἄειδε θεὰ Πηληϊάδεω Ἀχιλῆος",
+      output: "Μῆνιν ἄειδε θεὰ Πηληϊάδεω Ἀχιλῆος",
       sourceBound: true,
     },
     {
@@ -195,7 +195,7 @@ export const EXAMPLES: Readonly<Record<Preset | "", readonly Example[]>> = {
       text: "e)/xous' e)gw/",
       from: "beta-code",
       to: "greek",
-      output: "ἔχουσ’ ἐγώ",
+      output: "ἔχουσ’ ἐγώ",
     },
     {
       title: "Restyle a word",

@@ -277,13 +277,13 @@ test("Greek coronis scalar retains semantic provenance", () => {
 
 test("deterministic added marks are not information loss", () => {
   const result = convertDetailed(
-    "πολύρριζος",
+    "πολύρριζος",
     "greek",
     "greek",
     { greek: { doubleRho: "smooth-rough" } },
   );
 
-  assertEquals(result.output, "πολύῤῥιζος");
+  assertEquals(result.output, "πολύῤῥιζος");
   assertEquals(result.lossy, false);
   assertEquals(result.losses, []);
 });

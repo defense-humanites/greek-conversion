@@ -244,15 +244,11 @@ export type UnicodeComposition = "composed" | "decomposed";
 
 /**
  * Selects the composed Unicode form of an acute where Unicode has two: the
- * tonos (`ά`, U+03AC), which is also what NFC gives, or the oxia (`ά`,
- * U+1F71). `"system"` writes the oxia when the Greek output carries a
- * polytonic mark (a breathing, a grave, a circumflex, an iota subscript, a
- * coronis, or a quantity mark) and the tonos when it carries none, as
- * monotonic text is written and as `accentuation: "monotonic"` writes it.
- * The choice is made for the whole output of one conversion: a polytonic
- * text converted word by word needs `"oxia"` to write every acute alike.
+ * tonos (`ά`, U+03AC), which is what NFC gives, or the oxia (`ά`, U+1F71),
+ * which some fonts draw otherwise and which NFC turns back into the tonos.
+ * The two are one sign, and `"oxia"` writes it in every word alike.
  */
-export type GreekAcuteForm = "system" | "tonos" | "oxia";
+export type GreekAcuteForm = "tonos" | "oxia";
 
 /**
  * Selects the Unicode scalar used for Greek question marks: the semicolon
@@ -524,7 +520,7 @@ export interface GreekOptions {
   accentuation?: GreekAccentuation;
   /** Composed or decomposed output. Defaults to `"composed"`. */
   composition?: UnicodeComposition;
-  /** Tonos/oxia preference for eligible acute vowels. Defaults to `"system"`: oxia in output that carries a polytonic mark, tonos otherwise. */
+  /** Tonos/oxia preference for eligible acute vowels. Defaults to `"tonos"`, the form NFC gives. */
   acute?: GreekAcuteForm;
   /** Greek question-mark scalar. Defaults to `"semicolon"`. */
   questionMark?: GreekQuestionMarkForm;
@@ -723,7 +719,7 @@ export interface DefaultConversionOptions {
     readonly elidedStop: "preserve";
     readonly accentuation: "polytonic";
     readonly composition: "composed";
-    readonly acute: "system";
+    readonly acute: "tonos";
     readonly questionMark: "semicolon";
     readonly anoTeleia: "middle-dot";
   };
@@ -844,7 +840,7 @@ export const CONVERSION_OPTION_VALUES: ConversionOptionValues =
       elidedStop: ["preserve", "aspirate"],
       accentuation: ["polytonic", "monotonic"],
       composition: ["composed", "decomposed"],
-      acute: ["system", "tonos", "oxia"],
+      acute: ["tonos", "oxia"],
       questionMark: ["semicolon", "greek"],
       anoTeleia: ["middle-dot", "greek"],
     }),

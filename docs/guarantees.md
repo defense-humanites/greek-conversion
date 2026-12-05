@@ -289,14 +289,6 @@ at the start of a word (`῾Ρωμαῖοι` is `Ῥωμαῖοι`, `΄Ελλη�
   `planned`), and what it does not implement, in the
   [preset reference](presets.md) and at run time (`getPresetMetadata()`).
 - **It does not separate languages**, as described above.
-- **Its polytonic Greek is not always NFC by default.** `greek.acute: "system"`
-  writes the acute as the oxia (`ά`, U+1F71) in output that carries a
-  polytonic mark, a form that NFC turns into the tonos (`ά`, U+03AC), and
-  decides for the whole output of one conversion: `λόγος` alone takes the
-  tonos, and `ὁ λόγος` the oxia, so that a polytonic text converted word by
-  word may mix the two. `acute: "tonos"` writes what NFC gives, and
-  `"oxia"` the same form in every conversion (see
-  [Tonos and oxia](greek-unicode.md#tonos-and-oxia)).
 - **It does not lay out text.** Letter shapes, uncial ones included, are a
   matter of font, and removing the spaces between words is left to the
   caller.

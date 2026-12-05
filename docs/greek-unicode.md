@@ -181,45 +181,33 @@ singleton decompositions and are therefore not stable under NFC.
 ## Tonos and oxia
 
 Unicode encodes an acute on a vowel twice: with tonos (`ά`, U+03AC), the form
-NFC gives, and with oxia (`ά`, U+1F71), in the polytonic block. `greek.acute`
-accepts `"system"`, `"tonos"`, and `"oxia"`. The default `"system"` follows
-the output: it writes oxia when the Greek output carries a polytonic mark (a
-breathing, a grave, a circumflex, an iota subscript, a coronis, or a quantity
-mark), and tonos when it carries none, as monotonic text is written. Monotonic
-Greek therefore comes back as it was typed, and output under
-`accentuation: "monotonic"` always has tonos:
+NFC gives, and with oxia (`ά`, U+1F71), in the polytonic block. The two are
+one sign: NFC turns the oxia back into the tonos, and most fonts draw them
+alike. `greek.acute` writes the tonos by default, which every normalized
+text agrees with, and `"oxia"` writes the oxia, for fonts that draw it
+otherwise or for a corpus that keeps it:
 
 ```ts
-import { convert, reencode } from "@humanities/greek-conversion";
+import { reencode } from "@humanities/greek-conversion";
 
 const scalar = (text: string, at: number) =>
   "U+" + text.codePointAt(at)!.toString(16).toUpperCase().padStart(4, "0");
 
-// No polytonic mark: GREEK SMALL LETTER OMICRON WITH TONOS.
-scalar(reencode("λόγος", "greek"), 1); // → U+03CC
+// GREEK SMALL LETTER OMICRON WITH TONOS, in every word.
+scalar(reencode("ὁ λόγος", "greek"), 3); // → U+03CC
 
-// A breathing in the output: GREEK SMALL LETTER OMICRON WITH OXIA.
-scalar(reencode("ὁ λόγος", "greek"), 3); // → U+1F79
-
-const monotonic = convert("ὁ λόγος", "greek", "greek", {
-  greek: { accentuation: "monotonic" },
-});
-monotonic; // → ο λόγος
-scalar(monotonic, 3); // → U+03CC
+// GREEK SMALL LETTER OMICRON WITH OXIA.
+const oxia = { greek: { acute: "oxia" } } as const;
+scalar(reencode("ὁ λόγος", "greek", oxia), 3); // → U+1F79
 ```
 
-The choice is made on the output, once the options have shaped it, so that
-converting it again changes nothing: polytonic text whose other marks an
-option removes is written with tonos. It is made for the whole output of one
-conversion. A polytonic text converted one word at a time therefore writes
-with tonos the words that carry no other mark (`λόγος`): set
-`acute: "oxia"` to write every acute alike, whatever is converted.
+Either form is the same in every word, whatever else the text carries and
+however much of it is converted at once.
 
-An explicit value overrides the system preference. It applies only where
-Unicode provides alternative composed scalars. Polytonic combinations such as
-`ἄ` have no corresponding precomposed “with tonos” character and remain
-unchanged. In decomposed output both preferences converge to U+0301 COMBINING
-ACUTE ACCENT.
+The option applies only where Unicode provides alternative composed
+scalars. Polytonic combinations such as `ἄ` have no corresponding
+precomposed “with tonos” character and remain unchanged. In decomposed
+output both preferences converge to U+0301 COMBINING ACUTE ACCENT.
 
 ## Greek punctuation scalars
 
@@ -272,7 +260,7 @@ reencode("Μάιος, ἀίδηλος", "greek", {
   ...capitals,
   greek: { capitalMarks: "preserve" },
 });
-// → ΜΆΙΟΣ, ἈΊΔΗΛΟΣ
+// → ΜΆΙΟΣ, ἈΊΔΗΛΟΣ
 ```
 
 A word in capitals takes no accent, breathing, coronis, or quantity mark,
@@ -334,7 +322,7 @@ reencode("ϐίος ϑεός", "greek", {
 reencode("βίος ἅβα", "greek", {
   greek: { medialBeta: "symbol" },
 });
-// → βίος ἅϐα
+// → βίος ἅϐα
 ```
 
 ### Signs for several letters
@@ -456,9 +444,9 @@ the elided σε or σου, which Modern Greek also elides before a consonant
 import { convert, reencode } from "@humanities/greek-conversion";
 
 const contextual = { greek: { finalSigma: "contextual" } } as const;
-reencode("ἔχους’ ἐγώ", "greek", contextual); // → ἔχουσ’ ἐγώ
+reencode("ἔχους’ ἐγώ", "greek", contextual); // → ἔχουσ’ ἐγώ
 reencode("‘λόγοσ’ est", "greek", contextual); // → ‘λόγος’ est
-convert("e)/xous' e)gw/", "beta-code", "greek"); // → ἔχουσ’ ἐγώ
+convert("e)/xous' e)gw/", "beta-code", "greek"); // → ἔχουσ’ ἐγώ
 ```
 
 An apostrophe after punctuation or a digit cannot be an elision, and closes

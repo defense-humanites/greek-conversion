@@ -20,7 +20,7 @@ letters; Greek punctuation; and the alphabetic numerals that a keraia marks.
 ```ts
 import { convert } from "@humanities/greek-conversion";
 
-convert("mh=nin a)/eide qea/", "beta-code", "greek"); // → μῆνιν ἄειδε θεά
+convert("mh=nin a)/eide qea/", "beta-code", "greek"); // → μῆνιν ἄειδε θεά
 convert("ϝάναξ ϙόρινθος", "greek", "transliteration"); // → wánax ḳórinthos
 ```
 

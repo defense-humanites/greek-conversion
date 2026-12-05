@@ -117,7 +117,7 @@ test("a rough breathing's h belongs to its vowel", () => {
   assertEquals(pieces(detailed("hodós", "transliteration", "greek")), [
     ["ho", "ὁ"],
     ["d", "δ"],
-    ["ó", "ό"],
+    ["ó", "ό"],
     ["s", "ς"],
   ]);
   assertEquals(pieces(detailed("Ἑλλάς", "greek", "transliteration")), [
@@ -189,7 +189,7 @@ test("collapsed whitespace shares its space or has an empty span", () => {
     text: { whitespace: "collapse" },
   });
 
-  assertEquals(result.output, "λόγος καὶ");
+  assertEquals(result.output, "λόγος καὶ");
   const spans = result.spans!;
   // Leading whitespace: nothing in the output, at the output's start.
   assertEquals(spans[0], {

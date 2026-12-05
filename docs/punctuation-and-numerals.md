@@ -57,7 +57,7 @@ import { convertDetailed } from "@humanities/greek-conversion";
 const typed = "τί? καλο-κἀγαθός, ἀλλ' οὖν";
 const result = convertDetailed(typed, "greek", "greek");
 
-result.output; // → τί; καλο‐κἀγαθός, ἀλλ’ οὖν
+result.output; // → τί; καλο‐κἀγαθός, ἀλλ’ οὖν
 result.lossy; // → false
 ```
 
@@ -166,14 +166,14 @@ is lost, and `convertDetailed()` reports it (see
 
   const dotted = convertDetailed("lógos· ésti", "transliteration", "greek");
 
-  dotted.output; // → λόγος· ἔστι
+  dotted.output; // → λόγος· ἔστι
   dotted.losses.map((loss) => loss.code); // → ["unrepresented-literal"]
 
   const read = convertDetailed("lógos· ésti", "transliteration", "greek", {
     transliteration: { anoTeleia: "middle-dot" },
   });
 
-  read.output; // → λόγος· ἔστι
+  read.output; // → λόγος· ἔστι
   read.lossy; // → false
   ```
 - **An apostrophe written for a smooth breathing or a coronis**
@@ -266,7 +266,7 @@ import { convert, convertDetailed } from "@humanities/greek-conversion";
 const decimal = { text: { numerals: "decimal" } } as const;
 
 convert("ἔτος ͵αωκαʹ, βιβλίον ιβʹ, ϛʹ καὶ στʹ", "greek", "greek", decimal);
-// → ἔτος 1821, βιβλίον 12, 6 καὶ 6
+// → ἔτος 1821, βιβλίον 12, 6 καὶ 6
 
 convert("ιβʹ", "greek", "transliteration", { preset: "ala-lc-modern" });
 // → 12

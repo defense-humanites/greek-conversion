@@ -366,7 +366,7 @@ test("BnF chi digram wins over standalone lunate sigma", () => {
   assertEquals(letters, ["chi", "sigma", "stigma"]);
   assertNfcEquals(
     convert("Chará", "transliteration", "greek", { preset: "bnf-ancient" }),
-    "Χαρά",
+    "Χαρά",
   );
   assertNfcEquals(
     convert("c̄", "transliteration", "greek", { preset: "bnf-ancient" }),

@@ -118,7 +118,7 @@ reads and writes monotonic Greek, which has no breathings:
 import { convert } from "@humanities/greek-conversion";
 
 convert("Ē Athḗna eínai ē prōteúousa", "transliteration", "greek");
-// → Ἠ Ἀθήνα εἴναι ἠ πρωτεύουσα
+// → Ἠ Ἀθήνα εἴναι ἠ πρωτεύουσα
 
 convert("Ē Athḗna eínai ē prōteúousa", "transliteration", "greek", {
   greek: { accentuation: "monotonic" },
@@ -127,9 +127,8 @@ convert("Ē Athḗna eínai ē prōteúousa", "transliteration", "greek", {
 ```
 
 The three Modern Greek presets need no option: they infer no breathing.
-Greek output that carries no polytonic mark is written with the tonos, as
-monotonic Greek is typed, so that a text converts back to itself code point
-for code point.
+Greek output is written with the tonos, as monotonic Greek is typed, so that
+a text converts back to itself code point for code point.
 
 `accentuation: "monotonic"` also applies the monotonic rules to what it
 writes: a monosyllable loses its accent, except `ή`, `πού`, and `πώς`, a

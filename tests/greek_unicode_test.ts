@@ -7,71 +7,54 @@ import { applyGreekOrthography } from "./greek_orthography_view.ts";
 const POLYTONIC = { greek: { accentuation: "polytonic" } } as const;
 const MONOTONIC = { greek: { accentuation: "monotonic" } } as const;
 
-test("writes oxia in output with a polytonic mark and tonos in output without one", () => {
+test("writes the tonos by default, and the oxia under acute: oxia", () => {
   const tonos = "\u{3AC}βα \u{390}βα";
   const oxia = "\u{1F71}βα \u{1FD3}βα";
+  const marks = [
+    "\u{1F41}", // rough breathing
+    "\u{1F00}", // smooth breathing, or coronis
+    "\u{1F70}", // grave
+    "\u{1FB6}", // circumflex
+    "\u{1FB3}", // iota subscript
+    "\u{1FB1}", // macron
+    "\u{1FB0}", // breve
+    "\u{1FE5}", // rough breathing on rho
+    "\u{3B5}\u{304}", // a quantity mark with no composed letter
+  ];
 
-  // No polytonic mark: tonos, as monotonic text is written, from either
-  // scalar of the source.
+  // The tonos, from either scalar of the source, whatever else the output
+  // carries: NFC writes it.
   assertEquals(convert(tonos, "greek", "greek"), tonos);
   assertEquals(convert(oxia, "greek", "greek"), tonos);
-  assertEquals(convert(tonos, "greek", "greek", POLYTONIC), tonos);
+  assertEquals(convert(oxia, "greek", "greek", POLYTONIC), tonos);
   // Polysyllables, because monotonic monosyllables carry no accent.
   assertEquals(convert(oxia, "greek", "greek", MONOTONIC), tonos);
-
-  // Any polytonic mark in the output: oxia, for every acute of the output.
-  for (
-    const marked of [
-      "\u{1F41}", // rough breathing
-      "\u{1F00}", // smooth breathing, or coronis
-      "\u{1F70}", // grave
-      "\u{1FB6}", // circumflex
-      "\u{1FB3}", // iota subscript
-      "\u{1FB1}", // macron
-      "\u{1FB0}", // breve
-      "\u{1FE5}", // rough breathing on rho
-      "\u{3B5}\u{304}", // a quantity mark with no composed letter
-    ]
-  ) {
+  for (const marked of marks) {
     assertEquals(
-      convert(`${tonos} ${marked}`, "greek", "greek"),
+      convert(`${oxia} ${marked}`, "greek", "greek"),
+      `${tonos} ${marked}`,
+      marked,
+    );
+  }
+  assertEquals(
+    convert("ho lógos", "transliteration", "greek"),
+    "\u{1F41} λ\u{3CC}γος",
+  );
+  assertEquals(
+    convert("o( lo/gos", "beta-code", "greek"),
+    "\u{1F41} λ\u{3CC}γος",
+  );
+
+  // The oxia, whatever else the output carries, monotonic included.
+  const pinned = { greek: { acute: "oxia" } } as const;
+  assertEquals(convert(tonos, "greek", "greek", pinned), oxia);
+  for (const marked of marks) {
+    assertEquals(
+      convert(`${tonos} ${marked}`, "greek", "greek", pinned),
       `${oxia} ${marked}`,
       marked,
     );
   }
-  // The same marks on a letter of another script, or on their own, are not
-  // polytonic Greek.
-  for (const other of ["a\u{323}\u{300}", "e\u{313}", "\u{300}", "\u{E0}"]) {
-    assertEquals(
-      convert(`${other} ${tonos}`, "greek", "greek"),
-      `${other.normalize("NFC")} ${tonos}`,
-      other,
-    );
-  }
-  assertEquals(
-    convert("a)/ba o(", "beta-code", "greek"),
-    "\u{1F04}βα \u{1F41}",
-  );
-  assertEquals(
-    convert("lógos", "transliteration", "greek"),
-    "λ\u{3CC}γος",
-  );
-  assertEquals(
-    convert("ho lógos", "transliteration", "greek"),
-    "\u{1F41} λ\u{1F79}γος",
-  );
-
-  // An explicit value decides, whatever the output carries.
-  assertEquals(
-    convert(`${oxia} \u{1F41}`, "greek", "greek", {
-      greek: { acute: "tonos" },
-    }),
-    `${tonos} \u{1F41}`,
-  );
-  assertEquals(
-    convert(tonos, "greek", "greek", { greek: { acute: "oxia" } }),
-    oxia,
-  );
   assertEquals(
     convert(tonos, "greek", "greek", {
       ...MONOTONIC,
@@ -81,8 +64,23 @@ test("writes oxia in output with a polytonic mark and tonos in output without on
   );
 });
 
-test("the form of the acute follows the output, so that it is stable", () => {
-  // The marks an option removes no longer count: the output has none.
+test("the form of the acute does not depend on what is converted with it", () => {
+  // A word converted alone has the form it has in a text.
+  const text = "\u{1F41} λ\u{3CC}γος";
+  assertEquals(convert(text, "greek", "greek"), text);
+  assertEquals(
+    text.split(" ").map((word) => convert(word, "greek", "greek")).join(" "),
+    text,
+  );
+  const pinned = { greek: { acute: "oxia" } } as const;
+  const oxia = "\u{1F41} λ\u{1F79}γος";
+  assertEquals(convert(text, "greek", "greek", pinned), oxia);
+  assertEquals(
+    text.split(" ").map((word) => convert(word, "greek", "greek", pinned))
+      .join(" "),
+    oxia,
+  );
+  // Stable when the options remove the other marks.
   const options = { diacritics: { smoothBreathing: "remove" } } as const;
   const once = convert(
     "\u{1F04}νθρωπος καλ\u{1F79}ς",
@@ -92,20 +90,6 @@ test("the form of the acute follows the output, so that it is stable", () => {
   );
   assertEquals(once, "\u{3AC}νθρωπος καλ\u{3CC}ς");
   assertEquals(convert(once, "greek", "greek", options), once);
-
-  // The choice is made for the whole output of one conversion.
-  const text = "\u{1F41} λ\u{1F79}γος";
-  assertEquals(convert(text, "greek", "greek"), text);
-  assertEquals(
-    text.split(" ").map((word) => convert(word, "greek", "greek")).join(" "),
-    "\u{1F41} λ\u{3CC}γος",
-  );
-  const pinned = { greek: { acute: "oxia" } } as const;
-  assertEquals(
-    text.split(" ").map((word) => convert(word, "greek", "greek", pinned))
-      .join(" "),
-    text,
-  );
 
   // Monotonic text converts back to itself, scalar for scalar.
   const modern =
