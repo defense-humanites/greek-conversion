@@ -30,8 +30,9 @@ change.
   a word's acute depended on what was converted with it: `λόγος` alone took
   the tonos, and in `ὁ λόγος` the oxia, which a text converted word by word
   mixed. `"tonos"`, now the default, writes what NFC gives, and `"oxia"` the
-  oxia in every word. Polytonic output changes code points and not
-  appearance: a text that NFC normalizes is unchanged. `"system"` throws an
+  oxia in every word. Polytonic output changes code points, not letters: a
+  text that NFC normalizes is unchanged, and most fonts draw the two forms
+  alike. `"system"` throws an
   `OptionError`, with no `replacement`: no value writes what it wrote.
 - **`greek.questionMark` and `greek.anoTeleia` lose `"canonical"`,** which
   wrote what `"semicolon"` and `"middle-dot"` write, the characters to

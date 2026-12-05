@@ -225,6 +225,13 @@ export function optionSets(random = 12): OptionSet[] {
       label: "Greek punctuation",
       options: { greek: { questionMark: "greek", anoTeleia: "greek" } },
     },
+    { label: "oxia", options: { greek: { acute: "oxia" } } },
+    {
+      label: "system acute",
+      options: {
+        greek: { acute: "system" },
+      } as ReferenceOptions as StyleOptions,
+    },
     {
       label: "monotonic, decomposed",
       options: {

@@ -200,7 +200,9 @@ validation code `incompatible-diaeresis-breathing` is now
 
 Greek output writes the acute with tonos (`ά`, U+03AC), the form NFC
 gives, where it wrote the oxia (`ά`, U+1F71) in output that carried a
-polytonic mark: `greek.acute: "system"`, the former default, is removed.
+polytonic mark: `greek.acute: "system"`, the former default, is removed,
+and throws an `OptionError` with no `replacement`, since no value writes
+what it wrote.
 Text that is normalized to NFC before it is compared or stored does not
 change. Set `greek: { acute: "oxia" }` to write the oxia, now in every word
 alike.

@@ -788,8 +788,8 @@ export function encodeBetaCode(
         // canonical order: it reads back as the same text either way, but
         // Greek and transliteration write it so, and a conversion back to
         // Beta Code gives it as Beta Code does. A Greek letter is text of
-        // another format, which Greek output writes in its own forms (with
-        // the oxia), and which Beta Code copies.
+        // another format, which Greek output writes in its own forms, and
+        // which Beta Code copies.
         if (
           token.value.charCodeAt(0) >= 0xC0 &&
           LETTER_CHARACTER.test(token.value)
