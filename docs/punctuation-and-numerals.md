@@ -253,8 +253,11 @@ as numbers, they would make one, and their letters stay letters. So is a
 numeral next to a digit (`1αʹ`), and letters after a letter of their word
 are no numeral. Next to means with nothing that shows between them: a
 zero-width space, joiner, or non-joiner, a soft hyphen, or a combining mark
-on the keraia or the digit does not part them. The ALA-LC presets select
-it:
+on the keraia or the digit does not part them. Between the letters of one
+numeral, though, such a character ends it, and the letters after it are
+read on their own: `͵ε͵εβ` stays letters, but with a zero-width space
+before its `β`, the first thousands is written 5000. The ALA-LC presets
+select it:
 
 ```ts
 import { convert, convertDetailed } from "@humanities/greek-conversion";
