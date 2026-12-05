@@ -99,7 +99,11 @@ function currentPreset(preset: unknown): unknown {
 const RENAMED_VALUES: Readonly<
   Record<string, Readonly<Record<string, Readonly<Record<string, string>>>>>
 > = {
-  greek: { kaiAccent: { byzantine: "grave", modern: "contextual" } },
+  greek: {
+    kaiAccent: { byzantine: "grave", modern: "contextual" },
+    questionMark: { canonical: "semicolon" },
+    anoTeleia: { canonical: "middle-dot" },
+  },
   transliteration: { keraia: { bnf: "acute-comma" } },
 };
 

@@ -22,12 +22,12 @@ import {
 import { type Converter, converterOf } from "./converter.ts";
 export { CharacterScopeError } from "./converter.ts";
 export type {
-  CharacterAliasDefinition,
+  CharacterAlias,
   CharacterOptions,
   CharacterScope,
   CharacterScopeDiagnostic,
   CharacterScopeDiagnosticCode,
-  CustomCharacterDefinition,
+  CustomCharacter,
   CustomCharacterForms,
   OutOfScopeBehavior,
 } from "./converter.ts";
@@ -93,7 +93,7 @@ export type {
   DentalSigmaOrthography,
   DiacriticClassOptions,
   DiacriticDisposition,
-  DiacriticOptions,
+  DiacriticsOptions,
   DoubleRhoOrthography,
   ElidedStopOrthography,
   EnotikonTransliteration,
@@ -145,7 +145,6 @@ export { getPresetMetadata, listPresetMetadata } from "./preset_metadata.ts";
 export type {
   PresetCoverage,
   PresetMetadata,
-  PresetOutOfScopeBehavior,
   PresetReference,
 } from "./preset_metadata.ts";
 export { getPresetOptions, resolveConversionOptions } from "./presets.ts";

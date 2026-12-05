@@ -29,9 +29,8 @@ test("exposes descriptive metadata for every preset", () => {
     authority: "American Library Association and Library of Congress",
     description:
       "Romanization profile for Ancient and Medieval Greek before 1454.",
-    scope: ["Ancient Greek", "Medieval Greek before 1454"],
+    domains: ["Ancient Greek", "Medieval Greek before 1454"],
     coverage: "partial",
-    outOfScope: "engine-default",
     references: [{
       title: "ALA-LC Romanization Tables: Greek (Ancient and Medieval)",
       url: "https://www.loc.gov/catdir/cpso/romanization/greeka.pdf",
@@ -51,9 +50,8 @@ test("exposes descriptive metadata for every preset", () => {
     authority: "Perseus Digital Library",
     description:
       "Lowercase-ASCII subset of TLG Beta Code used by the Perseus Digital Library project.",
-    scope: ["Polytonic Greek", "Perseus and Morpheus interchange"],
+    domains: ["Polytonic Greek", "Perseus and Morpheus interchange"],
     coverage: "complete",
-    outOfScope: "engine-default",
     references: [
       {
         title: "The Care and Feeding of Morpheus",
@@ -81,11 +79,11 @@ test("returns detached preset metadata", () => {
   const first = getPresetMetadata("tlg-core");
   const second = getPresetMetadata("tlg-core");
 
-  (first.scope as string[]).push("Changed scope");
+  (first.domains as string[]).push("Changed domain");
   first.references[0].title = "Changed title";
   (first.limitations as string[]).length = 0;
 
-  assertEquals(second.scope.includes("Changed scope"), false);
+  assertEquals(second.domains.includes("Changed domain"), false);
   assertEquals(
     second.references[0].title,
     "TLG Beta Code Quick Reference Guide",

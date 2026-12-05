@@ -224,8 +224,9 @@ ACUTE ACCENT.
 ## Greek punctuation scalars
 
 Unicode normalization maps U+037E GREEK QUESTION MARK to U+003B SEMICOLON and
-U+0387 GREEK ANO TELEIA to U+00B7 MIDDLE DOT. The canonical forms remain the
-default. Exact Greek scalars can be requested after composition:
+U+0387 GREEK ANO TELEIA to U+00B7 MIDDLE DOT. These forms are the default
+(`questionMark: "semicolon"`, `anoTeleia: "middle-dot"`). Exact Greek
+scalars can be requested after composition:
 
 ```ts
 import { reencode } from "@humanities/greek-conversion";
@@ -236,9 +237,6 @@ const exact = reencode("ά;·", "greek", {
 [...exact].map((c) => c.codePointAt(0)!.toString(16));
 // → ["1f71","37e","387"]
 ```
-
-The alternatives are `"semicolon"` and `"middle-dot"`; `"canonical"` is the
-default for both punctuation policies.
 
 These preferences belong to the `greek` option group and are applied by the
 Greek encoder itself, after the semantic punctuation rules, not by blind

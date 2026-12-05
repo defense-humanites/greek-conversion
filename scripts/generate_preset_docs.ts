@@ -42,12 +42,12 @@ function renderPresetReference(metadata: readonly PresetMetadata[]): string {
     "<!-- This section is generated. Do not edit it directly. -->",
     "",
     // A summary that fits the documentation's column: each preset's section
-    // below gives its out-of-scope behavior and its references.
-    "| Preset | Description | Scope | Coverage |",
+    // below gives its references.
+    "| Preset | Description | Domains | Coverage |",
     "| --- | --- | --- | --- |",
     ...metadata.map((preset) =>
       `| \`${preset.id}\` | ${escapeTable(preset.description)} | ${
-        preset.scope.map(escapeTable).join("; ")
+        preset.domains.map(escapeTable).join("; ")
       } | ${preset.coverage} |`
     ),
     "",
@@ -57,9 +57,8 @@ function renderPresetReference(metadata: readonly PresetMetadata[]): string {
     `### \`${preset.id}\` — ${preset.name}`,
     "",
     `- **Authority:** ${preset.authority}`,
-    `- **Scope:** ${preset.scope.join("; ")}`,
+    `- **Domains:** ${preset.domains.join("; ")}`,
     `- **Coverage:** \`${preset.coverage}\``,
-    `- **Out-of-scope behavior:** \`${preset.outOfScope}\``,
     "",
     preset.description,
     "",

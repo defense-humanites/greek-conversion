@@ -12,12 +12,6 @@ import { registeredOptions } from "./presets.ts";
 /** Implementation status of a preset relative to its cited references. */
 export type PresetCoverage = "complete" | "partial" | "adapted" | "planned";
 
-/** Treatment of recognized content outside a preset's cited scope. */
-export type PresetOutOfScopeBehavior =
-  | "engine-default"
-  | "preserve"
-  | "reject";
-
 /** One normative or explanatory source associated with a preset. */
 export interface PresetReference {
   /** Human-readable source title. */
@@ -37,11 +31,9 @@ export interface PresetMetadata {
   /** Concise account of the preset's purpose. */
   description: string;
   /** Historical or linguistic domains to which the reference applies. */
-  scope: readonly string[];
+  domains: readonly string[];
   /** Relationship between this implementation and the cited reference. */
   coverage: PresetCoverage;
-  /** Treatment of recognized content outside the cited reference's scope. */
-  outOfScope: PresetOutOfScopeBehavior;
   /** Normative or explanatory sources used to define the preset. */
   references: readonly PresetReference[];
   /** Known deviations, unsupported rules, and interpretation cautions. */
@@ -55,9 +47,8 @@ const PRESET_METADATA = {
     authority: "American Library Association and Library of Congress",
     description:
       "Romanization profile for Ancient and Medieval Greek before 1454.",
-    scope: ["Ancient Greek", "Medieval Greek before 1454"],
+    domains: ["Ancient Greek", "Medieval Greek before 1454"],
     coverage: "partial",
-    outOfScope: "engine-default",
     references: [{
       title: "ALA-LC Romanization Tables: Greek (Ancient and Medieval)",
       url: "https://www.loc.gov/catdir/cpso/romanization/greeka.pdf",
@@ -75,9 +66,8 @@ const PRESET_METADATA = {
     name: "ALA-LC — Modern Greek",
     authority: "American Library Association and Library of Congress",
     description: "Romanization profile for Modern Greek after 1453.",
-    scope: ["Modern Greek after 1453"],
+    domains: ["Modern Greek after 1453"],
     coverage: "partial",
-    outOfScope: "engine-default",
     references: [{
       title: "ALA-LC Romanization Tables: Greek (Modern)",
       url: "https://www.loc.gov/catdir/cpso/romanization/greekm.pdf",
@@ -96,9 +86,8 @@ const PRESET_METADATA = {
     authority: "Bibliothèque nationale de France",
     description:
       "BnF adaptation of ISO 843 for Ancient Greek, with its variant letters.",
-    scope: ["Ancient Greek", "French library cataloguing"],
+    domains: ["Ancient Greek", "French library cataloguing"],
     coverage: "partial",
-    outOfScope: "engine-default",
     references: [{
       title: "Translittération du grec — Kitcat BnF",
       url:
@@ -120,9 +109,8 @@ const PRESET_METADATA = {
     authority: "International Organization for Standardization",
     description:
       "Type 1 transliteration of Greek characters into Latin characters, also that of ELOT 743, the Greek national standard, since its 2001 edition.",
-    scope: ["Ancient Greek", "Modern Greek"],
+    domains: ["Ancient Greek", "Modern Greek"],
     coverage: "partial",
-    outOfScope: "engine-default",
     references: [{
       title: "ISO 843:1997",
       url:
@@ -142,9 +130,8 @@ const PRESET_METADATA = {
     authority: "International Organization for Standardization",
     description:
       "Type 2 transcription of Greek characters into Latin characters, favouring pronunciation over reversibility: the transcription of ELOT 743, the Greek national standard, for identity documents, road signs, and maps, which the United Nations and BGN/PCGN adopted for geographical names.",
-    scope: ["Modern Greek", "Ancient Greek"],
+    domains: ["Modern Greek", "Ancient Greek"],
     coverage: "partial",
-    outOfScope: "engine-default",
     references: [
       {
         title: "ISO 843:1997",
@@ -181,9 +168,8 @@ const PRESET_METADATA = {
     authority: "Perseus Digital Library",
     description:
       "Lowercase-ASCII subset of TLG Beta Code used by the Perseus Digital Library project.",
-    scope: ["Polytonic Greek", "Perseus and Morpheus interchange"],
+    domains: ["Polytonic Greek", "Perseus and Morpheus interchange"],
     coverage: "complete",
-    outOfScope: "engine-default",
     references: [
       {
         title: "The Care and Feeding of Morpheus",
@@ -211,9 +197,8 @@ const PRESET_METADATA = {
     authority: "Society of Biblical Literature",
     description:
       "The Greek transliteration of the SBL Handbook: η and ω with a macron, h for the rough breathing, and no accent, iota subscript, or diaeresis.",
-    scope: ["Ancient Greek", "Biblical studies", "General readers"],
+    domains: ["Ancient Greek", "Biblical studies", "General readers"],
     coverage: "complete",
-    outOfScope: "engine-default",
     references: [{
       title: "The SBL Handbook of Style, second edition, §5.3 (Greek)",
       url: "https://archive.org/details/sblhandbookofsty0000unse_g7i4/",
@@ -229,9 +214,8 @@ const PRESET_METADATA = {
     authority: "Thesaurus Linguae Graecae",
     description:
       "Canonical Beta Code together with the TLG characters implemented by the engine.",
-    scope: ["Polytonic Greek", "Beta Code interchange"],
+    domains: ["Polytonic Greek", "Beta Code interchange"],
     coverage: "partial",
-    outOfScope: "engine-default",
     references: [{
       title: "TLG Beta Code Quick Reference Guide",
       url: "https://stephanus.tlg.uci.edu/encoding/quickbeta.pdf",
@@ -263,7 +247,7 @@ export function getPresetMetadata(preset: Preset): PresetMetadata {
 function cloneMetadata(metadata: PresetMetadata): PresetMetadata {
   return {
     ...metadata,
-    scope: [...metadata.scope],
+    domains: [...metadata.domains],
     references: metadata.references.map((reference) => ({ ...reference })),
     limitations: [...metadata.limitations],
   };

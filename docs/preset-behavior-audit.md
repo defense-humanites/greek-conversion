@@ -54,8 +54,8 @@ source characters outside the audited repertoire and known missing ISO 843
 letter mappings. It does not reject arbitrary unknown literals, all
 information loss, or every unimplemented contextual rule. Inspect
 `convertDetailed().losses` separately when preservation of distinctions is
-required. Ordinary `convert(..., { preset })` retains the documented
-`engine-default` behavior outside the audited boundary.
+required. Ordinary `convert(..., { preset })` applies the ordinary
+conversion rules outside the audited boundary.
 
 ## Sources
 

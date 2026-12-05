@@ -188,12 +188,21 @@ Its ownership, validation, and option boundaries are documented in
 
 ### Updating from `1.0.0-rc.18`
 
-Three option values are renamed, and nothing changes in the output:
+Option values are renamed or removed, and nothing changes in the output:
 `transliteration.keraia: "bnf"` is now `"acute-comma"`, which the
-`bnf-ancient` preset selects, and `greek.kaiAccent: "byzantine"` and
-`"modern"` are now `"grave"` and `"contextual"`. An old value throws an
-`OptionError` that names the new one (`replacement`). The validation code
-`incompatible-diaeresis-breathing` is now `conflicting-diaeresis-breathing`.
+`bnf-ancient` preset selects; `greek.kaiAccent: "byzantine"` and `"modern"`
+are now `"grave"` and `"contextual"`; `greek.questionMark: "canonical"` and
+`greek.anoTeleia: "canonical"`, which wrote the same as `"semicolon"` and
+`"middle-dot"`, are removed, and those are now the defaults. An old value
+throws an `OptionError` that names the new one (`replacement`). The
+validation code `incompatible-diaeresis-breathing` is now
+`conflicting-diaeresis-breathing`.
+
+In preset metadata, `scope` is now `domains`, and `outOfScope`, always
+`"engine-default"`, is removed with its type `PresetOutOfScopeBehavior`.
+The types `DiacriticOptions`, `CharacterAliasDefinition`, and
+`CustomCharacterDefinition` are now `DiacriticsOptions`, `CharacterAlias`,
+and `CustomCharacter`, as in Python.
 
 `applyGreekOrthography()` is removed from
 `@humanities/greek-conversion/document`: `encode(document, "greek",

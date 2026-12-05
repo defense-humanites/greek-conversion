@@ -486,26 +486,24 @@ Selects the composed Unicode form of an acute where Unicode has two: the tonos (
 
 ### `greek.questionMark`
 
-Greek question-mark scalar. Defaults to `"canonical"`.
+Greek question-mark scalar. Defaults to `"semicolon"`.
 
-Selects the Unicode scalar used for Greek question marks.
+Selects the Unicode scalar used for Greek question marks: the semicolon (U+003B), to which normalization maps the Greek question mark, or the Greek question mark itself (U+037E).
 
 | Value | Greek → Greek | Presets |
 | --- | --- | --- |
-| `"canonical"` (default) | <span class="conversion"><span lang="el">λέγεις;</span> <span class="to">→</span> <span lang="el">λέγεις;</span></span> (U+003B) |  |
-| `"semicolon"` |  |  |
+| `"semicolon"` (default) | <span class="conversion"><span lang="el">λέγεις;</span> <span class="to">→</span> <span lang="el">λέγεις;</span></span> (U+003B) |  |
 | `"greek"` | <span class="conversion"><span lang="el">λέγεις;</span> <span class="to">→</span> <span lang="el">λέγεις;</span></span> (U+037E) | `bnf-ancient` |
 
 ### `greek.anoTeleia`
 
-Greek ano-teleia scalar. Defaults to `"canonical"`.
+Greek ano-teleia scalar. Defaults to `"middle-dot"`.
 
-Selects the Unicode scalar used for Greek ano teleia.
+Selects the Unicode scalar used for Greek ano teleia: the middle dot (U+00B7), to which normalization maps the ano teleia, or the Greek ano teleia itself (U+0387).
 
 | Value | Greek → Greek | Presets |
 | --- | --- | --- |
-| `"canonical"` (default) | <span class="conversion"><span lang="el">βαρβάρων·</span> <span class="to">→</span> <span lang="el">βαρβάρων·</span></span> (U+00B7) |  |
-| `"middle-dot"` |  |  |
+| `"middle-dot"` (default) | <span class="conversion"><span lang="el">βαρβάρων·</span> <span class="to">→</span> <span lang="el">βαρβάρων·</span></span> (U+00B7) |  |
 | `"greek"` | <span class="conversion"><span lang="el">βαρβάρων·</span> <span class="to">→</span> <span lang="el">βαρβάρων·</span></span> (U+0387) |  |
 
 ## `betaCode`

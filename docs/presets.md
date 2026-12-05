@@ -50,12 +50,9 @@ independent certification of conformity. In particular, accepting characters
 beyond a reference's repertoire does not make an otherwise complete preset
 partial.
 
-`outOfScope` states what happens to recognized content beyond the
-cited repertoire. `engine-default` applies the ordinary conversion rules and
-therefore does not enforce the reference as a strict validator; `preserve` and
-`reject` describe profiles that respectively retain or refuse such content.
-
-These values describe presets supplied as ordinary `ConversionOptions`. With
+A preset supplied as ordinary `ConversionOptions` applies the ordinary
+conversion rules to recognized content beyond the cited repertoire, and
+therefore does not enforce the reference as a strict validator. With
 `characters: { scope: "preset" }`, a preset additionally enforces every scope
 boundary established by the repertoire audit. Excluded characters are then
 preserved by default and reported through `convertDetailed().diagnostics`.
@@ -74,7 +71,7 @@ metadata or options.
 <!-- BEGIN GENERATED PRESET REFERENCE -->
 <!-- This section is generated. Do not edit it directly. -->
 
-| Preset | Description | Scope | Coverage |
+| Preset | Description | Domains | Coverage |
 | --- | --- | --- | --- |
 | `ala-lc-ancient` | Romanization profile for Ancient and Medieval Greek before 1454. | Ancient Greek; Medieval Greek before 1454 | partial |
 | `ala-lc-modern` | Romanization profile for Modern Greek after 1453. | Modern Greek after 1453 | partial |
@@ -88,9 +85,8 @@ metadata or options.
 ### `ala-lc-ancient` — ALA-LC — Ancient and Medieval Greek
 
 - **Authority:** American Library Association and Library of Congress
-- **Scope:** Ancient Greek; Medieval Greek before 1454
+- **Domains:** Ancient Greek; Medieval Greek before 1454
 - **Coverage:** `partial`
-- **Out-of-scope behavior:** `engine-default`
 
 Romanization profile for Ancient and Medieval Greek before 1454.
 
@@ -132,9 +128,8 @@ Romanization profile for Ancient and Medieval Greek before 1454.
 ### `ala-lc-modern` — ALA-LC — Modern Greek
 
 - **Authority:** American Library Association and Library of Congress
-- **Scope:** Modern Greek after 1453
+- **Domains:** Modern Greek after 1453
 - **Coverage:** `partial`
-- **Out-of-scope behavior:** `engine-default`
 
 Romanization profile for Modern Greek after 1453.
 
@@ -181,9 +176,8 @@ Romanization profile for Modern Greek after 1453.
 ### `bnf-ancient` — BnF — Ancient Greek
 
 - **Authority:** Bibliothèque nationale de France
-- **Scope:** Ancient Greek; French library cataloguing
+- **Domains:** Ancient Greek; French library cataloguing
 - **Coverage:** `partial`
-- **Out-of-scope behavior:** `engine-default`
 
 BnF adaptation of ISO 843 for Ancient Greek, with its variant letters.
 
@@ -226,9 +220,8 @@ BnF adaptation of ISO 843 for Ancient Greek, with its variant letters.
 ### `iso-843-type-1` — ISO 843:1997 — Type 1 (transliteration)
 
 - **Authority:** International Organization for Standardization
-- **Scope:** Ancient Greek; Modern Greek
+- **Domains:** Ancient Greek; Modern Greek
 - **Coverage:** `partial`
-- **Out-of-scope behavior:** `engine-default`
 
 Type 1 transliteration of Greek characters into Latin characters, also that of ELOT 743, the Greek national standard, since its 2001 edition.
 
@@ -266,9 +259,8 @@ Type 1 transliteration of Greek characters into Latin characters, also that of E
 ### `iso-843-type-2` — ISO 843:1997 — Type 2 (transcription)
 
 - **Authority:** International Organization for Standardization
-- **Scope:** Modern Greek; Ancient Greek
+- **Domains:** Modern Greek; Ancient Greek
 - **Coverage:** `partial`
-- **Out-of-scope behavior:** `engine-default`
 
 Type 2 transcription of Greek characters into Latin characters, favouring pronunciation over reversibility: the transcription of ELOT 743, the Greek national standard, for identity documents, road signs, and maps, which the United Nations and BGN/PCGN adopted for geographical names.
 
@@ -313,9 +305,8 @@ Type 2 transcription of Greek characters into Latin characters, favouring pronun
 ### `perseus` — Perseus Beta Code — Letters and diacritics
 
 - **Authority:** Perseus Digital Library
-- **Scope:** Polytonic Greek; Perseus and Morpheus interchange
+- **Domains:** Polytonic Greek; Perseus and Morpheus interchange
 - **Coverage:** `complete`
-- **Out-of-scope behavior:** `engine-default`
 
 Lowercase-ASCII subset of TLG Beta Code used by the Perseus Digital Library project.
 
@@ -344,9 +335,8 @@ Lowercase-ASCII subset of TLG Beta Code used by the Perseus Digital Library proj
 ### `sbl-general` — SBL — General-purpose style
 
 - **Authority:** Society of Biblical Literature
-- **Scope:** Ancient Greek; Biblical studies; General readers
+- **Domains:** Ancient Greek; Biblical studies; General readers
 - **Coverage:** `complete`
-- **Out-of-scope behavior:** `engine-default`
 
 The Greek transliteration of the SBL Handbook: η and ω with a macron, h for the rough breathing, and no accent, iota subscript, or diaeresis.
 
@@ -382,9 +372,8 @@ The Greek transliteration of the SBL Handbook: η and ω with a macron, h for th
 ### `tlg-core` — TLG Beta Code — Core subset
 
 - **Authority:** Thesaurus Linguae Graecae
-- **Scope:** Polytonic Greek; Beta Code interchange
+- **Domains:** Polytonic Greek; Beta Code interchange
 - **Coverage:** `partial`
-- **Out-of-scope behavior:** `engine-default`
 
 Canonical Beta Code together with the TLG characters implemented by the engine.
 

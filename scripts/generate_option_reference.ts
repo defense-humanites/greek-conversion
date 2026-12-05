@@ -45,7 +45,7 @@ const GROUP_INTERFACES: Readonly<Record<string, readonly string[]>> = {
   greek: ["GreekOptions"],
   betaCode: ["BetaCodeOptions"],
   text: ["TextOptions"],
-  diacritics: ["DiacriticOptions", "DiacriticClassOptions"],
+  diacritics: ["DiacriticsOptions", "DiacriticClassOptions"],
 };
 
 const FORMAT_NAMES: Readonly<Record<Format, string>> = {

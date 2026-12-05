@@ -18,7 +18,7 @@
  */
 
 import {
-  type CharacterAliasDefinition,
+  type CharacterAlias,
   type CharacterOptions,
   CharacterScopeError,
   CONVERSION_OPTION_VALUES,
@@ -29,7 +29,7 @@ import {
   convertDetailed,
   convertGreekPassages,
   convertGreekPassagesDetailed,
-  type CustomCharacterDefinition,
+  type CustomCharacter,
   type CustomCharacterForms,
   DEFAULT_CONVERSION_OPTIONS,
   type Format,
@@ -238,14 +238,14 @@ const DECLARED_KEYS = [
     aliases: true,
     custom: true,
   }),
-  ...keysOf<CharacterAliasDefinition>({
+  ...keysOf<CharacterAlias>({
     letter: true,
     format: true,
     spellings: true,
     uppercase: true,
     override: true,
   }),
-  ...keysOf<CustomCharacterDefinition>({
+  ...keysOf<CustomCharacter>({
     id: true,
     forms: true,
     override: true,

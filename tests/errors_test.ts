@@ -199,6 +199,22 @@ test("option errors are OptionErrors that locate the option", () => {
     assertEquals(renamedKai.path, "greek.kaiAccent");
     assertEquals(renamedKai.replacement, current);
   }
+  for (
+    const [key, current] of [
+      ["questionMark", "semicolon"],
+      ["anoTeleia", "middle-dot"],
+    ]
+  ) {
+    const canonical = assertThrows(
+      () =>
+        convert("λόγος;", "greek", "greek", {
+          greek: { [key]: "canonical" },
+        } as never),
+      OptionError,
+    );
+    assertEquals(canonical.path, `greek.${key}`);
+    assertEquals(canonical.replacement, current);
+  }
 
   const incompatible = assertThrows(
     () =>

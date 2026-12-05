@@ -254,11 +254,19 @@ export type UnicodeComposition = "composed" | "decomposed";
  */
 export type GreekAcuteForm = "system" | "tonos" | "oxia";
 
-/** Selects the Unicode scalar used for Greek question marks. */
-export type GreekQuestionMarkForm = "canonical" | "semicolon" | "greek";
+/**
+ * Selects the Unicode scalar used for Greek question marks: the semicolon
+ * (U+003B), to which normalization maps the Greek question mark, or the
+ * Greek question mark itself (U+037E).
+ */
+export type GreekQuestionMarkForm = "semicolon" | "greek";
 
-/** Selects the Unicode scalar used for Greek ano teleia. */
-export type GreekAnoTeleiaForm = "canonical" | "middle-dot" | "greek";
+/**
+ * Selects the Unicode scalar used for Greek ano teleia: the middle dot
+ * (U+00B7), to which normalization maps the ano teleia, or the Greek ano
+ * teleia itself (U+0387).
+ */
+export type GreekAnoTeleiaForm = "middle-dot" | "greek";
 
 /**
  * Preserves whitespace, or collapses it: `"collapse"` trims the text and
@@ -374,7 +382,7 @@ export type DiacriticDisposition = "preserve" | "remove";
  * Presets are ordinary partial options applied between engine defaults and
  * caller overrides. They implement only the mechanically expressible subset
  * described by their metadata; an identifier is not a claim of exhaustive
- * conformity. Use `getPresetMetadata()` for scope, references, coverage, and
+ * conformity. Use `getPresetMetadata()` for domains, references, coverage, and
  * limitations, and `getPresetOptions()` for contributed option fields.
  */
 export type Preset =
@@ -423,7 +431,7 @@ export interface DiacriticClassOptions {
  * the length mark that `longVowels` selects (`η` → `ē`, `ω` → `ō` by
  * default), which spells the letter and is not a diacritic.
  */
-export interface DiacriticOptions extends DiacriticClassOptions {
+export interface DiacriticsOptions extends DiacriticClassOptions {
   /** Disposition of every class not named alongside. */
   all?: DiacriticDisposition;
 }
@@ -518,9 +526,9 @@ export interface GreekOptions {
   composition?: UnicodeComposition;
   /** Tonos/oxia preference for eligible acute vowels. Defaults to `"system"`: oxia in output that carries a polytonic mark, tonos otherwise. */
   acute?: GreekAcuteForm;
-  /** Greek question-mark scalar. Defaults to `"canonical"`. */
+  /** Greek question-mark scalar. Defaults to `"semicolon"`. */
   questionMark?: GreekQuestionMarkForm;
-  /** Greek ano-teleia scalar. Defaults to `"canonical"`. */
+  /** Greek ano-teleia scalar. Defaults to `"middle-dot"`. */
   anoTeleia?: GreekAnoTeleiaForm;
 }
 
@@ -572,7 +580,7 @@ export interface StyleOptions {
   /** Transformations of the whole text, in every format. */
   text?: TextOptions;
   /** Which semantic diacritics are kept. */
-  diacritics?: DiacriticOptions;
+  diacritics?: DiacriticsOptions;
   /**
    * How the input is written, when it is not written as the output: the
    * input is read with these options, resolved on their own, and the output
@@ -716,8 +724,8 @@ export interface DefaultConversionOptions {
     readonly accentuation: "polytonic";
     readonly composition: "composed";
     readonly acute: "system";
-    readonly questionMark: "canonical";
-    readonly anoTeleia: "canonical";
+    readonly questionMark: "semicolon";
+    readonly anoTeleia: "middle-dot";
   };
   /** Literal default Beta Code conventions. */
   readonly betaCode: {
@@ -761,7 +769,7 @@ export interface ConversionOptionValues {
   /** Accepted values of each whole-text transformation. */
   readonly text: OptionValueTable<TextOptions>;
   /** Accepted values of each semantic diacritic class disposition, and of `all`. */
-  readonly diacritics: OptionValueTable<DiacriticOptions>;
+  readonly diacritics: OptionValueTable<DiacriticsOptions>;
 }
 
 const freezeTable = <T>(table: OptionValueTable<T>): OptionValueTable<T> =>
@@ -837,8 +845,8 @@ export const CONVERSION_OPTION_VALUES: ConversionOptionValues =
       accentuation: ["polytonic", "monotonic"],
       composition: ["composed", "decomposed"],
       acute: ["system", "tonos", "oxia"],
-      questionMark: ["canonical", "semicolon", "greek"],
-      anoTeleia: ["canonical", "middle-dot", "greek"],
+      questionMark: ["semicolon", "greek"],
+      anoTeleia: ["middle-dot", "greek"],
     }),
     betaCode: /* @__PURE__ */ freezeTable<BetaCodeOptions>({
       case: ["lowercase", "uppercase"],
@@ -849,7 +857,7 @@ export const CONVERSION_OPTION_VALUES: ConversionOptionValues =
       whitespace: ["preserve", "collapse"],
       numerals: ["alphabetic", "decimal"],
     }),
-    diacritics: /* @__PURE__ */ freezeTable<DiacriticOptions>({
+    diacritics: /* @__PURE__ */ freezeTable<DiacriticsOptions>({
       all: ["preserve", "remove"],
       accents: ["preserve", "remove"],
       smoothBreathing: ["preserve", "remove"],

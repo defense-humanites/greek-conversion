@@ -62,8 +62,8 @@ export const DEFAULT_CONVERSION_OPTIONS: DefaultConversionOptions = Object
         accentuation: "polytonic",
         composition: "composed",
         acute: "system",
-        questionMark: "canonical",
-        anoTeleia: "canonical",
+        questionMark: "semicolon",
+        anoTeleia: "middle-dot",
       }),
       betaCode: Object.freeze({
         case: "lowercase",
