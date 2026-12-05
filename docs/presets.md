@@ -425,7 +425,7 @@ resolveConversionOptions({
 // → b
 ```
 
-`getPresetMetadata()` returns one preset's scope, references, coverage, and
+`getPresetMetadata()` returns one preset's domains, references, coverage, and
 known limitations. `listPresetMetadata()` returns the complete registry in
 stable order. `getPresetOptions()` returns only fields contributed by the
 selected preset. `resolveConversionOptions()` returns a complete

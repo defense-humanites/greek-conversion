@@ -203,6 +203,16 @@ export function optionSets(random = 12): OptionSet[] {
       } as ReferenceOptions as StyleOptions,
     },
     {
+      label: "canonical punctuation",
+      options: {
+        greek: { questionMark: "canonical", anoTeleia: "canonical" },
+      } as ReferenceOptions as StyleOptions,
+    },
+    {
+      label: "Greek punctuation",
+      options: { greek: { questionMark: "greek", anoTeleia: "greek" } },
+    },
+    {
       label: "monotonic, decomposed",
       options: {
         greek: { accentuation: "monotonic", composition: "decomposed" },

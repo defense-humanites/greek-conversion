@@ -1,5 +1,5 @@
 /**
- * The descriptive metadata of the bundled presets: name, authority, scope,
+ * The descriptive metadata of the bundled presets: name, authority, domains,
  * coverage, references, and limitations. It is kept apart from their
  * options, so that a conversion, which needs only the options, does not
  * bundle it.
