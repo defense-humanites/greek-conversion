@@ -1,35 +1,71 @@
 name: Publish
 
+# A release is published from its tag: pushing `v<version>` on the merge of
+# the release's pull request publishes JSR and npm (after the approval of
+# the environment `release`), then PyPI, then creates the GitHub release
+# from `release-notes/v<version>.md`, and redeploys the site. Nothing is
+# published while the repository variable PUBLISH_ENABLED is not `true`
+# (RELEASING.md).
 on:
-  release:
-    types: [published]
-  # A fix of the Python package alone, published between two releases of the
-  # library as a post-release (`1.0.0.post1`), from the ref chosen: the tag
-  # of the release, with the fix on top.
+  push:
+    # The tags of 1.x and later: 0.x is released from its own branch.
+    tags: ["v[1-9]*"]
+  # Run by hand on a release's tag ("Use workflow from"), with no input: a
+  # publication that stopped part of the way, run again for the same tag,
+  # which never moves once a registry has the version. Each step skips what
+  # is already published, and the run, on the tag, is the tag's for the
+  # environment `release` and npm's provenance.
   workflow_dispatch:
     inputs:
+      # A fix of the Python package alone, published between two releases of
+      # the library as a post-release (`1.0.0.post1`), from the branch
+      # chosen: the tag of the release, with the fix on top.
       python_post_release:
-        description: Number of the Python post-release (1 for `.post1`)
-        required: true
-        type: number
+        description: Number of a Python post-release (1 for `.post1`)
+        required: false
+        type: string
+        default: ""
 
 permissions:
   contents: read
   id-token: write
 
+env:
+  # The release's tag, for a push of it or a run on it; empty on a branch.
+  TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+
 concurrency:
-  group: publish-${{ github.event.release.tag_name || github.ref }}
+  group: publish-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
+  # A post-release runs on its branch; on a tag, the run would publish
+  # nothing, which it says rather than succeeding.
+  inputs:
+    if: github.ref_type == 'tag' && inputs.python_post_release
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "A post-release runs on its branch, not on a tag." >&2
+          exit 1
+
   publish:
-    if: github.event_name == 'release' && vars.PUBLISH_ENABLED == 'true'
+    if: >-
+      vars.PUBLISH_ENABLED == 'true' &&
+      github.ref_type == 'tag' && !inputs.python_post_release
     environment: release
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.release.tag_name }}
+          ref: refs/tags/${{ env.TAG }}
+          # main and the tags, to check where the tag stands.
+          fetch-depth: 0
+      - name: Check that the tag is on main
+        run: |
+          # The merge of the release's pull request, or a commit before it:
+          # checked before any code of the tag runs.
+          git merge-base --is-ancestor HEAD origin/main
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
@@ -37,27 +73,37 @@ jobs:
       - run: npm ci --ignore-scripts
       - name: Resolve release metadata
         id: release
-        run: node scripts/release_metadata.ts "${{ github.event.release.tag_name }}"
+        run: node scripts/release_metadata.ts "$TAG"
       - run: npm run check
       - run: npm test
       - run: npm run jsr:check
       - run: npm run npm:check
       - name: Publish to JSR
-        # Authenticated by the workflow's OIDC token, with provenance.
+        # Authenticated by the workflow's OIDC token, with provenance. A
+        # version JSR has already is recognized, and skipped.
         run: npx jsr publish
       - name: Install trusted-publishing npm client
         run: npm install --global npm@11.5.1
       - name: Publish to npm
-        run: >-
-          npm publish ./npm
-          --tag "${{ steps.release.outputs.npm_tag }}"
-          --access public
-          --provenance
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+          NPM_TAG: ${{ steps.release.outputs.npm_tag }}
+        run: |
+          # A version npm has already, published by an earlier run, is left.
+          if published="$(npm view "@humanities/greek-conversion@$VERSION" version 2>/dev/null)" &&
+            [ "$published" = "$VERSION" ]; then
+            echo "npm has $VERSION already."
+            exit 0
+          fi
+          npm publish ./npm --tag "$NPM_TAG" --access public --provenance
 
   # The Python package: built and tested here, beside the publication of the
   # library, and published to PyPI only once JSR and npm have the release.
   python-build:
-    if: vars.PYPI_PUBLISH_ENABLED == 'true'
+    if: >-
+      vars.PYPI_PUBLISH_ENABLED == 'true' &&
+      ((github.ref_type == 'tag' && !inputs.python_post_release) ||
+      (github.ref_type != 'tag' && inputs.python_post_release))
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -65,7 +111,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.release.tag_name || github.ref }}
+          ref: ${{ env.TAG && format('refs/tags/{0}', env.TAG) || github.ref }}
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
@@ -74,8 +120,6 @@ jobs:
           python-version: "3.14"
       - run: npm ci --ignore-scripts
       - name: Check the version
-        env:
-          TAG: ${{ github.event.release.tag_name }}
         run: |
           version="$(node -p 'require("./package.json").version')"
           if [ -n "$TAG" ]; then
@@ -110,7 +154,8 @@ jobs:
     # After JSR and npm for a release; alone for a post-release.
     if: >-
       always() && needs.python-build.result == 'success' &&
-      (needs.publish.result == 'success' || github.event_name == 'workflow_dispatch')
+      (needs.publish.result == 'success' ||
+      (github.event_name == 'workflow_dispatch' && github.ref_type != 'tag'))
     environment: pypi
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -128,3 +173,58 @@ jobs:
           # A rerun after a failure past the upload does not fail on the files
           # already there.
           skip-existing: true
+
+  # The GitHub release, once every registry has the version: named by the
+  # tag, with the notes of `release-notes/` as its body. A release that
+  # exists already, from an earlier run, takes the notes again.
+  github-release:
+    needs: [publish, python-build, pypi]
+    if: >-
+      always() && needs.publish.result == 'success' &&
+      !contains(fromJSON('["failure", "cancelled"]'), needs.python-build.result) &&
+      !contains(fromJSON('["failure", "cancelled"]'), needs.pypi.result)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          fetch-depth: 0
+      - name: Create or update the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # The notes of main, which a correction may have changed since
+          # the tag (workflow Release notes), or those of the tag.
+          notes="$RUNNER_TEMP/notes.md"
+          git show "origin/main:release-notes/$TAG.md" >"$notes" 2>/dev/null ||
+            cp "release-notes/$TAG.md" "$notes"
+          # A pre-release is the latest release until a stable version of
+          # the series exists, as the release candidates of 1.0.0 were.
+          latest=true
+          case "$TAG" in
+            *-*)
+              if git tag --list 'v[1-9]*' | grep -qv -- -; then
+                latest=false
+              fi
+              ;;
+          esac
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "$TAG" --notes-file "$notes" \
+              --draft=false
+          else
+            gh release create "$TAG" --verify-tag --title "$TAG" \
+              --notes-file "$notes" --latest="$latest"
+          fi
+
+  # A release created with the workflow's token starts no workflow of its
+  # own: the site is deployed from here.
+  site:
+    needs: github-release
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml
