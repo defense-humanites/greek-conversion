@@ -19,6 +19,16 @@ convert("λόγος", "greek", "beta-code", style)
 characters: CharacterOptions = {"out_of_scope": "reject", "exclude": ["digamma"]}
 convert("λόγος", "greek", "beta-code", characters=characters)
 convert("λόγος", "greek", "beta-code", preset="tlg-core", characters={"scope": "preset"})
+
+from greek_conversion import ConversionLossCode, Engine, PresetCoverage
+from greek_conversion import convert_detailed, engine_name, get_preset_metadata, set_engine
+
+set_engine("quickjs")
+set_engine(None)
+engine: Engine = engine_name()
+coverage: PresetCoverage = get_preset_metadata("tlg-core")["coverage"]
+domains: list[str] = get_preset_metadata("tlg-core")["domains"]
+code: ConversionLossCode = convert_detailed("ϐ", "greek", "beta-code").losses[0].code
 """
 
 REFUSED = [
@@ -28,6 +38,8 @@ REFUSED = [
     'convert("λόγος", "greek", "transliteration", transliteration={"longVowels": "omit"})',
     'convert("λόγος", "greek", "greek", characters={"out_of_scope": "ignore"})',
     "resolve_conversion_options(characters={})",
+    'set_engine("v9")',
+    'get_preset_metadata("tlg-core")["coverge"]',
 ]
 
 
@@ -46,7 +58,11 @@ def test_accepted(tmp_path):
 
 
 def test_refused(tmp_path):
-    source = "from greek_conversion import convert, resolve_conversion_options\n" + "\n".join(REFUSED)
+    source = (
+        "from greek_conversion import convert, get_preset_metadata\n"
+        "from greek_conversion import resolve_conversion_options, set_engine\n"
+        + "\n".join(REFUSED)
+    )
     status, stdout = check(source, tmp_path)
     assert status == 1
     assert stdout.count("error:") == len(REFUSED), stdout

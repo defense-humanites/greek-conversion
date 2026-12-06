@@ -1,4 +1,5 @@
 import threading
+import typing
 
 import pytest
 
@@ -14,6 +15,53 @@ def engine(request):
 
 def test_engine(engine):
     assert gc.engine_name() == engine
+
+
+def test_engine_type():
+    assert typing.get_args(gc.Engine) == gc._engine.MODES == ("auto", "v8", "quickjs")
+    # A name typed as a string, from a configuration, is checked all the same.
+    with pytest.raises(ValueError, match="Unknown engine"):
+        gc.set_engine(typing.cast(gc.Engine, "v9"))
+
+
+def test_annotations_resolve_at_run_time():
+    # For the tools that read them, as pydantic and cattrs do: every name an
+    # exported class is annotated with is defined when the code runs.
+    for name in gc.__all__:
+        value = getattr(gc, name)
+        if isinstance(value, type):
+            typing.get_type_hints(value)
+
+
+def test_result_codes_are_typed():
+    # The codes and names of the results are those that their Literal types
+    # list: a loss of every kind that the examples meet, and a diagnostic.
+    codes = set(typing.get_args(gc.ConversionLossCode))
+    diacritics = set(typing.get_args(gc.Diacritic))
+    variants = set(typing.get_args(gc.GlyphVariant))
+    examples = [
+        ("Ἄϐϑϲ ἀνήρ", "greek", "transliteration", {"preset": "iso-843-type-2"}),
+        ("ἀνὴρ", "greek", "greek", {"diacritics": {"all": "remove"}}),
+    ]
+    seen = set()
+    for text, source, target, options in examples:
+        for loss in gc.convert_detailed(text, source, target, options).losses:
+            seen.add(loss.code)
+            assert loss.code in codes
+            assert loss.diacritic is None or loss.diacritic in diacritics
+            assert loss.glyph_variant is None or loss.glyph_variant in variants
+    assert seen == {
+        "removed-glyph-variant",
+        "unrepresented-grapheme",
+        "removed-diacritic",
+    }
+    result = gc.convert_detailed(
+        "ϝάναξ", "greek", "beta-code", characters={"exclude": ["digamma"]}
+    )
+    assert [diagnostic.code for diagnostic in result.diagnostics] == [
+        "out-of-scope-character"
+    ]
+    assert result.diagnostics[0].code in typing.get_args(gc.CharacterScopeDiagnosticCode)
 
 
 def test_readme_examples():
@@ -407,6 +455,14 @@ def test_presets_and_constants():
     assert set(resolved) >= {"greek", "transliteration", "diacritics", "beta_code"}
     assert "long_vowels" in resolved["transliteration"]
     assert gc.get_preset_metadata("iso-843-type-2")["domains"]
+    # Every metadata has the keys of PresetMetadata, and its coverage and
+    # references their types.
+    keys = set(typing.get_type_hints(gc.PresetMetadata))
+    for meta in gc.list_preset_metadata():
+        assert set(meta) == keys
+        assert meta["coverage"] in typing.get_args(gc.PresetCoverage)
+        for reference in meta["references"]:
+            assert set(reference) == set(typing.get_type_hints(gc.PresetReference))
     defaults = gc.DEFAULT_CONVERSION_OPTIONS
     defaults["greek"] = None  # a copy: the module's value is unchanged
     assert gc.DEFAULT_CONVERSION_OPTIONS["greek"] is not None

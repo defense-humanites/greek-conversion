@@ -38,7 +38,7 @@ import warnings
 import weakref
 from collections.abc import Callable, Sequence
 from importlib import resources
-from typing import Any, ClassVar, Protocol, cast
+from typing import Any, ClassVar, Literal, Protocol, cast, get_args
 
 # What the engines do, for a program that looks into it: each engine started,
 # started again, or closed, at the DEBUG level. Events that happen once or
@@ -46,8 +46,10 @@ from typing import Any, ClassVar, Protocol, cast
 _log = logging.getLogger("greek_conversion")
 
 ENGINES = ("v8", "quickjs")
-# What set_engine() takes: an engine, or the mode that chooses between them.
-MODES = ("auto", *ENGINES)
+# What set_engine() takes and engine_name() gives: an engine, or the mode
+# that chooses between them.
+Engine = Literal["auto", "v8", "quickjs"]
+MODES: tuple[Engine, ...] = get_args(Engine)
 
 
 class _Backend(Protocol):
@@ -287,9 +289,9 @@ _MODULES = {"v8": "py_mini_racer", "quickjs": "quickjs"}
 _lock = threading.RLock()
 # The engines started in this process, by name.
 _backends: dict[str, _Backend] = {}
-_requested: str | None = None
+_requested: Engine | None = None
 # The mode in force, "auto" or an engine, once resolved; None before.
-_mode: str | None = None
+_mode: Engine | None = None
 # The engine of the last call, for the tests.
 _last: str | None = None
 # In the auto mode, before V8 starts: the time, in microseconds, that it
@@ -330,12 +332,14 @@ def _close_all() -> None:
         backend.close()
 
 
-def set_engine(name: str | None) -> None:
+def set_engine(name: Engine | None) -> None:
     """Chooses the engine, ``"v8"`` or ``"quickjs"``, or ``"auto"``, which
     gives each conversion to the engine it takes the least time in, or
     ``None`` for the default: ``"auto"`` when V8 is installed, QuickJS
     otherwise. The engines started are closed; prepared options are made
-    again in the next ones when they are next used.
+    again in the next ones when they are next used. The name is typed
+    :data:`Engine`; one read from a configuration is checked here all the
+    same, or can be set in ``GREEK_CONVERSION_ENGINE``.
 
     >>> set_engine("quickjs")
     >>> engine_name()
@@ -353,7 +357,7 @@ def set_engine(name: str | None) -> None:
         _mode = None
 
 
-def engine_name() -> str:
+def engine_name() -> Engine:
     """The engine in use, ``"v8"`` or ``"quickjs"``, started if needed, or
     ``"auto"``, whose engines start at their first use.
 
@@ -367,25 +371,28 @@ def engine_name() -> str:
         return mode
 
 
-def _resolve_mode() -> str:
+def _resolve_mode() -> Engine:
     """The mode in force, resolved once. Called with the lock held."""
     global _mode
-    if _mode is None:
-        requested = _requested or os.environ.get("GREEK_CONVERSION_ENGINE") or None
-        if requested is None:
-            _mode = "auto" if _installed("v8") and _installed("quickjs") else (
-                "v8" if _installed("v8") else "quickjs"
-            )
-        elif requested not in MODES:
-            raise ValueError(f"Unknown engine: {requested!r}; expected one of {MODES}.")
-        elif requested == "auto" and not _installed("v8"):
-            raise ImportError(
-                "The auto mode chooses between QuickJS and V8, which is not "
-                "installed: pip install greek-conversion[v8]."
-            )
-        else:
-            _mode = requested
-    return _mode
+    if _mode is not None:
+        return _mode
+    mode: Engine
+    requested = _requested or os.environ.get("GREEK_CONVERSION_ENGINE") or None
+    if requested is None:
+        mode = "auto" if _installed("v8") and _installed("quickjs") else (
+            "v8" if _installed("v8") else "quickjs"
+        )
+    elif requested not in MODES:
+        raise ValueError(f"Unknown engine: {requested!r}; expected one of {MODES}.")
+    elif requested == "auto" and not _installed("v8"):
+        raise ImportError(
+            "The auto mode chooses between QuickJS and V8, which is not "
+            "installed: pip install greek-conversion[v8]."
+        )
+    else:
+        mode = cast(Engine, requested)
+    _mode = mode
+    return mode
 
 
 def _create(name: str) -> _Backend:

@@ -9,6 +9,26 @@ change.
 
 ### Changed
 
+- **Python: the engine, the results, and the preset metadata are typed as
+  strictly as the options.** `set_engine()` takes, and `engine_name()`
+  returns, an `Engine` (`Literal["auto", "v8", "quickjs"]`), where both
+  had `str`: a type checker reports `set_engine("v9")`, and a name typed
+  `str`, read from a configuration, needs a `cast` or the
+  `GREEK_CONVERSION_ENGINE` environment variable; the check when the call
+  runs is unchanged. `ConversionLoss.code`, `.diacritic`, and
+  `.glyph_variant`, and `CharacterScopeDiagnostic.code`, have the
+  `Literal`s of the library's types, `ConversionLossCode`, `Diacritic`,
+  `GlyphVariant`, and `CharacterScopeDiagnosticCode`, where they had `str`.
+  `get_preset_metadata()` and `list_preset_metadata()` return a
+  `PresetMetadata`, a `TypedDict` whose `coverage` is a `PresetCoverage`
+  and whose `references` are `PresetReference`s, where they returned
+  `dict[str, Any]`, to which it cannot be assigned. A list or a
+  dictionary that a type checker infers from these codes no longer takes
+  another string without an annotation, and a strict type checker reports
+  a comparison with a code that does not exist. These types are exported
+  with `Engine`; like those of the options, they are generated from the
+  library's, and the type check fails when a code, a name, or a key of the
+  metadata is added or removed, or a key made optional.
 - **Releases are published from their tag.** Pushing `v<version>` runs the
   publish workflow, which publishes JSR, npm, and PyPI, each skipping a
   version it has already, then creates the GitHub release from the notes

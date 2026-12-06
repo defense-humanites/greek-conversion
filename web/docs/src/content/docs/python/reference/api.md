@@ -323,7 +323,7 @@ The options a preset sets.
 ### `get_preset_metadata()`
 
 ```python
-def get_preset_metadata(preset: Preset) -> dict[str, Any]
+def get_preset_metadata(preset: Preset) -> PresetMetadata
 ```
 
 What a preset follows, its references, and its coverage.
@@ -336,7 +336,7 @@ What a preset follows, its references, and its coverage.
 ### `list_preset_metadata()`
 
 ```python
-def list_preset_metadata() -> list[dict[str, Any]]
+def list_preset_metadata() -> list[PresetMetadata]
 ```
 
 The metadata of every preset.
@@ -383,13 +383,13 @@ for those about a letter form.
 
 | Field | Type |
 | --- | --- |
-| `code` | `str` |
+| `code` | `ConversionLossCode` |
 | `index` | `int` |
 | `offset` | `int` |
 | `length` | `int` |
 | `message` | `str` |
-| `diacritic` | `str | None` |
-| `glyph_variant` | `str | None` |
+| `diacritic` | `Diacritic | None` |
+| `glyph_variant` | `GlyphVariant | None` |
 
 ### `ConversionSpan`
 
@@ -420,7 +420,7 @@ points of the input, as Python indexes strings.
 
 | Field | Type |
 | --- | --- |
-| `code` | `str` |
+| `code` | `CharacterScopeDiagnosticCode` |
 | `index` | `int` |
 | `offset` | `int` |
 | `length` | `int` |
@@ -469,14 +469,16 @@ should be reported.
 ### `set_engine()`
 
 ```python
-def set_engine(name: str | None) -> None
+def set_engine(name: Engine | None) -> None
 ```
 
 Chooses the engine, `"v8"` or `"quickjs"`, or `"auto"`, which
 gives each conversion to the engine it takes the least time in, or
 `None` for the default: `"auto"` when V8 is installed, QuickJS
 otherwise. The engines started are closed; prepared options are made
-again in the next ones when they are next used.
+again in the next ones when they are next used. The name is typed
+`Engine`; one read from a configuration is checked here all the
+same, or can be set in `GREEK_CONVERSION_ENGINE`.
 
 ```python
 >>> set_engine("quickjs")
@@ -488,7 +490,7 @@ again in the next ones when they are next used.
 ### `engine_name()`
 
 ```python
-def engine_name() -> str
+def engine_name() -> Engine
 ```
 
 The engine in use, `"v8"` or `"quickjs"`, started if needed, or
@@ -509,4 +511,4 @@ True
 
 ## Types
 
-Generated from the library's options and values, to annotate code and let a type checker check options: `Format`, `Preset`, `ConversionOptions`, `StyleOptions`, `SourceOptions`, `TransliterationOptions`, `GreekOptions`, `BetaCodeOptions`, `TextOptions`, `DiacriticsOptions`, `CharacterOptions`, `CharacterAlias`, `CustomCharacter`. `ConversionOptions` and its groups are `TypedDict`s whose values are `Literal`s; `Format` and `Preset` are `Literal`s.
+To annotate code and let a type checker check options and results: `Format`, `Preset`, `Engine`, `ConversionOptions`, `StyleOptions`, `SourceOptions`, `TransliterationOptions`, `GreekOptions`, `BetaCodeOptions`, `TextOptions`, `DiacriticsOptions`, `CharacterOptions`, `CharacterAlias`, `CustomCharacter`, `PresetMetadata`, `PresetReference`, `PresetCoverage`, `ConversionLossCode`, `Diacritic`, `GlyphVariant`, `CharacterScopeDiagnosticCode`. `Engine` names what `set_engine()` takes; the others are generated from the library's options, values, and types. `ConversionOptions` and its groups, `CharacterAlias`, `CustomCharacter`, `PresetMetadata`, and `PresetReference` are `TypedDict`s; the others are `Literal`s: `Format`, `Preset`, and `Engine` type arguments, `PresetCoverage` the metadata, and the others the codes and names of the results (`ConversionLoss.code`, `ConversionLoss.diacritic`).

@@ -117,3 +117,12 @@ editor completes them and a type checker, such as mypy or Pyright, reports a
 key or a value that does not exist before the code runs: `Preset`, `Format`,
 `ConversionOptions`, `TransliterationOptions`, and the other groups can be
 imported to annotate your own code.
+
+The results are typed as the library types them: the codes of losses and
+diagnostics, and the marks and letter forms they name, are `Literal`s
+(`ConversionLossCode`, `Diacritic`, `GlyphVariant`,
+`CharacterScopeDiagnosticCode`), and a preset's metadata a `TypedDict`
+(`PresetMetadata`). `set_engine()` takes an `Engine`: a name read from a
+configuration, typed `str`, needs a `cast` to `Engine`, and is checked when
+the call runs; or it can be given in the `GREEK_CONVERSION_ENGINE`
+environment variable instead.

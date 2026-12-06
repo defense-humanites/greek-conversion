@@ -12,6 +12,13 @@ from typing import Any
 
 from ._engine import JavaScriptError
 
+try:
+    # At run time too, for the tools that read the annotations
+    # (typing.get_type_hints, pydantic, cattrs).
+    from ._options import CharacterScopeDiagnosticCode
+except ImportError:  # pragma: no cover - not built: __init__ says so
+    pass
+
 
 @dataclass(frozen=True, slots=True)
 class CharacterScopeDiagnostic:
@@ -20,7 +27,7 @@ class CharacterScopeDiagnostic:
     whose scope they hold the text to. ``offset`` and ``length`` are in code
     points of the input, as Python indexes strings."""
 
-    code: str
+    code: CharacterScopeDiagnosticCode
     index: int
     offset: int
     length: int
