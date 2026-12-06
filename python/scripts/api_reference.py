@@ -275,9 +275,11 @@ def page() -> str:
         + ", ".join(f"`{name}`" for name in TYPES)
         + ". `Engine` names what `set_engine()` takes; the others are "
         "generated from the library's options, values, and types. "
-        "`ConversionOptions` and its groups, `PresetMetadata`, and "
-        "`PresetReference` are `TypedDict`s; the others are `Literal`s, which "
-        "type the codes and names of the results (`ConversionLoss.code`, "
+        "`ConversionOptions` and its groups, `CharacterAlias`, "
+        "`CustomCharacter`, `PresetMetadata`, and `PresetReference` are "
+        "`TypedDict`s; the others are `Literal`s: `Format`, `Preset`, and "
+        "`Engine` type arguments, `PresetCoverage` the metadata, and the "
+        "others the codes and names of the results (`ConversionLoss.code`, "
         "`ConversionLoss.diacritic`).",
         "",
     ]

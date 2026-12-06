@@ -24,10 +24,11 @@ change.
   and whose `references` are `PresetReference`s, where they returned
   `dict[str, Any]`, to which it cannot be assigned. A list or a
   dictionary that a type checker infers from these codes no longer takes
-  another string without an annotation. These types are exported; like
-  those of the options, they are generated from the library's, and the
-  type check fails when a code, a name, or a key of the metadata is added
-  or removed, or a key made optional.
+  another string without an annotation, and a strict type checker reports
+  a comparison with a code that does not exist. These types are exported
+  with `Engine`; like those of the options, they are generated from the
+  library's, and the type check fails when a code, a name, or a key of the
+  metadata is added or removed, or a key made optional.
 - **Releases are published from their tag.** Pushing `v<version>` runs the
   publish workflow, which publishes JSR, npm, and PyPI, each skipping a
   version it has already, then creates the GitHub release from the notes
