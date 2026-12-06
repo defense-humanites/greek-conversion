@@ -11,10 +11,12 @@ import {
   type ConversionLossCode,
   type Diacritic,
   FORMATS,
+  type GlyphVariant,
   listPresetMetadata,
   type PresetCoverage,
+  type PresetMetadata,
+  type PresetReference,
 } from "../../src/mod.ts";
-import { GLYPH_VARIANTS } from "../../src/model.ts";
 
 // The members of the library's unions, which have no table of their own: a
 // record keyed by the union fails the type check when the union gains or
@@ -43,6 +45,24 @@ const DIACRITICS: Record<Diacritic, true> = {
   breve: true,
   overline: true,
 };
+const GLYPH_VARIANTS: Record<GlyphVariant, true> = {
+  "lunate-sigma": true,
+  "final-sigma": true,
+  "medial-sigma": true,
+  "beta-symbol": true,
+  "theta-symbol": true,
+  "capital-theta-symbol": true,
+  "phi-symbol": true,
+  "pi-symbol": true,
+  "kappa-symbol": true,
+  "rho-symbol": true,
+  "lunate-epsilon": true,
+  "upsilon-hook": true,
+  "final-sigma-stigma": true,
+  "kai-symbol": true,
+  "ou-ligature": true,
+  "stigma-ligature": true,
+};
 const DIAGNOSTIC_CODES: Record<CharacterScopeDiagnosticCode, true> = {
   "out-of-scope-character": true,
   "undefined-preset-mapping": true,
@@ -54,6 +74,32 @@ const COVERAGES: Record<PresetCoverage, true> = {
   adapted: true,
   planned: true,
 };
+
+// The Python types of the fields of the metadata, keyed as the interfaces:
+// a key added to one, or removed, fails the type check, and so does a key
+// made optional, since the `TypedDict`s are total.
+type OptionalKey<T> = {
+  [K in keyof T]-?: object extends Pick<T, K> ? K : never;
+}[keyof T];
+const allRequired = <T>(
+  types: [OptionalKey<T>] extends [never] ? Record<keyof T, string> : never,
+) => types;
+const REFERENCE_FIELDS = allRequired<PresetReference>({
+  title: "str",
+  url: "str",
+});
+const METADATA_FIELDS = allRequired<PresetMetadata>({
+  id: "Preset",
+  name: "str",
+  authority: "str",
+  description: "str",
+  domains: "list[str]",
+  coverage: "PresetCoverage",
+  references: "list[PresetReference]",
+  limitations: "list[str]",
+});
+const typedFields = (types: Record<string, string>) =>
+  Object.entries(types).map(([key, type]) => `    ${key}: ${type}`);
 
 /** `longVowels` → `long_vowels`, as the package writes the library's keys. */
 const snake = (key: string) =>
@@ -189,8 +235,7 @@ export function optionTypes(): string {
     "class PresetReference(TypedDict):",
     `    ${quote("One normative or explanatory source of a preset.")}`,
     "",
-    "    title: str",
-    "    url: str",
+    ...typedFields(REFERENCE_FIELDS),
     "",
     "",
     "class PresetMetadata(TypedDict):",
@@ -201,14 +246,7 @@ export function optionTypes(): string {
       )
     }`,
     "",
-    "    id: Preset",
-    "    name: str",
-    "    authority: str",
-    "    description: str",
-    "    domains: list[str]",
-    "    coverage: PresetCoverage",
-    "    references: list[PresetReference]",
-    "    limitations: list[str]",
+    ...typedFields(METADATA_FIELDS),
     "",
   ].join("\n");
 }

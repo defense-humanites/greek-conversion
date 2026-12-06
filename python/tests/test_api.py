@@ -24,6 +24,15 @@ def test_engine_type():
         gc.set_engine(typing.cast(gc.Engine, "v9"))
 
 
+def test_annotations_resolve_at_run_time():
+    # For the tools that read them, as pydantic and cattrs do: every name an
+    # exported class is annotated with is defined when the code runs.
+    for name in gc.__all__:
+        value = getattr(gc, name)
+        if isinstance(value, type):
+            typing.get_type_hints(value)
+
+
 def test_result_codes_are_typed():
     # The codes and names of the results are those that their Literal types
     # list: a loss of every kind that the examples meet, and a diagnostic.

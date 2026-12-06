@@ -374,22 +374,25 @@ def engine_name() -> Engine:
 def _resolve_mode() -> Engine:
     """The mode in force, resolved once. Called with the lock held."""
     global _mode
-    if _mode is None:
-        requested = _requested or os.environ.get("GREEK_CONVERSION_ENGINE") or None
-        if requested is None:
-            _mode = "auto" if _installed("v8") and _installed("quickjs") else (
-                "v8" if _installed("v8") else "quickjs"
-            )
-        elif requested not in MODES:
-            raise ValueError(f"Unknown engine: {requested!r}; expected one of {MODES}.")
-        elif requested == "auto" and not _installed("v8"):
-            raise ImportError(
-                "The auto mode chooses between QuickJS and V8, which is not "
-                "installed: pip install greek-conversion[v8]."
-            )
-        else:
-            _mode = cast(Engine, requested)
-    return _mode
+    if _mode is not None:
+        return _mode
+    mode: Engine
+    requested = _requested or os.environ.get("GREEK_CONVERSION_ENGINE") or None
+    if requested is None:
+        mode = "auto" if _installed("v8") and _installed("quickjs") else (
+            "v8" if _installed("v8") else "quickjs"
+        )
+    elif requested not in MODES:
+        raise ValueError(f"Unknown engine: {requested!r}; expected one of {MODES}.")
+    elif requested == "auto" and not _installed("v8"):
+        raise ImportError(
+            "The auto mode chooses between QuickJS and V8, which is not "
+            "installed: pip install greek-conversion[v8]."
+        )
+    else:
+        mode = cast(Engine, requested)
+    _mode = mode
+    return mode
 
 
 def _create(name: str) -> _Backend:

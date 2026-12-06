@@ -271,14 +271,14 @@ def page() -> str:
         "",
         "## Types",
         "",
-        "To annotate code and let a type checker check options and results, "
-        "generated from the library's options, values, and types: "
+        "To annotate code and let a type checker check options and results: "
         + ", ".join(f"`{name}`" for name in TYPES)
-        + ". `ConversionOptions` and its groups, `PresetMetadata`, and "
+        + ". `Engine` names what `set_engine()` takes; the others are "
+        "generated from the library's options, values, and types. "
+        "`ConversionOptions` and its groups, `PresetMetadata`, and "
         "`PresetReference` are `TypedDict`s; the others are `Literal`s, which "
         "type the codes and names of the results (`ConversionLoss.code`, "
-        "`ConversionLoss.diacritic`) and, for `Engine`, the names that "
-        "`set_engine()` takes.",
+        "`ConversionLoss.diacritic`).",
         "",
     ]
     return "\n".join(out)

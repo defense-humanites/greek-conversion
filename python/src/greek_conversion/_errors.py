@@ -8,12 +8,16 @@ and details, as subclasses of ``ValueError``.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 from ._engine import JavaScriptError
 
-if TYPE_CHECKING:
+try:
+    # At run time too, for the tools that read the annotations
+    # (typing.get_type_hints, pydantic, cattrs).
     from ._options import CharacterScopeDiagnosticCode
+except ImportError:  # pragma: no cover - not built: __init__ says so
+    pass
 
 
 @dataclass(frozen=True, slots=True)
