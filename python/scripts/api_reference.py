@@ -87,6 +87,7 @@ CONSTANTS = [
 TYPES = [
     "Format",
     "Preset",
+    "Engine",
     "ConversionOptions",
     "StyleOptions",
     "SourceOptions",
@@ -98,6 +99,13 @@ TYPES = [
     "CharacterOptions",
     "CharacterAlias",
     "CustomCharacter",
+    "PresetMetadata",
+    "PresetReference",
+    "PresetCoverage",
+    "ConversionLossCode",
+    "Diacritic",
+    "GlyphVariant",
+    "CharacterScopeDiagnosticCode",
 ]
 
 
@@ -263,11 +271,14 @@ def page() -> str:
         "",
         "## Types",
         "",
-        "Generated from the library's options and values, to annotate code and "
-        "let a type checker check options: "
+        "To annotate code and let a type checker check options and results, "
+        "generated from the library's options, values, and types: "
         + ", ".join(f"`{name}`" for name in TYPES)
-        + ". `ConversionOptions` and its groups are `TypedDict`s whose values "
-        "are `Literal`s; `Format` and `Preset` are `Literal`s.",
+        + ". `ConversionOptions` and its groups, `PresetMetadata`, and "
+        "`PresetReference` are `TypedDict`s; the others are `Literal`s, which "
+        "type the codes and names of the results (`ConversionLoss.code`, "
+        "`ConversionLoss.diacritic`) and, for `Engine`, the names that "
+        "`set_engine()` takes.",
         "",
     ]
     return "\n".join(out)

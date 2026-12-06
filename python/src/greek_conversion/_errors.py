@@ -8,9 +8,12 @@ and details, as subclasses of ``ValueError``.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from ._engine import JavaScriptError
+
+if TYPE_CHECKING:
+    from ._options import CharacterScopeDiagnosticCode
 
 
 @dataclass(frozen=True, slots=True)
@@ -20,7 +23,7 @@ class CharacterScopeDiagnostic:
     whose scope they hold the text to. ``offset`` and ``length`` are in code
     points of the input, as Python indexes strings."""
 
-    code: str
+    code: CharacterScopeDiagnosticCode
     index: int
     offset: int
     length: int

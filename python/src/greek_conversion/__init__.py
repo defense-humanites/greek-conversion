@@ -31,7 +31,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
 from . import _engine
-from ._engine import Handle, JavaScriptError, engine_name, set_engine
+from ._engine import Engine, Handle, JavaScriptError, engine_name, set_engine
 from ._errors import CharacterScopeDiagnostic, CharacterScopeError, OptionError
 from ._keys import constants, from_js, to_js
 
@@ -40,12 +40,19 @@ try:
         BetaCodeOptions,
         CharacterAlias,
         CharacterOptions,
+        CharacterScopeDiagnosticCode,
+        ConversionLossCode,
         ConversionOptions,
         CustomCharacter,
+        Diacritic,
         DiacriticsOptions,
         Format,
+        GlyphVariant,
         GreekOptions,
         Preset,
+        PresetCoverage,
+        PresetMetadata,
+        PresetReference,
         SourceOptions,
         StyleOptions,
         TextOptions,
@@ -71,19 +78,27 @@ __all__ = [
     "CharacterAlias",
     "CharacterOptions",
     "CharacterScopeDiagnostic",
+    "CharacterScopeDiagnosticCode",
     "CharacterScopeError",
     "ConversionLoss",
+    "ConversionLossCode",
     "ConversionOptions",
     "ConversionResult",
     "ConversionSpan",
     "CustomCharacter",
+    "Diacritic",
     "DiacriticsOptions",
+    "Engine",
     "Format",
+    "GlyphVariant",
     "GreekOptions",
     "JavaScriptError",
     "OptionError",
     "PreparedOptions",
     "Preset",
+    "PresetCoverage",
+    "PresetMetadata",
+    "PresetReference",
     "SourceOptions",
     "StyleOptions",
     "TextOptions",
@@ -197,13 +212,13 @@ class ConversionLoss:
     for those about a letter form.
     """
 
-    code: str
+    code: ConversionLossCode
     index: int
     offset: int
     length: int
     message: str
-    diacritic: str | None = None
-    glyph_variant: str | None = None
+    diacritic: Diacritic | None = None
+    glyph_variant: GlyphVariant | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -583,7 +598,7 @@ def get_preset_options(preset: Preset) -> ConversionOptions:
     return from_js(_engine.call("getPresetOptions", preset))
 
 
-def get_preset_metadata(preset: Preset) -> dict[str, Any]:
+def get_preset_metadata(preset: Preset) -> PresetMetadata:
     """What a preset follows, its references, and its coverage.
 
     >>> get_preset_metadata("iso-843-type-2")["name"]
@@ -592,7 +607,7 @@ def get_preset_metadata(preset: Preset) -> dict[str, Any]:
     return from_js(_engine.call("getPresetMetadata", preset))
 
 
-def list_preset_metadata() -> list[dict[str, Any]]:
+def list_preset_metadata() -> list[PresetMetadata]:
     """The metadata of every preset.
 
     >>> [metadata["id"] for metadata in list_preset_metadata()][:3]
