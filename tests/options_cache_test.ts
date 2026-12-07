@@ -3,6 +3,7 @@ import { assert, assertEquals, assertThrows } from "./assertions.ts";
 import {
   type ConversionOptions,
   convert,
+  getPresetOptions,
   listPresetMetadata,
   OptionError,
   type Preset,
@@ -126,6 +127,15 @@ test("an inherited or hidden option is not an option", () => {
     convert(text, "greek", "transliteration", { preset: "sbl-general" }),
     "Achilleus",
   );
+  // What the caller gets is a plain object.
+  for (
+    const value of [
+      getPresetOptions("sbl-general"),
+      resolveConversionOptions({ preset: "sbl-general" }),
+    ]
+  ) {
+    assertEquals(Object.getPrototypeOf(value), Object.prototype);
+  }
 });
 
 test("simple options are resolved once, and shared frozen", () => {

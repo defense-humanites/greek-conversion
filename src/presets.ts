@@ -169,7 +169,11 @@ const PRESET_OPTIONS = {
  * @throws {RangeError} If the identifier is not registered at runtime.
  */
 export function getPresetOptions(preset: Preset): PresetOptions {
-  return mergeConversionOptions(registeredPreset(preset), Object.create(null));
+  // A plain object, as the caller expects one: the merge makes them
+  // without a prototype, which no option given to Object.prototype reaches.
+  return {
+    ...mergeConversionOptions(registeredPreset(preset), Object.create(null)),
+  };
 }
 
 /**
