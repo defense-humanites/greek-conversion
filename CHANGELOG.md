@@ -56,7 +56,20 @@ change.
 - **Documentation.** The links of the TypeScript documentation, and of the
   README, open the playground with `?docs=typescript`, as those of the
   Python documentation do with `?docs=python`: its code is in TypeScript
-  even when the reader last picked Python there.
+  even when the reader last picked Python there. The tables comparing the
+  presets, in "Choosing a preset", write the Greek and its transliterations
+  in Literata, as the option reference does, rather than as code.
+
+### Fixed
+
+- **Fonts: the BnF's breathings in Literata GC.** The documentation and the
+  playground set the combining comma above and reversed comma above (U+0313,
+  U+0314), which the BnF's transliteration puts on Latin letters (`a̓`,
+  `e̓géneto`), in Literata GC, which lacked them: a browser took such a
+  letter, with its mark, from another font, smaller and of another design,
+  the comma beside it. They are drawn as Literata's psili and dasia, and
+  stack on a macron (`ē̓`) and with the acute or the circumflex (`ē̓́`, `a̓̂`)
+  (#324).
 
 ### Fixed
 

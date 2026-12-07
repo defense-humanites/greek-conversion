@@ -48,6 +48,20 @@ every name, the licence's included, and the layout features the texts need
   - `ḳ` (U+1E33) and `Ḳ` (U+1E32), ALA-LC archaic koppa: `k` and `K` with
     the dot below, at the position of Literata's own mark anchors.
 
+  It also lacks the combining comma above (U+0313) and reversed comma above
+  (U+0314), which the BnF's transliteration puts on Latin letters for the
+  breathings (`a̓`, `e̓géneto`, `ē̓́`); a browser took such a letter, with its
+  mark, from another font. They are added as marks of no width, drawn as
+  Literata's psili and dasia (U+1FBF, U+1FFE), attached to the letters as its
+  acute is: centred on the letter's top anchor, as high above it. Literata
+  has no mark-to-mark positioning, so two further changes let them stack:
+  - the letters drawn with a macron (`ā ē ō Ē`...) have their top anchor
+    raised above the macron, so that a mark on `ē` no longer covers it;
+  - a mark-to-mark lookup, added to the `mark` feature, puts a mark 40 units
+    above a combining macron (`ȩ̄̓`), the circumflex or the tilde above the
+    comma (`a̓̂`), and the acute or the grave at its right, 13 units away
+    (`a̓́`), as Literata's own `ἄ` sets them.
+
   Because it is modified, the font is renamed Literata GC.
 
 Literata also lacks the symbol forms of Greek letters (`ϐ ϑ ϒ ϓ ϔ ϕ ϖ ϰ ϱ
@@ -57,10 +71,9 @@ Noto Serif instantiated at `wght` 400 and `wdth` 100; the style sheet loads
 it under the same family name for those code points, at 95 % so that its
 x-height matches Literata's.
 
-Literata has no combining perispomeni (U+0342), combining comma above
-(U+0313, U+0314) or combining low line (U+0332). Precomposed letters cover
-the first three; text that uses the combining forms falls back to another
-font.
+Literata has no combining perispomeni (U+0342) or combining low line
+(U+0332). Precomposed letters cover the first in Greek; text that uses the
+combining forms falls back to another font.
 
 - **Noto Sans Mono**: the `wdth` axis fixed at 100 and `wght` limited to
   400–700, for the bold of keywords and functions, then subset as Literata
