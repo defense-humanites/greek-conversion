@@ -53,6 +53,11 @@ change.
   `OptionError` for `null`. The messages of the library name Python's types
   and values: `received None`, `to be a mapping`, `True`.
 
+- **Documentation.** The links of the TypeScript documentation, and of the
+  README, open the playground with `?docs=typescript`, as those of the
+  Python documentation do with `?docs=python`: its code is in TypeScript
+  even when the reader last picked Python there.
+
 ### Fixed
 
 - **An inherited preset is not an option.** The options read `preset`,
@@ -65,15 +70,11 @@ change.
   the library as one character outside the BMP: the text changed, and the
   positions after it shifted by one. They now cross the bridge apart, the
   high one as a code point of U+10FC00 to U+10FFFF, which the result gives
-  back: a call whose text holds both such a pair and one of these code
-  points raises a `ValueError`.
+  back: a call that holds both such a pair and one of these code points
+  raises a `ValueError`.
 - A custom character named as a built-in letter (`yot`) says so, and points
   to `characters.aliases`, where it said that the identifier was a
   duplicate.
-- **Documentation.** The links of the TypeScript documentation, and of the
-  README, open the playground with `?docs=typescript`, as those of the
-  Python documentation do with `?docs=python`: its code is in TypeScript
-  even when the reader last picked Python there.
 
 ## [1.0.0-rc.19] - 2026-12-05
 

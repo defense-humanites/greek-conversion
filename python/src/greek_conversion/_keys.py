@@ -52,7 +52,7 @@ _PYTHON_WORDS = (
     (
         re.compile(
             r"(?<=received )(null|true|false)\b"
-            r"|(?<=: )(null|true|false)(?=;)"
+            r"|(?<=: )(null|true|false)(?=;|\.(?: |$))"
             r"|(?<=\bto )(true|false)\b"
         ),
         lambda match: {"null": "None", "true": "True", "false": "False"}[

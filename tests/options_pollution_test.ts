@@ -2,6 +2,8 @@ import { test } from "node:test";
 import { assertEquals, assertThrows } from "./assertions.ts";
 import {
   convert,
+  getPresetOptions,
+  listPresetMetadata,
   OptionError,
   prepareOptions,
   resolveConversionOptions,
@@ -14,33 +16,38 @@ import {
  */
 test("a group given to Object.prototype reaches no preset", () => {
   const prototype = Object.prototype as Record<string, unknown>;
+  // A value that no option takes, in every group, and in the shorthand of
+  // diacritics: none may reach the options of a preset.
   const groups = {
-    transliteration: { chi: "kh" },
-    greek: { sigma: "weird" },
-    betaCode: { case: "weird" },
-    text: { letterCase: "upper" },
-    diacritics: { accents: "weird" },
+    transliteration: { chi: "polluted" },
+    greek: { sigma: "polluted" },
+    betaCode: { case: "polluted" },
+    text: { letterCase: "polluted" },
+    diacritics: { all: "polluted", accents: "polluted" },
   };
+  const presets = listPresetMetadata().map(({ id }) => id);
+  const polluted = (options: object) =>
+    JSON.stringify(options).includes("polluted");
   try {
     Object.assign(prototype, groups);
-    for (const preset of ["iso-843-type-1", "sbl-general"] as const) {
-      assertEquals(
-        convert("Θεός χάος", "greek", "transliteration", { preset }),
-        preset === "sbl-general" ? "Theos chaos" : "Theós cháos",
-      );
+    for (const preset of presets) {
+      assertEquals(polluted(resolveConversionOptions({ preset })), false);
+      assertEquals(polluted(getPresetOptions(preset)), false);
+      convert("Θεός χάος", "greek", "transliteration", { preset });
       prepareOptions({ preset });
     }
+    assertEquals(polluted(resolveConversionOptions()), false);
   } finally {
     for (const key of Object.keys(groups)) delete prototype[key];
   }
   // Nothing stays in the presets expanded or the profiles shared meanwhile.
-  const resolved = resolveConversionOptions({ preset: "iso-843-type-1" });
-  assertEquals(resolved.text.letterCase, "preserve");
-  assertEquals(resolved.transliteration.chi, "ch");
+  for (const preset of presets) {
+    assertEquals(polluted(resolveConversionOptions({ preset })), false);
+  }
   assertThrows(
     () =>
       convert("θ", "greek", "transliteration", {
-        text: { letterCase: "upper" as "uppercase" },
+        text: { letterCase: "polluted" as "uppercase" },
       }),
     OptionError,
   );

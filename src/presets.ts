@@ -876,14 +876,15 @@ function expandDiacritics(
   diacritics: DiacriticsOptions | undefined,
 ): DiacriticClassOptions | undefined {
   if (diacritics === undefined) return undefined;
-  const all = diacritics.all;
+  // As own properties, as the group itself is read.
+  const all = ownOption(diacritics, "all") as DiacriticsOptions["all"];
   // Without the shorthand, the classes are the group itself; the merge
   // copies them and leaves out `all` with the other undefined fields.
   if (all === undefined) return diacritics;
   const classes = diacritics as Record<string, unknown>;
   const expanded: Record<string, unknown> = {};
   for (const key of DIACRITIC_CLASSES) {
-    const value = classes[key];
+    const value = ownOption(classes, key);
     expanded[key] = value === undefined ? all : value;
   }
   return expanded as DiacriticClassOptions;
