@@ -53,7 +53,8 @@ change.
   letter, with its mark, from another font, smaller and of another design,
   the comma beside it. They are drawn as Literata's psili and dasia, and
   stack on a macron (`ē̓`) and with the acute or the circumflex (`ē̓́`, `a̓̂`)
-  (#324).
+  (#324). So is the combining low line (U+0332), which ALA-LC puts under
+  the `d` of initial ντ (`d̲omata`), drawn as Literata's low line.
 
 ## [1.0.0-rc.19] - 2026-12-05
 
