@@ -1024,9 +1024,13 @@ export class Converter {
           token.kind === "grapheme"
         ) {
           (keptLetters ??= []).push(tokens.length - 1);
-          // A mark of the letter, or of its kept spelling (the macron of
-          // `c̄`), which the output may read apart from it.
-          if (token.diacritics.size > 0 || hasCombiningMark(replaced[0])) {
+          // A mark of the letter, or, before a numeral that decimal
+          // numerals would write, of its kept spelling (the macron of `c̄`),
+          // which the output may read apart from it.
+          if (
+            token.diacritics.size > 0 ||
+            options.text.numerals === "decimal" && hasCombiningMark(replaced[0])
+          ) {
             keptMarks = true;
           }
         }

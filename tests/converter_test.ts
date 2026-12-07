@@ -780,23 +780,26 @@ test("a kept spelling with a mark before a numeral sign reports its loss", () =>
       { preset: "ala-lc-ancient" },
     ] as const
   ) {
-    const result = converterFor(options).convertDetailed(
-      "c̄͵a",
-      "transliteration",
-      "greek",
-      { text: { numerals: "decimal" } },
-    );
-    if (!result.lossy) {
-      assertEquals(
-        converterFor(options).convert(
-          result.output,
-          "greek",
-          "transliteration",
-          { text: { numerals: "decimal" } },
-        ),
-        "c̄͵a",
-        JSON.stringify(options),
+    // Before a lower numeral sign, and before a letter and a keraia.
+    for (const text of ["c̄͵a", "c̄aʹ"]) {
+      const result = converterFor(options).convertDetailed(
+        text,
+        "transliteration",
+        "greek",
+        { text: { numerals: "decimal" } },
       );
+      if (!result.lossy) {
+        assertEquals(
+          converterFor(options).convert(
+            result.output,
+            "greek",
+            "transliteration",
+            { text: { numerals: "decimal" } },
+          ),
+          text,
+          `${text} ${JSON.stringify(options)}`,
+        );
+      }
     }
   }
 });
