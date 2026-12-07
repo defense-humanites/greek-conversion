@@ -33,6 +33,13 @@ protects these behaviors.
     without a length mark (`longVowels: "omit"`, as `iso-843-type-2` does),
     where a word read back with an iota or an omicron may be a monosyllable,
     whose accent goes (`ή` gives `í`, then `i`);
+  - monotonic accentuation with the diaeresis removed, on a hiatus: without
+    its diaeresis, the word reads back as a diphthong, perhaps of one
+    syllable, whose accent goes (with `diacritics.diaeresis: "remove"`,
+    `πραΰς` gives `πραύς`, then `πραυς`);
+  - dental assimilation (`greek.dentalSigma: "assimilate"`) on a run of
+    dentals before a sigma, which a conversion assimilates one at a time
+    (`ττσ` gives `τσ`, then `σ`);
   - the right keraia written as an acute (`keraia: "acute-comma"`, as
     `bnf-ancient` does) after a word with an accent, under monotonic
     accentuation: its acute reads back as a second accent, which monotonic

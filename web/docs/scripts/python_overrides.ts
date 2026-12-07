@@ -50,6 +50,16 @@ Plane is one, as Python counts it.`,
   ],
   "docs/character-extensions.md": [
     [
+      `\`prepareOptions()\` of the main entry point, and applies to reading and
+writing alike: \`source.characters\` is refused. The functions of the \`./core\`
+and \`./document\` entry points, and \`resolveConversionOptions()\`, refuse it,
+and options prepared with it: they do not bring what converts it into a
+bundle.`,
+      `\`prepareOptions()\`, and applies to reading and writing alike:
+\`source.characters\` is refused. \`resolveConversionOptions()\` refuses it,
+and options prepared with it.`,
+    ],
+    [
       `// In UTF-16 code units of the input.`,
       `// In characters of the input.`,
     ],
@@ -58,6 +68,14 @@ Plane is one, as Python counts it.`,
 locale for Greek forms,`,
       `(\`THSHA\`): the capitals of the declared uppercase form, in the Greek locale
 for Greek forms,`,
+    ],
+  ],
+  "guide/losses.md": [
+    [
+      `(\`offset\`, \`length\`, in UTF-16 code
+units)`,
+      `(\`offset\`, \`length\`, in characters as
+Python counts them)`,
     ],
   ],
   "guide/how-it-works.md": [
@@ -223,6 +241,9 @@ metadata or options.`,
   ],
   // For the maintainers of the TypeScript library.
   "docs/options.md": [[
+    "converted, or holds them to the scope of the preset, for the conversion\n  functions of the main entry point (see",
+    "converted, or holds them to the scope of the preset, for the conversion\n  functions and `prepareOptions()` (see",
+  ], [
     "`ConversionOptions`; those of the\n`core` and `document` entry points take `StyleOptions`, the same options\nwithout `characters`.",
     "`ConversionOptions`.",
   ], [
@@ -243,12 +264,12 @@ export const OVERRIDES: Record<string, Override> = {
     markdown: `:::note
 This example uses the document API (\`parse()\` and \`encode()\`), which the
 Python package does not expose. It is shown in the
-[TypeScript guide](/guide/byzantine-greek/#the-overline).
+[TypeScript guide](/guide/byzantine-greek/#expanding-abbreviations).
 :::`,
   },
   // A regular expression.
   "guide/modern-greek.md#9": {
-    source: "ddd67d98b2b4",
+    source: "3133d80b7666",
     markdown: `\`\`\`python
 import re
 
@@ -262,6 +283,7 @@ key = {
         "final_sigma": "medial",
         "medial_beta": "standard",
         "symbol_forms": "standard",
+        "ligatures": "standard",
     },
 }
 

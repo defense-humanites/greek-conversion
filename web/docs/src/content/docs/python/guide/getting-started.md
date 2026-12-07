@@ -276,8 +276,7 @@ to choose the engine.
 ## Next steps
 
 - To see why every format converts to every other with the same rules,
-  read [How it works](/python/guide/how-it-works/), in the TypeScript guide: it
-  holds for Python.
+  read [How it works](/python/guide/how-it-works/).
 - To find out what a conversion cannot keep, see
   [What formats and options lose](/python/guide/format-and-option-losses/);
   to find where a given text loses it, as `lossy` hinted above, see

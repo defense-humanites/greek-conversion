@@ -7,11 +7,11 @@ The conversion functions are synchronous: they read no file and wait for
 nothing, and keep no state but the tables they derive from options. On one
 core, a text of 10,000 characters converts in 1 to 2 ms, a word in 1 to
 3 µs, and a million characters in about a quarter of a second. Time grows
-with the length of the text, and with it only.
+linearly with the length of the text.
 
 ## Measures
 
-Thucydides 1.1–10, the input of `npm run bench` (10,555 characters, 1,672
+Thucydides 1.1–10, the input of `npm run bench` (10,555 characters, 1,671
 words), with `convert()` unless the row says otherwise:
 
 | Conversion                                   | Time   | Characters per second |

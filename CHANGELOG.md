@@ -37,6 +37,20 @@ change.
   and its notes, `npm run release:compare` moves the comparison with the
   previous release to the new one, and the workflow *Release notes* gives a
   published release its corrected notes (RELEASING.md).
+- **Documentation, after a review before `1.0.0`.** The apostrophe of ISO
+  843 is described as it reads back since rc.12, as the mark before the
+  vowel group or in a crasis; the Python documentation counts positions in
+  characters and gives the options of presets in snake_case; the tables of
+  option-induced loss list `quantity: "omit"`, `keraia: "acute-comma"`, and
+  `enotikon: "hyphen"`; the guarantees list two more exceptions to
+  idempotence, a hiatus whose diaeresis is removed under monotonic
+  accentuation, and a run of dentals that `dentalSigma: "assimilate"`
+  assimilates one at a time; the stability policy covers the types of the
+  Python package; the Python package says that a keyword replaces the key
+  of the same name in a mapping of options, a whole group included. The
+  references of the ISO 843 presets are titled as the sample pages they
+  are (`ISO 843:1997 (sample pages)`), and the example of `kaiAccent` in
+  the options reference shows the word after `καί`.
 
 ## [1.0.0-rc.19] - 2026-12-05
 

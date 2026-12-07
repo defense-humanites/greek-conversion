@@ -279,6 +279,12 @@ with:
   functions, classes, constants, and error classes, with their documented
   fields, and the option keys, written in snake_case
   (`long_vowels`, `out_of_scope`), with the library's values;
+- its types (`Engine`, and the `Literal`s and `TypedDict`s of the options,
+  the results, and the preset metadata), which follow the library's: a
+  minor release may add a member to a `Literal` of codes, letters, or
+  marks, as to the library's open unions, or an option to a `TypedDict` of
+  options, so that code should not rely on an exhaustive `match` without a
+  default case;
 - the same output, losses, positions, and diagnostics as the library of the
   same version, positions counted in characters as Python counts them;
 - as its runtimes, the Python versions that `requires-python` declares and

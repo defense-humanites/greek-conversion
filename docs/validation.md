@@ -113,9 +113,9 @@ The normal validation boundary is the document immediately returned by
 any requested lossy target policy is applied.
 
 Callers that directly construct or transform a `Document` should validate the
-exact document they intend to encode. Orthography helpers are immutable, so an
-application may also validate their returned document when it needs to audit a
-custom pipeline.
+exact document they intend to encode: `encode()` applies the orthography of
+its target as it writes, without changing the document or returning the
+document it wrote.
 
 Any future source-syntax diagnostics would need source positions and a separate
 contract from `validateDocument()`'s token indices. A convenience strict API,

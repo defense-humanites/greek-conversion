@@ -9,7 +9,8 @@
  * the first word of the probe text (`web/playground/option_probe.ts`) that
  * the value writes otherwise than the default does, shown whole, since in
  * Beta Code the signs before a letter are part of the word, in one
- * conversion for the whole table; the default writes the same words.
+ * conversion for the whole table; the default writes the same words. An
+ * option whose effect depends on the next word shows that word too.
  *
  * It also checks that the README and Getting started give the number of
  * options, and the README that of their values, as the library has them.
@@ -33,6 +34,12 @@ import {
   withSettings,
 } from "../web/playground/option_catalogue.ts";
 import { PROBE_GREEK } from "../web/playground/option_probe.ts";
+
+/**
+ * The options whose effect on a word depends on the word after it, which
+ * their example shows too: the accent of `καί`.
+ */
+const IN_CONTEXT = new Set(["greek.kaiAccent"]);
 
 const START = "<!-- BEGIN GENERATED OPTION REFERENCE -->";
 const END = "<!-- END GENERATED OPTION REFERENCE -->";
@@ -292,7 +299,12 @@ function example(
     if (before === undefined || after === undefined || before === after) {
       continue;
     }
-    const change = firstChangedWord(source, before, after);
+    const change = firstChangedWord(
+      source,
+      before,
+      after,
+      IN_CONTEXT.has(`${group}.${key}`) ? 2 : 1,
+    );
     if (change === undefined) continue;
     // Two writings the eye cannot tell apart are told by their scalars.
     if (change.before.normalize("NFC") === change.after.normalize("NFC")) {
@@ -306,13 +318,15 @@ function example(
 
 /**
  * The first word that two writings of one text write differently, with the
- * word it writes in the source. Words are what whitespace separates; the
- * punctuation that ends all three is left out, unless it is the change.
+ * word it writes in the source, and the `count - 1` words after it. Words
+ * are what whitespace separates; the punctuation that ends all three is
+ * left out, unless it is the change.
  */
 function firstChangedWord(
   source: string,
   before: string,
   after: string,
+  count = 1,
 ): { word: string; before: string; after: string } | undefined {
   const words = (text: string) => text.split(/\s+/).filter(Boolean);
   const [from, was, is] = [words(source), words(before), words(after)];
@@ -320,7 +334,8 @@ function firstChangedWord(
   const index = was.findIndex((word, at) => word !== is[at]);
   if (index === -1) return undefined;
   const end = /[.,;:·?!]$/;
-  const trio = [from[index], was[index], is[index]];
+  const take = (list: string[]) => list.slice(index, index + count).join(" ");
+  const trio = [take(from), take(was), take(is)];
   const bare = trio.map((word) => word.replace(end, ""));
   const [word, a, b] =
     trio.every((text) => end.test(text)) && bare[1] !== bare[2] ? bare : trio;

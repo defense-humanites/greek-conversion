@@ -16,7 +16,7 @@ export type PresetCoverage = "complete" | "partial" | "adapted" | "planned";
 export interface PresetReference {
   /** Human-readable source title. */
   title: string;
-  /** Stable source location when one is publicly available. */
+  /** Public location of the source. */
   url: string;
 }
 
@@ -30,7 +30,7 @@ export interface PresetMetadata {
   authority: string;
   /** Concise account of the preset's purpose. */
   description: string;
-  /** Historical or linguistic domains to which the reference applies. */
+  /** The fields to which the reference applies: periods of Greek, disciplines, or uses. */
   domains: readonly string[];
   /** Relationship between this implementation and the cited reference. */
   coverage: PresetCoverage;
@@ -112,7 +112,7 @@ const PRESET_METADATA = {
     domains: ["Ancient Greek", "Modern Greek"],
     coverage: "partial",
     references: [{
-      title: "ISO 843:1997",
+      title: "ISO 843:1997 (sample pages)",
       url:
         "https://cdn.standards.iteh.ai/samples/5215/ebfdc4425f834833a5fe07c44f2dca79/ISO-843-1997.pdf",
     }],
@@ -134,7 +134,7 @@ const PRESET_METADATA = {
     coverage: "partial",
     references: [
       {
-        title: "ISO 843:1997",
+        title: "ISO 843:1997 (sample pages)",
         url:
           "https://cdn.standards.iteh.ai/samples/5215/ebfdc4425f834833a5fe07c44f2dca79/ISO-843-1997.pdf",
       },

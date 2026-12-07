@@ -7,7 +7,7 @@ Every other character is copied as it is.
 
 ## Punctuation
 
-Six signs are read for what they mean in Greek, and written as each format
+Seven signs are read for what they mean in Greek, and written as each format
 writes them:
 
 | Sign | Greek | Beta Code | Transliteration |
@@ -178,7 +178,9 @@ is lost, and `convertDetailed()` reports it (see
   ```
 - **An apostrophe written for a smooth breathing or a coronis**
   (`smoothBreathing: "apostrophe"`, `coronis: "apostrophe"`) reads back as
-  an apostrophe, not as the mark.
+  the mark where the options put it, before the vowel group of a word or
+  between the vowel of a crasis and a letter, and as an apostrophe elsewhere
+  (see [Transliteration](information-loss.md#transliteration)).
 
 ## Alphabetic numerals
 
@@ -208,7 +210,8 @@ numeral to write as a number, one letter for each order: `ηςʹ` stays
 `ηςʹ` in Greek output, and gives `h#2#` in Beta Code. Greek output
 writes it `ς`, as the source does, or `ϛ` under `greek.symbolForms:
 "standard"`; Beta Code and transliteration write a stigma (`i#2#`, `ic̄ʹ`),
-and `convertDetailed()` reports the form as lost (`final-sigma-stigma`).
+and `convertDetailed()` reports the form as lost (`removed-glyph-variant`,
+with `glyphVariant: "final-sigma-stigma"`).
 A final sigma that a mark keeps from a numeral (`ἰςʹ`) is a sigma; where
 the output leaves that mark out, it reads back as a stigma, and Beta Code,
 or Greek under `"standard"`, writes it so (`i#2#`, `ιϛʹ` with the breathings

@@ -57,10 +57,10 @@ therefore does not enforce the reference as a strict validator. With
 boundary established by the repertoire audit. Excluded characters are then
 preserved by default and reported through `convertDetailed().diagnostics`.
 Set `characters.outOfScope: "reject"` to throw `CharacterScopeError` with
-those diagnostics instead. In the scope of ISO 843 Type 1, Greek letters
-whose transliteration is undefined or unresolved by the cited table are also
-preserved or rejected, with distinct diagnostic codes; this applies only
-when transliteration is the target.
+those diagnostics instead. In the scope of either ISO 843 preset, Greek
+letters whose transliteration is undefined or unresolved by the cited table
+are also preserved or rejected, with distinct diagnostic codes; this applies
+only when transliteration is the target or the source.
 
 ## Available presets
 
@@ -227,7 +227,7 @@ Type 1 transliteration of Greek characters into Latin characters, also that of E
 
 **References:**
 
-- [ISO 843:1997](https://cdn.standards.iteh.ai/samples/5215/ebfdc4425f834833a5fe07c44f2dca79/ISO-843-1997.pdf)
+- [ISO 843:1997 (sample pages)](https://cdn.standards.iteh.ai/samples/5215/ebfdc4425f834833a5fe07c44f2dca79/ISO-843-1997.pdf)
 
 **Contributed options:**
 
@@ -266,7 +266,7 @@ Type 2 transcription of Greek characters into Latin characters, favouring pronun
 
 **References:**
 
-- [ISO 843:1997](https://cdn.standards.iteh.ai/samples/5215/ebfdc4425f834833a5fe07c44f2dca79/ISO-843-1997.pdf)
+- [ISO 843:1997 (sample pages)](https://cdn.standards.iteh.ai/samples/5215/ebfdc4425f834833a5fe07c44f2dca79/ISO-843-1997.pdf)
 - [BGN/PCGN, Romanization of Greek: ELOT 743 System, 1996 Agreement](https://assets.publishing.service.gov.uk/media/5ab4df04e5274a1aa2d41460/ROMANIZATION_OF_GREEK.pdf)
 - [UNGEGN, Report on the Current Status of United Nations Romanization Systems for Geographical Names: Greek](https://unstats.un.org/unsd/ungegn/working_groups/wg5/documents/wgrr4greek.pdf)
 

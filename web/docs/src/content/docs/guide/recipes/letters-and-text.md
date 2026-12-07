@@ -175,7 +175,8 @@ details.
 
 A search key writes a word so that all its spellings give the same key,
 whatever their accents, their case, and the forms of their letters. Remove
-every mark, set the case, fold the letter forms, and write every sigma medial,
+every mark, set the case, fold the letter forms and the signs for several
+letters, and write every sigma medial,
 since a sigma the source writes `σ` at the end of a word, as in an
 abbreviation, stays `σ`:
 
@@ -190,12 +191,14 @@ const key = {
     finalSigma: "medial",
     medialBeta: "standard",
     symbolForms: "standard",
+    ligatures: "standard",
   },
 } as const;
 
 reencode("ΧΡΙΣΤΟΣ", "greek", key); // → χριστοσ
 reencode("Χριϲτόϲ", "greek", key); // → χριστοσ
 reencode("ϐίος ϑεός", "greek", key); // → βιοσ θεοσ
+reencode("ϗ τȣ̃ θεȣ̃", "greek", key); // → και του θεου
 
 convert("*XRISTO/S", "beta-code", "greek", key); // → χριστοσ
 convert("Christós", "transliteration", "greek", key); // → χριστοσ
