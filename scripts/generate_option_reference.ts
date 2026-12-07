@@ -10,7 +10,7 @@
  * the value writes otherwise than the default does, shown whole, since in
  * Beta Code the signs before a letter are part of the word, in one
  * conversion for the whole table; the default writes the same words. An
- * option whose effect depends on the next word shows that word too.
+ * option whose effect depends on the words around it shows them too.
  *
  * It also checks that the README and Getting started give the number of
  * options, and the README that of their values, as the library has them.
@@ -36,8 +36,10 @@ import {
 import { PROBE_GREEK } from "../web/playground/option_probe.ts";
 
 /**
- * The options whose effect on a word depends on the word after it, which
- * their example shows too: the accent of `καί`.
+ * The options whose effect on a word depends on the words around it, which
+ * their example shows too: the accent of `καί`, which the word after it
+ * decides, written only in a text with a polytonic mark, which the word
+ * before it holds in the probe text.
  */
 const IN_CONTEXT = new Set(["greek.kaiAccent"]);
 
@@ -303,7 +305,7 @@ function example(
       source,
       before,
       after,
-      IN_CONTEXT.has(`${group}.${key}`) ? 2 : 1,
+      IN_CONTEXT.has(`${group}.${key}`),
     );
     if (change === undefined) continue;
     // Two writings the eye cannot tell apart are told by their scalars.
@@ -318,15 +320,15 @@ function example(
 
 /**
  * The first word that two writings of one text write differently, with the
- * word it writes in the source, and the `count - 1` words after it. Words
- * are what whitespace separates; the punctuation that ends all three is
- * left out, unless it is the change.
+ * word it writes in the source, and, `inContext`, the words before and
+ * after it. Words are what whitespace separates; the punctuation that ends
+ * all three is left out, unless it is the change.
  */
 function firstChangedWord(
   source: string,
   before: string,
   after: string,
-  count = 1,
+  inContext = false,
 ): { word: string; before: string; after: string } | undefined {
   const words = (text: string) => text.split(/\s+/).filter(Boolean);
   const [from, was, is] = [words(source), words(before), words(after)];
@@ -334,7 +336,10 @@ function firstChangedWord(
   const index = was.findIndex((word, at) => word !== is[at]);
   if (index === -1) return undefined;
   const end = /[.,;:·?!]$/;
-  const take = (list: string[]) => list.slice(index, index + count).join(" ");
+  const take = (list: string[]) =>
+    inContext
+      ? list.slice(Math.max(index - 1, 0), index + 2).join(" ")
+      : list[index];
   const trio = [take(from), take(was), take(is)];
   const bare = trio.map((word) => word.replace(end, ""));
   const [word, a, b] =

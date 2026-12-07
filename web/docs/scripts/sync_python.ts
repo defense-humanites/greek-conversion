@@ -15,7 +15,9 @@
  *   option keys, and fields in snake_case (`convertDetailed()` →
  *   `convert_detailed()`), options as a dictionary (`{ preset: "x" }` →
  *   `{"preset": "x"}`) or an entry of one (`coronis: "greek"` →
- *   `"coronis": "greek"`), `RangeError` as `ValueError`, `true` as `True`;
+ *   `"coronis": "greek"`), a field of a result as its dataclass shows it
+ *   (`lossy: true` → `lossy=True`), `RangeError` as `ValueError`, `true` as
+ *   `True`;
  * - its links to the pages that have a Python version led to it, the
  *   others to the TypeScript documentation.
  *
@@ -65,6 +67,23 @@ const NAMES = new Set<string>([
   "outputStart",
   "outputEnd",
 ].filter((name) => snake(name) !== name));
+
+/** The keys of options: those of the groups, the groups, and the others. */
+const OPTION_KEYS = new Set<string>([
+  ...Object.keys(CONVERSION_OPTION_VALUES),
+  ...Object.values(CONVERSION_OPTION_VALUES).flatMap((group) =>
+    Object.keys(group)
+  ),
+  "preset",
+  "source",
+  "characters",
+  "scope",
+  "outOfScope",
+  "repertoire",
+  "exclude",
+  "aliases",
+  "custom",
+]);
 
 /**
  * The pages whose prose names the TypeScript API on purpose, as the
@@ -299,12 +318,14 @@ function inline(code: string): string {
   const options = dictionary(code);
   if (options !== undefined) return options;
   // An option and its value, `coronis: "greek"`, as an entry of its group,
-  // `"coronis": "greek"`: a key of a group is no keyword of a function.
+  // `"coronis": "greek"`: a key of a group is no keyword of a function. A
+  // field of a result, `lossy: true`, as its dataclass shows it.
   const pair = code.match(/^([a-z][A-Za-z]*): (.+)$/);
   if (pair !== null && NAMES_OR_KEYS.test(pair[1])) {
-    return `${JSON.stringify(snake(pair[1]))}: ${
-      dictionary(pair[2]) ?? value(pair[2])
-    }`;
+    const given = dictionary(pair[2]) ?? value(pair[2]);
+    return OPTION_KEYS.has(pair[1])
+      ? `${JSON.stringify(snake(pair[1]))}: ${given}`
+      : `${snake(pair[1])}=${given}`;
   }
   return code
     .replace(

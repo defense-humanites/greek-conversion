@@ -35,8 +35,8 @@ protects these behaviors.
     whose accent goes (`ή` gives `í`, then `i`);
   - monotonic accentuation with the diaeresis removed, on a hiatus: without
     its diaeresis, the word reads back as a diphthong, perhaps of one
-    syllable, whose accent goes (with `diacritics.diaeresis: "remove"`,
-    `πραΰς` gives `πραύς`, then `πραυς`);
+    syllable, whose accent goes (with `greek.accentuation: "monotonic"` and
+    `diacritics.diaeresis: "remove"`, `πραΰς` gives `πραύς`, then `πραυς`);
   - dental assimilation (`greek.dentalSigma: "assimilate"`) on a run of
     dentals before a sigma, which a conversion assimilates one at a time
     (`ττσ` gives `τσ`, then `σ`);

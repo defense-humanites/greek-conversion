@@ -179,8 +179,9 @@ is lost, and `convertDetailed()` reports it (see
 - **An apostrophe written for a smooth breathing or a coronis**
   (`smoothBreathing: "apostrophe"`, `coronis: "apostrophe"`) reads back as
   the mark where the options put it, before the vowel group of a word or
-  between the vowel of a crasis and a letter, and as an apostrophe elsewhere
-  (see [Transliteration](information-loss.md#transliteration)).
+  between the vowel of a crasis and a letter, and as an apostrophe elsewhere;
+  a breathing on the first vowel of a possible diphthong reads back on the
+  second (see [Transliteration](information-loss.md#transliteration)).
 
 ## Alphabetic numerals
 

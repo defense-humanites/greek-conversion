@@ -50,14 +50,17 @@ Plane is one, as Python counts it.`,
   ],
   "docs/character-extensions.md": [
     [
-      `\`prepareOptions()\` of the main entry point, and applies to reading and
+      `The group is taken by \`convert()\`, \`reencode()\`, \`convertDetailed()\`,
+\`convertGreekPassages()\`, \`convertGreekPassagesDetailed()\`, and
+\`prepareOptions()\` of the main entry point, and applies to reading and
 writing alike: \`source.characters\` is refused. The functions of the \`./core\`
 and \`./document\` entry points, and \`resolveConversionOptions()\`, refuse it,
 and options prepared with it: they do not bring what converts it into a
 bundle.`,
-      `\`prepareOptions()\`, and applies to reading and writing alike:
+      `The group is taken by every conversion function and by
+\`prepareOptions()\`, and applies to reading and writing alike:
 \`source.characters\` is refused. \`resolveConversionOptions()\` refuses it,
-and options prepared with it.`,
+and refuses options prepared with it.`,
     ],
     [
       `// In UTF-16 code units of the input.`,

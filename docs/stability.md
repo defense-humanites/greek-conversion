@@ -40,7 +40,7 @@ Not covered, and free to change in any release:
   suite and its fixtures;
 - the English text of diagnostic and error messages (see below);
 - the exact `limitations`, `description`, and `coverage` texts of preset
-  metadata, which are descriptive;
+  metadata, and the titles of its references, which are descriptive;
 - the `npm` package layout beyond its declared `exports`;
 - which modules a bundle keeps from an entry point, and its size: the guide
   on smaller bundles gives the sizes of a release, which its checks keep up to

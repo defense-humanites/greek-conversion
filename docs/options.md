@@ -43,7 +43,8 @@ DEFAULT_CONVERSION_OPTIONS.transliteration.beta; // → b
 
 The reference below is generated from the library: the texts are those of its
 API documentation, and each example is the first word of a probe text that the
-value writes otherwise than the default does. The head of each table names the
+value writes otherwise than the default does, with the words around it where
+they decide its effect (`greek.kaiAccent`). The head of each table names the
 conversion its examples go through; the default writes the words that the other
 values change, and two writings that look alike are told apart by the scalars
 that differ. A preset is listed under the value it selects, not under a default
@@ -116,7 +117,7 @@ Selects `ch` or `kh` for chi in transliteration.
 
 ### `transliteration.upsilon`
 
-Upsilon transliteration. Defaults to `"y-with-diphthong-u"`, the spelling of the SBL Handbook; `"y-with-au-eu-ou"` uses `u` only in the three cited pairs.
+Upsilon transliteration. Defaults to `"y-with-diphthong-u"`, the spelling of the SBL Handbook; `"y-with-au-eu-ou"` uses `u` only in `αυ`, `ευ`, and `ου`.
 
 Selects the transliterated spelling of upsilon.
 
@@ -389,9 +390,9 @@ Selects the accent written on `καί` where the καί symbol `ϗ`, which marks
 
 | Value | Greek → transliteration | Presets |
 | --- | --- | --- |
-| `"none"` (default) | <span class="conversion"><span lang="el">ϗ τινες</span> <span class="to">→</span> kai tines</span> |  |
-| `"grave"` | <span class="conversion"><span lang="el">ϗ τινες</span> <span class="to">→</span> kaì tines</span> |  |
-| `"contextual"` | <span class="conversion"><span lang="el">ϗ τινες</span> <span class="to">→</span> kaí tines</span> |  |
+| `"none"` (default) | <span class="conversion"><span lang="el">ὁ ϗ τινες</span> <span class="to">→</span> ho kai tines</span> |  |
+| `"grave"` | <span class="conversion"><span lang="el">ὁ ϗ τινες</span> <span class="to">→</span> ho kaì tines</span> |  |
+| `"contextual"` | <span class="conversion"><span lang="el">ὁ ϗ τινες</span> <span class="to">→</span> ho kaí tines</span> |  |
 
 ### `greek.iotaSubscript`
 
@@ -601,7 +602,7 @@ Accent marks: acute, grave, and circumflex. Defaults to `"preserve"`.
 
 ### `diacritics.smoothBreathing`
 
-Initial smooth breathing marks. Defaults to `"preserve"`.
+Smooth breathing marks. Defaults to `"preserve"`.
 
 | Value | Greek → Greek | Presets |
 | --- | --- | --- |
@@ -610,7 +611,7 @@ Initial smooth breathing marks. Defaults to `"preserve"`.
 
 ### `diacritics.roughBreathing`
 
-Initial rough breathing marks. Defaults to `"preserve"`.
+Rough breathing marks. Defaults to `"preserve"`.
 
 | Value | Greek → Greek | Presets |
 | --- | --- | --- |

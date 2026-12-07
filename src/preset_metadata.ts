@@ -14,7 +14,7 @@ export type PresetCoverage = "complete" | "partial" | "adapted" | "planned";
 
 /** One normative or explanatory source associated with a preset. */
 export interface PresetReference {
-  /** Human-readable source title. */
+  /** Human-readable title of the source, as its link gives it. */
   title: string;
   /** Public location of the source. */
   url: string;
