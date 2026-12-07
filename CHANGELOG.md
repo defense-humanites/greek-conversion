@@ -40,7 +40,9 @@ change.
 - **Documentation.** The links of the TypeScript documentation, and of the
   README, open the playground with `?docs=typescript`, as those of the
   Python documentation do with `?docs=python`: its code is in TypeScript
-  even when the reader last picked Python there.
+  even when the reader last picked Python there. The tables comparing the
+  presets, in "Choosing a preset", write the Greek and its transliterations
+  in Literata, as the option reference does, rather than as code.
 
 ## [1.0.0-rc.19] - 2026-12-05
 
