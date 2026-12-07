@@ -1095,6 +1095,7 @@ export class Converter {
           token.letter,
           parsed,
           index,
+          format,
           target,
           options,
           kept.context ??= {},

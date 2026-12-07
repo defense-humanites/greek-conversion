@@ -677,6 +677,54 @@ for (const preset of ["iso-843-type-1", "iso-843-type-2"] as const) {
   });
 }
 
+for (const preset of ["iso-843-type-1", "iso-843-type-2"] as const) {
+  test(`${preset} keeps the spellings of letters without mappings when it reads a transliteration`, () => {
+    // The reader holds the text to the scope that the writer does: a letter
+    // that the writer keeps in Greek is kept as spelled when it is read, so
+    // that a conversion without loss converts back.
+    const converter = converterFor({ preset });
+    for (
+      const [text, letter, code] of [
+        ["c̄", "stigma", "undefined-preset-mapping"],
+        ["q", "koppa", "undefined-preset-mapping"],
+        ["Q", "koppa", "undefined-preset-mapping"],
+        ["s̄", "sampi", "undefined-preset-mapping"],
+        ["ḳ", "archaic-koppa", "unresolved-preset-mapping"],
+      ] as const
+    ) {
+      for (const target of ["greek", "beta-code"] as const) {
+        const result = converter.convertDetailed(
+          text,
+          "transliteration",
+          target,
+        );
+        assertEquals(result.output, text, `${text} → ${target}`);
+        assertEquals(
+          result.diagnostics.map(({ code, character }) => [code, character]),
+          [[code, letter]],
+        );
+        if (!result.lossy) {
+          assertEquals(
+            converter.convert(result.output, target, "transliteration"),
+            text,
+          );
+        }
+      }
+    }
+    // A numeral keeps its spelling, and its keraia.
+    assertEquals(converter.convert("c̄ʹ", "transliteration", "greek"), "c̄ʹ");
+    // A numeral that the options write in decimal is read as one.
+    assertEquals(
+      converter.convert("c̄ʹ", "transliteration", "greek", {
+        text: { numerals: "decimal" },
+      }),
+      "6",
+    );
+    // The preset alone reads them as the engine does.
+    assertEquals(convert("c̄ʹ", "transliteration", "greek", { preset }), "ϛʹ");
+  });
+}
+
 test("strict ISO Type 1 rejects missing mappings separately from exclusions", () => {
   const converter = converterFor({
     preset: "iso-843-type-1",

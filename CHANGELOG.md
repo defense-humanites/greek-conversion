@@ -38,6 +38,19 @@ change.
   previous release to the new one, and the workflow *Release notes* gives a
   published release its corrected notes (RELEASING.md).
 
+### Fixed
+
+- **The scope of ISO 843 reads as it writes.** Under
+  `characters: { scope: "preset" }` with `iso-843-type-1` or
+  `iso-843-type-2`, stigma, koppa, and sampi were kept in Greek and
+  reported (`undefined-preset-mapping`) when written in a transliteration,
+  but read from one (`c̄`, `q`, `s̄`) as the letters, without a diagnostic:
+  `c̄ʹ` became `ϛʹ`, reported without loss, which converted back to `ϛʹ`.
+  The reader now keeps their spelling and reports them as the writer does,
+  and `c̄ʹ` converts back to itself; archaic koppa (`ḳ`) is reported
+  `unresolved-preset-mapping`. A numeral written in decimal is read as
+  before.
+
 ## [1.0.0-rc.19] - 2026-12-05
 
 Nineteenth release candidate for `1.0.0`. It settles the public surface that
