@@ -353,7 +353,7 @@ source can be reconstructed from the output: yes, no, or partly.
 | --- | --- | --- |
 | `letterCase: "lowercase"`, `"uppercase"`, or `"title"` | Applies deterministic case to recognized Greek graphemes; under `"title"`, an apostrophe between two letters does not start a word | No, when source case changes; unknown literals are untouched |
 | `numerals: "decimal"` | Replaces a valid marked alphabetic numeral group with decimal digits | No |
-| `whitespace: "collapse"` | Writes each run of whitespace as one space | No: the whitespace of the source is reported lost |
+| `whitespace: "collapse"` | Writes each run of whitespace as one space, and trims it at the edges of the text | No: the whitespace of the source is reported lost |
 
 ### `diacritics`
 

@@ -83,6 +83,15 @@ const OPTION_KEYS = new Set<string>([
   "exclude",
   "aliases",
   "custom",
+  // The keys of an alias and of a custom character.
+  "letter",
+  "format",
+  "spellings",
+  "uppercase",
+  "lowercase",
+  "override",
+  "id",
+  "forms",
 ]);
 
 /**

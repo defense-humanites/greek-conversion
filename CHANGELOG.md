@@ -46,7 +46,8 @@ change.
   idempotence, a hiatus whose diaeresis is removed under monotonic
   accentuation, and a run of dentals that `dentalSigma: "assimilate"`
   assimilates one at a time; the stability policy covers the types of the
-  Python package; the Python package says that a keyword replaces the key
+  Python package, and counts the titles of the references of presets among
+  the descriptive texts of metadata; the Python package says that a keyword replaces the key
   of the same name in a mapping of options, a whole group included. The
   references of the ISO 843 presets are titled as the sample pages they
   are (`ISO 843:1997 (sample pages)`), a title that `getPresetMetadata()`
