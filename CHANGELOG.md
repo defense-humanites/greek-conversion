@@ -42,6 +42,17 @@ change.
   Python documentation do with `?docs=python`: its code is in TypeScript
   even when the reader last picked Python there.
 
+### Fixed
+
+- **Fonts: the BnF's breathings in Literata GC.** The documentation and the
+  playground set the combining comma above and reversed comma above (U+0313,
+  U+0314), which the BnF's transliteration puts on Latin letters (`a̓`,
+  `e̓géneto`), in Literata GC, which lacked them: a browser took such a
+  letter, with its mark, from another font, smaller and of another design,
+  the comma beside it. They are drawn as Literata's psili and dasia, and
+  stack on a macron (`ē̓`) and with the acute or the circumflex (`ē̓́`, `a̓̂`)
+  (#324).
+
 ## [1.0.0-rc.19] - 2026-12-05
 
 Nineteenth release candidate for `1.0.0`. It settles the public surface that
