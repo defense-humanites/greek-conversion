@@ -118,6 +118,12 @@ key or a value that does not exist before the code runs: `Preset`, `Format`,
 `ConversionOptions`, `TransliterationOptions`, and the other groups can be
 imported to annotate your own code.
 
+The options that `resolve_conversion_options()` returns, and
+`DEFAULT_CONVERSION_OPTIONS`, have every group and every key:
+`ResolvedConversionOptions` types them, with `ResolvedTransliterationOptions`
+and the other resolved groups, so that a key can be read without a check.
+They can be given back as options, whole or a group at a time.
+
 The results are typed as the library types them: the codes of losses and
 diagnostics, and the marks and letter forms they name, are `Literal`s
 (`ConversionLossCode`, `Diacritic`, `GlyphVariant`,

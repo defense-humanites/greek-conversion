@@ -757,6 +757,13 @@ def _drain() -> None:
 
 
 _SURROGATE = re.compile("[\ud800-\udfff]")
+# A high surrogate followed by a low one: two code points in Python, which
+# JavaScript would read as one character. The high one crosses the bridge
+# as a code point of the private use plane 15, which the result gives back.
+_PAIRED = re.compile("[\ud800-\udbff](?=[\udc00-\udfff])")
+_MARKER = 0xF0000
+_MARKERS = re.compile("[\U000f0000-\U000f03ff]")
+_UNMARK = {_MARKER + offset: 0xD800 + offset for offset in range(0x400)}
 
 
 def _raw(backend: _Backend, operation: str, args: tuple[Any, ...]) -> Any:
@@ -764,10 +771,27 @@ def _raw(backend: _Backend, operation: str, args: tuple[Any, ...]) -> Any:
     args_json = json.dumps(
         args, ensure_ascii=False, allow_nan=False, separators=(",", ":")
     )
+    marked = False
     if _SURROGATE.search(args_json):
-        # A lone surrogate cannot be encoded as UTF-8 for the engine: escaped.
-        args_json = json.dumps(args, allow_nan=False, separators=(",", ":"))
-    result = json.loads(backend.call(operation, args_json))
+        if _PAIRED.search(args_json):
+            if _MARKERS.search(args_json):
+                raise ValueError(
+                    "The text holds a high surrogate followed by a low one, two "
+                    "code points that JavaScript would read as one character, and "
+                    "a character of U+F0000 to U+F03FF, which the package uses to "
+                    "keep them apart."
+                )
+            args_json = _PAIRED.sub(
+                lambda match: chr(_MARKER + ord(match.group()) - 0xD800), args_json
+            )
+            marked = True
+        # A surrogate cannot be encoded as UTF-8 for the engine: escaped, in
+        # the strings of the JSON, where alone it can be.
+        args_json = _SURROGATE.sub(
+            lambda match: f"\\u{ord(match.group()):04x}", args_json
+        )
+    raw = backend.call(operation, args_json)
+    result = json.loads(raw.translate(_UNMARK) if marked else raw)
     if "error" in result:
         from ._errors import from_javascript
 

@@ -69,6 +69,48 @@ test("options read otherwise a second time leave the shared profiles alone", () 
   );
 });
 
+test("an inherited or hidden option is not an option", () => {
+  // As spreading and Object.entries() read options, and as `characters` is
+  // read: a preset or a source given to Object.prototype changes no
+  // conversion.
+  const text = "Ἀχιλλεύς";
+  const plain = convert(text, "greek", "transliteration");
+  const inherited = Object.create({ preset: "sbl-general" });
+  assertEquals(convert(text, "greek", "transliteration", inherited), plain);
+  assertEquals(
+    convert(
+      text,
+      "greek",
+      "transliteration",
+      Object.defineProperty({}, "preset", { value: "sbl-general" }),
+    ),
+    plain,
+  );
+  const prototype = Object.prototype as Record<string, unknown>;
+  try {
+    prototype.preset = "iso-843-type-2";
+    prototype.source = { preset: "sbl-general" };
+    for (const options of [undefined, {}, { greek: {} }, { text: {} }]) {
+      assertEquals(convert(text, "greek", "transliteration", options), plain);
+    }
+    assertEquals(
+      resolveConversionOptions({}),
+      resolveConversionOptions(undefined),
+    );
+    assertEquals(
+      convert("ἥρως", "greek", "transliteration", { text: {} }),
+      "hḗrōs",
+    );
+  } finally {
+    delete prototype.preset;
+    delete prototype.source;
+  }
+  assertEquals(
+    convert(text, "greek", "transliteration", { preset: "sbl-general" }),
+    "Achilleus",
+  );
+});
+
 test("simple options are resolved once, and shared frozen", () => {
   for (
     const [first, second] of [

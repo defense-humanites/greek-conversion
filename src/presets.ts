@@ -275,10 +275,22 @@ export function resolveConversionProfiles(
 ): { reading: ResolvedConversionOptions; writing: ResolvedConversionOptions } {
   validateConversionOptions(options, "");
   const writing = resolveProfile(options, "");
-  const reading = options.source === undefined
+  const source = ownOption(options, "source") as ConversionOptions | undefined;
+  const reading = source === undefined
     ? writing
-    : resolveProfile(options.source, "source.");
+    : resolveProfile(source, "source.");
   return { reading, writing };
+}
+
+/**
+ * An option given in `options`: an own, enumerable property, as
+ * `Object.entries()` and spreading read them. An inherited or hidden
+ * `preset`, as a polluted `Object.prototype.preset`, is not one.
+ */
+function ownOption(options: object, key: string): unknown {
+  return Object.prototype.propertyIsEnumerable.call(options, key)
+    ? (options as Record<string, unknown>)[key]
+    : undefined;
 }
 
 /** The two profiles of a conversion. */
@@ -398,7 +410,8 @@ function resolveProfile(
   options: ConversionOptions,
   prefix: string,
 ): ResolvedConversionOptions {
-  const { preset, source: _source, ...custom } = options;
+  const { preset: _preset, source: _source, ...custom } = options;
+  const preset = ownOption(options, "preset") as Preset | undefined;
   const base = preset === undefined ? {} : registeredPreset(preset, prefix);
   const merged = mergeConversionOptions(base, custom);
   assertCompatibleOptions(merged, preset, custom, prefix);
@@ -643,7 +656,7 @@ function validateConversionOptions(options: unknown, prefix: string): void {
     throw unknownKey(key, prefix);
   }
   for (const group of OPTION_GROUPS) {
-    const value = (options as Record<string, unknown>)[group];
+    const value = ownOption(options, group);
     if (value === undefined) continue;
     if (value === null || typeof value !== "object" || Array.isArray(value)) {
       throw new TypeError(
@@ -700,7 +713,7 @@ function validateConversionOptions(options: unknown, prefix: string): void {
       }
     }
   }
-  const source = (options as ConversionOptions).source;
+  const source = ownOption(options, "source");
   if (prefix === "" && source !== undefined) {
     validateConversionOptions(source, "source.");
   }

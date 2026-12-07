@@ -19,7 +19,7 @@ def convert(
     source: Format,
     target: Format,
     options: (
-        ConversionOptions | StyleOptions | PreparedOptions | None
+        ConversionOptions | StyleOptions | ResolvedConversionOptions | PreparedOptions | None
     ) = None,
     /,
     **keywords: Unpack[ConversionOptions],
@@ -73,7 +73,7 @@ def convert_many(
     source: Format,
     target: Format,
     options: (
-        ConversionOptions | StyleOptions | PreparedOptions | None
+        ConversionOptions | StyleOptions | ResolvedConversionOptions | PreparedOptions | None
     ) = None,
     /,
     **keywords: Unpack[ConversionOptions],
@@ -99,7 +99,7 @@ def reencode(
     text: str,
     format: Format,
     options: (
-        ConversionOptions | StyleOptions | PreparedOptions | None
+        ConversionOptions | StyleOptions | ResolvedConversionOptions | PreparedOptions | None
     ) = None,
     /,
     **keywords: Unpack[ConversionOptions],
@@ -121,7 +121,7 @@ def reencode_many(
     texts: Iterable[str],
     format: Format,
     options: (
-        ConversionOptions | StyleOptions | PreparedOptions | None
+        ConversionOptions | StyleOptions | ResolvedConversionOptions | PreparedOptions | None
     ) = None,
     /,
     **keywords: Unpack[ConversionOptions],
@@ -146,7 +146,7 @@ def convert_detailed(
     source: Format,
     target: Format,
     options: (
-        ConversionOptions | StyleOptions | PreparedOptions | None
+        ConversionOptions | StyleOptions | ResolvedConversionOptions | PreparedOptions | None
     ) = None,
     /,
     **keywords: Unpack[ConversionOptions],
@@ -171,7 +171,7 @@ def convert_detailed_many(
     source: Format,
     target: Format,
     options: (
-        ConversionOptions | StyleOptions | PreparedOptions | None
+        ConversionOptions | StyleOptions | ResolvedConversionOptions | PreparedOptions | None
     ) = None,
     /,
     **keywords: Unpack[ConversionOptions],
@@ -199,7 +199,7 @@ def convert_greek_passages(
     text: str,
     target: Format,
     options: (
-        ConversionOptions | StyleOptions | PreparedOptions | None
+        ConversionOptions | StyleOptions | ResolvedConversionOptions | PreparedOptions | None
     ) = None,
     /,
     **keywords: Unpack[ConversionOptions],
@@ -221,7 +221,7 @@ def convert_greek_passages_detailed(
     text: str,
     target: Format,
     options: (
-        ConversionOptions | StyleOptions | PreparedOptions | None
+        ConversionOptions | StyleOptions | ResolvedConversionOptions | PreparedOptions | None
     ) = None,
     /,
     **keywords: Unpack[ConversionOptions],
@@ -244,7 +244,7 @@ def convert_greek_passages_detailed(
 ```python
 def prepare_options(
     options: (
-        ConversionOptions | StyleOptions | PreparedOptions | None
+        ConversionOptions | StyleOptions | ResolvedConversionOptions | PreparedOptions | None
     ) = None,
     /,
     **keywords: Unpack[ConversionOptions],
@@ -288,10 +288,12 @@ another process or after `set_engine()`.
 
 ```python
 def resolve_conversion_options(
-    options: StyleOptions | PreparedOptions | None = None,
+    options: (
+        StyleOptions | ResolvedConversionOptions | PreparedOptions | None
+    ) = None,
     /,
     **keywords: Unpack[StyleOptions],
-) -> ConversionOptions
+) -> ResolvedConversionOptions
 ```
 
 The complete options that the given ones resolve to, as a fresh
@@ -511,4 +513,4 @@ True
 
 ## Types
 
-To annotate code and let a type checker check options and results: `Format`, `Preset`, `Engine`, `ConversionOptions`, `StyleOptions`, `SourceOptions`, `TransliterationOptions`, `GreekOptions`, `BetaCodeOptions`, `TextOptions`, `DiacriticsOptions`, `CharacterOptions`, `CharacterAlias`, `CustomCharacter`, `PresetMetadata`, `PresetReference`, `PresetCoverage`, `ConversionLossCode`, `Diacritic`, `GlyphVariant`, `CharacterScopeDiagnosticCode`. `Engine` names what `set_engine()` takes; the others are generated from the library's options, values, and types. `ConversionOptions` and its groups, `CharacterAlias`, `CustomCharacter`, `PresetMetadata`, and `PresetReference` are `TypedDict`s; the others are `Literal`s: `Format`, `Preset`, and `Engine` type arguments, `PresetCoverage` the metadata, and the others the codes and names of the results (`ConversionLoss.code`, `ConversionLoss.diacritic`).
+To annotate code and let a type checker check options and results: `Format`, `Preset`, `Engine`, `ConversionOptions`, `StyleOptions`, `SourceOptions`, `TransliterationOptions`, `GreekOptions`, `BetaCodeOptions`, `TextOptions`, `DiacriticsOptions`, `CharacterOptions`, `CharacterAlias`, `CustomCharacter`, `ResolvedConversionOptions`, `ResolvedTransliterationOptions`, `ResolvedGreekOptions`, `ResolvedBetaCodeOptions`, `ResolvedTextOptions`, `ResolvedDiacriticsOptions`, `PresetMetadata`, `PresetReference`, `PresetCoverage`, `ConversionLossCode`, `Diacritic`, `GlyphVariant`, `CharacterScopeDiagnosticCode`. `Engine` names what `set_engine()` takes; the others are generated from the library's options, values, and types. `ConversionOptions` and its groups, `CharacterAlias`, `CustomCharacter`, `ResolvedConversionOptions` and its groups, `PresetMetadata`, and `PresetReference` are `TypedDict`s (the resolved ones have every key, and can be given back as options); the others are `Literal`s: `Format`, `Preset`, and `Engine` type arguments, `PresetCoverage` the metadata, and the others the codes and names of the results (`ConversionLoss.code`, `ConversionLoss.diacritic`).

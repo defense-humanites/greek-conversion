@@ -9,6 +9,7 @@ import {
   type CharacterScopeDiagnosticCode,
   CONVERSION_OPTION_VALUES,
   type ConversionLossCode,
+  DEFAULT_CONVERSION_OPTIONS,
   type Diacritic,
   FORMATS,
   type GlyphVariant,
@@ -115,15 +116,31 @@ const quote = (text: string) => '"""' + text + '"""';
 
 export function optionTypes(): string {
   const groups = Object.entries(CONVERSION_OPTION_VALUES).map(
-    ([group, options]) => ({
-      group,
-      name: `${pascal(group)}Options`,
-      fields: Object.entries(options as Record<string, readonly string[]>)
-        .map(([key, values]) => `    ${snake(key)}: ${literal(values)}`),
-    }),
+    ([group, options]) => {
+      const values = options as Record<string, readonly string[]>;
+      // The resolved options have the keys of the defaults: not `all`,
+      // which only gives the other keys of `diacritics`.
+      const resolved = Object.keys(
+        (DEFAULT_CONVERSION_OPTIONS as unknown as Record<string, object>)[
+          group
+        ] ?? {},
+      );
+      return {
+        group,
+        name: `${pascal(group)}Options`,
+        fields: Object.entries(values)
+          .map(([key, accepted]) => `    ${snake(key)}: ${literal(accepted)}`),
+        resolvedFields: resolved.map((key) =>
+          `    ${snake(key)}: ${literal(values[key])}`
+        ),
+      };
+    },
   );
+  // A group of the options takes the group of resolved options too, as the
+  // options take the resolved options: a TypedDict whose keys are required
+  // cannot be given where they are not.
   const groupFields = groups.map(({ group, name }) =>
-    `    ${snake(group)}: ${name}`
+    `    ${snake(group)}: ${name} | Resolved${name}`
   );
   const presets = listPresetMetadata().map((metadata) => metadata.id);
   const forms = FORMATS.map((format) =>
@@ -149,14 +166,36 @@ export function optionTypes(): string {
     `GlyphVariant = ${literal(Object.keys(GLYPH_VARIANTS))}`,
     `CharacterScopeDiagnosticCode = ${literal(Object.keys(DIAGNOSTIC_CODES))}`,
     `PresetCoverage = ${literal(Object.keys(COVERAGES))}`,
-    ...groups.flatMap(({ group, name, fields }) => [
+    ...groups.flatMap(({ group, name, fields, resolvedFields }) => [
       "",
       "",
       `class ${name}(TypedDict, total=False):`,
       `    ${quote(`The options of \`${snake(group)}\`.`)}`,
       "",
       ...fields,
+      "",
+      "",
+      `class Resolved${name}(TypedDict):`,
+      `    ${
+        quote(
+          `The options of \`${snake(group)}\`, resolved: every key, with ` +
+            "its effective value.",
+        )
+      }`,
+      "",
+      ...resolvedFields,
     ]),
+    "",
+    "",
+    "class ResolvedConversionOptions(TypedDict):",
+    `    ${
+      quote(
+        "The options that `resolve_conversion_options` gives, and " +
+          "`DEFAULT_CONVERSION_OPTIONS`: every group, with every key.",
+      )
+    }`,
+    "",
+    ...groups.map(({ group, name }) => `    ${snake(group)}: Resolved${name}`),
     "",
     "",
     "class SourceOptions(TypedDict, total=False):",

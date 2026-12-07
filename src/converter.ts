@@ -1495,7 +1495,14 @@ function normalizeCharacters(
     if (definition.id.length === 0) {
       throw new TypeError("A custom character identifier cannot be empty.");
     }
-    if (BUILTIN_LETTERS.has(definition.id) || ids.has(definition.id)) {
+    if (BUILTIN_LETTERS.has(definition.id)) {
+      throw new TypeError(
+        `Custom character identifier ${definition.id} names a built-in ` +
+          "letter: give its spellings in characters.aliases, or name the " +
+          "character otherwise.",
+      );
+    }
+    if (ids.has(definition.id)) {
       throw new TypeError(`Duplicate character identifier: ${definition.id}.`);
     }
     ids.add(definition.id);

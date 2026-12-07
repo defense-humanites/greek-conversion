@@ -99,6 +99,12 @@ TYPES = [
     "CharacterOptions",
     "CharacterAlias",
     "CustomCharacter",
+    "ResolvedConversionOptions",
+    "ResolvedTransliterationOptions",
+    "ResolvedGreekOptions",
+    "ResolvedBetaCodeOptions",
+    "ResolvedTextOptions",
+    "ResolvedDiacriticsOptions",
     "PresetMetadata",
     "PresetReference",
     "PresetCoverage",
@@ -276,8 +282,10 @@ def page() -> str:
         + ". `Engine` names what `set_engine()` takes; the others are "
         "generated from the library's options, values, and types. "
         "`ConversionOptions` and its groups, `CharacterAlias`, "
-        "`CustomCharacter`, `PresetMetadata`, and `PresetReference` are "
-        "`TypedDict`s; the others are `Literal`s: `Format`, `Preset`, and "
+        "`CustomCharacter`, `ResolvedConversionOptions` and its groups, "
+        "`PresetMetadata`, and `PresetReference` are `TypedDict`s (the "
+        "resolved ones have every key, and can be given back as options); "
+        "the others are `Literal`s: `Format`, `Preset`, and "
         "`Engine` type arguments, `PresetCoverage` the metadata, and the "
         "others the codes and names of the results (`ConversionLoss.code`, "
         "`ConversionLoss.diacritic`).",

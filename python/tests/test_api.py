@@ -24,6 +24,23 @@ def test_engine_type():
         gc.set_engine(typing.cast(gc.Engine, "v9"))
 
 
+def test_resolved_options_have_their_types_keys():
+    # Every group of the resolved options, and every key of each, is a key of
+    # ResolvedConversionOptions, with a value that its Literal accepts; the
+    # defaults have them too.
+    hints = typing.get_type_hints(gc.ResolvedConversionOptions)
+    for resolved in (
+        gc.resolve_conversion_options(preset="sbl-general"),
+        gc.DEFAULT_CONVERSION_OPTIONS,
+    ):
+        assert set(resolved) == set(hints)
+        for group, values in resolved.items():
+            fields = typing.get_type_hints(hints[group])
+            assert set(values) == set(fields), group
+            for key, value in values.items():
+                assert value in typing.get_args(fields[key]), (group, key, value)
+
+
 def test_annotations_resolve_at_run_time():
     # For the tools that read them, as pydantic and cattrs do: every name an
     # exported class is annotated with is defined when the code runs.
@@ -309,7 +326,7 @@ def test_errors():
         gc.convert("λόγος", "greek", "beta-code", [("preset", "tlg-core")])
     with pytest.raises(TypeError):
         gc.convert_many("λόγος", "greek", "beta-code")
-    with pytest.raises(ValueError, match="JSON"):
+    with pytest.raises(TypeError, match="received float nan"):
         gc.convert("λόγος", "greek", "beta-code", text={"numerals": float("nan")})
     with pytest.raises(ValueError, match="Unknown format"):
         gc.convert("λόγος", "greek", "klingon")
@@ -475,6 +492,49 @@ def test_lone_surrogates_are_kept():
     result = gc.convert_detailed(text, "greek", "beta-code")
     assert result.output == "l\ud800os \udc00a)/"
     assert [text[s.input_start : s.input_end] for s in result.spans][:2] == ["λ", "\ud800"]
+
+
+def test_surrogates_in_a_row_stay_two_code_points():
+    # A high surrogate followed by a low one, as `surrogatepass` gives them:
+    # JavaScript would read them as one character, and the positions after
+    # them would shift by one.
+    text = "λ\ud800\udc00ϐος \udbff\udfff"
+    assert gc.convert(text, "greek", "greek") == text
+    result = gc.convert_detailed(text, "greek", "beta-code")
+    assert result.output == "l\ud800\udc00bos \udbff\udfff"
+    assert [text[s.input_start : s.input_end] for s in result.spans] == list(text)
+    assert [(loss.code, loss.offset) for loss in result.losses] == [
+        ("removed-glyph-variant", 3)
+    ]
+    assert gc.convert_many([text, "λ"], "greek", "greek") == [text, "λ"]
+    # A real character outside the BMP is one code point, as before.
+    assert gc.convert("\U00010000λ", "greek", "beta-code") == "\U00010000l"
+    # The code points that keep them apart cannot be in the same text.
+    with pytest.raises(ValueError, match="U\\+F0000"):
+        gc.convert("\ud800\udc00\U000f0000", "greek", "greek")
+    assert gc.convert("\U000f0000", "greek", "greek") == "\U000f0000"
+
+
+def test_values_json_does_not_carry_are_refused_in_python_terms():
+    for value, name in [
+        (float("nan"), "float nan"),
+        (float("inf"), "float inf"),
+        (10**20, "int 100000"),
+        ({"f"}, "set {'f'}"),
+        (b"f", "bytes b'f'"),
+    ]:
+        with pytest.raises(TypeError) as caught:
+            gc.convert("φ", "greek", "transliteration", transliteration={"phi": value})
+        assert str(caught.value).startswith(
+            "Expected transliteration.phi to be a string, a boolean, a list, or a "
+            f"mapping, received {name}"
+        ), caught.value
+    with pytest.raises(TypeError, match=r"to be a mapping, received None\.$"):
+        gc.convert("φ", "greek", "transliteration", transliteration=None)
+    with pytest.raises(TypeError, match=r"to be a list, received str\.$"):
+        gc.convert("φ", "greek", "greek", characters={"exclude": "digamma"})
+    with pytest.raises(gc.OptionError, match=r"phi: True; expected"):
+        gc.convert("φ", "greek", "transliteration", transliteration={"phi": True})
 
 
 def test_threads():
