@@ -33,9 +33,12 @@ import { converterFor } from "./characters.ts";
 const PASSAGE =
   "κίνησις γὰρ αὕτη δὴ μεγίστη τοῖς Ἕλλησιν ἐγένετο καὶ μέρει τινὶ τῶν βαρβάρων, ὡς δὲ εἰπεῖν καὶ ἐπὶ πλεῖστον ἀνθρώπων. ἀυτμή ἄυλος ϛʹ Μπάλα ϲῶμα. ";
 // Repetitions of a passage: long enough for the small input to take well over
-// the 0.05 ms floor of fastest(), even with fast readers.
+// the 0.05 ms floor of fastest(), even with fast readers. A small input that
+// takes less than MIN_SMALL_MS is doubled, up to 16 times, so that the noise
+// of a loaded machine does not weigh on the ratio of a short passage.
 const SMALL = 60;
 const LARGE = 480;
+const MIN_SMALL_MS = 1;
 const MAX_RATIO = 25;
 const ATTEMPTS = 3;
 
@@ -275,8 +278,8 @@ const CASES: readonly {
 
 test("conversion cost grows linearly with the input", () => {
   for (const { format, target, options, passage = PASSAGE, name } of CASES) {
-    const small = convert(passage.repeat(SMALL), "greek", format, options);
-    const large = convert(passage.repeat(LARGE), "greek", format, options);
+    const input = (times: number) =>
+      convert(passage.repeat(times), "greek", format, options);
     for (
       const [label, run] of [
         ["parse", (text: string) => parse(text, format, options)],
@@ -286,6 +289,13 @@ test("conversion cost grows linearly with the input", () => {
         ],
       ] as const
     ) {
+      let times = SMALL;
+      let small = input(times);
+      while (times < SMALL * 16 && fastest(() => run(small)) < MIN_SMALL_MS) {
+        times *= 2;
+        small = input(times);
+      }
+      const large = input(times * (LARGE / SMALL));
       let ratio = Infinity;
       for (
         let attempt = 0;

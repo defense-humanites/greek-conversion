@@ -73,7 +73,8 @@ Python package, under the same version in the spelling of PEP 440
    the GitHub release, named by the tag, with `release-notes/v<version>.md`
    as its body, and without GitHub's prerelease flag, as earlier releases;
    it is the latest release unless it is a pre-release and a stable version
-   exists.
+   exists, or a stable version and a later one exists (a patch of an older
+   minor version).
 7. Verify the registry pages, provenance, documentation, installation
    commands, and the GitHub release, then reset `PUBLISH_ENABLED` to `false`
    if releases should require a fresh manual authorization. Until `1.0.0`,
@@ -143,7 +144,9 @@ branch `post-release/<version>` from the release's tag with the fix, from
 which the workflow is run by hand (*Run workflow*), with the number of the
 post-release (`1` publishes `1.0.0rc15.post1`), on that branch rather than a
 tag. Only `python-build` and `pypi` run; the version must be one already
-released.
+released, and the branch must descend from its tag and leave `src` and the
+package files as the tag has them, so that PyPI gets the JavaScript that npm
+has.
 
 ## A slow JSR step
 

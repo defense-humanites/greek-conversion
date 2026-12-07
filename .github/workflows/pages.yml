@@ -40,8 +40,12 @@ on:
 permissions:
   contents: read
 
+# A push to main supersedes the build of an earlier one; the publication of a
+# release, whose workflow is named in github.workflow when it calls this
+# one, has a group of its own, which no push cancels. The deployments queue
+# on github-pages.
 concurrency:
-  group: site-${{ github.event_name == 'pull_request' && github.ref || 'deploy' }}
+  group: site-${{ github.event_name == 'pull_request' && github.ref || github.workflow }}
   cancel-in-progress: true
 
 jobs:

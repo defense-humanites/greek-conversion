@@ -10,6 +10,7 @@ import {
   type StyleOptions,
 } from "../src/mod.ts";
 import { parse, validateDocument } from "../src/document.ts";
+import { seeded } from "./differential.ts";
 import { DIFFICULT_WORDS as WORDS, RAW_SOURCES } from "./difficult_forms.ts";
 
 /**
@@ -60,11 +61,7 @@ const KNOWN_BOUNDARIES: readonly {
 ];
 
 function* samples(): Generator<string> {
-  let seed = 2026;
-  const random = () => {
-    seed = (seed * 1103515245 + 12345) & 0x7fffffff;
-    return seed / 0x7fffffff;
-  };
+  const random = seeded(2026);
   const pick = <T>(items: readonly T[]) =>
     items[Math.floor(random() * items.length)];
 
