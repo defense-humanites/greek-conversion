@@ -23,7 +23,7 @@
 
 <p align="center">
   <a href="https://greek-conversion.humanites.fr/"><b>Documentation</b></a> ·
-  <a href="https://greek-conversion.humanites.fr/playground/"><b>Playground</b></a>
+  <a href="https://greek-conversion.humanites.fr/playground/?docs=typescript"><b>Playground</b></a>
 </p>
 
 <br>
@@ -56,7 +56,7 @@ instead of quietly guessing. It has no dependencies and uses no
 runtime-specific API.
 
 **Not a developer?** The
-[playground](https://greek-conversion.humanites.fr/playground/)
+[playground](https://greek-conversion.humanites.fr/playground/?docs=typescript)
 converts in the browser, with every preset and option, and shows what each
 conversion loses.
 

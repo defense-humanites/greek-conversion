@@ -70,6 +70,10 @@ change.
 - A custom character named as a built-in letter (`yot`) says so, and points
   to `characters.aliases`, where it said that the identifier was a
   duplicate.
+- **Documentation.** The links of the TypeScript documentation, and of the
+  README, open the playground with `?docs=typescript`, as those of the
+  Python documentation do with `?docs=python`: its code is in TypeScript
+  even when the reader last picked Python there.
 
 ## [1.0.0-rc.19] - 2026-12-05
 
