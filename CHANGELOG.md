@@ -70,9 +70,6 @@ change.
   the comma beside it. They are drawn as Literata's psili and dasia, and
   stack on a macron (`ē̓`) and with the acute or the circumflex (`ē̓́`, `a̓̂`)
   (#324).
-
-### Fixed
-
 - **An inherited preset is not an option.** The options read `preset`,
   `source`, and the groups of options as their own enumerable properties,
   as they read `characters` and as spreading copies them: a preset given to
