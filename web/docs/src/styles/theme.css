@@ -317,6 +317,24 @@ h1#_top {
 .sl-markdown-content .conversion code {
   font-size: 0.875em;
 }
+/* A form alone, Greek or transliterated, as in the tables comparing the
+   presets: in its face, a step above the text, as in a conversion. In a
+   table's head, it keeps its case, its spacing, and Literata's one weight,
+   at the size of the forms under it, in the colour of the text. */
+.sl-markdown-content .form {
+  font-family: var(--face-text);
+  font-size: 1.0625em;
+}
+.sl-markdown-content th .form {
+  font-size: 1.0625rem;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--sl-color-gray-2);
+}
+.sl-markdown-content table:has(th:nth-child(6)) th .form {
+  font-size: calc(1.0625 * 0.9375rem);
+}
 /* An empty cell (no example, no preset) shows a muted dash rather than a
    gap, read as "none". */
 .sl-markdown-content td:empty::before {

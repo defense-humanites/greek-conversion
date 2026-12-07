@@ -3,7 +3,9 @@
  * writes the letters, vowel pairs, digraphs, and marks on which the
  * conventions differ: the tables a reader compares before choosing one.
  * Each cell is what `convert()` returns, so the tables cannot drift from the
- * library.
+ * library. The Greek and its transliterations are written in their face, as
+ * the playground and the option reference write them (`.form`, theme.css);
+ * only the presets' names, which are typed, are code.
  *
  * Run with `npm run docs:comparison`; `--check` fails when the page is out
  * of date, as `npm run check` does.
@@ -66,13 +68,13 @@ function render(): string {
     lines.push(
       `**${title}**`,
       "",
-      `| Preset | ${samples.map(code).join(" | ")} |`,
+      `| Preset | ${samples.map((sample) => form(sample, "el")).join(" | ")} |`,
       `| --- | ${samples.map(() => "---").join(" | ")} |`,
       // The defaults first: no preset names them.
       ...[undefined, ...presets].map((preset) =>
         `| ${preset === undefined ? DEFAULTS : code(preset)} | ${
           samples.map((sample) =>
-            code(convert(sample, "greek", "transliteration", { preset }))
+            form(convert(sample, "greek", "transliteration", { preset }))
           ).join(" | ")
         } |`
       ),
@@ -91,6 +93,15 @@ function writesTransliteration(preset: Preset): boolean {
 
 function code(text: string): string {
   return `\`${text}\``;
+}
+
+/** A Greek form, or a transliteration, in its face; nothing for none. */
+function form(text: string, lang?: string): string {
+  if (text === "") return "";
+  const escaped = text.replace(/[&<>|]/g, (c) => `&#${c.charCodeAt(0)};`);
+  return `<span class="form"${
+    lang === undefined ? "" : ` lang="${lang}"`
+  }>${escaped}</span>`;
 }
 
 function replaceGeneratedSection(source: string, generated: string): string {

@@ -72,51 +72,51 @@ same codes, `tlg-core` in capitals and `perseus` in lowercase, but for yot
 
 **Letters**
 
-| Preset | `β` | `η` | `υ` | `φ` | `χ` | `ω` |
+| Preset | <span class="form" lang="el">β</span> | <span class="form" lang="el">η</span> | <span class="form" lang="el">υ</span> | <span class="form" lang="el">φ</span> | <span class="form" lang="el">χ</span> | <span class="form" lang="el">ω</span> |
 | --- | --- | --- | --- | --- | --- | --- |
-| No preset (the default) | `b` | `ē` | `y` | `ph` | `ch` | `ō` |
-| `ala-lc-ancient` | `b` | `ē` | `y` | `ph` | `ch` | `ō` |
-| `ala-lc-modern` | `v` | `ē` | `y` | `ph` | `ch` | `ō` |
-| `bnf-ancient` | `b` | `ē` | `y` | `ph` | `ch` | `ō` |
-| `iso-843-type-1` | `v` | `ī` | `y` | `f` | `ch` | `ō` |
-| `iso-843-type-2` | `v` | `i` | `y` | `f` | `ch` | `o` |
-| `sbl-general` | `b` | `ē` | `y` | `ph` | `ch` | `ō` |
+| No preset (the default) | <span class="form">b</span> | <span class="form">ē</span> | <span class="form">y</span> | <span class="form">ph</span> | <span class="form">ch</span> | <span class="form">ō</span> |
+| `ala-lc-ancient` | <span class="form">b</span> | <span class="form">ē</span> | <span class="form">y</span> | <span class="form">ph</span> | <span class="form">ch</span> | <span class="form">ō</span> |
+| `ala-lc-modern` | <span class="form">v</span> | <span class="form">ē</span> | <span class="form">y</span> | <span class="form">ph</span> | <span class="form">ch</span> | <span class="form">ō</span> |
+| `bnf-ancient` | <span class="form">b</span> | <span class="form">ē</span> | <span class="form">y</span> | <span class="form">ph</span> | <span class="form">ch</span> | <span class="form">ō</span> |
+| `iso-843-type-1` | <span class="form">v</span> | <span class="form">ī</span> | <span class="form">y</span> | <span class="form">f</span> | <span class="form">ch</span> | <span class="form">ō</span> |
+| `iso-843-type-2` | <span class="form">v</span> | <span class="form">i</span> | <span class="form">y</span> | <span class="form">f</span> | <span class="form">ch</span> | <span class="form">o</span> |
+| `sbl-general` | <span class="form">b</span> | <span class="form">ē</span> | <span class="form">y</span> | <span class="form">ph</span> | <span class="form">ch</span> | <span class="form">ō</span> |
 
 **Vowel pairs with upsilon**
 
-| Preset | `αυτός` | `ευχή` | `ούτε` |
+| Preset | <span class="form" lang="el">αυτός</span> | <span class="form" lang="el">ευχή</span> | <span class="form" lang="el">ούτε</span> |
 | --- | --- | --- | --- |
-| No preset (the default) | `autós` | `euchḗ` | `oúte` |
-| `ala-lc-ancient` | `autos` | `euchē` | `oute` |
-| `ala-lc-modern` | `autos` | `euchē` | `oute` |
-| `bnf-ancient` | `autós` | `euchḗ` | `oúte` |
-| `iso-843-type-1` | `autós` | `euchī́` | `oúte` |
-| `iso-843-type-2` | `aftós` | `efchí` | `oúte` |
-| `sbl-general` | `autos` | `euchē` | `oute` |
+| No preset (the default) | <span class="form">autós</span> | <span class="form">euchḗ</span> | <span class="form">oúte</span> |
+| `ala-lc-ancient` | <span class="form">autos</span> | <span class="form">euchē</span> | <span class="form">oute</span> |
+| `ala-lc-modern` | <span class="form">autos</span> | <span class="form">euchē</span> | <span class="form">oute</span> |
+| `bnf-ancient` | <span class="form">autós</span> | <span class="form">euchḗ</span> | <span class="form">oúte</span> |
+| `iso-843-type-1` | <span class="form">autós</span> | <span class="form">euchī́</span> | <span class="form">oúte</span> |
+| `iso-843-type-2` | <span class="form">aftós</span> | <span class="form">efchí</span> | <span class="form">oúte</span> |
+| `sbl-general` | <span class="form">autos</span> | <span class="form">euchē</span> | <span class="form">oute</span> |
 
 **Gamma before a velar, and the digraphs of Modern Greek**
 
-| Preset | `άγγελος` | `αγκαλιά` | `μπαμπάς` | `ντομάτα` |
+| Preset | <span class="form" lang="el">άγγελος</span> | <span class="form" lang="el">αγκαλιά</span> | <span class="form" lang="el">μπαμπάς</span> | <span class="form" lang="el">ντομάτα</span> |
 | --- | --- | --- | --- | --- |
-| No preset (the default) | `ángelos` | `ankaliá` | `mpampás` | `ntomáta` |
-| `ala-lc-ancient` | `angelos` | `ankalia` | `mpampas` | `ntomata` |
-| `ala-lc-modern` | `angelos` | `ankalia` | `bampas` | `d̲omata` |
-| `bnf-ancient` | `ángelos` | `ankaliá` | `mpampás` | `ntomáta` |
-| `iso-843-type-1` | `ággelos` | `agkaliá` | `mpampás` | `ntomáta` |
-| `iso-843-type-2` | `ángelos` | `agkaliá` | `bampás` | `ntomáta` |
-| `sbl-general` | `angelos` | `ankalia` | `mpampas` | `ntomata` |
+| No preset (the default) | <span class="form">ángelos</span> | <span class="form">ankaliá</span> | <span class="form">mpampás</span> | <span class="form">ntomáta</span> |
+| `ala-lc-ancient` | <span class="form">angelos</span> | <span class="form">ankalia</span> | <span class="form">mpampas</span> | <span class="form">ntomata</span> |
+| `ala-lc-modern` | <span class="form">angelos</span> | <span class="form">ankalia</span> | <span class="form">bampas</span> | <span class="form">d̲omata</span> |
+| `bnf-ancient` | <span class="form">ángelos</span> | <span class="form">ankaliá</span> | <span class="form">mpampás</span> | <span class="form">ntomáta</span> |
+| `iso-843-type-1` | <span class="form">ággelos</span> | <span class="form">agkaliá</span> | <span class="form">mpampás</span> | <span class="form">ntomáta</span> |
+| `iso-843-type-2` | <span class="form">ángelos</span> | <span class="form">agkaliá</span> | <span class="form">bampás</span> | <span class="form">ntomáta</span> |
+| `sbl-general` | <span class="form">angelos</span> | <span class="form">ankalia</span> | <span class="form">mpampas</span> | <span class="form">ntomata</span> |
 
 **Breathings, iota subscript, and accents**
 
-| Preset | `ἁ` | `ἀ` | `ᾳ` | `ά` | `ῶ` |
+| Preset | <span class="form" lang="el">ἁ</span> | <span class="form" lang="el">ἀ</span> | <span class="form" lang="el">ᾳ</span> | <span class="form" lang="el">ά</span> | <span class="form" lang="el">ῶ</span> |
 | --- | --- | --- | --- | --- | --- |
-| No preset (the default) | `ha` | `a` | `a̧` | `á` | `ō̃` |
-| `ala-lc-ancient` | `ha` | `a` | `a` | `a` | `ō` |
-| `ala-lc-modern` | `ha` | `a` | `a` | `a` | `ō` |
-| `bnf-ancient` | `ha` | `a̓` | `a̧` | `á` | `ō̂` |
-| `iso-843-type-1` | `ha` | `’a` | `a̧` | `á` | `ō̂` |
-| `iso-843-type-2` | `ha` | `’a` | `a̧` | `á` | `ô` |
-| `sbl-general` | `ha` | `a` | `a` | `a` | `ō` |
+| No preset (the default) | <span class="form">ha</span> | <span class="form">a</span> | <span class="form">a̧</span> | <span class="form">á</span> | <span class="form">ō̃</span> |
+| `ala-lc-ancient` | <span class="form">ha</span> | <span class="form">a</span> | <span class="form">a</span> | <span class="form">a</span> | <span class="form">ō</span> |
+| `ala-lc-modern` | <span class="form">ha</span> | <span class="form">a</span> | <span class="form">a</span> | <span class="form">a</span> | <span class="form">ō</span> |
+| `bnf-ancient` | <span class="form">ha</span> | <span class="form">a̓</span> | <span class="form">a̧</span> | <span class="form">á</span> | <span class="form">ō̂</span> |
+| `iso-843-type-1` | <span class="form">ha</span> | <span class="form">’a</span> | <span class="form">a̧</span> | <span class="form">á</span> | <span class="form">ō̂</span> |
+| `iso-843-type-2` | <span class="form">ha</span> | <span class="form">’a</span> | <span class="form">a̧</span> | <span class="form">á</span> | <span class="form">ô</span> |
+| `sbl-general` | <span class="form">ha</span> | <span class="form">a</span> | <span class="form">a</span> | <span class="form">a</span> | <span class="form">ō</span> |
 
 <!-- END GENERATED PRESET COMPARISON -->
 
