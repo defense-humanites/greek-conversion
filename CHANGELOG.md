@@ -37,6 +37,10 @@ change.
   and its notes, `npm run release:compare` moves the comparison with the
   previous release to the new one, and the workflow *Release notes* gives a
   published release its corrected notes (RELEASING.md).
+- **Documentation.** The links of the TypeScript documentation, and of the
+  README, open the playground with `?docs=typescript`, as those of the
+  Python documentation do with `?docs=python`: its code is in TypeScript
+  even when the reader last picked Python there.
 
 ## [1.0.0-rc.19] - 2026-12-05
 

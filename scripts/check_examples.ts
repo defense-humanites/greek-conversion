@@ -296,9 +296,11 @@ for (const source of [...sources, MIGRATION]) {
       (source.page !== undefined && target.startsWith("/")) ||
       target.startsWith(SITE)
     ) {
-      const [path, fragment] =
+      const [address, fragment] =
         (target.startsWith(SITE) ? target.slice(SITE.length - 1) : target)
           .split("#");
+      // The page, without the parameters of its address (`?docs=…`).
+      const path = address.split("?")[0];
       anchor = fragment;
       file = await pageFile(path);
       if (file === undefined) {
