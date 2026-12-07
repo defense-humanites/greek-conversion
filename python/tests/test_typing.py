@@ -29,8 +29,6 @@ from greek_conversion import DEFAULT_CONVERSION_OPTIONS, ResolvedConversionOptio
 
 resolved = resolve_conversion_options(preset="sbl-general")
 long_vowels: str = resolved["transliteration"]["long_vowels"]
-convert("λόγος", "greek", "transliteration", transliteration=resolved["transliteration"])
-convert("λόγος", "greek", "transliteration", {"greek": resolved["greek"]})
 defaults: ResolvedConversionOptions = DEFAULT_CONVERSION_OPTIONS
 convert("λόγος", "greek", "transliteration", defaults)
 sigma: str = DEFAULT_CONVERSION_OPTIONS["greek"]["sigma"]
@@ -72,7 +70,8 @@ def mypy(source, tmp_path):
     stdout, _, status = api.run(
         [str(path), "--no-incremental", "--cache-dir", str(tmp_path / "cache")]
     )
-    lines = {int(line) for line in re.findall(r"^[^:\n]+:(\d+): error:", stdout, re.MULTILINE)}
+    # The file's name, not its path, which holds a colon on Windows (C:).
+    lines = {int(line) for line in re.findall(r"user\.py:(\d+): error:", stdout)}
     return status, lines, stdout
 
 

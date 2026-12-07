@@ -478,7 +478,18 @@ function charactersOf(
   assertFormat(from);
   if (to !== undefined) assertFormat(to);
   const { characters: _, ...style } = options as ConversionOptions;
-  return { converter: converterOf(characters, style.preset), options: style };
+  return {
+    converter: converterOf(characters, ownPreset(style)),
+    options: style,
+  };
+}
+
+/**
+ * The preset of options without `characters`, given as an own property: one
+ * given to Object.prototype is none, as the validation reads it.
+ */
+function ownPreset(style: StyleOptions): StyleOptions["preset"] {
+  return Object.hasOwn(style, "preset") ? style.preset : undefined;
 }
 
 /**
@@ -559,7 +570,7 @@ export function prepareOptions(
   }
   const { characters: _, ...style } = options as ConversionOptions;
   // The character options first, as a conversion checks them.
-  const converter = converterOf(characters, style.preset);
+  const converter = converterOf(characters, ownPreset(style));
   const { reading, writing } = resolveConversionProfiles(style);
   return makePrepared(writing, reading, null, converter);
 }

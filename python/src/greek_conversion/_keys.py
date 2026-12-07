@@ -47,8 +47,10 @@ _PYTHON_WORDS = (
             "object": "dict",
         }[match.group(1)],
     ),
+    # A JSON value that the message gives: the value received, or the one an
+    # option is set to. Elsewhere the word may be a key, which stays as is.
     (
-        re.compile(r"\b(null|true|false)\b"),
+        re.compile(r"(?:(?<=received )|(?<=: )|(?<=\bto ))(null|true|false)\b"),
         lambda match: {"null": "None", "true": "True", "false": "False"}[
             match.group(1)
         ],
@@ -156,25 +158,26 @@ def from_js(value: Any) -> Any:
     return value
 
 
-def _rewrite(part: str) -> str:
+def _rewrite(part: str, words: bool) -> str:
     _, camel_keys = _tables()
     part = _IDENTIFIER.sub(
         lambda m: snake(m.group()) if m.group() in camel_keys else m.group(), part
     )
-    for pattern, replacement in _PYTHON_WORDS:
-        part = pattern.sub(replacement, part)
+    if words:
+        for pattern, replacement in _PYTHON_WORDS:
+            part = pattern.sub(replacement, part)
     return part
 
 
-def text(message: str) -> str:
+def text(message: str, words: bool = True) -> str:
     """The library's keys in a message or a path, in snake_case, and its
-    JavaScript words in Python's (``None``, ``a mapping``), outside the JSON
-    strings that quote values."""
+    JavaScript words in Python's (``None``, ``a mapping``), unless ``words`` is
+    false, as for a path, outside the JSON strings that quote values."""
     parts = []
     last = 0
     for quoted in _QUOTED.finditer(message):
-        parts.append(_rewrite(message[last : quoted.start()]))
+        parts.append(_rewrite(message[last : quoted.start()], words))
         parts.append(quoted.group())
         last = quoted.end()
-    parts.append(_rewrite(message[last:]))
+    parts.append(_rewrite(message[last:], words))
     return "".join(parts)

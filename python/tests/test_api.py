@@ -510,9 +510,21 @@ def test_surrogates_in_a_row_stay_two_code_points():
     # A real character outside the BMP is one code point, as before.
     assert gc.convert("\U00010000λ", "greek", "beta-code") == "\U00010000l"
     # The code points that keep them apart cannot be in the same text.
-    with pytest.raises(ValueError, match="U\\+F0000"):
-        gc.convert("\ud800\udc00\U000f0000", "greek", "greek")
-    assert gc.convert("\U000f0000", "greek", "greek") == "\U000f0000"
+    with pytest.raises(ValueError, match="U\\+10FC00"):
+        gc.convert("\ud800\udc00\U0010fc00", "greek", "greek")
+    assert gc.convert("\U0010fc00", "greek", "greek") == "\U0010fc00"
+    # With custom characters, whose sentinels the library takes in plane 15.
+    ja = {
+        "id": "ja",
+        "forms": {
+            "greek": {"lowercase": "ꙗ"},
+            "beta-code": {"lowercase": "~9"},
+            "transliteration": {"lowercase": "ꙗ"},
+        },
+    }
+    assert gc.convert(text + "ꙗ", "greek", "greek", characters={"custom": [ja]}) == (
+        text + "ꙗ"
+    )
 
 
 def test_values_json_does_not_carry_are_refused_in_python_terms():

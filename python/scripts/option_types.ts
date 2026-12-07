@@ -136,11 +136,8 @@ export function optionTypes(): string {
       };
     },
   );
-  // A group of the options takes the group of resolved options too, as the
-  // options take the resolved options: a TypedDict whose keys are required
-  // cannot be given where they are not.
   const groupFields = groups.map(({ group, name }) =>
-    `    ${snake(group)}: ${name} | Resolved${name}`
+    `    ${snake(group)}: ${name}`
   );
   const presets = listPresetMetadata().map((metadata) => metadata.id);
   const forms = FORMATS.map((format) =>

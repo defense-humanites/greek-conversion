@@ -100,11 +100,13 @@ def from_javascript(error: dict[str, Any]) -> Exception:
         replacement = error.get("replacement")
         return OptionError(
             message,
-            path=text(error.get("path", "")),
+            path=text(error.get("path", ""), words=False),
             received=error.get("received"),
             # Keys or values: the values have no camelCase to convert.
-            accepted=tuple(text(item) for item in error.get("accepted") or ()),
-            replacement=None if replacement is None else text(replacement),
+            accepted=tuple(
+                text(item, words=False) for item in error.get("accepted") or ()
+            ),
+            replacement=None if replacement is None else text(replacement, words=False),
         )
     if name == "CharacterScopeError":
         return CharacterScopeError(

@@ -71,8 +71,8 @@ test("options read otherwise a second time leave the shared profiles alone", () 
 
 test("an inherited or hidden option is not an option", () => {
   // As spreading and Object.entries() read options, and as `characters` is
-  // read: a preset or a source given to Object.prototype changes no
-  // conversion.
+  // read: a preset, a source, or a group given to Object.prototype changes
+  // no conversion, and leaves nothing in the profiles shared afterwards.
   const text = "Ἀχιλλεύς";
   const plain = convert(text, "greek", "transliteration");
   const inherited = Object.create({ preset: "sbl-general" });
@@ -87,12 +87,27 @@ test("an inherited or hidden option is not an option", () => {
     plain,
   );
   const prototype = Object.prototype as Record<string, unknown>;
+  const chi = convert("χφ", "greek", "transliteration", { preset: "perseus" });
   try {
     prototype.preset = "iso-843-type-2";
     prototype.source = { preset: "sbl-general" };
+    prototype.transliteration = { chi: "kh" };
+    prototype.betaCode = { case: "weird" };
     for (const options of [undefined, {}, { greek: {} }, { text: {} }]) {
       assertEquals(convert(text, "greek", "transliteration", options), plain);
     }
+    assertEquals(
+      convert("χφ", "greek", "transliteration", { preset: "perseus" }),
+      chi,
+    );
+    assertEquals(resolveConversionOptions().betaCode.case, "lowercase");
+    // The scope of the characters is that of the preset given, none here.
+    assertEquals(
+      convert("ϛʹ", "greek", "transliteration", {
+        characters: { scope: "library" },
+      }),
+      "c̄ʹ",
+    );
     assertEquals(
       resolveConversionOptions({}),
       resolveConversionOptions(undefined),
@@ -104,6 +119,8 @@ test("an inherited or hidden option is not an option", () => {
   } finally {
     delete prototype.preset;
     delete prototype.source;
+    delete prototype.transliteration;
+    delete prototype.betaCode;
   }
   assertEquals(
     convert(text, "greek", "transliteration", { preset: "sbl-general" }),

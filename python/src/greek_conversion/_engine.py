@@ -759,10 +759,11 @@ def _drain() -> None:
 _SURROGATE = re.compile("[\ud800-\udfff]")
 # A high surrogate followed by a low one: two code points in Python, which
 # JavaScript would read as one character. The high one crosses the bridge
-# as a code point of the private use plane 15, which the result gives back.
+# as a code point of the end of the private use plane 16, which the result
+# gives back; the library keeps those of plane 15 for custom characters.
 _PAIRED = re.compile("[\ud800-\udbff](?=[\udc00-\udfff])")
-_MARKER = 0xF0000
-_MARKERS = re.compile("[\U000f0000-\U000f03ff]")
+_MARKER = 0x10FC00
+_MARKERS = re.compile("[\U0010fc00-\U0010ffff]")
 _UNMARK = {_MARKER + offset: 0xD800 + offset for offset in range(0x400)}
 
 
@@ -778,7 +779,7 @@ def _raw(backend: _Backend, operation: str, args: tuple[Any, ...]) -> Any:
                 raise ValueError(
                     "The text holds a high surrogate followed by a low one, two "
                     "code points that JavaScript would read as one character, and "
-                    "a character of U+F0000 to U+F03FF, which the package uses to "
+                    "a character of U+10FC00 to U+10FFFF, which the package uses to "
                     "keep them apart."
                 )
             args_json = _PAIRED.sub(

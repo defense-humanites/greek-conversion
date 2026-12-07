@@ -196,7 +196,11 @@ def signature(name: str, function: object, prefix: str = "") -> str:
         # An annotation too long for its line goes on a line of its own, in
         # parentheses, as Black writes it, within the site's code width.
         if len(f"    {text},") > WIDTH and not isinstance(item, str) and item[1]:
-            lines.append(f"\n    {item[0]}: (\n        {item[1]}\n    ){item[2]},")
+            # A union too long for that line too, one member a line.
+            hint = item[1]
+            if len(f"        {hint}") > WIDTH:
+                hint = "\n        | ".join(hint.split(" | "))
+            lines.append(f"\n    {item[0]}: (\n        {hint}\n    ){item[2]},")
         else:
             lines.append(f"\n    {text},")
     return f"{prefix}{name}({''.join(lines)}\n){returns}"

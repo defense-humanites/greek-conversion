@@ -169,7 +169,7 @@ const PRESET_OPTIONS = {
  * @throws {RangeError} If the identifier is not registered at runtime.
  */
 export function getPresetOptions(preset: Preset): PresetOptions {
-  return mergeConversionOptions(registeredPreset(preset), {});
+  return mergeConversionOptions(registeredPreset(preset), Object.create(null));
 }
 
 /**
@@ -410,9 +410,20 @@ function resolveProfile(
   options: ConversionOptions,
   prefix: string,
 ): ResolvedConversionOptions {
-  const { preset: _preset, source: _source, ...custom } = options;
+  // The options given, as their own enumerable properties, in objects
+  // without a prototype: a group given to Object.prototype is none.
+  const custom: PresetOptions = Object.assign(
+    Object.create(null),
+    Object.fromEntries(
+      Object.entries(options).filter(([key]) =>
+        key !== "preset" && key !== "source"
+      ),
+    ),
+  );
   const preset = ownOption(options, "preset") as Preset | undefined;
-  const base = preset === undefined ? {} : registeredPreset(preset, prefix);
+  const base = preset === undefined
+    ? Object.create(null) as ExpandedOptions
+    : registeredPreset(preset, prefix);
   const merged = mergeConversionOptions(base, custom);
   assertCompatibleOptions(merged, preset, custom, prefix);
 
@@ -584,7 +595,7 @@ function registeredPreset(preset: Preset, prefix = ""): ExpandedOptions {
   const known = EXPANDED_PRESETS.get(preset);
   if (known !== undefined) return known;
   const expanded = mergeConversionOptions(
-    {},
+    Object.create(null),
     registeredOptions(preset, prefix),
   );
   EXPANDED_PRESETS.set(preset, expanded);
@@ -1023,7 +1034,7 @@ function mergeConversionOptions(
   base: ExpandedOptions,
   overrides: PresetOptions,
 ): ExpandedOptions {
-  const merged: ExpandedOptions = {};
+  const merged: ExpandedOptions = Object.create(null);
   const transliteration = mergeGroup(
     base.transliteration,
     overrides.transliteration,

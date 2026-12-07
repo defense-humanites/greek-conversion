@@ -43,11 +43,12 @@ change.
   (`ResolvedTransliterationOptions` and the others) have every key, where
   they were a `ConversionOptions` whose keys are optional: Pyright, in its
   standard mode, refused `options["transliteration"]["long_vowels"]`. The
-  conversion functions take them as options, and the groups of the options
-  take their groups. The package's type tests run Pyright beside mypy.
+  conversion functions take them as options; a group given alone takes a
+  `cast`, its keys being required. The package's type tests run Pyright
+  beside mypy.
 - **Python: errors in Python's terms.** A value of an option that JSON
   cannot carry as it is (a float that is not finite, an integer beyond
-  2⁵³, a set, bytes) raises a `TypeError` that names its path and its type,
+  2⁵³ − 1, a set, bytes) raises a `TypeError` that names its path and its type,
   where it raised the `ValueError` or `TypeError` of the JSON encoder, or an
   `OptionError` for `null`. The messages of the library name Python's types
   and values: `received None`, `to be a mapping`, `True`.
@@ -62,7 +63,10 @@ change.
 - **Python: two surrogates in a row stay two code points.** A high
   surrogate followed by a low one, as `surrogatepass` decodes them, reached
   the library as one character outside the BMP: the text changed, and the
-  positions after it shifted by one. They now cross the bridge apart.
+  positions after it shifted by one. They now cross the bridge apart, the
+  high one as a code point of U+10FC00 to U+10FFFF, which the result gives
+  back: a call whose text holds both such a pair and one of these code
+  points raises a `ValueError`.
 - A custom character named as a built-in letter (`yot`) says so, and points
   to `characters.aliases`, where it said that the identifier was a
   duplicate.
