@@ -133,7 +133,8 @@ jobs:
             # has it, so that PyPI gets the JavaScript that npm has.
             git ls-remote --exit-code --tags origin "refs/tags/v$version"
             git merge-base --is-ancestor "v$version" HEAD
-            git diff --quiet "v$version" HEAD -- src package.json package-lock.json
+            git diff --quiet "v$version" HEAD -- \
+              src package.json package-lock.json tsconfig.json
           fi
       - name: Build the bundle
         env:
@@ -211,7 +212,8 @@ jobs:
           # the series exists, as the release candidates of 1.0.0 were. A
           # stable version is the latest unless a later one exists: a patch
           # of an older minor version is not.
-          stable="$(git tag --list 'v[1-9]*' | grep -v -- - | sort -V | tail -n 1)"
+          stable="$(git tag --list 'v[1-9]*' | { grep -v -- - || true; } |
+            sort -V | tail -n 1)"
           case "$TAG" in
             *-*) latest="$([ -z "$stable" ] && echo true || echo false)" ;;
             *) latest="$([ "$TAG" = "$stable" ] && echo true || echo false)" ;;

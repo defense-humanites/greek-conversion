@@ -34,8 +34,9 @@ const PASSAGE =
   "κίνησις γὰρ αὕτη δὴ μεγίστη τοῖς Ἕλλησιν ἐγένετο καὶ μέρει τινὶ τῶν βαρβάρων, ὡς δὲ εἰπεῖν καὶ ἐπὶ πλεῖστον ἀνθρώπων. ἀυτμή ἄυλος ϛʹ Μπάλα ϲῶμα. ";
 // Repetitions of a passage: long enough for the small input to take well over
 // the 0.05 ms floor of fastest(), even with fast readers. A small input that
-// takes less than MIN_SMALL_MS is doubled, up to 16 times, so that the noise
-// of a loaded machine does not weigh on the ratio of a short passage.
+// takes less than MIN_SMALL_MS, measured once its code is compiled, is
+// doubled until it does, up to 16 times its size, so that the noise of a
+// loaded machine does not weigh on the ratio of a short passage.
 const SMALL = 60;
 const LARGE = 480;
 const MIN_SMALL_MS = 1;
@@ -289,9 +290,15 @@ test("conversion cost grows linearly with the input", () => {
         ],
       ] as const
     ) {
+      // The first measure of a case compiles its code, and would take a
+      // fast input for a slow one: the second decides.
+      const warm = (text: string) => {
+        fastest(() => run(text));
+        return fastest(() => run(text));
+      };
       let times = SMALL;
       let small = input(times);
-      while (times < SMALL * 16 && fastest(() => run(small)) < MIN_SMALL_MS) {
+      while (times < SMALL * 16 && warm(small) < MIN_SMALL_MS) {
         times *= 2;
         small = input(times);
       }

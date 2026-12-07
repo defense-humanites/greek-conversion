@@ -144,9 +144,9 @@ branch `post-release/<version>` from the release's tag with the fix, from
 which the workflow is run by hand (*Run workflow*), with the number of the
 post-release (`1` publishes `1.0.0rc15.post1`), on that branch rather than a
 tag. Only `python-build` and `pypi` run; the version must be one already
-released, and the branch must descend from its tag and leave `src` and the
-package files as the tag has them, so that PyPI gets the JavaScript that npm
-has.
+released, and the branch must descend from its tag and leave `src`, the
+package files, and `tsconfig.json` as the tag has them, so that PyPI gets
+the JavaScript that npm has.
 
 ## A slow JSR step
 
