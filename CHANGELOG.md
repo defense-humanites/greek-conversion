@@ -37,6 +37,10 @@ change.
   and its notes, `npm run release:compare` moves the comparison with the
   previous release to the new one, and the workflow *Release notes* gives a
   published release its corrected notes (RELEASING.md).
+- **Documentation.** The links of the TypeScript documentation, and of the
+  README, open the playground with `?docs=typescript`, as those of the
+  Python documentation do with `?docs=python`: its code is in TypeScript
+  even when the reader last picked Python there.
 - **Documentation, after a review before `1.0.0`.** The apostrophe of ISO
   843 is described as it reads back since rc.12, as the mark before the
   vowel group or in a crasis; the Python documentation counts positions in
