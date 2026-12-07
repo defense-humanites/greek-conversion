@@ -46,10 +46,19 @@ change.
   reported (`undefined-preset-mapping`) when written in a transliteration,
   but read from one (`c̄`, `q`, `s̄`) as the letters, without a diagnostic:
   `c̄ʹ` became `ϛʹ`, reported without loss, which converted back to `ϛʹ`.
-  The reader now keeps their spelling and reports them as the writer does,
-  and `c̄ʹ` converts back to itself; archaic koppa (`ḳ`) is reported
-  `unresolved-preset-mapping`. A numeral written in decimal is read as
-  before.
+  The reader now keeps their spelling (`c̄`, `ĉ`, `q`, `s̄`, `ŝ`, and their
+  capitals) and reports them as the writer does, and `c̄ʹ` converts back to
+  itself; archaic koppa (`ḳ`) is reported `unresolved-preset-mapping`. In
+  Beta Code output, a kept spelling is reported `unrepresented-literal`
+  (`c̄#`, where it was `#2#`), and `outOfScope: "reject"` rejects these
+  spellings as it rejects the letters. A numeral written in decimal is read
+  as before.
+- **A kept spelling with a mark reports its loss before a numeral.** Under
+  `text: { numerals: "decimal" }`, a letter kept out of scope whose spelling
+  holds a mark (`c̄`, under an exclusion or the scope of a preset), before a
+  lower numeral sign, was reported without loss: `c̄͵a` became `c̄͵α`, whose
+  mark Greek reads apart, so that `͵α` converted back as 1000. The loss is
+  now reported.
 
 ## [1.0.0-rc.19] - 2026-12-05
 

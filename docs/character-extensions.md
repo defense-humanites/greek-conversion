@@ -408,10 +408,11 @@ reading the library's spellings of them (`c̄`, `q`, `s̄`) from a
 transliteration; for archaic koppa it
 reports `unresolved-preset-mapping` because the single koppa named in the
 standard cannot be assigned unambiguously to the engine's two forms. In
-preservation mode they remain Greek text in the output; strict mode rejects
-them; read from a transliteration, the spellings are kept as written, so that
-the text converts back to them. Explicit decimal conversion of marked numerals
-still works. Conversions between Greek and Beta Code, and conversions that
+preservation mode, written in a transliteration they remain Greek text, and
+read from one their spellings are kept as written, so that the text converts
+back to them; in Beta Code output, a kept Latin spelling is reported as a
+loss (`unrepresented-literal`). Strict mode rejects them either way. Explicit
+decimal conversion of marked numerals still works. Conversions between Greek and Beta Code, and conversions that
 name the preset in their options without its scope, retain the engine's
 behavior.
 
