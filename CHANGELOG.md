@@ -43,8 +43,8 @@ change.
   (`ResolvedTransliterationOptions` and the others) have every key, where
   they were a `ConversionOptions` whose keys are optional: Pyright, in its
   standard mode, refused `options["transliteration"]["long_vowels"]`. The
-  conversion functions take them as options; a group given alone takes a
-  `cast`, its keys being required. The package's type tests run Pyright
+  conversion functions take them as options; as `source`, or a group given
+  alone, they take a `cast`, their keys being required. The package's type tests run Pyright
   beside mypy.
 - **Python: errors in Python's terms.** A value of an option that JSON
   cannot carry as it is (a float that is not finite, an integer beyond

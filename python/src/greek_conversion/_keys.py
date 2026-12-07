@@ -50,9 +50,13 @@ _PYTHON_WORDS = (
     # A JSON value that the message gives: the value received, or the one an
     # option is set to. Elsewhere the word may be a key, which stays as is.
     (
-        re.compile(r"(?:(?<=received )|(?<=: )|(?<=\bto ))(null|true|false)\b"),
+        re.compile(
+            r"(?<=received )(null|true|false)\b"
+            r"|(?<=: )(null|true|false)(?=;)"
+            r"|(?<=\bto )(true|false)\b"
+        ),
         lambda match: {"null": "None", "true": "True", "false": "False"}[
-            match.group(1)
+            match.group()
         ],
     ),
 )

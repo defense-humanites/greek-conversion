@@ -1038,21 +1038,30 @@ function mergeConversionOptions(
   base: ExpandedOptions,
   overrides: PresetOptions,
 ): ExpandedOptions {
+  // The groups are read as own properties of both: a group given to
+  // Object.prototype is none, even where a preset has no such group.
+  const group = <K extends keyof PresetOptions>(
+    options: PresetOptions,
+    key: K,
+  ) => ownOption(options, key) as PresetOptions[K];
   const merged: ExpandedOptions = Object.create(null);
   const transliteration = mergeGroup(
-    base.transliteration,
-    overrides.transliteration,
+    group(base, "transliteration"),
+    group(overrides, "transliteration"),
   );
   if (transliteration !== undefined) merged.transliteration = transliteration;
-  const greek = mergeGroup(base.greek, overrides.greek);
+  const greek = mergeGroup(group(base, "greek"), group(overrides, "greek"));
   if (greek !== undefined) merged.greek = greek;
-  const betaCode = mergeGroup(base.betaCode, overrides.betaCode);
+  const betaCode = mergeGroup(
+    group(base, "betaCode"),
+    group(overrides, "betaCode"),
+  );
   if (betaCode !== undefined) merged.betaCode = betaCode;
-  const text = mergeGroup(base.text, overrides.text);
+  const text = mergeGroup(group(base, "text"), group(overrides, "text"));
   if (text !== undefined) merged.text = text;
   const diacritics = mergeGroup(
-    base.diacritics,
-    expandDiacritics(overrides.diacritics),
+    group(base, "diacritics") as ExpandedOptions["diacritics"],
+    expandDiacritics(group(overrides, "diacritics")),
   );
   if (diacritics !== undefined) merged.diacritics = diacritics;
   return merged;

@@ -777,7 +777,7 @@ def _raw(backend: _Backend, operation: str, args: tuple[Any, ...]) -> Any:
         if _PAIRED.search(args_json):
             if _MARKERS.search(args_json):
                 raise ValueError(
-                    "The text holds a high surrogate followed by a low one, two "
+                    "The call holds a high surrogate followed by a low one, two "
                     "code points that JavaScript would read as one character, and "
                     "a character of U+10FC00 to U+10FFFF, which the package uses to "
                     "keep them apart."
