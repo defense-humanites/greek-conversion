@@ -28,6 +28,7 @@ from pathlib import Path
 
 from fontTools import subset
 from fontTools.ttLib import TTFont
+from fontTools.ttLib.tables import otTables
 from fontTools.ttLib.tables._g_l_y_f import Glyph, GlyphComponent
 from fontTools.varLib import instancer
 
@@ -302,10 +303,190 @@ def add_composite(
             table.cmap[codepoint] = name
 
 
+def mark_records(font: TTFont, mark: str) -> list[tuple[object, object]]:
+    """
+    The mark-to-base subtables that attach `mark`, each with its record (the
+    mark's class and anchor).
+    """
+    found = []
+    for lookup in font["GPOS"].table.LookupList.Lookup:
+        for table in lookup.SubTable:
+            if lookup.LookupType == 9:  # extension
+                table = table.ExtSubTable
+            if getattr(table, "LookupType", lookup.LookupType) != 4:
+                continue
+            marks = table.MarkCoverage.glyphs
+            if mark in marks:
+                found.append((table, table.MarkArray.MarkRecord[marks.index(mark)]))
+    return found
+
+
+def add_mark(font: TTFont, codepoint: int, part: str, like: str) -> None:
+    """
+    Adds a combining mark for `codepoint`, of no width, drawn as the glyph
+    `part` and attached to the bases as the mark `like`: centred on its
+    anchor and resting as high above it, with its class and anchor in each
+    of its mark-to-base subtables.
+    """
+    glyphs = font["glyf"]
+    records = mark_records(font, like)
+    if not records:
+        raise LookupError(f"no mark-to-base attachment for {like}")
+    anchor = records[0][1].MarkAnchor
+    shape, model = glyphs[part], glyphs[like]
+    x = round(anchor.XCoordinate - (shape.xMin + shape.xMax) / 2)
+    y = model.yMin - shape.yMin
+    name = f"uni{codepoint:04X}"
+    glyph = Glyph()
+    glyph.numberOfContours = -1
+    component = GlyphComponent()
+    component.glyphName = part
+    component.x, component.y = x, y
+    component.flags = 0x4  # ROUND_XY_TO_GRID, as font compilers set it
+    glyph.components = [component]
+    glyphs[name] = glyph
+    glyph.recalcBounds(glyphs)
+    font["hmtx"][name] = (0, glyph.xMin)
+    if "vmtx" in font:
+        font["vmtx"][name] = font["vmtx"][like]
+    # Last in the glyph order, so last in each coverage, which stays sorted.
+    order = font.getGlyphOrder()
+    if name not in order:
+        font.setGlyphOrder(order + [name])
+    assert font.getGlyphOrder()[-1] == name
+    for table in font["cmap"].tables:
+        if table.isUnicode():
+            table.cmap[codepoint] = name
+    for table, record in records:
+        table.MarkCoverage.glyphs.append(name)
+        table.MarkArray.MarkRecord.append(record)
+        table.MarkArray.MarkCount = len(table.MarkArray.MarkRecord)
+    if "GDEF" in font and font["GDEF"].table.GlyphClassDef is not None:
+        font["GDEF"].table.GlyphClassDef.classDefs[name] = 3  # mark
+
+
+# Between two marks stacked one above the other (ē̓, a̓̂), and between the comma
+# above and the acute or grave set beside it (a̓́), as in Literata's ἄ.
+STACK_GAP = 40
+SIDE_GAP = 13
+
+
+def bounds(font: TTFont, name: str) -> tuple[int, int, int, int]:
+    glyph = font["glyf"][name]
+    glyph.recalcBounds(font["glyf"])
+    return glyph.xMin, glyph.yMin, glyph.xMax, glyph.yMax
+
+
+def anchor(x: float, y: float) -> otTables.Anchor:
+    point = otTables.Anchor()
+    point.Format = 1
+    point.XCoordinate, point.YCoordinate = round(x), round(y)
+    return point
+
+
+def raise_over_macrons(font: TTFont, like: str) -> None:
+    """
+    Raises the top anchor of the letters drawn with a macron (ā ē ō Ē...), at
+    the height of the letter's own top in Literata: a mark on ē would sit on
+    its macron. A mark set there, as `like` would be, rests STACK_GAP above
+    the macron.
+    """
+    macrons = {"macron", "macron.case", "uni0304"}
+    for table, record in mark_records(font, like):
+        lift = bounds(font, like)[1] - record.MarkAnchor.YCoordinate
+        for base, entry in zip(
+            table.BaseCoverage.glyphs,
+            table.BaseArray.BaseRecord,
+        ):
+            glyph = font["glyf"][base]
+            if not glyph.isComposite() or not macrons & {
+                component.glyphName for component in glyph.components
+            }:
+                continue
+            point = entry.BaseAnchor[record.Class]
+            if point is not None:
+                point.YCoordinate = max(
+                    point.YCoordinate,
+                    bounds(font, base)[3] + STACK_GAP - lift,
+                )
+
+
+def add_mark_stacking(font: TTFont, acute: str) -> None:
+    """
+    A mark-to-mark lookup, which Literata lacks, for the stacks of the BnF's
+    breathings: a mark above a combining macron (ȩ̄̓), the circumflex or
+    tilde above the comma (a̓̂), the acute or grave beside it, at its right
+    (a̓́), as Literata's ἄ sets them.
+    """
+    cmap = font.getBestCmap()
+    beside = [cmap[0x0301], cmap[0x0300]]
+    above = [cmap[0x0302], cmap[0x0303], cmap[0x0313], cmap[0x0314]]
+    under = [cmap[0x0304], cmap[0x0313], cmap[0x0314]]
+    own = {}
+    for name in beside + above:
+        own[name] = mark_records(font, name)[0][1].MarkAnchor
+    lift = bounds(font, acute)[1] - own[acute].YCoordinate
+    classes = {name: index for index, name in enumerate(beside)}
+    for name in above:
+        classes[name] = len(beside)
+
+    def placed(mark2: str, mark1_class: int) -> otTables.Anchor:
+        _, _, x_max, y_max = bounds(font, mark2)
+        base = mark_records(font, mark2)[0][1].MarkAnchor
+        # On a macron, every mark stacks above it; on the comma, the
+        # circumflex and the tilde too.
+        if mark1_class == len(beside) or mark2 == cmap[0x0304]:
+            return anchor(base.XCoordinate, y_max + STACK_GAP - lift)
+        mark1 = beside[mark1_class]
+        left = bounds(font, mark1)[0] - own[mark1].XCoordinate
+        return anchor(x_max + SIDE_GAP - left, base.YCoordinate)
+
+    ids = {name: index for index, name in enumerate(font.getGlyphOrder())}
+    order = ids.__getitem__
+    table = otTables.MarkMarkPos()
+    table.Format = 1
+    table.ClassCount = len(beside) + 1
+    table.Mark1Coverage = otTables.Coverage()
+    table.Mark1Coverage.glyphs = sorted(classes, key=order)
+    table.Mark1Array = otTables.MarkArray()
+    table.Mark1Array.MarkRecord = []
+    for name in table.Mark1Coverage.glyphs:
+        record = otTables.MarkRecord()
+        record.Class = classes[name]
+        record.MarkAnchor = anchor(own[name].XCoordinate, own[name].YCoordinate)
+        table.Mark1Array.MarkRecord.append(record)
+    table.Mark1Array.MarkCount = len(table.Mark1Array.MarkRecord)
+    table.Mark2Coverage = otTables.Coverage()
+    table.Mark2Coverage.glyphs = sorted(set(under), key=order)
+    table.Mark2Array = otTables.Mark2Array()
+    table.Mark2Array.Mark2Record = []
+    for name in table.Mark2Coverage.glyphs:
+        record = otTables.Mark2Record()
+        record.Mark2Anchor = [placed(name, index) for index in range(table.ClassCount)]
+        table.Mark2Array.Mark2Record.append(record)
+    table.Mark2Array.Mark2Count = len(table.Mark2Array.Mark2Record)
+    lookup = otTables.Lookup()
+    lookup.LookupType = 6
+    lookup.LookupFlag = 0
+    lookup.SubTable = [table]
+    lookup.SubTableCount = 1
+    gpos = font["GPOS"].table
+    gpos.LookupList.Lookup.append(lookup)
+    gpos.LookupList.LookupCount = len(gpos.LookupList.Lookup)
+    index = gpos.LookupList.LookupCount - 1
+    # In the mark feature, after its mark-to-base lookups, which every
+    # script and language of the font already lists.
+    for record in gpos.FeatureList.FeatureRecord:
+        if record.FeatureTag == "mark":
+            record.Feature.LookupListIndex.append(index)
+            record.Feature.LookupCount = len(record.Feature.LookupListIndex)
+
+
 def literata(path: Path, output: Path) -> None:
     """
-    A static Regular at optical size 24, with the four letters it lacks made
-    of its own glyphs, renamed Literata GC because it is modified.
+    A static Regular at optical size 24, with the four letters and the two
+    combining breathings it lacks made of its own glyphs, renamed Literata
+    GC because it is modified.
     """
     font, modified = instance(path, {"opsz": 24, "wght": 400})
     cmap = font.getBestCmap()
@@ -321,6 +502,13 @@ def literata(path: Path, output: Path) -> None:
         0x1E32,
         [(capital_k, 0), (dot, mark_offset(font, capital_k, dot))],
     )
+    # The combining comma above and reversed comma above, which the BnF's
+    # transliteration puts on Latin letters (a̓, ē̓): the Greek psili and
+    # dasia, placed on the letters as the acute is.
+    add_mark(font, 0x0313, cmap[0x1FBF], cmap[0x0301])
+    add_mark(font, 0x0314, cmap[0x1FFE], cmap[0x0301])
+    raise_over_macrons(font, cmap[0x0301])
+    add_mark_stacking(font, cmap[0x0301])
     font = reloaded(font)
     subset_font(font, LITERATA_UNICODES)
     names = font["name"]
