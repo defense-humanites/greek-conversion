@@ -326,7 +326,6 @@ test("reports the breathings that doubleRho adds where transliteration writes th
     const options of [
       { transliteration: { rho: "marked" } },
       { preset: "iso-843-type-1" },
-      { preset: "ala-lc-modern" },
     ] as const
   ) {
     const doubled = {
@@ -1425,8 +1424,9 @@ test("writes a numeral that the output reads alone as a number (#300)", () => {
       // A comma before the stigma reads back as the left keraia.
       ["αβʹ,ϛ", "bnf-ancient", "ab́6000"],
       // A nu before a velar reads back as gamma: `γγʹ` is no numeral.
-      ["βʹνγʹ", "bnf-ancient", "2nǵ"],
       ["αʹνγʹ", "sbl-general", "1ngʹ"],
+      // The BnF writes gamma g: its nu reads back as nu.
+      ["βʹνγʹ", "bnf-ancient", "b́nǵ"],
       // A numeral whose letters read back as others, which make none.
       ["ηʹωιʹ", "iso-843-type-2", "8oiʹ"],
       ["͵ηʹηʹ", "iso-843-type-2", "͵iʹ8"],

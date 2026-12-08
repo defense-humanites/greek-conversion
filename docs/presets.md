@@ -120,7 +120,7 @@ Romanization profile for Ancient and Medieval Greek before 1454.
 **Known limitations:**
 
 - Missing rough breathings are not inferred from lexical knowledge or capitalization.
-- An iota adscript written after a marked capital (Ἅιδῃ) is kept as a letter rather than omitted as the table prescribes.
+- An iota adscript, written on the line after its vowel (Ἅιδῃ, τῶι, ΘΕΩΙ), is kept as a letter rather than omitted as the table prescribes (ΑΓΝΩΣΤΩΙ ΘΕΩΙ, Agnōstō theō): it cannot be told mechanically from an iota of its own (ΠΡΩΙ).
 - Omitted diaeresis is recoverable only in the deterministic contextual y/u cases implemented by the parser.
 - Stigma, modern koppa, and sampi are documented only as marked numerals; their unmarked engine defaults are outside the ALA-LC table.
 - Yot is not part of the cited ALA-LC inventory.
@@ -146,7 +146,6 @@ Romanization profile for Modern Greek after 1453.
     "muPi": "b-initial",
     "nasalGamma": "nasal-medial-kappa",
     "nuTau": "d-underline-initial",
-    "rho": "marked",
     "upsilon": "y-with-diphthong-u"
   },
   "text": {
@@ -168,8 +167,9 @@ Romanization profile for Modern Greek after 1453.
 **Known limitations:**
 
 - Missing rough breathings are not inferred from lexical knowledge or capitalization.
-- An iota adscript written after a marked capital (Ἅιδῃ) is kept as a letter rather than omitted as the table prescribes.
+- An iota adscript, written on the line after its vowel (Ἅιδῃ, τῶι, ΘΕΩΙ), is kept as a letter rather than omitted as the table prescribes (ΑΓΝΩΣΤΩΙ ΘΕΩΙ, Agnōstō theō): it cannot be told mechanically from an iota of its own (ΠΡΩΙ).
 - Only the documented contextual mu-pi, nu-tau, and gamma-kappa rules are implemented.
+- The h of a double rho is supplied in monotonic text too (Ερρίκος, Errhikos), where the current table states the rule only for polytonic text, as the 2010 table did for both: a word without marks cannot be told monotonic or polytonic.
 - Digamma, stigma, both koppa forms, and sampi are documented only as marked numerals; their unmarked engine defaults are outside the ALA-LC table.
 - Yot is not part of the cited ALA-LC inventory.
 
@@ -196,6 +196,7 @@ BnF adaptation of ISO 843 for Ancient Greek, with its variant letters.
     "hyphen": "typographic",
     "keraia": "acute-comma",
     "lunateSigma": "c",
+    "nasalGamma": "literal",
     "quantity": "omit",
     "rho": "marked",
     "smoothBreathing": "greek",
@@ -213,7 +214,8 @@ BnF adaptation of ISO 843 for Ancient Greek, with its variant letters.
 - BnF keraiai are rendered as a comma and acute in transliteration. The acute reads back as the keraia after a consonant, and the comma before c̄ or s̄, but after a vowel the acute reads back as an accent; with the accents removed, the right keraia is written ʹ.
 - Upper Cypriot syndyazomeno shares U+0306 with the ordinary breve and cannot be distinguished mechanically; lower syndyazomeno is not interpreted as a semantic mark.
 - The Iliad/Odyssey numeral exception is not selected without the relevant cataloguing context.
-- An iota adscript written after a marked capital (Ἅιδῃ) is kept as a letter rather than omitted as the table prescribes.
+- An iota adscript, written on the line after its vowel (Ἅιδῃ, τῶι), is kept as a letter rather than written as the cedilla that the table gives the iota subscript and the adscript alike (τῷ and τῶι, tō̧̂).
+- Where the BnF gives a numeral as a number (a volume, Tómos Βʹ → Tómos 2, example 16), the preset, without that cataloguing context, transliterates it as in a title.
 - The BnF circumflex and smooth breathing marks and omission of explicit quantity marks apply only to transliteration; missing breathings are never inferred from Greek source text.
 - Both documented koppa forms collapse to q in BnF transliteration and therefore cannot be distinguished on reverse conversion.
 
@@ -241,6 +243,7 @@ Type 1 transliteration of Greek characters into Latin characters, also that of E
     "eta": "i",
     "nasalGamma": "literal",
     "phi": "f",
+    "quantity": "omit",
     "rho": "marked",
     "smoothBreathing": "apostrophe",
     "upsilon": "y-with-au-eu-ou"
@@ -284,6 +287,7 @@ Type 2 transcription of Greek characters into Latin characters, favouring pronun
     "muPi": "b-initial-final",
     "nasalGamma": "nasal-except-kappa",
     "phi": "f",
+    "quantity": "omit",
     "rho": "marked",
     "smoothBreathing": "apostrophe",
     "upsilon": "y-with-ou-v-f"
@@ -301,6 +305,8 @@ Type 2 transcription of Greek characters into Latin characters, favouring pronun
 - Note 2 reads a Latin s followed by a hyphen as medial sigma, for a word divided at the end of a line; the parser treats a hyphen as a word boundary and reads final sigma there.
 - ISO 843 names stigma, koppa, and sampi in its Greek repertoire but does not assign them Type 2 conversions; in the scope of the preset (characters.scope: preset), a conversion to or from transliteration preserves or rejects them, while the preset named alone retains engine defaults.
 - The standard's single named koppa cannot be identified unambiguously with the engine's separate archaic-koppa entry; transliteration in the scope of the preset reports this unresolved mapping.
+- The preset follows ISO 843 where BGN/PCGN departs from it. BGN/PCGN marks the stress of every word of more than one syllable, in capitals too (ΑΘΗΝΑ, Athína), and no accent in an abbreviation (note 1); the preset writes the accents that the source writes. BGN/PCGN writes the grave and the circumflex as an acute and ignores the other marks (note 3), which Table 3 of ISO 843 keeps (καὶ, kaì; ἡ, hi).
+- The transliteration version of the UN system, which adds a macron below to some letters to make them reversible (ISO 843, Annex B), is not implemented.
 
 ### `perseus` — Perseus Beta Code — Letters and diacritics
 
@@ -395,7 +401,7 @@ Canonical Beta Code together with the TLG characters implemented by the engine.
 **Known limitations:**
 
 - The TLG character inventory contains more than one thousand assignments; only the Greek alphabet and the documented additional characters and punctuation are implemented.
-- The dot below (?) and the en dash (%19) are not read.
+- The dot below (?) and the en dash (%19) are not read, nor #4, which the Beta Code Manual deprecates for #1, #2, or #3 and which names no single letter. Punctuation outside the implemented set, such as the en dash, is written as it is, outside ASCII.
 
 <!-- END GENERATED PRESET REFERENCE -->
 
@@ -440,9 +446,10 @@ that intrinsically require lexical or morphological knowledge. Consequently,
 ALA-LC output can only render `h` when the source document actually carries a
 rough breathing. This is a deliberate scope boundary, not an implicit fallback.
 The one `h` written without a breathing is that of the second rho of a pair
-inside a word, a convention on which the presets differ: SBL and ALA-LC
-Ancient write it `rh`, as classical studies do (`Πύρρος` → `Pyrrhos`), while
-ISO 843, ALA-LC Modern, and BnF, whose tables write `h` only for a rough
+inside a word, a convention on which the presets differ: SBL and both ALA-LC
+presets write it `rh`, as classical studies do (`Πύρρος` → `Pyrrhos`), the
+ALA-LC tables supplying the `h` of a rho where Greek does not write the
+breathing, while ISO 843 and BnF, whose tables write `h` only for a rough
 breathing that Greek writes, select `transliteration.rho: "marked"`
 (`Πύρρος` → `Pýrros`).
 

@@ -674,7 +674,11 @@ test("under upsilon: y-with-ou-v-f, v and f carry no quantity", () => {
   for (
     const [greek, latin, caseOptions] of [
       ["αῡ̔ʹ", "ahȳʹ", options],
-      ["αῡ̈ρ", "aȳr", { ...iso, diacritics: { diaeresis: "remove" } }],
+      ["αῡ̈ρ", "aȳr", {
+        ...iso,
+        transliteration: { quantity: "preserve" },
+        diacritics: { diaeresis: "remove" },
+      }],
     ] as const
   ) {
     const result = convertDetailed(
@@ -1160,7 +1164,7 @@ test("an iota written like eta keeps the separation of the next y", () => {
   // an upsilon, the `y` takes the diaeresis it would take after an eta.
   const options = {
     preset: "iso-843-type-1",
-    transliteration: { upsilon: "y-with-ou-v-f" },
+    transliteration: { quantity: "preserve", upsilon: "y-with-ou-v-f" },
   } as const;
   const result = convertDetailed("ῑῠ", "greek", "transliteration", options);
   assertNfcEquals(result.output, "īy\u0306\u0308");

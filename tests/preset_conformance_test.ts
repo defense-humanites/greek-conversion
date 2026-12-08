@@ -23,6 +23,14 @@ const CASES = [
   },
   {
     preset: "bnf-ancient",
+    rule:
+      "§§ 2–2.1, examples 24 and 31: gamma before a velar, letter by letter",
+    greek: "Γκασπάρ Ἀγγελάκη σφίγξ ἔγχος",
+    latin: "Gkaspár A̓ggelákē sphígx e̓́gchos",
+    lossy: false,
+  },
+  {
+    preset: "bnf-ancient",
     rule: "§ 3: exceptional vowel pairs",
     greek: "αυ ευ ου",
     latin: "au eu ou",
@@ -82,6 +90,20 @@ const CASES = [
     rule: "§ 7.2: marked archaic numerals have prescribed letter case",
     greek: "Ϛʹ Ϟʹ Ϡʹ ͵Ϛ ͵Ϡ",
     latin: "c̄́ Q́ s̄́ ,c̄ ,s̄",
+    lossy: true,
+  },
+  {
+    preset: "iso-843-type-1",
+    rule: "note 14: makron and vrachy are not converted",
+    greek: "ᾱ ἔᾰρ ῑ",
+    latin: "a ’éar i",
+    lossy: true,
+  },
+  {
+    preset: "iso-843-type-2",
+    rule: "note 14: makron and vrachy are not converted",
+    greek: "ᾱ ῡ̔",
+    latin: "a hy",
     lossy: true,
   },
   {

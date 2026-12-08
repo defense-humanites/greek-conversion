@@ -37,7 +37,7 @@ test("exposes descriptive metadata for every preset", () => {
     }],
     limitations: [
       "Missing rough breathings are not inferred from lexical knowledge or capitalization.",
-      "An iota adscript written after a marked capital (Ἅιδῃ) is kept as a letter rather than omitted as the table prescribes.",
+      "An iota adscript, written on the line after its vowel (Ἅιδῃ, τῶι, ΘΕΩΙ), is kept as a letter rather than omitted as the table prescribes (ΑΓΝΩΣΤΩΙ ΘΕΩΙ, Agnōstō theō): it cannot be told mechanically from an iota of its own (ΠΡΩΙ).",
       "Omitted diaeresis is recoverable only in the deterministic contextual y/u cases implemented by the parser.",
       "Stigma, modern koppa, and sampi are documented only as marked numerals; their unmarked engine defaults are outside the ALA-LC table.",
       "Yot is not part of the cited ALA-LC inventory.",
@@ -117,7 +117,6 @@ test("resolves custom options after nested preset options", () => {
       muPi: "b-initial",
       nasalGamma: "nasal-medial-kappa",
       nuTau: "d-underline-initial",
-      rho: "marked",
       upsilon: "y-with-diphthong-u",
     },
     text: {
