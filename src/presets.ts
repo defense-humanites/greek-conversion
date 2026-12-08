@@ -169,7 +169,11 @@ const PRESET_OPTIONS = {
  * @throws {RangeError} If the identifier is not registered at runtime.
  */
 export function getPresetOptions(preset: Preset): PresetOptions {
-  return mergeConversionOptions(registeredPreset(preset), {});
+  // A plain object, as the caller expects one: the merge makes them
+  // without a prototype, which no option given to Object.prototype reaches.
+  return {
+    ...mergeConversionOptions(registeredPreset(preset), Object.create(null)),
+  };
 }
 
 /**
@@ -275,10 +279,22 @@ export function resolveConversionProfiles(
 ): { reading: ResolvedConversionOptions; writing: ResolvedConversionOptions } {
   validateConversionOptions(options, "");
   const writing = resolveProfile(options, "");
-  const reading = options.source === undefined
+  const source = ownOption(options, "source") as ConversionOptions | undefined;
+  const reading = source === undefined
     ? writing
-    : resolveProfile(options.source, "source.");
+    : resolveProfile(source, "source.");
   return { reading, writing };
+}
+
+/**
+ * An option given in `options`: an own, enumerable property, as
+ * `Object.entries()` and spreading read them. An inherited or hidden
+ * `preset`, as a polluted `Object.prototype.preset`, is not one.
+ */
+function ownOption(options: object, key: string): unknown {
+  return Object.prototype.propertyIsEnumerable.call(options, key)
+    ? (options as Record<string, unknown>)[key]
+    : undefined;
 }
 
 /** The two profiles of a conversion. */
@@ -398,8 +414,20 @@ function resolveProfile(
   options: ConversionOptions,
   prefix: string,
 ): ResolvedConversionOptions {
-  const { preset, source: _source, ...custom } = options;
-  const base = preset === undefined ? {} : registeredPreset(preset, prefix);
+  // The options given, as their own enumerable properties, in objects
+  // without a prototype: a group given to Object.prototype is none.
+  const custom: PresetOptions = Object.assign(
+    Object.create(null),
+    Object.fromEntries(
+      Object.entries(options).filter(([key]) =>
+        key !== "preset" && key !== "source"
+      ),
+    ),
+  );
+  const preset = ownOption(options, "preset") as Preset | undefined;
+  const base = preset === undefined
+    ? Object.create(null) as ExpandedOptions
+    : registeredPreset(preset, prefix);
   const merged = mergeConversionOptions(base, custom);
   assertCompatibleOptions(merged, preset, custom, prefix);
 
@@ -571,7 +599,7 @@ function registeredPreset(preset: Preset, prefix = ""): ExpandedOptions {
   const known = EXPANDED_PRESETS.get(preset);
   if (known !== undefined) return known;
   const expanded = mergeConversionOptions(
-    {},
+    Object.create(null),
     registeredOptions(preset, prefix),
   );
   EXPANDED_PRESETS.set(preset, expanded);
@@ -643,7 +671,7 @@ function validateConversionOptions(options: unknown, prefix: string): void {
     throw unknownKey(key, prefix);
   }
   for (const group of OPTION_GROUPS) {
-    const value = (options as Record<string, unknown>)[group];
+    const value = ownOption(options, group);
     if (value === undefined) continue;
     if (value === null || typeof value !== "object" || Array.isArray(value)) {
       throw new TypeError(
@@ -700,7 +728,7 @@ function validateConversionOptions(options: unknown, prefix: string): void {
       }
     }
   }
-  const source = (options as ConversionOptions).source;
+  const source = ownOption(options, "source");
   if (prefix === "" && source !== undefined) {
     validateConversionOptions(source, "source.");
   }
@@ -848,14 +876,15 @@ function expandDiacritics(
   diacritics: DiacriticsOptions | undefined,
 ): DiacriticClassOptions | undefined {
   if (diacritics === undefined) return undefined;
-  const all = diacritics.all;
+  // As own properties, as the group itself is read.
+  const all = ownOption(diacritics, "all") as DiacriticsOptions["all"];
   // Without the shorthand, the classes are the group itself; the merge
   // copies them and leaves out `all` with the other undefined fields.
   if (all === undefined) return diacritics;
   const classes = diacritics as Record<string, unknown>;
   const expanded: Record<string, unknown> = {};
   for (const key of DIACRITIC_CLASSES) {
-    const value = classes[key];
+    const value = ownOption(classes, key);
     expanded[key] = value === undefined ? all : value;
   }
   return expanded as DiacriticClassOptions;
@@ -1013,21 +1042,30 @@ function mergeConversionOptions(
   base: ExpandedOptions,
   overrides: PresetOptions,
 ): ExpandedOptions {
-  const merged: ExpandedOptions = {};
+  // The groups are read as own properties of both: a group given to
+  // Object.prototype is none, even where a preset has no such group.
+  const group = <K extends keyof PresetOptions>(
+    options: PresetOptions,
+    key: K,
+  ) => ownOption(options, key) as PresetOptions[K];
+  const merged: ExpandedOptions = Object.create(null);
   const transliteration = mergeGroup(
-    base.transliteration,
-    overrides.transliteration,
+    group(base, "transliteration"),
+    group(overrides, "transliteration"),
   );
   if (transliteration !== undefined) merged.transliteration = transliteration;
-  const greek = mergeGroup(base.greek, overrides.greek);
+  const greek = mergeGroup(group(base, "greek"), group(overrides, "greek"));
   if (greek !== undefined) merged.greek = greek;
-  const betaCode = mergeGroup(base.betaCode, overrides.betaCode);
+  const betaCode = mergeGroup(
+    group(base, "betaCode"),
+    group(overrides, "betaCode"),
+  );
   if (betaCode !== undefined) merged.betaCode = betaCode;
-  const text = mergeGroup(base.text, overrides.text);
+  const text = mergeGroup(group(base, "text"), group(overrides, "text"));
   if (text !== undefined) merged.text = text;
   const diacritics = mergeGroup(
-    base.diacritics,
-    expandDiacritics(overrides.diacritics),
+    group(base, "diacritics") as ExpandedOptions["diacritics"],
+    expandDiacritics(group(overrides, "diacritics")),
   );
   if (diacritics !== undefined) merged.diacritics = diacritics;
   return merged;

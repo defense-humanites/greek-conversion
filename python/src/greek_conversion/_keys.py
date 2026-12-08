@@ -17,7 +17,9 @@ one spelling.
 from __future__ import annotations
 
 import functools
+import math
 import re
+import reprlib
 from collections.abc import Mapping
 from typing import Any
 
@@ -28,6 +30,38 @@ from ._errors import OptionError
 _IDENTIFIER = re.compile(r"\b[a-z][a-z0-9]*(?:[A-Z][a-z0-9]*)+\b")
 # A JSON string in a message: a value received or accepted, left as it is.
 _QUOTED = re.compile(r'"(?:[^"\\]|\\.)*"')
+# The JavaScript words of a message outside its JSON strings, and their
+# Python counterparts: the types that it expects or received, and the JSON
+# values that it quotes.
+_PYTHON_WORDS = (
+    (re.compile(r"\bto be an object\b"), "to be a mapping"),
+    (re.compile(r"\bto be an array\b"), "to be a list"),
+    (
+        re.compile(r"\breceived (string|boolean|number|array|object)\b"),
+        lambda match: "received "
+        + {
+            "string": "str",
+            "boolean": "bool",
+            "number": "a number",
+            "array": "list",
+            "object": "dict",
+        }[match.group(1)],
+    ),
+    # A JSON value that the message gives: the value received, or the one an
+    # option is set to. Elsewhere the word may be a key, which stays as is.
+    (
+        re.compile(
+            r"(?<=received )(null|true|false)\b"
+            r"|(?<=: )(null|true|false)(?=;|\.(?: |$))"
+            r"|(?<=\bto )(true|false)\b"
+        ),
+        lambda match: {"null": "None", "true": "True", "false": "False"}[
+            match.group()
+        ],
+    ),
+)
+# The largest integer that a JavaScript number holds exactly.
+_SAFE_INTEGER = 2**53 - 1
 
 
 def snake(key: str) -> str:
@@ -96,7 +130,22 @@ def to_js(value: Any, path: str = "") -> Any:
         return converted
     if isinstance(value, (list, tuple)):
         return [to_js(item, f"{path}[{index}]") for index, item in enumerate(value)]
-    return value
+    # JSON carries the others faithfully, for the library to check them: a
+    # number that it would turn into another, or a value it cannot write,
+    # is refused here, in Python's terms.
+    if (
+        value is None
+        or isinstance(value, (str, bool))
+        or isinstance(value, int)
+        and abs(value) <= _SAFE_INTEGER
+        or isinstance(value, float)
+        and math.isfinite(value)
+    ):
+        return value
+    raise TypeError(
+        f"Expected {path or 'the options'} to be a string, a boolean, a list, or "
+        f"a mapping, received {type(value).__name__} {reprlib.repr(value)}."
+    )
 
 
 def from_js(value: Any) -> Any:
@@ -113,21 +162,26 @@ def from_js(value: Any) -> Any:
     return value
 
 
-def _rewrite(part: str) -> str:
+def _rewrite(part: str, words: bool) -> str:
     _, camel_keys = _tables()
-    return _IDENTIFIER.sub(
+    part = _IDENTIFIER.sub(
         lambda m: snake(m.group()) if m.group() in camel_keys else m.group(), part
     )
+    if words:
+        for pattern, replacement in _PYTHON_WORDS:
+            part = pattern.sub(replacement, part)
+    return part
 
 
-def text(message: str) -> str:
-    """The library's keys in a message or a path, in snake_case, outside the
-    JSON strings that quote values."""
+def text(message: str, words: bool = True) -> str:
+    """The library's keys in a message or a path, in snake_case, and its
+    JavaScript words in Python's (``None``, ``a mapping``), unless ``words`` is
+    false, as for a path, outside the JSON strings that quote values."""
     parts = []
     last = 0
     for quoted in _QUOTED.finditer(message):
-        parts.append(_rewrite(message[last : quoted.start()]))
+        parts.append(_rewrite(message[last : quoted.start()], words))
         parts.append(quoted.group())
         last = quoted.end()
-    parts.append(_rewrite(message[last:]))
+    parts.append(_rewrite(message[last:], words))
     return "".join(parts)

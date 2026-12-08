@@ -37,6 +37,22 @@ change.
   and its notes, `npm run release:compare` moves the comparison with the
   previous release to the new one, and the workflow *Release notes* gives a
   published release its corrected notes (RELEASING.md).
+- **Python: the resolved options have every key.**
+  `resolve_conversion_options()` returns, and `DEFAULT_CONVERSION_OPTIONS`
+  is, a `ResolvedConversionOptions`, whose groups
+  (`ResolvedTransliterationOptions` and the others) have every key, where
+  they were a `ConversionOptions` whose keys are optional: Pyright, in its
+  standard mode, refused `options["transliteration"]["long_vowels"]`. The
+  conversion functions take them as options; as `source`, or a group given
+  alone, they take a `cast`, their keys being required. The package's type tests run Pyright
+  beside mypy.
+- **Python: errors in Python's terms.** A value of an option that JSON
+  cannot carry as it is (a float that is not finite, an integer beyond
+  2⁵³ − 1, a set, bytes) raises a `TypeError` that names its path and its type,
+  where it raised the `ValueError` or `TypeError` of the JSON encoder, or an
+  `OptionError` for `null`. The messages of the library name Python's types
+  and values: `received None`, `to be a mapping`, `True`.
+
 - **Documentation.** The links of the TypeScript documentation, and of the
   README, open the playground with `?docs=typescript`, as those of the
   Python documentation do with `?docs=python`: its code is in TypeScript
@@ -91,6 +107,21 @@ change.
   sign, was reported without loss: `c̄͵a` became `c̄͵α`, and `c̄aʹ` became
   `c̄αʹ`, whose mark Greek reads apart, so that they converted back as
   `c̄1000` and `c̄1`. The loss is now reported.
+- **An inherited preset is not an option.** The options read `preset`,
+  `source`, and the groups of options as their own enumerable properties,
+  as they read `characters` and as spreading copies them: a preset given to
+  `Object.prototype`, or inherited from a prototype, no longer changes
+  every conversion.
+- **Python: two surrogates in a row stay two code points.** A high
+  surrogate followed by a low one, as `surrogatepass` decodes them, reached
+  the library as one character outside the BMP: the text changed, and the
+  positions after it shifted by one. They now cross the bridge apart, the
+  high one as a code point of U+10FC00 to U+10FFFF, which the result gives
+  back: a call that holds both such a pair and one of these code points
+  raises a `ValueError`.
+- A custom character named as a built-in letter (`yot`) says so, and points
+  to `characters.aliases`, where it said that the identifier was a
+  duplicate.
 
 ## [1.0.0-rc.19] - 2026-12-05
 

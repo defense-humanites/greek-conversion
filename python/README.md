@@ -66,7 +66,10 @@ pip install greek-conversion
 
 The package requires Python 3.11 or later. It is typed: every option key
 and value is known to editors and type checkers, which complete and check
-them (`ConversionOptions`, `Preset`, `Format`).
+them (`ConversionOptions`, `Preset`, `Format`), and so are the resolved
+options, the results, the preset metadata, and the engine
+(`ResolvedConversionOptions`, `ConversionLossCode`, `PresetMetadata`,
+`Engine`).
 
 ## Main functions
 

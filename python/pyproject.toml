@@ -60,8 +60,15 @@ dependencies = ["quickjs-ng>=0.18,<1"]
 v8 = ["mini-racer>=0.14.1"]
 
 [dependency-groups]
-# ruff within a minor release: its default rules change between them.
-test = ["pytest>=8", "ruff>=0.17,<0.18", "mypy>=1.13", "typing_extensions>=4.12"]
+# ruff within a minor release: its default rules change between them. Pyright
+# checks the types as most editors do (tests/test_typing.py).
+test = [
+    "pytest>=8",
+    "ruff>=0.17,<0.18",
+    "mypy>=1.13",
+    "pyright>=1.1.414,<1.2",
+    "typing_extensions>=4.12",
+]
 
 [project.urls]
 Homepage = "https://greek-conversion.humanites.fr/python/"

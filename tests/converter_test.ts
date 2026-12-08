@@ -1560,6 +1560,28 @@ test("converter construction rejects ambiguous registries", () => {
   );
 });
 
+test("a custom character named as a built-in letter points to the aliases", () => {
+  const definition = (id: string) => ({
+    id,
+    forms: {
+      greek: { lowercase: "ꙗ" },
+      "beta-code": { lowercase: "~9" },
+      transliteration: { lowercase: "ꙗ" },
+    },
+  });
+  assertThrows(
+    () => converterFor({ characters: [definition("yot")] }),
+    TypeError,
+    "Custom character identifier yot names a built-in letter: give its " +
+      "spellings in characters.aliases, or name the character otherwise.",
+  );
+  assertThrows(
+    () => converterFor({ characters: [definition("ja"), definition("ja")] }),
+    TypeError,
+    "Duplicate character identifier: ja.",
+  );
+});
+
 test("custom characters may be spelled outside the BMP", () => {
   // The readers must keep a surrogate pair as one literal, as Array.from()
   // does; otherwise this spelling would seem to have a meaning and require

@@ -3,6 +3,7 @@ import { assert, assertEquals, assertThrows } from "./assertions.ts";
 import {
   type ConversionOptions,
   convert,
+  getPresetOptions,
   listPresetMetadata,
   OptionError,
   type Preset,
@@ -67,6 +68,74 @@ test("options read otherwise a second time leave the shared profiles alone", () 
     convertWith({ preset: "perseus", source: {} }),
     convertWith({ preset: "perseus", source: {}, text: {} }),
   );
+});
+
+test("an inherited or hidden option is not an option", () => {
+  // As spreading and Object.entries() read options, and as `characters` is
+  // read: a preset, a source, or a group given to Object.prototype changes
+  // no conversion, and leaves nothing in the profiles shared afterwards.
+  const text = "Ἀχιλλεύς";
+  const plain = convert(text, "greek", "transliteration");
+  const inherited = Object.create({ preset: "sbl-general" });
+  assertEquals(convert(text, "greek", "transliteration", inherited), plain);
+  assertEquals(
+    convert(
+      text,
+      "greek",
+      "transliteration",
+      Object.defineProperty({}, "preset", { value: "sbl-general" }),
+    ),
+    plain,
+  );
+  const prototype = Object.prototype as Record<string, unknown>;
+  const chi = convert("χφ", "greek", "transliteration", { preset: "perseus" });
+  try {
+    prototype.preset = "iso-843-type-2";
+    prototype.source = { preset: "sbl-general" };
+    prototype.transliteration = { chi: "kh" };
+    prototype.betaCode = { case: "weird" };
+    for (const options of [undefined, {}, { greek: {} }, { text: {} }]) {
+      assertEquals(convert(text, "greek", "transliteration", options), plain);
+    }
+    assertEquals(
+      convert("χφ", "greek", "transliteration", { preset: "perseus" }),
+      chi,
+    );
+    assertEquals(resolveConversionOptions().betaCode.case, "lowercase");
+    // The scope of the characters is that of the preset given, none here.
+    assertEquals(
+      convert("ϛʹ", "greek", "transliteration", {
+        characters: { scope: "library" },
+      }),
+      "c̄ʹ",
+    );
+    assertEquals(
+      resolveConversionOptions({}),
+      resolveConversionOptions(undefined),
+    );
+    assertEquals(
+      convert("ἥρως", "greek", "transliteration", { text: {} }),
+      "hḗrōs",
+    );
+  } finally {
+    delete prototype.preset;
+    delete prototype.source;
+    delete prototype.transliteration;
+    delete prototype.betaCode;
+  }
+  assertEquals(
+    convert(text, "greek", "transliteration", { preset: "sbl-general" }),
+    "Achilleus",
+  );
+  // What the caller gets is a plain object.
+  for (
+    const value of [
+      getPresetOptions("sbl-general"),
+      resolveConversionOptions({ preset: "sbl-general" }),
+    ]
+  ) {
+    assertEquals(Object.getPrototypeOf(value), Object.prototype);
+  }
 });
 
 test("simple options are resolved once, and shared frozen", () => {

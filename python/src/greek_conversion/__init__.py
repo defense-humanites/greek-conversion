@@ -53,6 +53,12 @@ try:
         PresetCoverage,
         PresetMetadata,
         PresetReference,
+        ResolvedBetaCodeOptions,
+        ResolvedConversionOptions,
+        ResolvedDiacriticsOptions,
+        ResolvedGreekOptions,
+        ResolvedTextOptions,
+        ResolvedTransliterationOptions,
         SourceOptions,
         StyleOptions,
         TextOptions,
@@ -99,6 +105,12 @@ __all__ = [
     "PresetCoverage",
     "PresetMetadata",
     "PresetReference",
+    "ResolvedBetaCodeOptions",
+    "ResolvedConversionOptions",
+    "ResolvedDiacriticsOptions",
+    "ResolvedGreekOptions",
+    "ResolvedTextOptions",
+    "ResolvedTransliterationOptions",
     "SourceOptions",
     "StyleOptions",
     "TextOptions",
@@ -271,7 +283,11 @@ def convert(
     text: str,
     source: Format,
     target: Format,
-    options: ConversionOptions | StyleOptions | PreparedOptions | None = None,
+    options: ConversionOptions
+    | StyleOptions
+    | ResolvedConversionOptions
+    | PreparedOptions
+    | None = None,
     /,
     **keywords: Unpack[ConversionOptions],
 ) -> str:
@@ -325,7 +341,11 @@ def convert(
 def reencode(
     text: str,
     format: Format,
-    options: ConversionOptions | StyleOptions | PreparedOptions | None = None,
+    options: ConversionOptions
+    | StyleOptions
+    | ResolvedConversionOptions
+    | PreparedOptions
+    | None = None,
     /,
     **keywords: Unpack[ConversionOptions],
 ) -> str:
@@ -344,7 +364,11 @@ def convert_detailed(
     text: str,
     source: Format,
     target: Format,
-    options: ConversionOptions | StyleOptions | PreparedOptions | None = None,
+    options: ConversionOptions
+    | StyleOptions
+    | ResolvedConversionOptions
+    | PreparedOptions
+    | None = None,
     /,
     **keywords: Unpack[ConversionOptions],
 ) -> ConversionResult:
@@ -371,7 +395,11 @@ def convert_detailed(
 def convert_greek_passages(
     text: str,
     target: Format,
-    options: ConversionOptions | StyleOptions | PreparedOptions | None = None,
+    options: ConversionOptions
+    | StyleOptions
+    | ResolvedConversionOptions
+    | PreparedOptions
+    | None = None,
     /,
     **keywords: Unpack[ConversionOptions],
 ) -> str:
@@ -393,7 +421,11 @@ def convert_greek_passages(
 def convert_greek_passages_detailed(
     text: str,
     target: Format,
-    options: ConversionOptions | StyleOptions | PreparedOptions | None = None,
+    options: ConversionOptions
+    | StyleOptions
+    | ResolvedConversionOptions
+    | PreparedOptions
+    | None = None,
     /,
     **keywords: Unpack[ConversionOptions],
 ) -> ConversionResult:
@@ -419,7 +451,11 @@ def convert_many(
     texts: Iterable[str],
     source: Format,
     target: Format,
-    options: ConversionOptions | StyleOptions | PreparedOptions | None = None,
+    options: ConversionOptions
+    | StyleOptions
+    | ResolvedConversionOptions
+    | PreparedOptions
+    | None = None,
     /,
     **keywords: Unpack[ConversionOptions],
 ) -> list[str]:
@@ -447,7 +483,11 @@ def convert_many(
 def reencode_many(
     texts: Iterable[str],
     format: Format,
-    options: ConversionOptions | StyleOptions | PreparedOptions | None = None,
+    options: ConversionOptions
+    | StyleOptions
+    | ResolvedConversionOptions
+    | PreparedOptions
+    | None = None,
     /,
     **keywords: Unpack[ConversionOptions],
 ) -> list[str]:
@@ -468,7 +508,11 @@ def convert_detailed_many(
     texts: Iterable[str],
     source: Format,
     target: Format,
-    options: ConversionOptions | StyleOptions | PreparedOptions | None = None,
+    options: ConversionOptions
+    | StyleOptions
+    | ResolvedConversionOptions
+    | PreparedOptions
+    | None = None,
     /,
     **keywords: Unpack[ConversionOptions],
 ) -> list[ConversionResult]:
@@ -511,7 +555,11 @@ def _texts(texts: Iterable[str]) -> list[str]:
 
 
 def prepare_options(
-    options: ConversionOptions | StyleOptions | PreparedOptions | None = None,
+    options: ConversionOptions
+    | StyleOptions
+    | ResolvedConversionOptions
+    | PreparedOptions
+    | None = None,
     /,
     **keywords: Unpack[ConversionOptions],
 ) -> PreparedOptions:
@@ -548,10 +596,10 @@ def prepare_options(
 
 
 def resolve_conversion_options(
-    options: StyleOptions | PreparedOptions | None = None,
+    options: StyleOptions | ResolvedConversionOptions | PreparedOptions | None = None,
     /,
     **keywords: Unpack[StyleOptions],
-) -> ConversionOptions:
+) -> ResolvedConversionOptions:
     """The complete options that the given ones resolve to, as a fresh
     mapping, which can be given back as options. They take no character
     options (``characters``): :class:`StyleOptions` types them.
@@ -624,7 +672,7 @@ _CONSTANTS = {
 
 if TYPE_CHECKING:
     FORMATS: tuple[Format, ...]
-    DEFAULT_CONVERSION_OPTIONS: dict[str, Any]
+    DEFAULT_CONVERSION_OPTIONS: ResolvedConversionOptions
     CONVERSION_OPTION_VALUES: dict[str, dict[str, list[str]]]
 
 
