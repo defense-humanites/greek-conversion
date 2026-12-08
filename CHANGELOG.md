@@ -59,6 +59,9 @@ change.
   even when the reader last picked Python there. The tables comparing the
   presets, in "Choosing a preset", write the Greek and its transliterations
   in Literata, as the option reference does, rather than as code.
+  `iso-843-type-2` is listed for Ancient and Modern Greek, the periods to
+  which ISO 843 applies, its transcription following the sound of Modern
+  Greek; the playground shows the BnF's cedilla for the iota subscript.
 - **Documentation, after a review before `1.0.0`.** The apostrophe of ISO
   843 is described as it reads back since rc.12, as the mark before the
   vowel group or in a crasis; the Python documentation counts positions in
