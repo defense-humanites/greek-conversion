@@ -9,7 +9,12 @@
 import type { Preset } from "./options.ts";
 import { registeredOptions } from "./presets.ts";
 
-/** Implementation status of a preset relative to its cited references. */
+/**
+ * Implementation status of a preset relative to its cited references.
+ * `"complete"` applies every rule of the reference that the text alone
+ * determines; `"partial"` leaves out at least one, and the limitations say
+ * which. See the preset reference for the full definition.
+ */
 export type PresetCoverage = "complete" | "partial" | "adapted" | "planned";
 
 /** One normative or explanatory source associated with a preset. */
@@ -54,7 +59,7 @@ const PRESET_METADATA = {
       url: "https://www.loc.gov/catdir/cpso/romanization/greeka.pdf",
     }],
     limitations: [
-      "Missing rough breathings are not inferred from lexical knowledge or capitalization.",
+      "The table supplies a missing rough breathing (ΑΙΤΙΑ ΡΩΜΑΙΚΑ, Aitia Rhōmaika), which the preset does not (AITIA RŌMAIKA): most need a dictionary, but that of an initial rho, and nearly always that of an initial upsilon, follows from the text alone, which keeps the coverage partial.",
       "An iota adscript, written on the line after its vowel (Ἅιδῃ, τῶι, ΘΕΩΙ), is kept as a letter rather than omitted as the table prescribes (ΑΓΝΩΣΤΩΙ ΘΕΩΙ, Agnōstō theō): it cannot be told mechanically from an iota of its own (ΠΡΩΙ).",
       "Omitted diaeresis is recoverable only in the deterministic contextual y/u cases implemented by the parser.",
       "Stigma, modern koppa, and sampi are documented only as marked numerals; their unmarked engine defaults are outside the ALA-LC table.",
@@ -73,7 +78,7 @@ const PRESET_METADATA = {
       url: "https://www.loc.gov/catdir/cpso/romanization/greekm.pdf",
     }],
     limitations: [
-      "Missing rough breathings are not inferred from lexical knowledge or capitalization.",
+      "The table supplies a rough breathing missing from polytonic text, which the preset does not (ΡΟΔΟΣ, RODOS): most need a dictionary, but that of an initial rho, and nearly always that of an initial upsilon, follows from the text alone, which keeps the coverage partial.",
       "An iota adscript, written on the line after its vowel (Ἅιδῃ, τῶι, ΘΕΩΙ), is kept as a letter rather than omitted as the table prescribes (ΑΓΝΩΣΤΩΙ ΘΕΩΙ, Agnōstō theō): it cannot be told mechanically from an iota of its own (ΠΡΩΙ).",
       "Only the documented contextual mu-pi, nu-tau, and gamma-kappa rules are implemented.",
       "The preset does not identify the orthography of a text, which the table leaves to an examination of the item: it supplies the h of a double rho in monotonic text too (Ερρίκος, Errhikos), where the current table states the rule for polytonic text only, as the 2010 table did for both.",
@@ -88,7 +93,7 @@ const PRESET_METADATA = {
     description:
       "BnF adaptation of ISO 843 for Ancient Greek, with its variant letters.",
     domains: ["Ancient Greek", "French library cataloguing"],
-    coverage: "partial",
+    coverage: "complete",
     references: [{
       title: "Translittération du grec — Kitcat BnF",
       url:
@@ -191,7 +196,7 @@ const PRESET_METADATA = {
     ],
     limitations: [
       "The Perseus subset covers letters, accents, breathings, diaeresis, and iota subscript; TLG markup escapes are outside its scope.",
-      "The cited Perseids mapping contains the standard alphabet and lunate sigma, but none of the engine's six additional letter entries (digamma, yot, stigma, either koppa, or sampi). It reads j as a final sigma, the engine as yot.",
+      "The cited Perseids mapping contains the standard alphabet and lunate sigma, but none of the engine's six additional letter entries (digamma, yot, stigma, either koppa, or sampi). It reads j as a final sigma, the engine as yot: that j belongs to the mapping, not to the Beta Code of Morpheus, whose subset the preset covers.",
       "The dot below (?) is not read.",
     ],
   },
