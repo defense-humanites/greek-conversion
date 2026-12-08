@@ -178,8 +178,10 @@ export type { PresetOptions } from "./presets.ts";
  * ```
  *
  * @throws {TypeError} If `input` is not a string, or holds one of the
- * private-use characters that custom characters reserve; if a definition of
- * `characters` has the wrong type, or is invalid.
+ * private-use characters that custom characters reserve; if an option group
+ * has the wrong type, or prepared options are spread or given as `source`,
+ * a group, or `characters`; if a definition of `characters` has the wrong
+ * type, or is invalid.
  * @throws {RangeError} If a format is unknown; an {@link OptionError} (a
  * `RangeError`) if a preset, an option key, an option value, or a character
  * identifier is.
@@ -264,8 +266,10 @@ export function reencode(
  * ```
  *
  * @throws {TypeError} If `input` is not a string, or holds one of the
- * private-use characters that custom characters reserve; if a definition of
- * `characters` has the wrong type, or is invalid.
+ * private-use characters that custom characters reserve; if an option group
+ * has the wrong type, or prepared options are spread or given as `source`,
+ * a group, or `characters`; if a definition of `characters` has the wrong
+ * type, or is invalid.
  * @throws {RangeError} If a format is unknown; an {@link OptionError} (a
  * `RangeError`) if a preset, an option key, an option value, or a character
  * identifier is.
@@ -359,8 +363,10 @@ export function convertDetailed(
  *
  * @param to The format of the passages in the output.
  * @throws {TypeError} If `input` is not a string, or holds one of the
- * private-use characters that custom characters reserve; if a definition of
- * `characters` has the wrong type, or is invalid.
+ * private-use characters that custom characters reserve; if an option group
+ * has the wrong type, or prepared options are spread or given as `source`,
+ * a group, or `characters`; if a definition of `characters` has the wrong
+ * type, or is invalid.
  * @throws {RangeError} If the format is unknown; an {@link OptionError} (a
  * `RangeError`) if a preset, an option key, an option value, or a character
  * identifier is.
@@ -403,8 +409,10 @@ export function convertGreekPassages(
  *
  * @param to The format of the passages in the output.
  * @throws {TypeError} If `input` is not a string, or holds one of the
- * private-use characters that custom characters reserve; if a definition of
- * `characters` has the wrong type, or is invalid.
+ * private-use characters that custom characters reserve; if an option group
+ * has the wrong type, or prepared options are spread or given as `source`,
+ * a group, or `characters`; if a definition of `characters` has the wrong
+ * type, or is invalid.
  * @throws {RangeError} If the format is unknown; an {@link OptionError} (a
  * `RangeError`) if a preset, an option key, an option value, or a character
  * identifier is.

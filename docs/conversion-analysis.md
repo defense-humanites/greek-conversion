@@ -53,7 +53,8 @@ Consequently:
   from the reparsed target: a form the options fold, or write again from its
   position, is not a loss (see
   [Letter forms](information-loss.md#letter-forms));
-- deterministic marks added by an output policy are not losses;
+- deterministic marks added by an output policy are not losses, unless they
+  read back as marks of the source (`added-diacritic`);
 - removed diacritics, monotonic simplification, numeral conversion, dental
   assimilation, consonant changes, and unrepresented source tokens are losses
   when they occur in the actual input.

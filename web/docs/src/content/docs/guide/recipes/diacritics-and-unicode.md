@@ -17,7 +17,7 @@ both groups, with its values, is in the option reference:
 
 `diacritics` takes a value for each class of mark (`accents`,
 `smoothBreathing`, `roughBreathing`, `coronis`, `diaeresis`, `iotaSubscript`,
-`quantity`) and `all` for every class at once:
+`quantity`, `overline`) and `all` for every class at once:
 
 ```ts
 import { convert } from "@humanities/greek-conversion";

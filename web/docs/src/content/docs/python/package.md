@@ -54,6 +54,28 @@ A key written in camelCase, as the TypeScript library spells it, is
 refused, with its snake_case spelling, so that an option has one spelling;
 the option names of every error are written in snake_case too.
 
+Options can be given as a mapping, as keyword arguments, or both. A keyword
+replaces the key of the same name in the mapping, as `dict(mapping,
+**keywords)` does, a whole group included: the groups are not merged.
+
+```python
+from greek_conversion import convert
+
+text = "φιλοσοφία χάος"
+convert(text, "greek", "transliteration", {"transliteration": {"phi": "f"}})
+# → filosofía cháos
+convert(
+    text, "greek", "transliteration",
+    {"transliteration": {"phi": "f"}}, transliteration={"chi": "kh"},
+)
+# → philosophía kháos
+convert(
+    text, "greek", "transliteration",
+    transliteration={"phi": "f", "chi": "kh"},
+)
+# → filosofía kháos
+```
+
 **Positions count characters as Python does.** The offsets of losses and
 diagnostics and the bounds of spans index the strings you gave and got, so
 that `text[loss.offset : loss.offset + loss.length]` is the token. JavaScript

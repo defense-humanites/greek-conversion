@@ -84,7 +84,10 @@ options, the results, the preset metadata, and the engine
 | Convert only the Greek of a text in another language                     | `convert_greek_passages(text, target, options)` |
 | Add characters, or restrict them to a list or to a preset's              | `characters=` of the functions above         |
 
-Options are given as a mapping, as keyword arguments, or both.
+Options are given as a mapping, as keyword arguments, or both. A keyword
+replaces the key of the same name in the mapping, a whole group included:
+`{"transliteration": {"phi": "f"}}` with `transliteration={"chi": "kh"}`
+gives `chi` alone; write both keys in one group to give both.
 
 ## Examples
 

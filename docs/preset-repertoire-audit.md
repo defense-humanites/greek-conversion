@@ -115,8 +115,7 @@ was removed before `1.0.0`, and the defaults write what it wrote.
 The TLG quick reference assigns `V`, `#2`, `#1`, `#3`, and `#5` to digamma,
 stigma, koppa, archaic koppa, and sampi respectively; these agree with the
 engine apart from configurable ASCII case. TLG assigns `#401` to yot. The
-preset now selects that spelling, and the parser accepts it alongside the
-engine-default `J` spelling.
+preset selects that spelling; the parser also accepts the default `j`.
 
 ## Lunate sigma
 
@@ -141,7 +140,7 @@ preserved and reported separately from information loss by default.
 
 The preset's scope applies contextual ALA-LC rules, so it can accept a marked
 alphabetic numeral while preserving the same semantic letter when unmarked.
-Perseus and both SBL profiles exclude all six additional entries. BnF and TLG
+Perseus and `sbl-general` exclude all six additional entries. BnF and TLG
 accept all six. ISO 843 includes all six in its source repertoire. When the
 target or the source is transliteration, the scope of an ISO preset preserves and reports stigma,
 koppa, and sampi as `undefined-preset-mapping`, because Table 4 assigns them
@@ -162,7 +161,7 @@ as fully implemented.
 - [ALA-LC Modern Greek](https://www.loc.gov/catdir/cpso/romanization/greekm.pdf)
 - [Cataloging Service Bulletin 124 — published ALA-LC Greek tables](https://www.loc.gov/aba/publications/FreeCSB/CSB_124.pdf)
 - [BnF transliteration of Greek](https://kitcat.bnf.fr/consignes-catalogage/translitteration-du-grec)
-- [ISO 843:1997](https://cdn.standards.iteh.ai/samples/5215/ebfdc4425f834833a5fe07c44f2dca79/ISO-843-1997.pdf)
+- [ISO 843:1997 (sample pages)](https://cdn.standards.iteh.ai/samples/5215/ebfdc4425f834833a5fe07c44f2dca79/ISO-843-1997.pdf)
 - [Morpheus documentation](https://github.com/PerseusDL/morpheus/blob/master/doc/morpheus.html)
 - [Perseids Tools Beta Code JSON mappings](https://github.com/perseids-tools/beta-code-json)
 - [SBL Handbook of Style, second edition](https://archive.org/details/sblhandbookofsty0000unse_g7i4/)

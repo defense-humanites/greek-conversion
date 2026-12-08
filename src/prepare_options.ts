@@ -37,16 +37,6 @@ import { resolveConversionProfiles } from "./presets.ts";
  *
  * @example
  * ```ts
- * import { convert, prepareOptions } from "@humanities/greek-conversion";
- *
- * const options = prepareOptions({ transliteration: { chi: "kh" } });
- * const words = ["χάος", "ψυχή"];
- * words.map((word) => convert(word, "greek", "transliteration", options));
- * // → ["kháos","psykhḗ"]
- * ```
- *
- * @example
- * ```ts
  * import { convert, prepareOptions } from "@humanities/greek-conversion/core";
  * import { greekReader } from "@humanities/greek-conversion/greek";
  * import { transliterationWriter } from "@humanities/greek-conversion/transliteration";
