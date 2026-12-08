@@ -253,7 +253,7 @@ Type 1 transliteration of Greek characters into Latin characters, also that of E
 - The preset implements mechanically expressible Type 1 mappings, not every contextual provision of the standard.
 - The apostrophe of the smooth breathing reads back as one before the vowel group of a word, and that of the coronis between its vowel and a letter, in a crasis; elsewhere an apostrophe is punctuation, so that a coronis at the end of a word is reported lost. As the h of a rough breathing, the apostrophe precedes the whole vowel group: a breathing on the first vowel of a pair that could form a diphthong (Ἀίδης) reads back on the second, and the detailed conversion reports it displaced.
 - Note 2 reads a Latin s followed by a hyphen as medial sigma, for a word divided at the end of a line; the parser treats a hyphen as a word boundary and reads final sigma there.
-- ISO 843 names stigma, koppa, and sampi in its Greek repertoire but does not assign them Type 1 conversions; in the scope of the preset (characters.scope: preset), transliteration preserves or rejects them, while the preset named alone retains engine defaults.
+- ISO 843 names stigma, koppa, and sampi in its Greek repertoire but does not assign them Type 1 conversions; in the scope of the preset (characters.scope: preset), a conversion to or from transliteration preserves or rejects them, while the preset named alone retains engine defaults.
 - The standard's single named koppa cannot be identified unambiguously with the engine's separate archaic-koppa entry; transliteration in the scope of the preset reports this unresolved mapping.
 
 ### `iso-843-type-2` — ISO 843:1997 — Type 2 (transcription)
@@ -299,7 +299,7 @@ Type 2 transcription of Greek characters into Latin characters, favouring pronun
 - Notes 3 and 4 list the letters of the modern alphabet; before an archaic letter, the upsilon of αυ, ευ, ηυ follows that letter's sound (f before stigma, koppa, sampi; v before digamma and yot), and any non-letter after it counts as the end of the word.
 - The apostrophe of the smooth breathing reads back as one before the vowel group of a word, and that of the coronis between its vowel and a letter, in a crasis; elsewhere an apostrophe is punctuation, so that a coronis at the end of a word is reported lost. As the h of a rough breathing, the apostrophe precedes the whole vowel group: a breathing on the first vowel of a pair that could form a diphthong (Ἀίδης) reads back on the second, and the detailed conversion reports it displaced.
 - Note 2 reads a Latin s followed by a hyphen as medial sigma, for a word divided at the end of a line; the parser treats a hyphen as a word boundary and reads final sigma there.
-- ISO 843 names stigma, koppa, and sampi in its Greek repertoire but does not assign them Type 2 conversions; in the scope of the preset (characters.scope: preset), transliteration preserves or rejects them, while the preset named alone retains engine defaults.
+- ISO 843 names stigma, koppa, and sampi in its Greek repertoire but does not assign them Type 2 conversions; in the scope of the preset (characters.scope: preset), a conversion to or from transliteration preserves or rejects them, while the preset named alone retains engine defaults.
 - The standard's single named koppa cannot be identified unambiguously with the engine's separate archaic-koppa entry; transliteration in the scope of the preset reports this unresolved mapping.
 
 ### `perseus` — Perseus Beta Code — Letters and diacritics

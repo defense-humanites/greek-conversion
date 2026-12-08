@@ -56,6 +56,29 @@ change.
   (#324). So is the combining low line (U+0332), which ALA-LC puts under
   the `d` of initial ντ (`d̲omata`), drawn as Literata's low line.
 
+### Fixed
+
+- **The scope of ISO 843 reads as it writes.** Under
+  `characters: { scope: "preset" }` with `iso-843-type-1` or
+  `iso-843-type-2`, stigma, koppa, and sampi were kept in Greek and
+  reported (`undefined-preset-mapping`) when written in a transliteration,
+  but read from one (`c̄`, `q`, `s̄`) as the letters, without a diagnostic:
+  `c̄ʹ` became `ϛʹ`, reported without loss, which converted back to `ϛʹ`.
+  The reader now keeps their spelling (`c̄`, `ĉ`, `q`, `s̄`, `ŝ`, and their
+  capitals) and reports them as the writer does, and `c̄ʹ` converts back to
+  itself; archaic koppa (`ḳ`) is reported `unresolved-preset-mapping`. In
+  Beta Code output, a kept spelling is reported `unrepresented-literal`
+  (`c̄#`, where it was `#2#`), and `outOfScope: "reject"` rejects these
+  spellings as it rejects the letters. A numeral written in decimal is read
+  as before.
+- **A kept spelling with a mark reports its loss before a numeral.** Under
+  decimal numerals (`text: { numerals: "decimal" }`, which the ALA-LC
+  presets set), a letter kept out of scope whose spelling holds a mark
+  (`c̄`, `ē`, under an exclusion or the scope of a preset), before a numeral
+  sign, was reported without loss: `c̄͵a` became `c̄͵α`, and `c̄aʹ` became
+  `c̄αʹ`, whose mark Greek reads apart, so that they converted back as
+  `c̄1000` and `c̄1`. The loss is now reported.
+
 ## [1.0.0-rc.19] - 2026-12-05
 
 Nineteenth release candidate for `1.0.0`. It settles the public surface that

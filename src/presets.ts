@@ -901,14 +901,17 @@ export function isCharacterInPresetScope(
 
 /**
  * A recognized ISO source character without an established Type 1 or 2
- * mapping. `context` keeps what the numerals of `document` read for its
- * other occurrences (`isGreekNumeralContext()`).
+ * mapping, written in a transliteration or read from one: the reader and
+ * the writer hold the text to the same scope. `context` keeps what the
+ * numerals of `document` read for its other occurrences
+ * (`isGreekNumeralContext()`).
  */
 export function presetMappingIssue(
   preset: Preset,
   character: Letter,
   document: Document,
   index: number,
+  source: Format,
   target: Format,
   options: ResolvedConversionOptions,
   context?: DocumentContext,
@@ -916,7 +919,7 @@ export function presetMappingIssue(
   // Only ISO 843 reports mappings, as presetChecksLetters() counts on.
   if (
     (preset !== "iso-843-type-1" && preset !== "iso-843-type-2") ||
-    target !== "transliteration"
+    (source !== "transliteration" && target !== "transliteration")
   ) {
     return undefined;
   }
