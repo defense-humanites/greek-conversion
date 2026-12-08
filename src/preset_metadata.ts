@@ -76,7 +76,7 @@ const PRESET_METADATA = {
       "Missing rough breathings are not inferred from lexical knowledge or capitalization.",
       "An iota adscript, written on the line after its vowel (Ἅιδῃ, τῶι, ΘΕΩΙ), is kept as a letter rather than omitted as the table prescribes (ΑΓΝΩΣΤΩΙ ΘΕΩΙ, Agnōstō theō): it cannot be told mechanically from an iota of its own (ΠΡΩΙ).",
       "Only the documented contextual mu-pi, nu-tau, and gamma-kappa rules are implemented.",
-      "The h of a double rho is supplied in monotonic text too (Ερρίκος, Errhikos), where the current table states the rule only for polytonic text, as the 2010 table did for both: a word without marks cannot be told monotonic or polytonic.",
+      "The preset does not identify the orthography of a text, which the table leaves to an examination of the item: it supplies the h of a double rho in monotonic text too (Ερρίκος, Errhikos), where the current table states the rule for polytonic text only, as the 2010 table did for both.",
       "Digamma, stigma, both koppa forms, and sampi are documented only as marked numerals; their unmarked engine defaults are outside the ALA-LC table.",
       "Yot is not part of the cited ALA-LC inventory.",
     ],
