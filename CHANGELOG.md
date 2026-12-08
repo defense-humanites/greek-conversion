@@ -71,9 +71,6 @@ change.
   stack on a macron (`ē̓`) and with the acute or the circumflex (`ē̓́`, `a̓̂`)
   (#324). So is the combining low line (U+0332), which ALA-LC puts under
   the `d` of initial ντ (`d̲omata`), drawn as Literata's low line.
-
-### Fixed
-
 - **The scope of ISO 843 reads as it writes.** Under
   `characters: { scope: "preset" }` with `iso-843-type-1` or
   `iso-843-type-2`, stigma, koppa, and sampi were kept in Greek and
