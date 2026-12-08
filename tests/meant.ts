@@ -28,4 +28,11 @@ export interface MeantChange {
 }
 
 /** The changes of output that are meant. */
-export const MEANT: readonly MeantChange[] = [];
+export const MEANT: readonly MeantChange[] = [
+  {
+    input: "ec̄ì ec̄ʹ",
+    label: /^scope of iso-843-type-[12]$/,
+    reason:
+      "Under the scope of ISO 843, a letter without an ISO mapping read from a transliteration keeps its spelling, as it is kept when written in one, so that the text converts back.",
+  },
+];

@@ -29,7 +29,9 @@ python3 scripts/build_fonts.py
 The script downloads the sources and checks them against the SHA-256 of the
 versions the fonts were built from (`--sources` reads them from a folder
 instead, `--any-version` accepts another release). Each font keeps the date of
-its source, so the build gives the same bytes every time. The subsets keep
+its source, so the build gives the same bytes every time, with fontTools
+alone: with uharfbuzz installed, fontTools packs the layout tables otherwise,
+and the bytes differ. The subsets keep
 every name, the licence's included, and the layout features the texts need
 (`ccmp`, `locl`, `mark`, `mkmk`, `kern`, `liga`).
 
@@ -62,6 +64,10 @@ every name, the licence's included, and the layout features the texts need
     comma (`a̓̂`), and the acute or the grave at its right, 13 units away
     (`a̓́`), as Literata's own `ἄ` sets them.
 
+  The combining low line (U+0332), which ALA-LC puts under the `d` of
+  initial ντ (`d̲omata`), is added the same way: Literata's low line, of no
+  width, centred under the letter and hung as low as its macron below.
+
   Because it is modified, the font is renamed Literata GC.
 
 Literata also lacks the symbol forms of Greek letters (`ϐ ϑ ϒ ϓ ϔ ϕ ϖ ϰ ϱ
@@ -71,9 +77,8 @@ Noto Serif instantiated at `wght` 400 and `wdth` 100; the style sheet loads
 it under the same family name for those code points, at 95 % so that its
 x-height matches Literata's.
 
-Literata has no combining perispomeni (U+0342) or combining low line
-(U+0332). Precomposed letters cover the first in Greek; text that uses the
-combining forms falls back to another font.
+Literata has no combining perispomeni (U+0342). Precomposed letters cover it
+in Greek; text that uses the combining form falls back to another font.
 
 - **Noto Sans Mono**: the `wdth` axis fixed at 100 and `wght` limited to
   400–700, for the bold of keywords and functions, then subset as Literata

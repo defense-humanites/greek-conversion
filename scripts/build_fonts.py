@@ -12,7 +12,8 @@ newer release is a deliberate change: pass --any-version to accept one.
 
 The output (web/shared/fonts by default) is reproducible: each font keeps the
 modification date of its source, so the same sources and the same fontTools
-give the same bytes. web/shared/fonts/README.md says what each step does and why.
+give the same bytes, without uharfbuzz installed (fontTools packs the layout
+tables with it when it is). web/shared/fonts/README.md says what each step does and why.
 """
 
 from __future__ import annotations
@@ -325,8 +326,9 @@ def add_mark(font: TTFont, codepoint: int, part: str, like: str) -> None:
     """
     Adds a combining mark for `codepoint`, of no width, drawn as the glyph
     `part` and attached to the bases as the mark `like`: centred on its
-    anchor and resting as high above it, with its class and anchor in each
-    of its mark-to-base subtables.
+    anchor and resting as high above it, or hanging as low under it for a
+    mark below, with its class and anchor in each of its mark-to-base
+    subtables.
     """
     glyphs = font["glyf"]
     records = mark_records(font, like)
@@ -335,7 +337,10 @@ def add_mark(font: TTFont, codepoint: int, part: str, like: str) -> None:
     anchor = records[0][1].MarkAnchor
     shape, model = glyphs[part], glyphs[like]
     x = round(anchor.XCoordinate - (shape.xMin + shape.xMax) / 2)
-    y = model.yMin - shape.yMin
+    if model.yMax <= anchor.YCoordinate:  # a mark below
+        y = model.yMax - shape.yMax
+    else:
+        y = model.yMin - shape.yMin
     name = f"uni{codepoint:04X}"
     glyph = Glyph()
     glyph.numberOfContours = -1
@@ -484,9 +489,9 @@ def add_mark_stacking(font: TTFont, acute: str) -> None:
 
 def literata(path: Path, output: Path) -> None:
     """
-    A static Regular at optical size 24, with the four letters and the two
-    combining breathings it lacks made of its own glyphs, renamed Literata
-    GC because it is modified.
+    A static Regular at optical size 24, with the four letters, the two
+    combining breathings, and the combining low line it lacks made of its
+    own glyphs, renamed Literata GC because it is modified.
     """
     font, modified = instance(path, {"opsz": 24, "wght": 400})
     cmap = font.getBestCmap()
@@ -507,6 +512,9 @@ def literata(path: Path, output: Path) -> None:
     # dasia, placed on the letters as the acute is.
     add_mark(font, 0x0313, cmap[0x1FBF], cmap[0x0301])
     add_mark(font, 0x0314, cmap[0x1FFE], cmap[0x0301])
+    # The combining low line, which ALA-LC puts under the d of initial ντ
+    # (d̲): the low line, hung under the letters as the macron below is.
+    add_mark(font, 0x0332, cmap[ord("_")], cmap[0x0331])
     raise_over_macrons(font, cmap[0x0301])
     add_mark_stacking(font, cmap[0x0301])
     font = reloaded(font)

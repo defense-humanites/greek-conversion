@@ -677,6 +677,133 @@ for (const preset of ["iso-843-type-1", "iso-843-type-2"] as const) {
   });
 }
 
+for (const preset of ["iso-843-type-1", "iso-843-type-2"] as const) {
+  test(`${preset} keeps the spellings of letters without mappings when it reads a transliteration`, () => {
+    // The reader holds the text to the scope that the writer does: a letter
+    // that the writer keeps in Greek is kept as spelled when it is read, so
+    // that a conversion without loss converts back.
+    const converter = converterFor({ preset });
+    for (
+      const [text, letter, code] of [
+        ["c̄", "stigma", "undefined-preset-mapping"],
+        ["q", "koppa", "undefined-preset-mapping"],
+        ["Q", "koppa", "undefined-preset-mapping"],
+        ["s̄", "sampi", "undefined-preset-mapping"],
+        ["ŝ", "sampi", "undefined-preset-mapping"],
+        ["ĉ", "stigma", "undefined-preset-mapping"],
+        ["ḳ", "archaic-koppa", "unresolved-preset-mapping"],
+      ] as const
+    ) {
+      for (const target of ["greek", "beta-code"] as const) {
+        const result = converter.convertDetailed(
+          text,
+          "transliteration",
+          target,
+        );
+        assertEquals(result.output, text, `${text} → ${target}`);
+        assertEquals(
+          result.diagnostics.map(({ code, character }) => [code, character]),
+          [[code, letter]],
+        );
+        if (!result.lossy) {
+          assertEquals(
+            converter.convert(result.output, target, "transliteration"),
+            text,
+          );
+        }
+      }
+    }
+    // A numeral keeps its spelling, and its keraia.
+    assertEquals(converter.convert("c̄ʹ", "transliteration", "greek"), "c̄ʹ");
+    // A numeral that the options write in decimal is read as one.
+    assertEquals(
+      converter.convert("c̄ʹ", "transliteration", "greek", {
+        text: { numerals: "decimal" },
+      }),
+      "6",
+    );
+    // Where the letter is in the input, and what it becomes in the output:
+    // the two code units of its spelling.
+    const located = converter.convertDetailed(
+      "ac̄e",
+      "transliteration",
+      "greek",
+    );
+    assertEquals(located.output, "αc̄ε");
+    assertEquals(
+      located.diagnostics.map(({ index, offset, length }) => [
+        index,
+        offset,
+        length,
+      ]),
+      [[1, 1, 2]],
+    );
+    assertEquals(located.spans[1], {
+      inputStart: 1,
+      inputEnd: 3,
+      outputStart: 1,
+      outputEnd: 3,
+    });
+    // A spelling with a mark before a numeral sign, which the output reads
+    // apart from it, does not convert back: the loss is reported.
+    const numeral = converter.convertDetailed(
+      "c̄͵a",
+      "transliteration",
+      "greek",
+      {
+        text: { numerals: "decimal" },
+      },
+    );
+    assertEquals([numeral.output, numeral.lossy], ["c̄͵α", true]);
+    // Strict mode rejects the spellings, as it rejects the letters.
+    assertThrows(
+      () =>
+        converterFor({ preset, outOfScopeBehavior: "reject" }).convert(
+          "c̄ʹ",
+          "transliteration",
+          "greek",
+        ),
+      CharacterScopeError,
+    );
+    // The preset alone reads them as the engine does.
+    assertEquals(convert("c̄ʹ", "transliteration", "greek", { preset }), "ϛʹ");
+  });
+}
+
+test("a kept spelling with a mark before a numeral sign reports its loss", () => {
+  // Under decimal numerals, the mark of a kept Latin spelling reads apart
+  // from it in Greek, so that the numeral sign after it starts a numeral.
+  for (
+    const options of [
+      { exclude: ["stigma"] },
+      { preset: "sbl-general" },
+      { preset: "ala-lc-ancient" },
+    ] as const
+  ) {
+    // Before a lower numeral sign, and before a letter and a keraia.
+    for (const text of ["c̄͵a", "c̄aʹ"]) {
+      const result = converterFor(options).convertDetailed(
+        text,
+        "transliteration",
+        "greek",
+        { text: { numerals: "decimal" } },
+      );
+      if (!result.lossy) {
+        assertEquals(
+          converterFor(options).convert(
+            result.output,
+            "greek",
+            "transliteration",
+            { text: { numerals: "decimal" } },
+          ),
+          text,
+          `${text} ${JSON.stringify(options)}`,
+        );
+      }
+    }
+  }
+});
+
 test("strict ISO Type 1 rejects missing mappings separately from exclusions", () => {
   const converter = converterFor({
     preset: "iso-843-type-1",

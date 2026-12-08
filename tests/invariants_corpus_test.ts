@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import { assertEquals, assertNfcEquals } from "./assertions.ts";
 import {
+  type ConversionOptions,
   convert,
   convertDetailed,
   type Format,
@@ -10,6 +11,7 @@ import {
   type StyleOptions,
 } from "../src/mod.ts";
 import { parse, validateDocument } from "../src/document.ts";
+import { seeded } from "./differential.ts";
 import { DIFFICULT_WORDS as WORDS, RAW_SOURCES } from "./difficult_forms.ts";
 
 /**
@@ -33,7 +35,9 @@ import { DIFFICULT_WORDS as WORDS, RAW_SOURCES } from "./difficult_forms.ts";
  *
  * Besides the defaults and the presets, the configurations try the options
  * that change how these forms are read or written: `greek.ligatures`,
- * `greek.stigma`, `greek.kaiAccent`, and `diacritics.overline`.
+ * `greek.stigma`, `greek.kaiAccent`, and `diacritics.overline`; and the
+ * character options, which keep letters out of scope as their source spells
+ * them: the scope of each preset, and an exclusion.
  */
 
 const SEPARATORS = [" ", " ", ", ", "\n", " · "] as const;
@@ -60,11 +64,7 @@ const KNOWN_BOUNDARIES: readonly {
 ];
 
 function* samples(): Generator<string> {
-  let seed = 2026;
-  const random = () => {
-    seed = (seed * 1103515245 + 12345) & 0x7fffffff;
-    return seed / 0x7fffffff;
-  };
+  const random = seeded(2026);
   const pick = <T>(items: readonly T[]) =>
     items[Math.floor(random() * items.length)];
 
@@ -77,27 +77,39 @@ function* samples(): Generator<string> {
   }
 }
 
-const CONFIGURATIONS: readonly { label: string; options: StyleOptions }[] = [
-  { label: "default", options: {} },
-  ...listPresetMetadata().map(({ id }) => ({
-    label: id,
-    options: { preset: id } as StyleOptions,
-  })),
-  {
-    label: "letters for signs",
-    options: { greek: { ligatures: "standard" } },
-  },
-  { label: "stigma ligature", options: { greek: { stigma: "ligature" } } },
-  {
-    label: "modern accent of καί",
-    options: { greek: { kaiAccent: "contextual", ligatures: "standard" } },
-  },
-  {
-    label: "Byzantine accent of καί",
-    options: { greek: { kaiAccent: "grave" } },
-  },
-  { label: "no overline", options: { diacritics: { overline: "remove" } } },
-];
+const CONFIGURATIONS: readonly { label: string; options: ConversionOptions }[] =
+  [
+    { label: "default", options: {} },
+    ...listPresetMetadata().map(({ id }) => ({
+      label: id,
+      options: { preset: id } as ConversionOptions,
+    })),
+    {
+      label: "letters for signs",
+      options: { greek: { ligatures: "standard" } },
+    },
+    { label: "stigma ligature", options: { greek: { stigma: "ligature" } } },
+    {
+      label: "modern accent of καί",
+      options: { greek: { kaiAccent: "contextual", ligatures: "standard" } },
+    },
+    {
+      label: "Byzantine accent of καί",
+      options: { greek: { kaiAccent: "grave" } },
+    },
+    { label: "no overline", options: { diacritics: { overline: "remove" } } },
+    ...listPresetMetadata().map(({ id }) => ({
+      label: `scope of ${id}`,
+      options: {
+        preset: id,
+        characters: { scope: "preset" },
+      } as ConversionOptions,
+    })),
+    {
+      label: "excluded letters",
+      options: { characters: { exclude: ["digamma", "koppa", "sampi"] } },
+    },
+  ];
 
 test("every word of the corpus is a valid Greek document", () => {
   for (const word of WORDS) {
@@ -133,13 +145,15 @@ test("reparsed output is a valid document outside the documented boundaries", ()
   // a documented boundary that the producing conversion reported as lossy.
   const check = (
     label: string,
-    options: StyleOptions,
+    options: ConversionOptions,
     from: Format,
     to: Format,
     input: string,
     produced: { output: string; lossy: boolean },
   ): boolean => {
-    const codes = validateDocument(parse(produced.output, to, options))
+    const codes = validateDocument(
+      parse(produced.output, to, options as StyleOptions),
+    )
       .map((d) => d.code);
     if (codes.length === 0) return true;
     const boundary = KNOWN_BOUNDARIES.find((b) =>
@@ -155,6 +169,9 @@ test("reparsed output is a valid document outside the documented boundaries", ()
   };
 
   for (const { label, options } of CONFIGURATIONS) {
+    // The document entry point takes no character options, and a letter
+    // kept out of scope is a literal of the output.
+    if (options.characters !== undefined) continue;
     for (const sample of samples()) {
       for (const from of FORMATS) {
         const produced = convertDetailed(sample, "greek", from, options);
