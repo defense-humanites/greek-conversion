@@ -224,6 +224,7 @@ const key = {
     finalSigma: "medial",
     medialBeta: "standard",
     symbolForms: "standard",
+    ligatures: "standard",
   },
 } as const;
 

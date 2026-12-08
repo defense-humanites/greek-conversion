@@ -40,7 +40,8 @@ convert("τέχνη", "greek", "transliteration", {
 `eta` chooses the letter (`e` or `i`) and `longVowels` the mark it shares with
 omega (`ē`, `ī`, `ō` or `ê`, `î`, `ô`). The circumflex cannot mark both length
 and accent: `longVowels: "circumflex"` with `circumflexAccent: "circumflex"`
-throws a `RangeError`, since `ῆ` would be written like `η`.
+throws an `OptionError`, since the length mark and the accent would be
+written alike.
 
 French academic writing marks eta with a grave and omega with a circumflex,
 without the Greek accents: `longVowels: "grave-circumflex"`, which requires

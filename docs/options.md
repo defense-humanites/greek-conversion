@@ -25,7 +25,8 @@ which classes of marks are kept. Three more keys stand beside the groups:
 
 An option acts where what it describes is written or read: the options of
 `transliteration` when transliteration is written or read, those of `greek`
-when Greek is written (a few of them reach Beta Code), and those of `text` and
+when Greek is written (a few of them reach Beta Code and transliteration, and
+`stigma` how every format is read), and those of `text` and
 `diacritics` in every format. A key or a value that is not listed here throws
 an `OptionError`; `CONVERSION_OPTION_VALUES` and `DEFAULT_CONVERSION_OPTIONS`
 give the same lists at run time:
@@ -42,7 +43,8 @@ DEFAULT_CONVERSION_OPTIONS.transliteration.beta; // → b
 
 The reference below is generated from the library: the texts are those of its
 API documentation, and each example is the first word of a probe text that the
-value writes otherwise than the default does. The head of each table names the
+value writes otherwise than the default does, with the words around it where
+they decide its effect (`greek.kaiAccent`). The head of each table names the
 conversion its examples go through; the default writes the words that the other
 values change, and two writings that look alike are told apart by the scalars
 that differ. A preset is listed under the value it selects, not under a default
@@ -115,7 +117,7 @@ Selects `ch` or `kh` for chi in transliteration.
 
 ### `transliteration.upsilon`
 
-Upsilon transliteration. Defaults to `"y-with-diphthong-u"`, the spelling of the SBL Handbook; `"y-with-au-eu-ou"` uses `u` only in the three cited pairs.
+Upsilon transliteration. Defaults to `"y-with-diphthong-u"`, the spelling of the SBL Handbook; `"y-with-au-eu-ou"` uses `u` only in `αυ`, `ευ`, and `ου`.
 
 Selects the transliterated spelling of upsilon.
 
@@ -309,7 +311,7 @@ Selects the transliteration emitted for archaic koppa.
 
 ## `greek`
 
-How Greek is written: letter shapes, accentuation, assimilation, and the Unicode form of the output. `sigma`, `finalSigma`, and `doubleRho` also shape Beta Code, which writes Greek in ASCII. `accentuation` shapes every format, since Beta Code and transliteration spell the accents of Greek: monotonic accentuation writes the monotonic text in each, and reading transliteration then infers no smooth breathing, which monotonic Greek has not.
+How Greek is written: letter shapes, accentuation, assimilation, and the Unicode form of the output. `sigma`, `finalSigma`, `doubleRho`, and `ligatures` also shape Beta Code, which writes Greek in ASCII, and `kaiAccent` the `καί` that transliteration writes for `ϗ`; `stigma` decides how every format is read. `accentuation` shapes every format, since Beta Code and transliteration spell the accents of Greek: monotonic accentuation writes the monotonic text in each, and reading transliteration then infers no smooth breathing, which monotonic Greek has not.
 
 ### `greek.sigma`
 
@@ -388,9 +390,9 @@ Selects the accent written on `καί` where the καί symbol `ϗ`, which marks
 
 | Value | Greek → transliteration | Presets |
 | --- | --- | --- |
-| `"none"` (default) | <span class="conversion"><span lang="el">ϗ</span> <span class="to">→</span> kai</span> |  |
-| `"grave"` | <span class="conversion"><span lang="el">ϗ</span> <span class="to">→</span> kaì</span> |  |
-| `"contextual"` | <span class="conversion"><span lang="el">ϗ</span> <span class="to">→</span> kaì</span> |  |
+| `"none"` (default) | <span class="conversion"><span lang="el">ὁ ϗ τινες</span> <span class="to">→</span> ho kai tines</span> |  |
+| `"grave"` | <span class="conversion"><span lang="el">ὁ ϗ τινες</span> <span class="to">→</span> ho kaì tines</span> |  |
+| `"contextual"` | <span class="conversion"><span lang="el">ὁ ϗ τινες</span> <span class="to">→</span> ho kaí tines</span> |  |
 
 ### `greek.iotaSubscript`
 
@@ -600,7 +602,7 @@ Accent marks: acute, grave, and circumflex. Defaults to `"preserve"`.
 
 ### `diacritics.smoothBreathing`
 
-Initial smooth breathing marks. Defaults to `"preserve"`.
+Smooth breathing marks. Defaults to `"preserve"`.
 
 | Value | Greek → Greek | Presets |
 | --- | --- | --- |
@@ -609,7 +611,7 @@ Initial smooth breathing marks. Defaults to `"preserve"`.
 
 ### `diacritics.roughBreathing`
 
-Initial rough breathing marks. Defaults to `"preserve"`.
+Rough breathing marks. Defaults to `"preserve"`.
 
 | Value | Greek → Greek | Presets |
 | --- | --- | --- |

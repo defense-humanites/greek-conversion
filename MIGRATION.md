@@ -277,13 +277,13 @@ convert(text, "greek", "transliteration", sbl);
 | `ConverterConfiguration`                   | `CharacterOptions`, and `preset` in the options                 |
 | `CharacterRepertoireDefinition`            | `CharacterOptions`, whose `repertoire` and `exclude` it held    |
 | `ConverterOutOfScopeBehavior`              | `OutOfScopeBehavior`                                            |
-| `outOfScopeBehavior` of the preset metadata | `outOfScope`                                                  |
+| `outOfScopeBehavior` of the preset metadata | `outOfScope` (removed in rc.19)                               |
 
 `OutOfScopeBehavior` named the type of the preset metadata's value up to
 `1.0.0-rc.5`, after which it became `PresetOutOfScopeBehavior`; it now names
 the values of `characters.outOfScope`, `"preserve"` and `"reject"`. The
-metadata's `outOfScope` keeps its own values (`"engine-default"`, and the two
-others), and its type `PresetOutOfScopeBehavior`.
+metadata's `outOfScope` kept its own values (`"engine-default"`, and the two
+others), and its type `PresetOutOfScopeBehavior`, until rc.19 removed both.
 
 A converter's preset was both its style and its scope. In the options, the
 preset is the style, and `scope: "preset"` adds its scope; without
@@ -292,11 +292,9 @@ converter without a preset did. For many conversions, prepare the options
 once, as a converter was made once: given as an object, the character
 options are checked, and what they look for in the text made, at each call.
 
-The main entry point holds what converts character options: a bundle of
-`convert()` imported from it weighs about 126 kB minified (41 kB with
-gzip), against 92 kB (30 kB) before, whether or not it uses them. A web page
-that needs neither characters nor the validation of options can import
-from `core` instead (see
+The main entry point holds what converts character options, whether or not
+a bundle uses them: a web page that needs neither characters nor the
+validation of options can import from `core` instead (see
 [smaller bundles](https://greek-conversion.humanites.fr/guide/smaller-bundles/)).
 The types say which functions take character options: `core` and
 `document` export `StyleOptions`, the options without `characters`, in

@@ -14,8 +14,10 @@
  * - in inline code, the library's names as Python writes them: functions,
  *   option keys, and fields in snake_case (`convertDetailed()` →
  *   `convert_detailed()`), options as a dictionary (`{ preset: "x" }` →
- *   `{"preset": "x"}`) or a keyword (`coronis: "greek"` →
- *   `coronis="greek"`), `RangeError` as `ValueError`, `true` as `True`;
+ *   `{"preset": "x"}`) or an entry of one (`coronis: "greek"` →
+ *   `"coronis": "greek"`), a field of a result as its dataclass shows it
+ *   (`lossy: true` → `lossy=True`), `RangeError` as `ValueError`, `true` as
+ *   `True`;
  * - its links to the pages that have a Python version led to it, the
  *   others to the TypeScript documentation.
  *
@@ -65,6 +67,32 @@ const NAMES = new Set<string>([
   "outputStart",
   "outputEnd",
 ].filter((name) => snake(name) !== name));
+
+/** The keys of options: those of the groups, the groups, and the others. */
+const OPTION_KEYS = new Set<string>([
+  ...Object.keys(CONVERSION_OPTION_VALUES),
+  ...Object.values(CONVERSION_OPTION_VALUES).flatMap((group) =>
+    Object.keys(group)
+  ),
+  "preset",
+  "source",
+  "characters",
+  "scope",
+  "outOfScope",
+  "repertoire",
+  "exclude",
+  "aliases",
+  "custom",
+  // The keys of an alias and of a custom character.
+  "letter",
+  "format",
+  "spellings",
+  "uppercase",
+  "lowercase",
+  "override",
+  "id",
+  "forms",
+]);
 
 /**
  * The pages whose prose names the TypeScript API on purpose, as the
@@ -162,6 +190,19 @@ function transform(text: string, source: string): string {
       const code = part.split("\n").map((line) =>
         line.startsWith(indent) ? line.slice(indent.length) : line
       ).join("\n");
+      // Options in JSON, as the presets reference gives them: their keys
+      // as Python writes them.
+      if (code.startsWith("```json\n")) {
+        const json = JSON.stringify(
+          snakeKeys(JSON.parse(code.slice(8, -3))),
+          null,
+          2,
+        );
+        return ["```json", json, "```"].map((line) =>
+          line.split("\n").map((row) => row === "" ? row : indent + row)
+            .join("\n")
+        ).join("\n");
+      }
       if (!code.startsWith("```ts")) return part;
       return python(code.slice(6, -3), `${source}#${block++}`)
         .split("\n").map((line) => line === "" ? line : indent + line)
@@ -187,6 +228,17 @@ function transform(text: string, source: string): string {
     "",
     converted.replace(/^\n+/, ""),
   ].join("\n");
+}
+
+/** A value with the library's keys in snake_case, as Python writes them. */
+function snakeKeys(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(snakeKeys);
+  if (value === null || typeof value !== "object") return value;
+  return Object.fromEntries(
+    Object.entries(value).map((
+      [key, item],
+    ) => [NAMES.has(key) ? snake(key) : key, snakeKeys(item)]),
+  );
 }
 
 function* zipHeadings(before: string, after: string) {
@@ -258,21 +310,31 @@ function link(path: string, anchor: string, source: string): string {
   return target + anchor;
 }
 
+/** Options, `{ preset: "x" }`, as a dictionary, or `undefined`. */
+function dictionary(code: string): string | undefined {
+  if (!/^\{.*\}$/.test(code)) return undefined;
+  try {
+    const python = toPython(`const options = ${code};`);
+    return python.replace(/^options = /, "");
+  } catch {
+    // Not an object.
+    return undefined;
+  }
+}
+
 /** Inline code in Python. */
 function inline(code: string): string {
-  // Options: `{ preset: "x" }` as a dictionary.
-  if (/^\{.*\}$/.test(code)) {
-    try {
-      const python = toPython(`const options = ${code};`);
-      return python.replace(/^options = /, "");
-    } catch {
-      // Not an object: as it is, names converted.
-    }
-  }
-  // An option and its value: `coronis: "greek"` as a keyword.
+  const options = dictionary(code);
+  if (options !== undefined) return options;
+  // An option and its value, `coronis: "greek"`, as an entry of its group,
+  // `"coronis": "greek"`: a key of a group is no keyword of a function. A
+  // field of a result, `lossy: true`, as its dataclass shows it.
   const pair = code.match(/^([a-z][A-Za-z]*): (.+)$/);
   if (pair !== null && NAMES_OR_KEYS.test(pair[1])) {
-    return `${snake(pair[1])}=${value(pair[2])}`;
+    const given = dictionary(pair[2]) ?? value(pair[2]);
+    return OPTION_KEYS.has(pair[1])
+      ? `${JSON.stringify(snake(pair[1]))}: ${given}`
+      : `${snake(pair[1])}=${given}`;
   }
   return code
     .replace(

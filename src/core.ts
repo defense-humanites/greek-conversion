@@ -12,7 +12,7 @@
  * point. The
  * [guide on smaller bundles](https://greek-conversion.humanites.fr/guide/smaller-bundles/)
  * compares the cases: an application that reads and writes every format,
- * or lets its users choose them, gains little, and a server none.
+ * or lets its users choose them, gains least, and a server none.
  *
  * @example
  * ```ts

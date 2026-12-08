@@ -65,8 +65,10 @@ the same text, the symbol forms apart. The transliterations differ:
   few spellings listed under [Limits](#limits);
 - `bnf-ancient` writes the smooth breathing and the coronis as marks of their
   own, which read back;
-- `iso-843-type-1` writes the smooth breathing as an apostrophe, which does
-  not read back as a breathing;
+- `iso-843-type-1` writes the smooth breathing as an apostrophe before the
+  vowel group of a word, which reads back as the breathing, but for a
+  breathing on the first vowel of a pair that could form a diphthong
+  (`Ἀίδης`);
 - `sbl-general` and `ala-lc-ancient` drop the accents and most other marks,
   as their conventions ask.
 

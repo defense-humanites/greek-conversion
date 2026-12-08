@@ -395,9 +395,9 @@ export type Preset =
 export interface DiacriticClassOptions {
   /** Accent marks: acute, grave, and circumflex. Defaults to `"preserve"`. */
   accents?: DiacriticDisposition;
-  /** Initial smooth breathing marks. Defaults to `"preserve"`. */
+  /** Smooth breathing marks. Defaults to `"preserve"`. */
   smoothBreathing?: DiacriticDisposition;
-  /** Initial rough breathing marks. Defaults to `"preserve"`. */
+  /** Rough breathing marks. Defaults to `"preserve"`. */
   roughBreathing?: DiacriticDisposition;
   /** Internal coronides marking crasis. Defaults to `"preserve"`. */
   coronis?: DiacriticDisposition;
@@ -448,7 +448,7 @@ export interface TransliterationOptions {
   phi?: PhiTransliteration;
   /** Chi transliteration. Defaults to `"ch"`. */
   chi?: ChiTransliteration;
-  /** Upsilon transliteration. Defaults to `"y-with-diphthong-u"`, the spelling of the SBL Handbook; `"y-with-au-eu-ou"` uses `u` only in the three cited pairs. */
+  /** Upsilon transliteration. Defaults to `"y-with-diphthong-u"`, the spelling of the SBL Handbook; `"y-with-au-eu-ou"` uses `u` only in `αυ`, `ευ`, and `ου`. */
   upsilon?: UpsilonTransliteration;
   /** Transliteration of `μπ`. Defaults to `"mp"`. */
   muPi?: MuPiTransliteration;
@@ -484,9 +484,10 @@ export interface TransliterationOptions {
 
 /**
  * How Greek is written: letter shapes, accentuation, assimilation, and the
- * Unicode form of the output. `sigma`, `finalSigma`, and `doubleRho` also
- * shape Beta Code, which writes Greek in ASCII. `accentuation` shapes every
- * format, since Beta Code and transliteration spell the accents of Greek:
+ * Unicode form of the output. `sigma`, `finalSigma`, `doubleRho`, and
+ * `ligatures` also shape Beta Code, which writes Greek in ASCII, and
+ * `kaiAccent` the `καί` that transliteration writes for `ϗ`; `stigma`
+ * decides how every format is read. `accentuation` shapes every format, since Beta Code and transliteration spell the accents of Greek:
  * monotonic accentuation writes the monotonic text in each, and reading
  * transliteration then infers no smooth breathing, which monotonic Greek has
  * not.
@@ -554,8 +555,9 @@ export interface TextOptions {
  *
  * The groups are named after what they describe: `transliteration` is the
  * Latin writing system (how each letter and mark is spelled, written and
- * read), `greek` the Greek one (shapes, accentuation, Unicode form; sigma
- * and double rho reach Beta Code too, accentuation every format), `betaCode`
+ * read), `greek` the Greek one (shapes, accentuation, Unicode form; a few
+ * of its options reach Beta Code and transliteration, and accentuation
+ * every format), `betaCode`
  * the Beta Code conventions, `text` the transformations of the whole text in
  * every format, and `diacritics` which classes of marks are kept at all. A
  * name can appear in two groups because the questions differ:

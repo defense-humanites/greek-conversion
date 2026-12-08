@@ -297,7 +297,7 @@ source can be reconstructed from the output: yes, no, or partly.
 | `nasalGamma: "nasal-except-kappa"` | As `"nasal"`, but writes `γκ` as `gk` (ISO 843 Type 2) | Partly: yes for `γκ`; as `"nasal"` otherwise |
 | `nasalGamma: "nasal-medial-kappa"` | Writes `γκ` as `nk` inside a word and `gk` at its edges (ALA-LC), where `nk` reads back as `νκ` (`Φρανκ` → `Phrank`) | Partly: yes for `γκ`; `νκ` inside a word reads back as `γκ` |
 | `coronis: "omit"` (default) | Omits coronis from transliteration | No |
-| `coronis: "apostrophe"` | Emits U+2019 as display punctuation; a letter right after it, as in `τοὔμπαλιν`, still counts as inside the word for the `μπ`, `ντ`, and `γκ` rules | No |
+| `coronis: "apostrophe"` | Writes U+2019 after the vowel of the coronis; a letter right after it, as in `τοὔμπαλιν`, still counts as inside the word for the `μπ`, `ντ`, and `γκ` rules | Partly: yes in a crasis, where it stands between the vowel and a letter; no at the end of a word, before the `h` of a rough breathing, or after an upsilon written `v` or `f`, which reads back as beta or phi (`ταὐτό` → `taf’tó` under `iso-843-type-2`) |
 | `coronis: "greek"` | Emits semantic U+1FBD after the affected vowel | Yes, in the implemented coronis contexts |
 | `muPi: "b-initial"` or `"b-initial-final"` | Writes `μπ` as `b` at the beginning of a word, or at either end (ISO 843 Type 2) | Partly: yes with `beta: "v"`; otherwise `b` is also beta |
 | `nuTau: "d-initial"` | Writes word-initial `ντ` as `d` | No: `d` is also delta |
@@ -306,6 +306,9 @@ source can be reconstructed from the output: yes, no, or partly.
 | `longVowels: "omit"` | Writes eta and omega without a length mark (ISO 843 Type 2); a vowel pair is written as it reads back, so `ωυ` is written like `ου` (but `oy` under `upsilon: "y-with-ou-v-f"`, outside a numeral), and `ηἱ` like `εἱ` (or like `ιἱ` under `eta: "i"`) | No: they read back as epsilon (or iota) and omicron, except where a circumflex or an iota subscript only fits the long vowel, and a bare `o` before `y` under `upsilon: "y-with-ou-v-f"` |
 | `rho: "marked"` | Writes the `h` of rho only for a rough breathing that Greek writes, the second rho of a pair included (ISO 843, ALA-LC Modern, BnF), and reads every `rh` as one | Yes, but for a smooth breathing on rho, and a `ρ` before a rough breathing inside a word, which merges with its `h`, as under any value (see [the matrix](#pairwise-matrix-with-default-options)) |
 | `rho: "systematic"` | Adds one final `h` to every contiguous rho group | Partly: the rho letters are recoverable; an explicit rough breathing is not |
+| `quantity: "omit"` | Omits explicit macrons and breves in transliteration (BnF) | No: the quantity marks are reported as removed |
+| `keraia: "acute-comma"` | Writes the right keraia as an acute and the left one as a comma (BnF) | Partly: the acute reads back as the right keraia after a consonant, and as an accent after a vowel; the comma reads back as the left keraia before `c̄` or `s̄`, and as a comma elsewhere |
+| `enotikon: "hyphen"` | Writes the enotikon as `-` (ISO 843) | No: `-` reads back as a hyphen |
 | Letter spellings (`beta`, `eta`, …), `upsilon`, `longVowels` | Selects a canonical output spelling | Partly: the canonical letters normally remain recoverable, but `eta: "i"` with `longVowels: "macron"` writes eta like iota with a macron |
 
 ### `greek`
@@ -350,6 +353,7 @@ source can be reconstructed from the output: yes, no, or partly.
 | --- | --- | --- |
 | `letterCase: "lowercase"`, `"uppercase"`, or `"title"` | Applies deterministic case to recognized Greek graphemes; under `"title"`, an apostrophe between two letters does not start a word | No, when source case changes; unknown literals are untouched |
 | `numerals: "decimal"` | Replaces a valid marked alphabetic numeral group with decimal digits | No |
+| `whitespace: "collapse"` | Writes each run of whitespace as one space, and trims it at the edges of the text | No: the whitespace of the source is reported lost |
 
 ### `diacritics`
 

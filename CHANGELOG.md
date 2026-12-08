@@ -43,6 +43,22 @@ change.
   even when the reader last picked Python there. The tables comparing the
   presets, in "Choosing a preset", write the Greek and its transliterations
   in Literata, as the option reference does, rather than as code.
+- **Documentation, after a review before `1.0.0`.** The apostrophe of ISO
+  843 is described as it reads back since rc.12, as the mark before the
+  vowel group or in a crasis; the Python documentation counts positions in
+  characters and gives the options of presets in snake_case; the tables of
+  option-induced loss list `quantity: "omit"`, `keraia: "acute-comma"`,
+  `enotikon: "hyphen"`, and `whitespace: "collapse"`; the guarantees list two more exceptions to
+  idempotence, a hiatus whose diaeresis is removed under monotonic
+  accentuation, and a run of dentals that `dentalSigma: "assimilate"`
+  assimilates one at a time; the stability policy covers the types of the
+  Python package, and counts the titles of the references of presets among
+  the descriptive texts of metadata; the Python package says that a keyword replaces the key
+  of the same name in a mapping of options, a whole group included. The
+  references of the ISO 843 presets are titled as the sample pages they
+  are (`ISO 843:1997 (sample pages)`), a title that `getPresetMetadata()`
+  returns, and the example of `kaiAccent` in the options reference shows
+  the words around `καί`, which decide its accent.
 
 ### Fixed
 
@@ -55,9 +71,6 @@ change.
   stack on a macron (`ē̓`) and with the acute or the circumflex (`ē̓́`, `a̓̂`)
   (#324). So is the combining low line (U+0332), which ALA-LC puts under
   the `d` of initial ντ (`d̲omata`), drawn as Literata's low line.
-
-### Fixed
-
 - **The scope of ISO 843 reads as it writes.** Under
   `characters: { scope: "preset" }` with `iso-843-type-1` or
   `iso-843-type-2`, stigma, koppa, and sampi were kept in Greek and

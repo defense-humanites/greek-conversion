@@ -64,7 +64,7 @@ latin.losses.map((loss) => loss.diacritic ?? loss.glyphVariant);
 
 The other conventions keep more or less: `bnf-ancient` writes the smooth
 breathing and the coronis as marks of their own, and the presets for Modern
-Greek read no breathing back. See [Each preset](#each-preset).
+Greek infer no breathing. See [Each preset](#each-preset).
 
 ## Options that remove information
 
@@ -81,7 +81,7 @@ converted back to the source, and `convertDetailed()` reports what went:
 | `greek.dentalSigma: "assimilate"`                                                    | A dental before sigma                                                                                                 |
 | `text.numerals: "decimal"`                                                           | The letters of a numeral                                                                                              |
 | `text.letterCase`                                                                    | The case of the source                                                                                                |
-| `transliteration.smoothBreathing` or `transliteration.coronis` set to `"apostrophe"` | The mark, written as an apostrophe that reads back as punctuation                                                     |
+| `transliteration.smoothBreathing` or `transliteration.coronis` set to `"apostrophe"` | The mark, where its apostrophe does not read back as it: a breathing on the first vowel of a possible diphthong, a coronis at the end of a word |
 | The spellings of ISO 843 Type 2                                                      | Eta and omega, written `i` and `o`; the upsilon of `αυ`, `ευ`, and `ηυ`, written `v` or `f`                           |
 
 ```ts
@@ -96,8 +96,8 @@ monotonic.output; // → εν αρχή ην ο λόγος
 ```
 
 The [option-induced loss](/reference/information-loss/#option-induced-loss)
-tables of the contract take every option, and say whether the source can be
-reconstructed from the output.
+tables of the contract take every option that can lose information, and say
+whether the source can be reconstructed from the output.
 
 ## Changes that are not losses
 
@@ -132,6 +132,6 @@ typed.lossy; // → false
 
 A preset combines options, and loses what they lose.
 [What each preset loses](/guide/presets/#what-each-preset-loses) compares the
-eight presets, and the default, on a monotonic and a polytonic text: the two Beta Code presets
-and `bnf-ancient` keep both texts, `iso-843-type-1` keeps the monotonic one, and
-`sbl-general` and the ALA-LC presets drop the accents.
+eight presets, and the default, on a monotonic and a polytonic text: the two Beta Code presets,
+`bnf-ancient`, and `iso-843-type-1` keep both texts, and `sbl-general` and the
+ALA-LC presets drop the accents.
