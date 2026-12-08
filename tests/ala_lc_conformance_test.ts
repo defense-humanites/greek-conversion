@@ -76,9 +76,9 @@ const CASES = [
   },
   {
     preset: "ala-lc-modern",
-    rule: "notes: a double rho takes h only with a source rough breathing",
+    rule: "notes: the h of a double rho is supplied, as in the ancient table",
     greek: "Πύρρος Ερρίκος μεταρρύθμιση ἀρῥ",
-    latin: "Pyrros Errikos metarrythmisē arrh",
+    latin: "Pyrrhos Errhikos metarrhythmisē arrh",
     lossy: true,
   },
   {

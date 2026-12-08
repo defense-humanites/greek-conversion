@@ -159,7 +159,11 @@ test("reads a second macron after ē or ō as the letter's own", () => {
   // The macron of `ē` makes eta, and a quantity mark after it is the
   // letter's, a macron as a breve: η̄ converts back and forth without loss.
   const greek = "\u03B7\u0304\u0301 \u03A9\u0304";
-  for (const options of [{}, { preset: "iso-843-type-1" }] as const) {
+  const iso = {
+    preset: "iso-843-type-1",
+    transliteration: { quantity: "preserve" },
+  } as const;
+  for (const options of [{}, iso] as const) {
     const result = convertDetailed(greek, "greek", "transliteration", options);
     assertEquals(result.lossy, false);
     assertNfcEquals(
@@ -196,7 +200,10 @@ test("omits a quantity mark on eta and omega written e and o", () => {
   }
   // Written `i`, eta keeps it, as iota does.
   assertNfcEquals(
-    convert("η̄", "greek", "transliteration", { preset: "iso-843-type-2" }),
+    convert("η̄", "greek", "transliteration", {
+      preset: "iso-843-type-2",
+      transliteration: { quantity: "preserve" },
+    }),
     "ī",
   );
 });

@@ -101,7 +101,7 @@ same codes, `tlg-core` in capitals and `perseus` in lowercase, but for yot
 | No preset (the default) | <span class="form">ángelos</span> | <span class="form">ankaliá</span> | <span class="form">mpampás</span> | <span class="form">ntomáta</span> |
 | `ala-lc-ancient` | <span class="form">angelos</span> | <span class="form">ankalia</span> | <span class="form">mpampas</span> | <span class="form">ntomata</span> |
 | `ala-lc-modern` | <span class="form">angelos</span> | <span class="form">ankalia</span> | <span class="form">bampas</span> | <span class="form">d̲omata</span> |
-| `bnf-ancient` | <span class="form">ángelos</span> | <span class="form">ankaliá</span> | <span class="form">mpampás</span> | <span class="form">ntomáta</span> |
+| `bnf-ancient` | <span class="form">ággelos</span> | <span class="form">agkaliá</span> | <span class="form">mpampás</span> | <span class="form">ntomáta</span> |
 | `iso-843-type-1` | <span class="form">ággelos</span> | <span class="form">agkaliá</span> | <span class="form">mpampás</span> | <span class="form">ntomáta</span> |
 | `iso-843-type-2` | <span class="form">ángelos</span> | <span class="form">agkaliá</span> | <span class="form">bampás</span> | <span class="form">ntomáta</span> |
 | `sbl-general` | <span class="form">angelos</span> | <span class="form">ankalia</span> | <span class="form">mpampas</span> | <span class="form">ntomata</span> |

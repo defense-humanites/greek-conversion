@@ -9,6 +9,22 @@ change.
 
 ### Changed
 
+- **Three presets follow their tables more closely.** `bnf-ancient`
+  writes gamma `g` before a velar, letter by letter as the BnF
+  transliterates (`Γκασπάρ` → `Gkaspár`, `Ἀγγελάκη` → `A̓ggelákē`, its
+  examples 24 and 31), where it wrote `n` (`Nkaspár`, `A̓ngelákē`).
+  `iso-843-type-1` and `iso-843-type-2` leave out the macron and the breve
+  of the source, which ISO 843 does not convert (note 14): `ᾱ` gives `a`,
+  where it gave `ā`, and, under Type 1, `ῑ` no longer gives the `ī` of eta.
+  `ala-lc-modern` writes the `h` of a double rho, as `ala-lc-ancient` does:
+  the two ALA-LC tables supply the `h` of a rho where Greek does not write
+  the breathing (`Πύρρος` → `Pyrrhos`, `Ερρίκος` → `Errhikos`, where it
+  gave `Pyrros`, `Errikos`). The preset metadata state what the presets
+  still leave out: an iota adscript written on the line (`ΑΓΝΩΣΤΩΙ`), which
+  ALA-LC omits and the BnF writes as a cedilla; the BnF's numerals written
+  as numbers in a record; the stress and the marks that BGN/PCGN writes
+  otherwise than ISO 843, and the UN transliteration version; and the TLG
+  code `#4`, which the Beta Code Manual deprecates.
 - **Python: the engine, the results, and the preset metadata are typed as
   strictly as the options.** `set_engine()` takes, and `engine_name()`
   returns, an `Engine` (`Literal["auto", "v8", "quickjs"]`), where both
