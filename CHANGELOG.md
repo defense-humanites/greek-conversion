@@ -21,8 +21,8 @@ change.
   the two ALA-LC tables supply the `h` of a rho where Greek does not write
   the breathing (`Πύρρος` → `Pyrrhos`, `μεταρρύθμισις` → `metarrhythmisis`,
   where it gave `Pyrros`, `metarrythmisis`), in polytonic text, as the
-  Modern table says, and, since a word without marks cannot be told
-  polytonic or monotonic, in monotonic text too (`Ερρίκος` → `Errhikos`). Each preset reads its
+  Modern table says, and, since the preset does not identify the
+  orthography of a text, in monotonic text too (`Ερρίκος` → `Errhikos`). Each preset reads its
   new spelling: a transliteration written by rc.19 under `bnf-ancient` or
   `ala-lc-modern` reads back otherwise (`ángelos` gives `άνγελος`, `Pyrrhos`
   gives `Πυρρος`, not `Πυρῥος`), and is read as before with the former

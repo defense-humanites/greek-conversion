@@ -76,7 +76,8 @@ const CASES = [
   },
   {
     preset: "ala-lc-modern",
-    rule: "notes: the h of a double rho is supplied, as in the ancient table",
+    rule:
+      "notes and limitation: the h of a double rho, supplied in polytonic and monotonic text",
     greek: "Πύρρος Ερρίκος μεταρρύθμιση ἀρῥ",
     latin: "Pyrrhos Errhikos metarrhythmisē arrh",
     lossy: true,
