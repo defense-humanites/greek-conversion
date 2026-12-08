@@ -33,6 +33,7 @@ convert("ϝάναξ ϙόρινθος", "greek", "transliteration"); // → wána
 | Library catalogue records, after the Library of Congress | `ala-lc-ancient`            | `euchē`    |
 | Catalogue records of French libraries, after the BnF     | `bnf-ancient`               | `eu̓chȩ̄̂`    |
 | The international transliteration, ISO 843               | `iso-843-type-1`            | `’euchī̧̂`   |
+| ISO 843's transcription, by the sound of Modern Greek    | `iso-843-type-2`            | `’efchî̧`    |
 | Beta Code as the TLG writes it                           | `tlg-core`                  | `EU)XH=\|` |
 | Beta Code for Perseus and Morpheus                       | `perseus`                   | `eu)xh=\|` |
 

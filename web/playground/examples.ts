@@ -325,6 +325,12 @@ export const EXAMPLES: Readonly<Record<Preset | "", readonly Example[]>> = {
       "psychḗ",
     ),
     greek(
+      "Phrase with iota subscripts",
+      "The iota subscript written as a cedilla, which reads back",
+      "ἐν τῷ λόγῳ",
+      "e̓n tō̧̂ lógō̧",
+    ),
+    greek(
       "Name with lunate sigmas",
       "The lunate sigma written c, which reads back",
       "Χριϲτόϲ",
