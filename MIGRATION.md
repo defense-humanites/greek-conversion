@@ -197,6 +197,12 @@ macron and the breve of the source; `transliteration: { quantity:
 (`Πύρρος` → `Pyrrhos`); `transliteration: { rho: "marked" }` writes it only
 for a rough breathing that Greek writes.
 
+Each preset reads its new spelling. To read a transliteration written by
+rc.19 under `bnf-ancient` or `ala-lc-modern` as it was read then (`ángelos`
+as `άγγελος`, `Pyrrhos` as `Πυρῥος`), give the former option in `source`:
+`source: { preset: "bnf-ancient", transliteration: { nasalGamma: "nasal" } }`,
+or `source: { preset: "ala-lc-modern", transliteration: { rho: "marked" } }`.
+
 ### Updating from `1.0.0-rc.18`
 
 Option values are renamed or removed, and nothing changes in the output:

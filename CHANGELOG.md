@@ -11,15 +11,22 @@ change.
 
 - **Three presets follow their tables more closely.** `bnf-ancient`
   writes gamma `g` before a velar, letter by letter as the BnF
-  transliterates (`Γκασπάρ` → `Gkaspár`, `Ἀγγελάκη` → `A̓ggelákē`, its
-  examples 24 and 31), where it wrote `n` (`Nkaspár`, `A̓ngelákē`).
+  transliterates (its examples 24, `Γκασπάρ` → `Gkaspár`, and 31,
+  `Ἀγγελάκη` → `’Aggelákī` in its main form; the preset gives `Gkaspár`
+  and `A̓ggelákē`), where it wrote `n` (`Nkaspár`, `A̓ngelákē`).
   `iso-843-type-1` and `iso-843-type-2` leave out the macron and the breve
   of the source, which ISO 843 does not convert (note 14): `ᾱ` gives `a`,
   where it gave `ā`, and, under Type 1, `ῑ` no longer gives the `ī` of eta.
   `ala-lc-modern` writes the `h` of a double rho, as `ala-lc-ancient` does:
   the two ALA-LC tables supply the `h` of a rho where Greek does not write
-  the breathing (`Πύρρος` → `Pyrrhos`, `Ερρίκος` → `Errhikos`, where it
-  gave `Pyrros`, `Errikos`). The preset metadata state what the presets
+  the breathing (`Πύρρος` → `Pyrrhos`, `μεταρρύθμισις` → `metarrhythmisis`,
+  where it gave `Pyrros`, `metarrythmisis`), in polytonic text, as the
+  Modern table says, and, since a word without marks cannot be told
+  polytonic or monotonic, in monotonic text too (`Ερρίκος` → `Errhikos`). Each preset reads its
+  new spelling: a transliteration written by rc.19 under `bnf-ancient` or
+  `ala-lc-modern` reads back otherwise (`ángelos` gives `άνγελος`, `Pyrrhos`
+  gives `Πυρρος`, not `Πυρῥος`), and is read as before with the former
+  option in `source` (MIGRATION). The preset metadata state what the presets
   still leave out: an iota adscript written on the line (`ΑΓΝΩΣΤΩΙ`), which
   ALA-LC omits and the BnF writes as a cedilla; the BnF's numerals written
   as numbers in a record; the stress and the marks that BGN/PCGN writes

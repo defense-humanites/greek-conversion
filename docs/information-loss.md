@@ -104,8 +104,7 @@ Default transliteration has these intrinsic ambiguities:
   marked;
 - the conventional `rrh` spelling does not retain whether double rho was
   explicitly marked smooth–rough in Greek or Beta Code (`rho: "marked"`,
-  which ISO 843, ALA-LC Modern, and BnF select, writes `rr` for an unmarked
-  pair);
+  which ISO 843 and BnF select, writes `rr` for an unmarked pair);
 - an initial vowel with explicit quantity has no inferred smooth breathing, so
   an explicitly smooth quantity-marked source converges to the unmarked form;
 - a smooth breathing written on the first vowel of a pair that could form a
