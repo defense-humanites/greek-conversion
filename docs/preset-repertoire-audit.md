@@ -142,7 +142,7 @@ The preset's scope applies contextual ALA-LC rules, so it can accept a marked
 alphabetic numeral while preserving the same semantic letter when unmarked.
 Perseus and `sbl-general` exclude all six additional entries. BnF and TLG
 accept all six. ISO 843 includes all six in its source repertoire. When the
-target is transliteration, the scope of an ISO preset preserves and reports stigma,
+target or the source is transliteration, the scope of an ISO preset preserves and reports stigma,
 koppa, and sampi as `undefined-preset-mapping`, because Table 4 assigns them
 no letter mapping for either type. It reports `archaic-koppa` separately as
 `unresolved-preset-mapping`: the standard's single koppa does not resolve the
@@ -150,8 +150,10 @@ engine's two Unicode forms. Strict mode rejects these occurrences with their
 distinct codes. Digamma and yot use the defined Latin mappings; marked Greek
 numerals can use the standard's separate decimal correspondence if the caller
 explicitly sets `text.numerals: "decimal"`. This rule applies only when
-the target is transliteration. It does not certify the rest of ISO 843 as fully
-implemented.
+the target or the source is transliteration: read from a transliteration, the
+library's spellings of these letters (`c̄`, `q`, `s̄`) are kept as written, so
+that the text converts back to them. It does not certify the rest of ISO 843
+as fully implemented.
 
 ## Sources
 

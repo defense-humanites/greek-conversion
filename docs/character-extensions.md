@@ -403,13 +403,18 @@ ALA-LC boundaries are context-sensitive. For example, in the scope of modern
 ALA-LC, unmarked stigma is preserved, but `ϛʹ` is accepted as the alphabetic
 numeral 6. ISO 843 includes stigma, koppa, and sampi in its Greek source
 inventory but does not define their Type 1 transliterations. In the scope of
-ISO 843, `undefined-preset-mapping` is reported when transliterating them; for archaic koppa it
+ISO 843, `undefined-preset-mapping` is reported when transliterating them, or
+reading the library's spellings of them (`c̄`, `q`, `s̄`) from a
+transliteration; for archaic koppa it
 reports `unresolved-preset-mapping` because the single koppa named in the
 standard cannot be assigned unambiguously to the engine's two forms. In
-preservation mode they remain Greek text in the output; strict mode rejects
-them. Explicit decimal conversion of marked numerals still works. Other
-conversion targets, and conversions that name the preset in their options,
-retain the engine's behavior.
+preservation mode, written in a transliteration they remain Greek text, and
+read from one their spellings are kept as written, so that the text converts
+back to them; in Beta Code output, a kept Latin spelling is reported as a
+loss (`unrepresented-literal`). Strict mode rejects them either way. Explicit
+decimal conversion of marked numerals still works. Conversions between Greek and Beta Code, and conversions that
+name the preset in their options without its scope, retain the engine's
+behavior.
 
 Adding an alias or custom character never expands the documented scope of a
 preset. A custom character added in the scope of a preset is allowed as an
