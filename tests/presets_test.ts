@@ -36,7 +36,7 @@ test("exposes descriptive metadata for every preset", () => {
       url: "https://www.loc.gov/catdir/cpso/romanization/greeka.pdf",
     }],
     limitations: [
-      "The table supplies a missing rough breathing (ΑΙΤΙΑ ΡΩΜΑΙΚΑ, Aitia Rhōmaika), which the preset does not (AITIA RŌMAIKA): most need a dictionary, but that of an initial rho, and nearly always that of an initial upsilon, follows from the text alone, which keeps the coverage partial.",
+      "The table supplies a missing rough breathing (ΑΙΤΙΑ ΡΩΜΑΙΚΑ, Aitia Rhōmaika), which the preset does not (AITIA RŌMAIKA). That of an initial rho follows from the text alone, which keeps the coverage partial; the others need a dictionary, that of an initial upsilon included, for its few exceptions (ὔμμες).",
       "An iota adscript, written on the line after its vowel (Ἅιδῃ, τῶι, ΘΕΩΙ), is kept as a letter rather than omitted as the table prescribes (ΑΓΝΩΣΤΩΙ ΘΕΩΙ, Agnōstō theō): it cannot be told mechanically from an iota of its own (ΠΡΩΙ).",
       "Omitted diaeresis is recoverable only in the deterministic contextual y/u cases implemented by the parser.",
       "Stigma, modern koppa, and sampi are documented only as marked numerals; their unmarked engine defaults are outside the ALA-LC table.",

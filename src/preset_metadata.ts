@@ -59,7 +59,7 @@ const PRESET_METADATA = {
       url: "https://www.loc.gov/catdir/cpso/romanization/greeka.pdf",
     }],
     limitations: [
-      "The table supplies a missing rough breathing (ΑΙΤΙΑ ΡΩΜΑΙΚΑ, Aitia Rhōmaika), which the preset does not (AITIA RŌMAIKA): most need a dictionary, but that of an initial rho, and nearly always that of an initial upsilon, follows from the text alone, which keeps the coverage partial.",
+      "The table supplies a missing rough breathing (ΑΙΤΙΑ ΡΩΜΑΙΚΑ, Aitia Rhōmaika), which the preset does not (AITIA RŌMAIKA). That of an initial rho follows from the text alone, which keeps the coverage partial; the others need a dictionary, that of an initial upsilon included, for its few exceptions (ὔμμες).",
       "An iota adscript, written on the line after its vowel (Ἅιδῃ, τῶι, ΘΕΩΙ), is kept as a letter rather than omitted as the table prescribes (ΑΓΝΩΣΤΩΙ ΘΕΩΙ, Agnōstō theō): it cannot be told mechanically from an iota of its own (ΠΡΩΙ).",
       "Omitted diaeresis is recoverable only in the deterministic contextual y/u cases implemented by the parser.",
       "Stigma, modern koppa, and sampi are documented only as marked numerals; their unmarked engine defaults are outside the ALA-LC table.",
@@ -78,10 +78,10 @@ const PRESET_METADATA = {
       url: "https://www.loc.gov/catdir/cpso/romanization/greekm.pdf",
     }],
     limitations: [
-      "The table supplies a rough breathing missing from polytonic text, which the preset does not (ΡΟΔΟΣ, RODOS): most need a dictionary, but that of an initial rho, and nearly always that of an initial upsilon, follows from the text alone, which keeps the coverage partial.",
+      "The table supplies a rough breathing missing from polytonic text, which the preset does not (ΡΟΔΟΣ, RODOS): a text in capitals may be monotonic or polytonic, which only the item tells, and most breathings need a dictionary.",
       "An iota adscript, written on the line after its vowel (Ἅιδῃ, τῶι, ΘΕΩΙ), is kept as a letter rather than omitted as the table prescribes (ΑΓΝΩΣΤΩΙ ΘΕΩΙ, Agnōstō theō): it cannot be told mechanically from an iota of its own (ΠΡΩΙ).",
       "Only the documented contextual mu-pi, nu-tau, and gamma-kappa rules are implemented.",
-      "The preset does not identify the orthography of a text, which the table leaves to an examination of the item: it supplies the h of a double rho in monotonic text too (Ερρίκος, Errhikos), where the current table states the rule for polytonic text only, as the 2010 table did for both.",
+      "The preset supplies the h of a double rho in monotonic text too (Ερρίκος, Errhikos), where the current table states the rule for polytonic text only, as the 2010 table did for both. A text with accents and no breathing shows itself monotonic, which the preset does not look for: this keeps the coverage partial.",
       "Digamma, stigma, both koppa forms, and sampi are documented only as marked numerals; their unmarked engine defaults are outside the ALA-LC table.",
       "Yot is not part of the cited ALA-LC inventory.",
     ],
