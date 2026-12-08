@@ -448,7 +448,7 @@ export interface TransliterationOptions {
   phi?: PhiTransliteration;
   /** Chi transliteration. Defaults to `"ch"`. */
   chi?: ChiTransliteration;
-  /** Upsilon transliteration. Defaults to `"y-with-diphthong-u"`, the spelling of the SBL Handbook; `"y-with-au-eu-ou"` uses `u` only in `αυ`, `ευ`, and `ου`. */
+  /** Upsilon transliteration. Defaults to `"y-with-diphthong-u"`: `u` in the diphthongs of the SBL Handbook (`αυ`, `ευ`, `ηυ`, `ου`, `υι`) and in `ωυ`, which ALA-LC adds; `"y-with-au-eu-ou"` uses `u` only in `αυ`, `ευ`, and `ου`. */
   upsilon?: UpsilonTransliteration;
   /** Transliteration of `μπ`. Defaults to `"mp"`. */
   muPi?: MuPiTransliteration;

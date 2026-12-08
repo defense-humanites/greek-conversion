@@ -117,7 +117,7 @@ Selects `ch` or `kh` for chi in transliteration.
 
 ### `transliteration.upsilon`
 
-Upsilon transliteration. Defaults to `"y-with-diphthong-u"`, the spelling of the SBL Handbook; `"y-with-au-eu-ou"` uses `u` only in `αυ`, `ευ`, and `ου`.
+Upsilon transliteration. Defaults to `"y-with-diphthong-u"`: `u` in the diphthongs of the SBL Handbook (`αυ`, `ευ`, `ηυ`, `ου`, `υι`) and in `ωυ`, which ALA-LC adds; `"y-with-au-eu-ou"` uses `u` only in `αυ`, `ευ`, and `ου`.
 
 Selects the transliterated spelling of upsilon.
 
