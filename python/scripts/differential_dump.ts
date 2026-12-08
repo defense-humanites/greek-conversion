@@ -23,6 +23,7 @@ import {
   currentOptions,
   DIFFERENTIAL_FORMATS,
   optionSets,
+  seeded,
 } from "../../tests/differential.ts";
 import { differentialInputs } from "../../tests/differential_inputs.ts";
 import {
@@ -84,9 +85,7 @@ for (const from of DIFFERENTIAL_FORMATS) {
 
 // Characters outside the BMP, inserted at random places in some inputs.
 const ASTRAL = ["\u{10140}", "\u{1F600}", "\u{1D504}", "\u{1D200}"];
-let seed = 2026;
-const draw = () =>
-  (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+const draw = seeded(2026);
 for (const from of DIFFERENTIAL_FORMATS) {
   for (const original of inputs[from].slice(0, 300)) {
     const chars = Array.from(original);

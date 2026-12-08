@@ -112,6 +112,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ env.TAG && format('refs/tags/{0}', env.TAG) || github.ref }}
+          # A post-release is checked against the tag of its version.
+          fetch-depth: ${{ env.TAG && 1 || 0 }}
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
@@ -126,8 +128,13 @@ jobs:
             # A release: its tag is the version of package.json.
             test "v$version" = "$TAG"
           else
-            # A post-release: of a version already released.
+            # A post-release: of a version already released, from a branch
+            # that descends from its tag and leaves the library as the tag
+            # has it, so that PyPI gets the JavaScript that npm has.
             git ls-remote --exit-code --tags origin "refs/tags/v$version"
+            git merge-base --is-ancestor "v$version" HEAD
+            git diff --quiet "v$version" HEAD -- \
+              src package.json package-lock.json tsconfig.json
           fi
       - name: Build the bundle
         env:
@@ -202,14 +209,14 @@ jobs:
           git show "origin/main:release-notes/$TAG.md" >"$notes" 2>/dev/null ||
             cp "release-notes/$TAG.md" "$notes"
           # A pre-release is the latest release until a stable version of
-          # the series exists, as the release candidates of 1.0.0 were.
-          latest=true
+          # the series exists, as the release candidates of 1.0.0 were. A
+          # stable version is the latest unless a later one exists: a patch
+          # of an older minor version is not.
+          stable="$(git tag --list 'v[1-9]*' | { grep -v -- - || true; } |
+            sort -V | tail -n 1)"
           case "$TAG" in
-            *-*)
-              if git tag --list 'v[1-9]*' | grep -qv -- -; then
-                latest=false
-              fi
-              ;;
+            *-*) latest="$([ -z "$stable" ] && echo true || echo false)" ;;
+            *) latest="$([ "$TAG" = "$stable" ] && echo true || echo false)" ;;
           esac
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release edit "$TAG" --title "$TAG" --notes-file "$notes" \
