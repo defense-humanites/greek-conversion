@@ -425,10 +425,11 @@ export interface DiacriticClassOptions {
  *
  * Removing a class removes its marks from the output in every format. In
  * transliteration the rough breathing is a letter, `h`: it goes with its
- * class, so `{ all: "remove", roughBreathing: "preserve" }` keeps it, but for
- * the `h` that `transliteration.rho: "contextual"` writes on a rho that
- * Greek always aspirates, at the start of a word or after another rho,
- * which stays (`ῥόδον` → `rhódon`). The
+ * class (`{ all: "remove", roughBreathing: "preserve" }` keeps it), but for
+ * the `h` that `transliteration.rho` writes on a rho without a written
+ * breathing (under `"contextual"`, one that starts a word or follows another
+ * rho; under `"systematic"`, every one), which stays when the class is
+ * removed (`ῥόδον` → `rhódon`). The
  * letters stay as they are spelled: in transliteration, eta and omega keep
  * the length mark that `longVowels` selects (`η` → `ē`, `ω` → `ō` by
  * default), which spells the letter and is not a diacritic.

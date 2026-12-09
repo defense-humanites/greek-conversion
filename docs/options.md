@@ -580,7 +580,7 @@ Preserves marked alphabetic numerals or renders valid groups as decimals.
 
 Which semantic diacritics are kept. `all` sets every class at once; a class named alongside it is the exception: `{ all: "remove", roughBreathing: "preserve" }`. The shorthand is expanded where it is written, so `all` in the caller's options overrides every class a preset set.
 
-Removing a class removes its marks from the output in every format. In transliteration the rough breathing is a letter, `h`: it goes with its class, so `{ all: "remove", roughBreathing: "preserve" }` keeps it, but for the `h` that `transliteration.rho: "contextual"` writes on a rho that Greek always aspirates, at the start of a word or after another rho, which stays (`ῥόδον` → `rhódon`). The letters stay as they are spelled: in transliteration, eta and omega keep the length mark that `longVowels` selects (`η` → `ē`, `ω` → `ō` by default), which spells the letter and is not a diacritic.
+Removing a class removes its marks from the output in every format. In transliteration the rough breathing is a letter, `h`: it goes with its class (`{ all: "remove", roughBreathing: "preserve" }` keeps it), but for the `h` that `transliteration.rho` writes on a rho without a written breathing (under `"contextual"`, one that starts a word or follows another rho; under `"systematic"`, every one), which stays when the class is removed (`ῥόδον` → `rhódon`). The letters stay as they are spelled: in transliteration, eta and omega keep the length mark that `longVowels` selects (`η` → `ē`, `ω` → `ō` by default), which spells the letter and is not a diacritic.
 
 ### `diacritics.all`
 

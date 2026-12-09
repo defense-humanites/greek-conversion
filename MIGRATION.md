@@ -808,8 +808,10 @@ The helper `removeDiacritics(input, format, options)` read the input with
 so its recipe depends on the format, and it removed every class whatever
 `options.diacritics` said, the `h` too when `roughBreathing` was `"remove"`; the
 sigma policies it forced yield to the ones in `options.greek`, hence the spread
-after them. In transliteration, the exact equivalent reads and writes in two
-steps, as the helper did:
+after them. In transliteration, the equivalent reads and writes in two steps,
+as the helper did; it differs only by the `h` of a rho that starts a word, which
+`rho: "contextual"` now writes (`ródon` → `rhodon`, see
+[Updating from `1.0.0-rc.19`](#updating-from-100-rc19)):
 
 ```ts
 import { encode, parse } from "@humanities/greek-conversion/document";
