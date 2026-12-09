@@ -369,12 +369,39 @@ test("writes the h of a rho that starts a word, marked or not", () => {
       "removed-diacritic:rough@1",
     ]);
   }
+  // The same for the second vowel of a rough diphthong.
+  assertEquals(
+    losses("ραἱ", "greek", { transliteration: { rho: "marked" } }),
+    ["removed-diacritic:rough@2"],
+  );
+  // A rough breathing missing from the vowel does not make the rho's own h
+  // the vowel's: removed, displaced, or on a vowel of the next word.
+  for (
+    const [greek, options, vowel] of [
+      ["ρἁ", { diacritics: { roughBreathing: "remove" } }, "removed@1"],
+      ["Ρ Ἁ", { diacritics: { roughBreathing: "remove" } }, "removed@2"],
+      ["ρἁι", {}, "displaced@1"],
+    ] as const
+  ) {
+    const [code, index] = vowel.split("@");
+    assertEquals(losses(greek, "greek", options), [
+      "inferred-breathing:rough@0",
+      `${code}-diacritic:rough@${index}`,
+    ]);
+  }
   // Read from a transliteration that marks rho, an initial rho is written
   // with its h, which is reported inferred once.
   assertEquals(
     losses("Rodos", "transliteration", { source: { preset: "bnf-ancient" } }),
     ["inferred-breathing:rough@0"],
   );
+  // Where the h is that of the vowel group, merged into a rho that writes
+  // none, the rough breathing that the rho reads back is reported added, as
+  // in rc.19.
+  assertEquals(losses("rohi", "transliteration", { preset: "bnf-ancient" }), [
+    "added-diacritic:rough@0",
+    "removed-diacritic:rough@2",
+  ]);
 });
 
 test("writes the h of rho only for a written rough breathing on demand", () => {

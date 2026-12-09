@@ -23,7 +23,9 @@ change.
   options, `sbl-general`, and `ala-lc-ancient` changes only for a rho that
   starts a word without a rough breathing: in monotonic or unmarked Greek,
   in capitals, and under a smooth breathing that is not written (`ῤόδον` →
-  `rhódon`).
+  `rhódon`). Under `diacritics.roughBreathing: "remove"`, a rho that starts
+  a word keeps its `h` too (`ῥόδον` → `rhódon`, where it wrote `ródon`), as
+  the second rho of a pair did.
   `ala-lc-modern` gives way to `ala-lc-modern-monotonic`, which writes no
   `h` that Greek does not write (`rho: "marked"`, `Ερρίκος` → `Errikos`), as
   the table does for monotonic text and as rc.19 did, and

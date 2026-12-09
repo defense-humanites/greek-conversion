@@ -201,9 +201,10 @@ Under `transliteration.rho: "contextual"`, the default, which `sbl-general`
 and `ala-lc-ancient` keep, transliteration writes the `h` of a rho that
 starts a word whether the source marks the breathing or not (`ΡΩΜΗ` →
 `RHŌMĒ`, where it wrote `RŌMĒ`). A text that writes the breathing (`Ῥώμη`)
-gives what it gave. No option writes the former spelling of an unmarked
-initial rho with the `rrh` of a double rho; `rho: "marked"` writes neither
-`h` without a written breathing.
+gives what it gave, but under `diacritics.roughBreathing: "remove"`, which
+now keeps that `h` (`ῥόδον` → `rhódon`). No option writes the former
+spelling of an unmarked initial rho with the `rrh` of a double rho;
+`rho: "marked"` writes neither `h` without a written breathing.
 
 Two presets change their output to follow their tables (see the
 [changelog](CHANGELOG.md)). `bnf-ancient` writes gamma `g` before a velar

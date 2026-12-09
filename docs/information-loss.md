@@ -382,7 +382,8 @@ analysis. It therefore cannot manufacture a diphthong or enable a dental
 assimilation by first deleting a blocking mark. `all` sets every class and a
 class named alongside it is the exception; the rough breathing goes with its
 class in every format, as a mark in Greek and Beta Code and as the letter `h`
-(including in `rh`) in transliteration. Structural
+in transliteration, but for the `h` that `rho: "contextual"` writes on a rho
+that starts a word or follows another, which stays. Structural
 marks used to distinguish letters remain: `ē/ō`, `c̄/s̄`, and `ḳ` are not
 removable diacritics.
 

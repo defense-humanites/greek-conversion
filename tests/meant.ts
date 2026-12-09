@@ -36,8 +36,9 @@ export interface MeantChange {
 /**
  * Whether `current` is `reference` with an `h` or `H` written right after
  * some rhos that start a word (`r`, `R`), compared decomposed: not before
- * another rho, which takes it (`RRH`), nor before a keraia, since a rho of a
- * numeral takes none; marks of the rho follow its `h`.
+ * another rho, which takes it (`RRH`), nor in a numeral, which takes none
+ * (after a lower keraia, or in a word that a keraia ends); marks of the rho
+ * follow its `h`.
  */
 function insertsInitialRhoH(reference: string, current: string): boolean {
   const before = [...reference.normalize("NFD")];
@@ -48,12 +49,18 @@ function insertsInitialRhoH(reference: string, current: string): boolean {
   const follows = (index: number) => {
     if (after[index] !== "h" && after[index] !== "H") return false;
     if (after[index - 1] !== "r" && after[index - 1] !== "R") return false;
+    if (/^[͵\u0375]$/u.test(after[index - 2] ?? "")) return false;
     let at = index - 2;
     while (at >= 0 && isMark(after[at])) at--;
     if (at >= 0 && /\p{L}/u.test(after[at])) return false;
     let next = index + 1;
     while (next < after.length && isMark(after[next])) next++;
-    return !/^[rRʹ͵\u0374\u0375]$/u.test(after[next] ?? "");
+    if (/^[rR]$/u.test(after[next] ?? "")) return false;
+    while (
+      next < after.length && /[\p{L}\p{M}]/u.test(after[next]) &&
+      !/^[ʹ\u0374]$/u.test(after[next])
+    ) next++;
+    return !/^[ʹ\u0374]$/u.test(after[next] ?? "");
   };
   // reach[i] after j steps: whether before[0, i) matches after[0, j).
   let reach = new Uint8Array(before.length + 1);
@@ -76,12 +83,18 @@ function insertsInitialRhoH(reference: string, current: string): boolean {
  * written by the current tree, and, in a detailed result, reported as an
  * inferred rough breathing where the source did not write it, or no longer
  * reported removed where it did. The rest of a detailed result is the same:
- * the diagnostics, the input range of each span, and `lossy`, which tells
- * whether losses remain.
+ * the diagnostics, each span, but for the h that it gained, and `lossy`,
+ * which tells whether losses remain; each loss that differs is on a rho that
+ * gained its h, or on the vowel group after it.
  */
 function addsInitialRhoH(reference: string, current: string): boolean {
-  type Loss = { code: string; diacritic?: string };
-  type Span = { inputStart: number; inputEnd: number };
+  type Loss = { code: string; diacritic?: string; offset?: number };
+  type Span = {
+    inputStart: number;
+    inputEnd: number;
+    outputStart: number;
+    outputEnd: number;
+  };
   type Detailed = {
     output: string;
     lossy: boolean;
@@ -115,6 +128,23 @@ function addsInitialRhoH(reference: string, current: string): boolean {
       ]),
     );
   if (inputs(after.spans) !== inputs(before.spans)) return false;
+  // The spans that gained an h: each other one writes what it wrote.
+  const spans = after.spans ?? [];
+  const gained: number[] = [];
+  for (const [index, span] of spans.entries()) {
+    const was = before.spans![index];
+    const old = before.output.slice(was.outputStart, was.outputEnd);
+    const now = after.output.slice(span.outputStart, span.outputEnd);
+    if (now === old) continue;
+    if (!insertsInitialRhoH(old, now)) return false;
+    gained.push(index);
+  }
+  const spanAt = (loss: Loss) =>
+    spans.findIndex(({ inputStart }) => inputStart === loss.offset);
+  const near = (loss: Loss, reach: number) => {
+    const at = spanAt(loss);
+    return gained.some((index) => at >= index && at <= index + reach);
+  };
   // The losses of one side that the other lacks.
   const unmatched = (from: Loss[], to: Loss[]) => {
     const left = to.map((loss) => JSON.stringify(loss));
@@ -134,14 +164,25 @@ function addsInitialRhoH(reference: string, current: string): boolean {
   // the only one.
   const written = [...after.output.normalize("NFD")].length -
     [...before.output.normalize("NFD")].length;
-  return added.every((loss) =>
-    loss.code === "inferred-breathing" && loss.diacritic === "rough"
-  ) &&
+  return gained.length > 0 &&
+    added.every((loss) =>
+      loss.code === "inferred-breathing" && loss.diacritic === "rough" &&
+      near(loss, 0)
+    ) &&
     dropped.every((loss) =>
-      loss.code === "removed-diacritic" && loss.diacritic === "rough"
+      loss.code === "removed-diacritic" && loss.diacritic === "rough" &&
+      near(loss, 2)
     ) &&
     added.length <= written &&
-    (added.length + dropped.length > 0 || before.lossy);
+    // Each rho that gained its h reports a loss, or no longer reports the
+    // breathing removed from it or from its vowel group.
+    gained.every((index) =>
+      after.losses.some((loss) => spanAt(loss) === index) ||
+      dropped.some((loss) => {
+        const at = spanAt(loss);
+        return at >= index && at <= index + 2;
+      })
+    );
 }
 
 /** The changes of output that are meant. */
