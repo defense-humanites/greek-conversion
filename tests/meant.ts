@@ -128,13 +128,22 @@ function addsInitialRhoH(reference: string, current: string): boolean {
       ]),
     );
   if (inputs(after.spans) !== inputs(before.spans)) return false;
-  // The spans that gained an h: each other one writes what it wrote.
+  // The spans that gained an h: each other one writes what it wrote, where
+  // it wrote it, after the h's gained before it.
   const spans = after.spans ?? [];
   const gained: number[] = [];
+  const text = (index: number) =>
+    index < 0
+      ? ""
+      : after.output.slice(spans[index].outputStart, spans[index].outputEnd);
+  let shift = 0;
   for (const [index, span] of spans.entries()) {
     const was = before.spans![index];
     const old = before.output.slice(was.outputStart, was.outputEnd);
-    const now = after.output.slice(span.outputStart, span.outputEnd);
+    const now = text(index);
+    if (span.outputStart !== was.outputStart + shift) return false;
+    shift += now.length - old.length;
+    if (span.outputEnd !== was.outputEnd + shift) return false;
     if (now === old) continue;
     if (!insertsInitialRhoH(old, now)) return false;
     gained.push(index);
@@ -169,9 +178,12 @@ function addsInitialRhoH(reference: string, current: string): boolean {
       loss.code === "inferred-breathing" && loss.diacritic === "rough" &&
       near(loss, 0)
     ) &&
+    // A breathing no longer removed is the rho's, or that of a vowel after
+    // it that now writes its own h (`ρἁ`, whose h merged into the rho).
     dropped.every((loss) =>
       loss.code === "removed-diacritic" && loss.diacritic === "rough" &&
-      near(loss, 2)
+      near(loss, 2) &&
+      (gained.includes(spanAt(loss)) || /[hH]/.test(text(spanAt(loss))))
     ) &&
     added.length <= written &&
     // Each rho that gained its h reports a loss, or no longer reports the
