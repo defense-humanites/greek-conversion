@@ -402,6 +402,31 @@ test("writes the h of a rho that starts a word, marked or not", () => {
     "added-diacritic:rough@0",
     "removed-diacritic:rough@2",
   ]);
+  // Its message names the h written after the rho, not greek.doubleRho,
+  // which writes no breathing in transliteration, inside a word too, and so
+  // does that of a rho that writes its own h beside another loss.
+  for (
+    const [input, options] of [
+      ["rohi", { preset: "bnf-ancient" }],
+      ["arohi", { preset: "bnf-ancient" }],
+      // Character options take the converter's path.
+      ["rohi", { preset: "bnf-ancient", characters: { exclude: ["yot"] } }],
+      ["rodos", {
+        source: { preset: "bnf-ancient" },
+        text: { letterCase: "title" },
+      }],
+    ] as const
+  ) {
+    const added = convertDetailed(
+      input,
+      "transliteration",
+      "transliteration",
+      options,
+    ).losses.find(({ code }) => code === "added-diacritic");
+    assertEquals(added?.index, input.indexOf("r"));
+    assertEquals(added?.message.includes("doubleRho"), false);
+    assertEquals(added?.message.includes("an h after this rho"), true);
+  }
 });
 
 test("writes the h of rho only for a written rough breathing on demand", () => {

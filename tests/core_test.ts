@@ -556,3 +556,21 @@ test("a format's reader, writer and both are distinct values", () => {
     );
   }
 });
+
+test("the core functions name the h read back on a rho as the main entry point", () => {
+  // The losses of ./core know the target format, which decides the message
+  // of a rough breathing read back on a rho (addRhoBreathing()).
+  for (const input of ["rohi", "arohi"]) {
+    assertEquals(
+      core.convertDetailed(
+        input,
+        FORMAT_VALUES.transliteration,
+        FORMAT_VALUES.transliteration,
+        presets.bnfAncient,
+      ),
+      main.convertDetailed(input, "transliteration", "transliteration", {
+        preset: "bnf-ancient",
+      }),
+    );
+  }
+});

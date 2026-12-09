@@ -320,7 +320,12 @@ export function convertDetailed(
       }
       return { written: outputSpans, read: readSpans(output, reread) };
     },
-    { glyphForm: writerFor(from).glyphForm, options: reading, format: from },
+    {
+      glyphForm: writerFor(from).glyphForm,
+      options: reading,
+      format: from,
+      target: to,
+    },
   );
 
   const spans: ConversionSpan[] = new Array(source.length);

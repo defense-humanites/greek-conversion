@@ -27,6 +27,13 @@ export const BYZANTINE = [
   "ϗ̓ τοῦ ϗ̓γώ",
 ];
 
+/**
+ * Rough diphthongs after a rho that starts a word: transliteration writes the
+ * h of the diphthong before its first vowel and reports its breathing on the
+ * second, and the rho writes an h of its own.
+ */
+const RHO_FORMS = ["ροἱ ΡΑἹ ῥεὑ"];
+
 /** The signs that random strings are drawn from, by format. */
 const SIGNS: Readonly<Record<Format, readonly (readonly string[])[]>> = {
   greek: [
@@ -88,15 +95,15 @@ export function differentialInputs(): Record<Format, string[]> {
     ...DIFFICULT_WORDS,
     ...phrases(120),
     ...BYZANTINE,
+    ...RHO_FORMS,
   ];
   const result = {} as Record<Format, string[]>;
   for (const format of DIFFERENTIAL_FORMATS) {
     result[format] = [
       ...(format === "greek" ? greek : [
         // The Greek inputs as the reference writes them by default.
-        ...[THUCYDIDES_1_1_10, ...phrases(120), ...BYZANTINE].map((text) =>
-          reference.convert(text, "greek", format)
-        ),
+        ...[THUCYDIDES_1_1_10, ...phrases(120), ...BYZANTINE, ...RHO_FORMS]
+          .map((text) => reference.convert(text, "greek", format)),
         ...RAW_SOURCES.filter((source) => source.format === format).map(
           (source) => source.text,
         ),
