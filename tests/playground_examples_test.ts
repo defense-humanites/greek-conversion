@@ -89,6 +89,21 @@ test("every standard has examples to every format it can be chosen for", () => {
   }
 });
 
+test("an example of a standard to another format starts from its own", () => {
+  // The standard is offered only when the source or the target is in its
+  // format: an example to Greek, or from Beta Code to transliteration,
+  // starts from that format, or the reader could never reach it.
+  for (const { id } of listPresetMetadata()) {
+    const format = "betaCode" in getPresetOptions(id)
+      ? "beta-code"
+      : "transliteration";
+    for (const example of EXAMPLES[id]) {
+      if (example.to === format) continue;
+      assertEquals(example.from, format, `${id}: ${example.title}`);
+    }
+  }
+});
+
 test("every example of invalid marks gives the diagnostics it names", () => {
   for (const example of INVALID_MARKS) {
     assertEquals(

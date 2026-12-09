@@ -584,7 +584,7 @@ function renderExamples(): void {
   const from = examplesFor === "auto"
     ? ""
     : `from ${formatInProse(examplesFor)} `;
-  standard.label = `${name} (${from}to ${formatInProse(examplesTo)})`;
+  standard.label = `${name} · ${from}to ${formatInProse(examplesTo)}`;
   examples().forEach((example, index) => {
     standard.append(
       new Option(`${example.title} — ${example.note}`, String(index)),
@@ -659,12 +659,25 @@ function markActiveExample(): void {
  * source's own format: the marks show whatever the conversion.
  */
 function loadMarksExample(example: MarksExample): void {
+  const preset = currentPreset();
   source.value = example.text;
   keepSourceChoice(example.from);
   if (targetFormat() === example.from) {
     setTarget(example.from === "greek" ? "transliteration" : "greek");
   }
+  keepPreset(preset);
   update();
+}
+
+/**
+ * Keeps the standard an example was chosen under once its formats are set:
+ * the new formats would otherwise bring back the last standard chosen for
+ * them. Only then is it the reader's choice: a standard the old formats
+ * hid stays to come back.
+ */
+function keepPreset(preset: Preset | ""): void {
+  syncPresets(sourceFormat(), targetFormat());
+  if (currentPreset() !== preset) choosePreset(preset);
 }
 
 /**
@@ -678,14 +691,12 @@ function keepSourceChoice(from: Format): void {
 }
 
 function loadExample(example: Example): void {
-  // The standard it was chosen under, which a change of formats could
-  // otherwise turn into the last one chosen for the new formats.
   const preset = currentPreset();
   source.value = example.text;
   keepSourceChoice(example.from);
   setTarget(example.to);
-  choosePreset(preset);
   sourceStyle = example.sourceStyle ?? "";
+  keepPreset(preset);
   conversionOptions = knownOptions(example.options ?? {});
   update();
 }

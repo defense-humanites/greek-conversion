@@ -276,7 +276,12 @@ export const EXAMPLES: Readonly<Record<Preset | "", readonly Example[]>> = {
       "Accents and smooth breathings dropped; the rough breathing written h",
       "Hellēsin egeneto kai merei tini tōn barbarōn, hōs de eipein kai epi pleiston anthrōpōn.",
     ),
-    greek("Word with double gamma", "γγ is romanized ng", "ἄγγελος", "angelos"),
+    greek(
+      "Word with a double gamma",
+      "γγ is romanized ng",
+      "ἄγγελος",
+      "angelos",
+    ),
     greek(
       "Word with initial rho",
       "Rough breathing on rho gives rh; η and ω take a macron",
@@ -330,7 +335,7 @@ export const EXAMPLES: Readonly<Record<Preset | "", readonly Example[]>> = {
     ),
     greek(
       "Book title",
-      "Zorba the Greek: β becomes v, accents dropped",
+      "Zorba the Greek: accents dropped, μπ inside a word mp",
       "Βίος και πολιτεία του Αλέξη Ζορμπά",
       "Vios kai politeia tou Alexē Zormpa",
     ),
@@ -358,12 +363,12 @@ export const EXAMPLES: Readonly<Record<Preset | "", readonly Example[]>> = {
       "αυτοκίνητο",
       "autokinēto",
     ),
-    greek("Island name", "ευ is romanized eu, β v", "Εύβοια", "Euvoia"),
+    greek("Island name", "ευ is romanized eu", "Εύβοια", "Euvoia"),
     greek(
       "Name with a double rho",
       "No breathing in monotonic text, no h",
-      "Ερρίκος",
-      "Errikos",
+      "Πύρρος",
+      "Pyrros",
     ),
     greek(
       "Volume number",
@@ -379,6 +384,17 @@ export const EXAMPLES: Readonly<Record<Preset | "", readonly Example[]>> = {
       to: "transliteration",
       sourceStyle: "defaults",
       output: "tōn varvarōn",
+    },
+    {
+      title: "Thucydides 1.1",
+      note: "Read back: the letters and the rough breathing, no accent",
+      text:
+        "Hellēsin egeneto kai merei tini tōn varvarōn, hōs de eipein kai epi pleiston anthrōpōn.",
+      from: "transliteration",
+      to: "greek",
+      output:
+        "Ἑλλησιν εγενετο και μερει τινι των βαρβαρων, ὡς δε ειπειν και επι πλειστον ανθρωπων.",
+      sourceBound: true,
     },
     {
       title: "Words with initial μπ and ντ",
@@ -438,6 +454,17 @@ export const EXAMPLES: Readonly<Record<Preset | "", readonly Example[]>> = {
       "autokinēto",
     ),
     greek("Island name", "ευ is romanized eu, β v", "Εὔβοια", "Euvoia"),
+    {
+      title: "Thucydides 1.1",
+      note: "Read back: the letters and the rough breathing, no accent",
+      text:
+        "Hellēsin egeneto kai merei tini tōn varvarōn, hōs de eipein kai epi pleiston anthrōpōn.",
+      from: "transliteration",
+      to: "greek",
+      output:
+        "Ἑλλησιν εγενετο και μερει τινι των βαρβαρων, ὡς δε ειπειν και επι πλειστον ανθρωπων.",
+      sourceBound: true,
+    },
     {
       title: "Words with initial μπ and ντ",
       note: "Read back: b gives μπ, d̲ ντ",
@@ -510,7 +537,7 @@ export const EXAMPLES: Readonly<Record<Preset | "", readonly Example[]>> = {
   ],
   "iso-843-type-1": [
     thucydides(
-      "η and ω become ī and ō; the smooth breathing written ’",
+      "Accents kept; the smooth breathing written ’",
       "Héllīsin ’egéneto kaì mérei tinì tō̂n varvárōn, hōs dè ’eipeîn kaì ’epì pleîston ’anthrṓpōn.",
     ),
     greek(
@@ -526,7 +553,7 @@ export const EXAMPLES: Readonly<Record<Preset | "", readonly Example[]>> = {
       "toû",
     ),
     greek("Word in capitals", "Capitals stay capitals", "ΘΑΛΑΣΣΑ", "THALASSA"),
-    greek("Island name", "ευ is romanized eu, β v", "Εύβοια", "Eúvoia"),
+    greek("Island name", "ευ is romanized eu", "Εύβοια", "Eúvoia"),
     greek(
       "Word with initial μπ",
       "μπ is romanized mp, letter for letter",
@@ -534,7 +561,7 @@ export const EXAMPLES: Readonly<Record<Preset | "", readonly Example[]>> = {
       "mpála",
     ),
     greek(
-      "Word with double gamma",
+      "Word with a double gamma",
       "γγ is romanized gg, letter for letter, which reads back",
       "ἄγγελος",
       "’ággelos",
@@ -608,7 +635,8 @@ export const EXAMPLES: Readonly<Record<Preset | "", readonly Example[]>> = {
     ),
     {
       title: "Thucydides 1.1",
-      note: "Read back: i and o stay ι and ο; Type 2 does not reverse",
+      note:
+        "Read back: i and o give ι and ο, ô gives ῶ; Type 2 does not reverse",
       text:
         "Héllisin ’egéneto kaì mérei tinì tôn varváron, hos dè ’eipeîn kaì ’epì pleîston ’anthrópon.",
       from: "transliteration",
@@ -679,7 +707,7 @@ export const EXAMPLES: Readonly<Record<Preset | "", readonly Example[]>> = {
     },
     {
       title: "Thucydides 1.1",
-      note: "Read from lowercase Beta Code",
+      note: "Read from lowercase Beta Code, written in the default style",
       text:
         "*(/ellhsin e)ge/neto kai\\ me/rei tini\\ tw=n barba/rwn, w(s de\\ ei)pei=n kai\\ e)pi\\ plei=ston a)nqrw/pwn.",
       from: "beta-code",
@@ -696,7 +724,7 @@ export const EXAMPLES: Readonly<Record<Preset | "", readonly Example[]>> = {
     ),
     greek(
       "Word with initial rho",
-      "No accent; η and ω written ē and ō",
+      "Rough breathing on rho gives rh; no accent",
       "ῥήτωρ",
       "rhētōr",
     ),
@@ -726,7 +754,7 @@ export const EXAMPLES: Readonly<Record<Preset | "", readonly Example[]>> = {
       "huios",
     ),
     greek(
-      "Word with double gamma",
+      "Word with a double gamma",
       "γγ is transliterated ng",
       "εὐαγγέλιον",
       "euangelion",
@@ -840,7 +868,7 @@ export const EXAMPLES: Readonly<Record<Preset | "", readonly Example[]>> = {
     },
     {
       title: "Thucydides 1.1",
-      note: "Read from uppercase Beta Code",
+      note: "Read from uppercase Beta Code, written in the default style",
       text:
         "*(/ELLHSIN E)GE/NETO KAI\\ ME/REI TINI\\ TW=N BARBA/RWN, W(S DE\\ EI)PEI=N KAI\\ E)PI\\ PLEI=STON A)NQRW/PWN.",
       from: "beta-code",
