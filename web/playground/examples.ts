@@ -220,7 +220,7 @@ export const EXAMPLES: Readonly<Record<Preset | "", readonly Example[]>> = {
       "Iēsoũs",
     ),
     {
-      title: "French academic usage",
+      title: "A French-language style",
       note: "η takes a grave and ω a circumflex, without the accents",
       text: "ἠώς",
       from: "greek",

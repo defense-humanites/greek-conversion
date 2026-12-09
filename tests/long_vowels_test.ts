@@ -208,7 +208,7 @@ test("omits a quantity mark on eta and omega written e and o", () => {
   );
 });
 
-/** French academic usage: a grave on eta, a circumflex on omega. */
+/** A style of some French-language scholarship: a grave on eta, a circumflex on omega. */
 const GRAVE_CIRCUMFLEX = {
   transliteration: { longVowels: "grave-circumflex" },
   diacritics: { accents: "remove" },
@@ -267,7 +267,7 @@ test("writes eta with a grave and omega with a circumflex", () => {
 });
 
 test("reads a grave or a circumflex on e as eta under the grave of eta", () => {
-  // French academic texts write `è` or `ê`; accents are not restored.
+  // Texts in this style write `è` or `ê`; accents are not restored.
   assertNfcEquals(
     convert(
       "hylè technê khôra Sôkratès ÈÔ",
