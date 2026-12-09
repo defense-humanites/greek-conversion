@@ -409,6 +409,8 @@ test("writes the h of a rho that starts a word, marked or not", () => {
     const [input, options] of [
       ["rohi", { preset: "bnf-ancient" }],
       ["arohi", { preset: "bnf-ancient" }],
+      // Character options take the converter's path.
+      ["rohi", { preset: "bnf-ancient", characters: { exclude: ["yot"] } }],
       ["rodos", {
         source: { preset: "bnf-ancient" },
         text: { letterCase: "title" },

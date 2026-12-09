@@ -186,9 +186,7 @@ function addsInitialRhoH(reference: string, current: string): boolean {
         // The h of a diphthong is written before its first vowel.
         const at = spanAt(loss);
         return at === index || at > index && at <= index + 2 &&
-            /[hH]/.test(
-              after.output.slice(spans[index].outputEnd, spans[at].outputEnd),
-            );
+            /^[hH]./su.test(text(index + 1));
       })
     ) &&
     added.length <= written &&
