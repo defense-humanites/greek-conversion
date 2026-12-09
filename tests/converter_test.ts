@@ -1129,7 +1129,7 @@ test("an excluded letter keeps its spelling in its word", () => {
   for (
     const configuration of [
       { exclude: ["yot"] },
-      { preset: "perseus", scope: "preset" },
+      { preset: "perseus" },
     ] as const
   ) {
     const kept = converterFor(configuration).convertDetailed(

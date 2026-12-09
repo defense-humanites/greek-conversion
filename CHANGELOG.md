@@ -21,7 +21,9 @@ change.
   Code and kept out of the scope of the character options (`exclude:
   ["yot"]`, or `scope: "preset"` under a preset without yot) is kept as
   `#401`, as stigma, koppa, and sampi are kept as their codes, and reported
-  lost: `#401a` gives `#401α`, where it gave `jα`. Beta Code written by an
+  lost: `#401a` gives `#401α`, where it gave `jα`. Kept from a
+  transliteration, a yot stays `j` in Beta Code, which now reads back as a
+  final sigma, and is reported lost. Beta Code written by an
   earlier release with yot `j` reads otherwise, without loss reported
   (MIGRATION).
 - **Coverage has a sharper definition.** A `complete` preset applies every
