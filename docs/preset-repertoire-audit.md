@@ -26,7 +26,8 @@ matrix records only the six additional entries.
 | Preset | Digamma | Yot | Stigma | Koppa | Archaic koppa | Sampi |
 | --- | --- | --- | --- | --- | --- | --- |
 | `ala-lc-ancient` | Exact | Outside | Numeral-only | Numeral-only | Exact | Numeral-only |
-| `ala-lc-modern` | Numeral-only | Outside | Numeral-only | Numeral-only | Numeral-only | Numeral-only |
+| `ala-lc-modern-monotonic` | Numeral-only | Outside | Numeral-only | Numeral-only | Numeral-only | Numeral-only |
+| `ala-lc-modern-polytonic` | Numeral-only | Outside | Numeral-only | Numeral-only | Numeral-only | Numeral-only |
 | `bnf-ancient` | Exact | Exact | Exact | Exact | Exact | Exact |
 | `iso-843-type-1` | Exact | Exact | Undefined | Undefined | Unresolved | Undefined |
 | `iso-843-type-2` | Exact | Exact | Undefined | Undefined | Unresolved | Undefined |

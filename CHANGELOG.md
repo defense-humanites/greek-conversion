@@ -9,6 +9,31 @@ change.
 
 ### Changed
 
+- **Transliteration writes the h of a rho that starts a word, and
+  `ala-lc-modern` is split in two.** Greek orthography always aspirates a
+  rho that starts a word, as the second rho of a pair: under
+  `transliteration.rho: "contextual"`, the default, transliteration writes
+  its `h` whether the source marks the breathing or not (`ρόδον` →
+  `rhódon`, `ΑΙΤΙΑ ΡΩΜΑΙΚΑ` → `AITIA RHŌMAIKA`), as the SBL Handbook (§5.3.2,
+  note 3) and the ALA-LC tables write it, where it wrote `r` (`ródon`,
+  `AITIA RŌMAIKA`); a smooth breathing written in place (`r̓`) and a rho of a
+  numeral take none. `convertDetailed()` reports the breathing inferred
+  (`inferred-breathing`, `diacritic: "rough"`) where the source did not
+  write it, since `rhódon` reads back as `ῥόδον`. The output of the default
+  options, `sbl-general`, and `ala-lc-ancient` changes only for a rho that
+  starts a word without a rough breathing: in monotonic or unmarked Greek,
+  in capitals, and under a smooth breathing that is not written (`ῤόδον` →
+  `rhódon`). Under `diacritics.roughBreathing: "remove"`, a rho that starts
+  a word keeps its `h` too (`ῥόδον` → `rhódon`, where it wrote `ródon`), as
+  the second rho of a pair did.
+  `ala-lc-modern` gives way to `ala-lc-modern-monotonic`, which writes no
+  `h` that Greek does not write (`rho: "marked"`, `Ερρίκος` → `Errikos`), as
+  the table does for monotonic text and as rc.19 did, and
+  `ala-lc-modern-polytonic`, which writes that of a rho as the table does
+  for polytonic text (`ΡΟΔΟΣ` → `RHODOS`, `Πύρρος` → `Pyrrhos`); the
+  prepared preset `alaLcModern` gives way to `alaLcModernMonotonic` and
+  `alaLcModernPolytonic`. `preset: "ala-lc-modern"` throws an `OptionError`
+  that names both. `ala-lc-ancient` and both modern presets are `complete`.
 - **Beta Code writes yot `#401`, its TLG code, reads `j` as final sigma,
   and `betaCode.yot` is removed.** The default `j` was the library's own
   spelling: no reference writes it for yot. The TLG gives `j` no Greek
@@ -30,11 +55,7 @@ change.
   rule of its reference that the text alone determines; what needs a
   dictionary, the document, or the cataloguing context is stated among its
   limitations. `bnf-ancient` is `complete`: none of its limitations is such
-  a rule. ALA-LC stays `partial`, its limitations now saying why:
-  `ala-lc-ancient` does not supply the h of an initial rho, which follows
-  from the text alone (`ΑΙΤΙΑ ΡΩΜΑΙΚΑ`, `Aitia Rhōmaika`), and
-  `ala-lc-modern` writes the h of a double rho in a text that shows itself
-  monotonic.
+  a rule.
 - **Three presets follow their tables more closely.** `bnf-ancient`
   writes gamma `g` before a velar, letter by letter as the BnF
   transliterates (its examples 24, `Γκασπάρ` → `Gkaspár`, and 31,
@@ -43,16 +64,9 @@ change.
   `iso-843-type-1` and `iso-843-type-2` leave out the macron and the breve
   of the source, which ISO 843 does not convert (note 14): `ᾱ` gives `a`,
   where it gave `ā`, and, under Type 1, `ῑ` no longer gives the `ī` of eta.
-  `ala-lc-modern` writes the `h` of a double rho, as `ala-lc-ancient` does:
-  the two ALA-LC tables supply the `h` of a rho where Greek does not write
-  the breathing (`Πύρρος` → `Pyrrhos`, `μεταρρύθμισις` → `metarrhythmisis`,
-  where it gave `Pyrros`, `metarrythmisis`), in polytonic text, as the
-  Modern table says, and, since the preset does not identify the
-  orthography of a text, in monotonic text too (`Ερρίκος` → `Errhikos`). Each preset reads its
-  new spelling: a transliteration written by rc.19 under `bnf-ancient` or
-  `ala-lc-modern` reads back otherwise (`ángelos` gives `άνγελος`, `Pyrrhos`
-  gives `Πυρρος`, not `Πυρῥος`), and is read as before with the former
-  option in `source` (MIGRATION). The preset metadata state what the presets
+  The preset reads its new spelling: a transliteration written by rc.19
+  under `bnf-ancient` reads back otherwise (`ángelos` gives `άνγελος`), and
+  is read as before with the former option in `source` (MIGRATION). The preset metadata state what the presets
   still leave out: an iota adscript written on the line (`ΑΓΝΩΣΤΩΙ`), which
   ALA-LC omits and the BnF writes as a cedilla; the BnF's numerals written
   as numbers in a record; the stress and the marks that BGN/PCGN writes

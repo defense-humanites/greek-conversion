@@ -188,6 +188,24 @@ Its ownership, validation, and option boundaries are documented in
 
 ### Updating from `1.0.0-rc.19`
 
+`ala-lc-modern` is split in two, by the orthography of the text:
+`preset: "ala-lc-modern"` throws an `OptionError` that names both presets,
+and the prepared preset `alaLcModern` is gone. `ala-lc-modern-monotonic`
+(`alaLcModernMonotonic`) writes what `ala-lc-modern` wrote in rc.19, and
+reads what it wrote. `ala-lc-modern-polytonic` (`alaLcModernPolytonic`)
+writes the `h` of a rho that starts a word or follows another, where the
+text does not write the breathing (`ΡΟΔΟΣ` → `RHODOS`, `Πύρρος` →
+`Pyrrhos`), as the table does for polytonic text.
+
+Under `transliteration.rho: "contextual"`, the default, which `sbl-general`
+and `ala-lc-ancient` keep, transliteration writes the `h` of a rho that
+starts a word whether the source marks the breathing or not (`ΡΩΜΗ` →
+`RHŌMĒ`, where it wrote `RŌMĒ`). A text that writes the breathing (`Ῥώμη`)
+gives what it gave, but under `diacritics.roughBreathing: "remove"`, which
+now keeps that `h` (`ῥόδον` → `rhódon`). No option writes the former
+spelling of an unmarked initial rho with the `rrh` of a double rho;
+`rho: "marked"` writes neither `h` without a written breathing.
+
 Beta Code writes yot `#401`, its TLG code, where it wrote `j` by default:
 `betaCode.yot` is removed, and with it the type `BetaCodeYot`. Remove the
 option; no option writes `j` any more.
@@ -202,20 +220,17 @@ digit has no such spelling, since `#4019` reads as another code: convert
 that text to Greek with the earlier release instead. Releases 0.x wrote
 yot `J` too, when the additional letters were enabled.
 
-Three presets change their output to follow their tables (see the
+Two presets change their output to follow their tables (see the
 [changelog](CHANGELOG.md)). `bnf-ancient` writes gamma `g` before a velar
 (`ἄγγελος` → `a̓́ggelos`); `transliteration: { nasalGamma: "nasal" }` gives
 back the former output. `iso-843-type-1` and `iso-843-type-2` leave out the
 macron and the breve of the source; `transliteration: { quantity:
-"preserve" }` keeps them. `ala-lc-modern` writes the `h` of a double rho
-(`Πύρρος` → `Pyrrhos`); `transliteration: { rho: "marked" }` writes it only
-for a rough breathing that Greek writes.
+"preserve" }` keeps them.
 
 Each preset reads its new spelling. To read a transliteration written by
-rc.19 under `bnf-ancient` or `ala-lc-modern` as it was read then (`ángelos`
-as `άγγελος`, `Pyrrhos` as `Πυρῥος`), give the former option in `source`:
-`source: { preset: "bnf-ancient", transliteration: { nasalGamma: "nasal" } }`,
-or `source: { preset: "ala-lc-modern", transliteration: { rho: "marked" } }`.
+rc.19 under `bnf-ancient` as it was read then (`ángelos` as `άγγελος`), give
+the former option in `source`:
+`source: { preset: "bnf-ancient", transliteration: { nasalGamma: "nasal" } }`.
 
 ### Updating from `1.0.0-rc.18`
 
@@ -807,8 +822,10 @@ The helper `removeDiacritics(input, format, options)` read the input with
 so its recipe depends on the format, and it removed every class whatever
 `options.diacritics` said, the `h` too when `roughBreathing` was `"remove"`; the
 sigma policies it forced yield to the ones in `options.greek`, hence the spread
-after them. In transliteration, the exact equivalent reads and writes in two
-steps, as the helper did:
+after them. In transliteration, the equivalent reads and writes in two steps,
+as the helper did; it differs only by the `h` of a rho that starts a word, which
+`rho: "contextual"` now writes (`ródon` → `rhodon`, see
+[Updating from `1.0.0-rc.19`](#updating-from-100-rc19)):
 
 ```ts
 import { encode, parse } from "@humanities/greek-conversion/document";

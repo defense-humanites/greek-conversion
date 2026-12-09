@@ -44,7 +44,9 @@ export interface ConversionLoss {
   message: string;
   /**
    * The affected semantic mark when {@link code} is `"removed-diacritic"`,
-   * `"added-diacritic"`, `"displaced-diacritic"`, or `"inferred-breathing"`.
+   * `"added-diacritic"`, `"displaced-diacritic"`, or `"inferred-breathing"`:
+   * the smooth breathing of an unmarked initial vowel, or the rough one of a
+   * rho that starts a word, which transliteration writes `rh`.
    * An added diacritic is the diaeresis that transliteration writes on a
    * contextual `y`, or Greek output in capitals under `greek.capitalMarks`,
    * the accent of `καί` that `greek.kaiAccent` writes for `ϗ`, or a
@@ -171,10 +173,12 @@ export function findConversionLosses(
   unreadKept?: ReadonlySet<number>,
 ): readonly ConversionLoss[] {
   const losses = new Losses(spans);
+  let positioned: OutputPositions | undefined;
+  const at = () => positioned ??= positions();
   const sameGlyph = glyphComparison(source, glyphs);
   const paired = sameLetters(source, target)
     ? undefined
-    : pairByPosition(source, target, positions(), sameGlyph);
+    : pairByPosition(source, target, at(), sameGlyph);
   const counterparts = paired?.counterparts;
   // The accent of καί is looked for only where the source has a καί symbol.
   const kaiSymbols = source.some((token) =>
@@ -200,11 +204,19 @@ export function findConversionLosses(
       : counterparts[index] < 0
       ? undefined
       : counterparts[index];
+    let inferredRho = false;
     if (
       counterpart !== undefined &&
       preservesToken(source[index], target[counterpart], index, sameGlyph)
     ) {
-      addInferredBreathing(losses, source, target, index, counterpart);
+      inferredRho = addInferredBreathing(
+        losses,
+        source,
+        target,
+        index,
+        counterpart,
+        at,
+      );
     } else {
       addTokenLoss(losses, source, target, index, counterpart, sameGlyph);
     }
@@ -219,6 +231,7 @@ export function findConversionLosses(
         index,
         counterpart,
         rhoBreathings,
+        inferredRho,
       );
     }
   }
@@ -258,6 +271,7 @@ function addRhoBreathing(
   index: number,
   targetIndex: number,
   marks: readonly Diacritic[],
+  inferredRho: boolean,
 ): void {
   const source = sourceDocument[index];
   const target = targetDocument[targetIndex];
@@ -265,8 +279,12 @@ function addRhoBreathing(
     source.kind !== "grapheme" || source.letter !== "rho" ||
     target?.kind !== "grapheme" || target.letter !== "rho"
   ) return;
+  // The rough breathing of a rho that starts a word, when the target writes
+  // its h, is reported inferred (addInferredBreathing()); greek.doubleRho
+  // writes none on it.
   for (const mark of marks) {
     if (!target.diacritics.has(mark) || source.diacritics.has(mark)) continue;
+    if (inferredRho && mark === "rough") continue;
     losses.add(
       "added-diacritic",
       index,
@@ -665,12 +683,16 @@ function includesMarks(
 
 /**
  * Reports a smooth breathing that the target carries on a vowel the source
- * left unmarked.
+ * left unmarked, and a rough one on a rho, which transliteration under
+ * `rho: "contextual"` writes `rh` at the start of a word.
  *
  * Transliteration writes nothing for a smooth breathing and nothing for an
  * unmarked initial vowel, so the reparsed target infers a smooth breathing
  * that monotonic or uncial sources did not have. A breathing that merely moved
  * from the previous vowel is reported there as displaced, not here.
+ *
+ * Returns whether it reported the rough breathing of a rho, which
+ * addRhoBreathing() then leaves alone.
  */
 function addInferredBreathing(
   losses: Losses,
@@ -678,15 +700,47 @@ function addInferredBreathing(
   target: Document,
   index: number,
   targetIndex: number,
-): void {
+  positions: () => OutputPositions,
+): boolean {
   const sourceToken = source[index];
   const targetToken = target[targetIndex];
+  if (
+    sourceToken.kind === "grapheme" && targetToken.kind === "grapheme" &&
+    sourceToken.letter === "rho" && targetToken.diacritics.has("rough") &&
+    !BREATHINGS.some((mark) => sourceToken.diacritics.has(mark)) &&
+    source[index - 1]?.kind !== "grapheme"
+  ) {
+    // An h that is the breathing of the next vowel group, merged into the
+    // rho (`ρἁ` → `rha` under `rho: "marked"`, or a rho of a numeral), reads
+    // back on the rho: that breathing is reported removed from its vowel,
+    // and the rho infers none of its own. A rough breathing missing from a
+    // vowel nearby only suggests it; the rho wrote the h itself if the rho
+    // read back ends within what it wrote (`ρἁ` → `rha` under
+    // `roughBreathing: "remove"`, `ρἁι` → `rhhai`).
+    const mergedFromVowel = [1, 2].some((step) => {
+      const after = source[index + step];
+      const read = target[targetIndex + step];
+      return after?.kind === "grapheme" && after.diacritics.has("rough") &&
+        !(read?.kind === "grapheme" && read.diacritics.has("rough"));
+    });
+    if (mergedFromVowel) {
+      const { written, read } = positions();
+      if (read.ends[targetIndex] > written.ends[index]) return false;
+    }
+    losses.add(
+      "inferred-breathing",
+      index,
+      "The target representation writes the h of a rho that starts a word, which Greek orthography always aspirates, whether the source marks the breathing or not; the breathing is inferred when the target is read back.",
+      "rough",
+    );
+    return true;
+  }
   if (
     sourceToken.kind !== "grapheme" || targetToken.kind !== "grapheme" ||
     !isVowel(sourceToken.letter) ||
     !targetToken.diacritics.has("smooth") ||
     BREATHINGS.some((mark) => sourceToken.diacritics.has(mark))
-  ) return;
+  ) return false;
 
   const previousSource = source[index - 1];
   const previousTarget = target[targetIndex - 1];
@@ -696,7 +750,7 @@ function addInferredBreathing(
       previousSource.diacritics.has(mark) &&
       !previousTarget.diacritics.has(mark)
     );
-  if (displaced) return;
+  if (displaced) return false;
 
   losses.add(
     "inferred-breathing",
@@ -704,6 +758,7 @@ function addInferredBreathing(
     "The target representation does not distinguish an unmarked initial vowel from one with a smooth breathing; the breathing is inferred when the target is read back.",
     "smooth",
   );
+  return false;
 }
 
 /**

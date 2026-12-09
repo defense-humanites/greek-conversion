@@ -226,8 +226,8 @@ The Greek keyboard has no keraia, and the spacing tonos `΄` (U+0384) is
 typed for it. After the letters of a numeral, Greek reads it as the right
 keraia, which Greek output writes as typed and the other formats as theirs:
 `Β΄ Παγκόσμιος` gives `*b# *pagko/smios` in Beta Code, and `2 Pankosmios`
-under `ala-lc-modern`. `convertDetailed()` reports the sign typed as lost
-there (`unrepresented-literal`), since the keraia reads back as `ʹ`.
+under `ala-lc-modern-monotonic`. `convertDetailed()` reports the sign typed
+as lost there (`unrepresented-literal`), since the keraia reads back as `ʹ`.
 
 The same sign is typed for an apostrophe. A consonant alone, which elision
 leaves of `σε`, `με`, `το`, `να`, `θα`, or `από`, `κι`, and `υπ`, are no
@@ -272,7 +272,7 @@ const decimal = { text: { numerals: "decimal" } } as const;
 convert("ἔτος ͵αωκαʹ, βιβλίον ιβʹ, ϛʹ καὶ στʹ", "greek", "greek", decimal);
 // → ἔτος 1821, βιβλίον 12, 6 καὶ 6
 
-convert("ιβʹ", "greek", "transliteration", { preset: "ala-lc-modern" });
+convert("ιβʹ", "greek", "transliteration", { preset: "ala-lc-ancient" });
 // → 12
 
 convertDetailed("ιβʹ", "greek", "transliteration", decimal).lossy; // → true

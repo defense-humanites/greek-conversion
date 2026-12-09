@@ -65,7 +65,7 @@ const OPTION_SETS: readonly {
     prepared: presetExport(id),
   })),
   ...([
-    { preset: "iso-843-type-2", source: { preset: "ala-lc-modern" } },
+    { preset: "iso-843-type-2", source: { preset: "ala-lc-modern-monotonic" } },
     { greek: { stigma: "ligature", kaiAccent: "contextual" } },
     { greek: { accentuation: "monotonic", composition: "decomposed" } },
     { text: { numerals: "decimal", whitespace: "collapse" } },

@@ -9,7 +9,7 @@ resolved options had been supplied individually.
 import { convert } from "@humanities/greek-conversion";
 
 convert("Βίος Μπάλα", "greek", "transliteration", {
-  preset: "ala-lc-modern",
+  preset: "ala-lc-modern-monotonic",
 });
 // → Vios Bala
 ```
@@ -23,7 +23,7 @@ overrides every class a preset set:
 import { convert } from "@humanities/greek-conversion";
 
 convert("Βίος Μπάλα", "greek", "transliteration", {
-  preset: "ala-lc-modern",
+  preset: "ala-lc-modern-monotonic",
   diacritics: { accents: "preserve" },
   text: { letterCase: "uppercase" },
 });
@@ -76,8 +76,9 @@ metadata or options.
 
 | Preset | Description | Domains | Coverage |
 | --- | --- | --- | --- |
-| `ala-lc-ancient` | Romanization profile for Ancient and Medieval Greek before 1454. | Ancient Greek; Medieval Greek before 1454 | partial |
-| `ala-lc-modern` | Romanization profile for Modern Greek after 1453. | Modern Greek after 1453 | partial |
+| `ala-lc-ancient` | Romanization profile for Ancient and Medieval Greek before 1454. | Ancient Greek; Medieval Greek before 1454 | complete |
+| `ala-lc-modern-monotonic` | Romanization profile for Modern Greek after 1453, in monotonic orthography. | Modern Greek after 1453; Monotonic orthography | complete |
+| `ala-lc-modern-polytonic` | Romanization profile for Modern Greek after 1453, in polytonic orthography. | Modern Greek after 1453; Polytonic orthography | complete |
 | `bnf-ancient` | BnF adaptation of ISO 843 for Ancient Greek, with its variant letters. | Ancient Greek; French library cataloguing | complete |
 | `iso-843-type-1` | Type 1 transliteration of Greek characters into Latin characters, also that of ELOT 743, the Greek national standard, since its 2001 edition. | Ancient Greek; Modern Greek | partial |
 | `iso-843-type-2` | Type 2 transcription of Greek characters into Latin characters, favouring pronunciation over reversibility: the transcription of ELOT 743, the Greek national standard, for identity documents, road signs, and maps, which the United Nations and BGN/PCGN adopted for geographical names. | Modern Greek; Ancient Greek | partial |
@@ -89,7 +90,7 @@ metadata or options.
 
 - **Authority:** American Library Association and Library of Congress
 - **Domains:** Ancient Greek; Medieval Greek before 1454
-- **Coverage:** `partial`
+- **Coverage:** `complete`
 
 Romanization profile for Ancient and Medieval Greek before 1454.
 
@@ -122,19 +123,66 @@ Romanization profile for Ancient and Medieval Greek before 1454.
 
 **Known limitations:**
 
-- The table supplies a missing rough breathing (ΑΙΤΙΑ ΡΩΜΑΙΚΑ, Aitia Rhōmaika), which the preset does not (AITIA RŌMAIKA). That of an initial rho follows from the text alone, which keeps the coverage partial; the others need a dictionary, that of an initial upsilon included, for its few exceptions (ὔμμες).
+- The table supplies a missing rough breathing. The preset supplies that of a rho, which starts a word or follows another (ΑΙΤΙΑ ΡΩΜΑΙΚΑ, AITIA RHŌMAIKA; ΠΥΡΡΟΣ, PYRRHOS), as the text alone determines it; the others need a dictionary, that of an initial upsilon included, for its few exceptions (ὔμμες).
 - An iota adscript, written on the line after its vowel (Ἅιδῃ, τῶι, ΘΕΩΙ), is kept as a letter rather than omitted as the table prescribes (ΑΓΝΩΣΤΩΙ ΘΕΩΙ, Agnōstō theō): it cannot be told mechanically from an iota of its own (ΠΡΩΙ).
 - Omitted diaeresis is recoverable only in the deterministic contextual y/u cases implemented by the parser.
 - Stigma, modern koppa, and sampi are documented only as marked numerals; their unmarked engine defaults are outside the ALA-LC table.
 - Yot is not part of the cited ALA-LC inventory.
 
-### `ala-lc-modern` — ALA-LC — Modern Greek
+### `ala-lc-modern-monotonic` — ALA-LC — Modern Greek, monotonic
 
 - **Authority:** American Library Association and Library of Congress
-- **Domains:** Modern Greek after 1453
-- **Coverage:** `partial`
+- **Domains:** Modern Greek after 1453; Monotonic orthography
+- **Coverage:** `complete`
 
-Romanization profile for Modern Greek after 1453.
+Romanization profile for Modern Greek after 1453, in monotonic orthography.
+
+**References:**
+
+- [ALA-LC Romanization Tables: Greek (Modern)](https://www.loc.gov/catdir/cpso/romanization/greekm.pdf)
+
+**Contributed options:**
+
+```json
+{
+  "transliteration": {
+    "beta": "v",
+    "muPi": "b-initial",
+    "nasalGamma": "nasal-medial-kappa",
+    "nuTau": "d-underline-initial",
+    "rho": "marked",
+    "upsilon": "y-with-diphthong-u"
+  },
+  "text": {
+    "numerals": "decimal"
+  },
+  "diacritics": {
+    "accents": "remove",
+    "smoothBreathing": "remove",
+    "roughBreathing": "preserve",
+    "coronis": "remove",
+    "diaeresis": "remove",
+    "iotaSubscript": "remove",
+    "quantity": "remove",
+    "overline": "remove"
+  }
+}
+```
+
+**Known limitations:**
+
+- The table writes the h of a rough breathing, which monotonic text has none of; the preset writes the h of the breathings that a text writes, and supplies none (Ερρίκος, Errikos; ΡΟΔΟΣ, RODOS). For polytonic text, use ala-lc-modern-polytonic.
+- Only the documented contextual mu-pi, nu-tau, and gamma-kappa rules are implemented.
+- Digamma, stigma, both koppa forms, and sampi are documented only as marked numerals; their unmarked engine defaults are outside the ALA-LC table.
+- Yot is not part of the cited ALA-LC inventory.
+
+### `ala-lc-modern-polytonic` — ALA-LC — Modern Greek, polytonic
+
+- **Authority:** American Library Association and Library of Congress
+- **Domains:** Modern Greek after 1453; Polytonic orthography
+- **Coverage:** `complete`
+
+Romanization profile for Modern Greek after 1453, in polytonic orthography.
 
 **References:**
 
@@ -169,10 +217,9 @@ Romanization profile for Modern Greek after 1453.
 
 **Known limitations:**
 
-- The table supplies a rough breathing missing from polytonic text, which the preset does not (ΡΟΔΟΣ, RODOS): a text in capitals may be monotonic or polytonic, which only the item tells, and most breathings need a dictionary.
+- The table supplies a rough breathing missing from polytonic text. The preset supplies that of a rho, which starts a word or follows another (ΡΟΔΟΣ, RHODOS; Πύρρος, Pyrrhos), as the text alone determines it; the others need a dictionary.
 - An iota adscript, written on the line after its vowel (Ἅιδῃ, τῶι, ΘΕΩΙ), is kept as a letter rather than omitted as the table prescribes (ΑΓΝΩΣΤΩΙ ΘΕΩΙ, Agnōstō theō): it cannot be told mechanically from an iota of its own (ΠΡΩΙ).
 - Only the documented contextual mu-pi, nu-tau, and gamma-kappa rules are implemented.
-- The preset supplies the h of a double rho in monotonic text too (Ερρίκος, Errhikos), where the current table states the rule for polytonic text only, as the 2010 table did for both. A text with accents and no breathing shows itself monotonic, which the preset does not look for: this keeps the coverage partial.
 - Digamma, stigma, both koppa forms, and sampi are documented only as marked numerals; their unmarked engine defaults are outside the ALA-LC table.
 - Yot is not part of the cited ALA-LC inventory.
 
@@ -422,13 +469,13 @@ import {
   resolveConversionOptions,
 } from "@humanities/greek-conversion";
 
-listPresetMetadata().length; // → 8
-getPresetMetadata("ala-lc-modern").coverage; // → partial
+listPresetMetadata().length; // → 9
+getPresetMetadata("ala-lc-modern-monotonic").coverage; // → complete
 
 DEFAULT_CONVERSION_OPTIONS.transliteration.beta; // → b
-getPresetOptions("ala-lc-modern").transliteration?.beta; // → v
+getPresetOptions("iso-843-type-2").transliteration?.beta; // → v
 resolveConversionOptions({
-  preset: "ala-lc-modern",
+  preset: "ala-lc-modern-monotonic",
   transliteration: { beta: "b" },
 }).transliteration.beta;
 // → b
@@ -444,17 +491,20 @@ one cannot modify the immutable defaults or the preset registry.
 
 ## Scope limits
 
-Presets never infer a missing rough breathing and do not perform transformations
-that intrinsically require lexical or morphological knowledge. Consequently,
-ALA-LC output can only render `h` when the source document actually carries a
-rough breathing. This is a deliberate scope boundary, not an implicit fallback.
-The one `h` written without a breathing is that of the second rho of a pair
-inside a word, a convention on which the presets differ: SBL and both ALA-LC
-presets write it `rh`, as classical studies do (`Πύρρος` → `Pyrrhos`), the
-ALA-LC tables supplying the `h` of a rho where Greek does not write the
-breathing, while ISO 843 and BnF, whose tables write `h` only for a rough
-breathing that Greek writes, select `transliteration.rho: "marked"`
-(`Πύρρος` → `Pýrros`).
+Presets do not perform transformations that intrinsically require lexical or
+morphological knowledge: they never infer the missing rough breathing of a
+vowel, which only a dictionary knows (`ΗΜΕΡΑ` gives `ĒMERA`, not `HĒMERA`).
+This is a deliberate scope boundary, not an implicit fallback. The `h` that
+they write without a breathing is that of a rho which Greek orthography
+always aspirates, a rule that the text alone determines: a rho that starts a
+word, and the second rho of a pair. The presets differ on it: SBL,
+`ala-lc-ancient`, and `ala-lc-modern-polytonic` write it, as the SBL
+Handbook (§5.3.2, note 3) and the ALA-LC tables do (`ΡΩΜΑΙΚΑ` → `RHŌMAIKA`,
+`Πύρρος` → `Pyrrhos`), with `transliteration.rho: "contextual"`, the
+default; ISO 843, BnF, and `ala-lc-modern-monotonic`, whose tables write `h`
+only for a rough breathing that Greek writes, select
+`transliteration.rho: "marked"` (`Πύρρος` → `Pýrros`). A monotonic text
+writes no breathing, and the ALA-LC table supplies none there.
 
 The ALA-LC policy omits diaeresis visually. Under contextual `y/u`, the parser
 nevertheless preserves its deterministic provenance: `y` is interpreted as a

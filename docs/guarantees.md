@@ -286,9 +286,12 @@ at the start of a word (`῾Ρωμαῖοι` is `Ῥωμαῖοι`, `΄Ελλη�
 
 ## What the library does not do
 
-- **It does not infer what the text does not write.** A missing rough
-  breathing, an iota adscript, or anything else that requires a dictionary or
-  knowledge of the language is not supplied. The
+- **It does not infer what the text does not write.** The missing rough
+  breathing of a vowel, an iota adscript, or anything else that requires a
+  dictionary or knowledge of the language is not supplied. The one breathing
+  that transliteration supplies is that of a rho which Greek orthography
+  always aspirates: one that starts a word, and the second of a pair
+  (`rho: "contextual"`). The
   [preset behavior audit](preset-behavior-audit.md) lists, for each standard,
   the rules that depend on such knowledge.
 - **It does not claim complete conformance to a standard.** Each preset states

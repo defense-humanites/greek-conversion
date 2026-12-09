@@ -77,7 +77,21 @@ const PRESET_OPTIONS = {
       numerals: "decimal",
     },
   },
-  "ala-lc-modern": {
+  "ala-lc-modern-monotonic": {
+    diacritics: OMIT_NON_ROUGH_DIACRITICS,
+    transliteration: {
+      beta: "v",
+      muPi: "b-initial",
+      nasalGamma: "nasal-medial-kappa",
+      nuTau: "d-underline-initial",
+      rho: "marked",
+      upsilon: "y-with-diphthong-u",
+    },
+    text: {
+      numerals: "decimal",
+    },
+  },
+  "ala-lc-modern-polytonic": {
     diacritics: OMIT_NON_ROUGH_DIACRITICS,
     transliteration: {
       beta: "v",
@@ -586,6 +600,8 @@ const EXPANDED_PRESETS = new Map<Preset, ExpandedOptions>();
 const REMOVED_PRESETS: Readonly<Record<string, string>> = {
   "sbl-academic":
     "the SBL Handbook defines no academic style for Greek; the defaults write what it wrote, so omit the preset",
+  "ala-lc-modern":
+    "the ALA-LC table of Modern Greek writes monotonic and polytonic text differently; use ala-lc-modern-monotonic or ala-lc-modern-polytonic",
 };
 
 /** Presets renamed before 1.0.0, named in the error for the old name. */
@@ -930,7 +946,8 @@ export function isCharacterInPresetScope(
       if (letter === "digamma" || letter === "archaic-koppa") return true;
       return ALA_LC_NUMERAL_ONLY.has(letter) &&
         isGreekNumeralContext(document, index, context);
-    case "ala-lc-modern":
+    case "ala-lc-modern-monotonic":
+    case "ala-lc-modern-polytonic":
       return ALA_LC_NUMERAL_ONLY.has(letter) &&
         isGreekNumeralContext(document, index, context);
     case "perseus":

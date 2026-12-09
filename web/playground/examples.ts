@@ -269,7 +269,7 @@ export const EXAMPLES: Readonly<Record<Preset | "", readonly Example[]>> = {
       output: "Alexios Komnenos, Niketas Choniates",
     },
   ],
-  "ala-lc-modern": [
+  "ala-lc-modern-monotonic": [
     greek(
       "Book title",
       "Zorba the Greek: β becomes v, accents dropped",
@@ -289,10 +289,10 @@ export const EXAMPLES: Readonly<Record<Preset | "", readonly Example[]>> = {
       "d̲omata",
     ),
     greek(
-      "Place name",
-      "Rh only where the breathing is written",
-      "Ῥόδος",
-      "Rhodos",
+      "Name with a double rho",
+      "No breathing in monotonic text, no h",
+      "Ερρίκος",
+      "Errikos",
     ),
     {
       title: "Restyle from the default style",
@@ -303,6 +303,20 @@ export const EXAMPLES: Readonly<Record<Preset | "", readonly Example[]>> = {
       sourceStyle: "defaults",
       output: "tōn varvarōn",
     },
+  ],
+  "ala-lc-modern-polytonic": [
+    greek(
+      "Place name",
+      "Rh for a rho that starts a word",
+      "Ῥόδος ΡΟΔΟΣ",
+      "Rhodos RHODOS",
+    ),
+    greek(
+      "Name with a double rho",
+      "rh for the second rho of a pair",
+      "Πύρρος",
+      "Pyrrhos",
+    ),
   ],
   "bnf-ancient": [
     greek(

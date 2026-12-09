@@ -14,7 +14,7 @@ import { converterFor } from "./characters.ts";
 
 /** The end of the message for a preset that nothing resembles. */
 const PRESETS =
-  'expected one of "ala-lc-ancient", "ala-lc-modern", "bnf-ancient", "iso-843-type-1", "iso-843-type-2", "perseus", "sbl-general", "tlg-core".';
+  'expected one of "ala-lc-ancient", "ala-lc-modern-monotonic", "ala-lc-modern-polytonic", "bnf-ancient", "iso-843-type-1", "iso-843-type-2", "perseus", "sbl-general", "tlg-core".';
 
 test("rejects an unknown format with a RangeError", () => {
   const unknown = "latin" as never;
@@ -137,6 +137,26 @@ test("option errors are OptionErrors that locate the option", () => {
   assertEquals(
     convert("α", "greek", "transliteration", { preset: "sbl-general" }),
     "a",
+  );
+  // A preset split in two before 1.0.0 names both, and replaces it with
+  // neither: the orthography of the text decides.
+  const split = assertThrows(
+    () =>
+      convert(
+        "α",
+        "greek",
+        "transliteration",
+        { source: { preset: "ala-lc-modern" } } as never,
+      ),
+    OptionError,
+  );
+  assertEquals(split.path, "source.preset");
+  assertEquals(split.replacement, undefined);
+  assertEquals(
+    split.message.includes(
+      "use ala-lc-modern-monotonic or ala-lc-modern-polytonic",
+    ),
+    true,
   );
   // A preset renamed before 1.0.0 names its new name, as a source preset.
   const renamed = assertThrows(
@@ -370,7 +390,7 @@ test("the options of source are checked, with paths that start with source.", ()
   );
   // The resolved options are those that write the output.
   assertEquals(
-    resolveConversionOptions({ source: { preset: "ala-lc-modern" } }),
+    resolveConversionOptions({ source: { preset: "ala-lc-modern-monotonic" } }),
     DEFAULT_CONVERSION_OPTIONS,
   );
 });

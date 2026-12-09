@@ -381,7 +381,7 @@ The metadata of every preset.
 
 ```python
 >>> [metadata["id"] for metadata in list_preset_metadata()][:3]
-['ala-lc-ancient', 'ala-lc-modern', 'bnf-ancient']
+['ala-lc-ancient', 'ala-lc-modern-monotonic', 'ala-lc-modern-polytonic']
 ```
 
 ## Results

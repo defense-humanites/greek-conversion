@@ -1044,20 +1044,38 @@ export function encodeTransliteration(
   // The last run of letters that bnfNumeralReadsBack() read.
   let bnfRun: BnfRun | undefined;
 
+  // Whether the rho at `index` takes the h that Greek orthography always
+  // gives it, whether the source marks the breathing or not (`rho:
+  // "contextual"`): on the second rho of a pair, and on one that starts a
+  // word and is no numeral, unless the next letter is a rho, which takes it
+  // (`ΡΡ` → `RRH`), or a smooth breathing written in place says otherwise
+  // (`r̓`). Uses `wordStart`, as the tokens are written in order.
+  const suppliesRhoH = (index: number): boolean => {
+    if (markedRho || systematicRho) return false;
+    const before = doc[index - 1];
+    if (before?.kind === "grapheme" && before.letter === "rho") return true;
+    const token = rendered[index];
+    const after = doc[index + 1];
+    return wordStart === index && token.kind === "grapheme" &&
+      !(after?.kind === "grapheme" && after.letter === "rho") &&
+      !(smoothInPlace && token.diacritics.has("smooth")) &&
+      !isGreekNumeralContext(rendered, index, context);
+  };
+
   // The `h` of a rough breathing after a consonant that it forms a letter
   // with reads back as that letter's (`ρἁ` → `rha`, read as ῥα), whose case
   // the consonant gives: the `h` before the vowel at `index` is written in
   // it, and the vowel in its own (`ρἉ` → `rhA`, not `rHa`, which reads back
   // as `rha`). A rho written with an `h` of its own leaves the vowel its `h`
-  // (`ῥἉ` → `rhHa`). Undefined where the `h` is the vowel's.
+  // (`ῥἉ` → `rhHa`), and so does one that starts a word (`ρἉ` → `rhHa`).
+  // Undefined where the `h` is the vowel's.
   const mergedH = (index: number): "h" | "H" | undefined => {
     if (!mergesWithH(doc, index - 1, options, digraphs)) return undefined;
     const consonant = doc[index - 1] as Grapheme;
-    const before = doc[index - 2];
     if (
       consonant.letter === "rho" &&
       (systematicRho || preservesRough && consonant.diacritics.has("rough") ||
-        !markedRho && before?.kind === "grapheme" && before.letter === "rho")
+        suppliesRhoH(index - 1))
     ) return undefined;
     return uppercaseOutput ||
         consonant.uppercase && isAmongCapitals(doc, index - 1)
@@ -1131,7 +1149,6 @@ export function encodeTransliteration(
       return token.uppercase ? "C" : "c";
     }
 
-    const previous = doc[index - 1];
     const next = doc[index + 1];
     // initialBreathingStart() as the output reads back: a vowel that starts
     // a word, or the second vowel of a diphthong that starts one.
@@ -1293,11 +1310,7 @@ export function encodeTransliteration(
           : "h" + base;
         hBefore = true;
       }
-    } else if (
-      token.letter === "rho" && !markedRho &&
-      previous?.kind === "grapheme" &&
-      previous.letter === "rho"
-    ) {
+    } else if (token.letter === "rho" && suppliesRhoH(index)) {
       base += h;
     }
     // A diaeresis and a breathing never share a vowel: none is written where

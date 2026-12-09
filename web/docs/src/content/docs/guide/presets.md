@@ -5,24 +5,25 @@ description: "The presets that implement published conventions, what each one lo
 
 A preset bundles the options that implement one published convention, so that a
 single name selects a romanization standard or a Beta Code dialect. This page
-lists the eight presets, compares how each one writes Greek and what it loses,
+lists the nine presets, compares how each one writes Greek and what it loses,
 and shows how your own options refine one; each preset states its references and
 what it leaves out.
 
 ## The presets
 
-Eight presets cover the common library, scholarly, and interchange conventions:
+Nine presets cover the common library, scholarly, and interchange conventions:
 
-| Preset           | Target          | Greek           | For                                                                      |
-| ---------------- | --------------- | --------------- | ------------------------------------------------------------------------ |
-| `ala-lc-ancient` | transliteration | Ancient         | Library romanization, Medieval Greek included (before 1454)              |
-| `ala-lc-modern`  | transliteration | Modern          | Library romanization after 1453, with its contextual digraphs            |
-| `bnf-ancient`    | transliteration | Ancient         | BnF/ISO-based romanization for cataloguing                               |
-| `iso-843-type-1` | transliteration | Ancient, Modern | Strict, reversible transliteration; also ELOT 743                        |
-| `iso-843-type-2` | transliteration | Ancient, Modern | Transcription by the sound of Modern Greek, as ELOT 743: passports, maps |
-| `sbl-general`    | transliteration | Ancient         | Biblical studies, as the SBL Handbook writes Greek: no accent            |
-| `tlg-core`       | Beta Code       | Ancient         | Uppercase-ASCII TLG Beta Code for polytonic interchange                  |
-| `perseus`        | Beta Code       | Ancient         | Lowercase-ASCII Beta Code for Perseus and Morpheus                       |
+| Preset                    | Target          | Greek           | For                                                                      |
+| ------------------------- | --------------- | --------------- | ------------------------------------------------------------------------ |
+| `ala-lc-ancient`          | transliteration | Ancient         | Library romanization, Medieval Greek included (before 1454)              |
+| `ala-lc-modern-monotonic` | transliteration | Modern          | Library romanization after 1453, monotonic text: no breathing, no h      |
+| `ala-lc-modern-polytonic` | transliteration | Modern          | Library romanization after 1453, polytonic text: h of rho supplied       |
+| `bnf-ancient`             | transliteration | Ancient         | BnF/ISO-based romanization for cataloguing                               |
+| `iso-843-type-1`          | transliteration | Ancient, Modern | Strict, reversible transliteration; also ELOT 743                        |
+| `iso-843-type-2`          | transliteration | Ancient, Modern | Transcription by the sound of Modern Greek, as ELOT 743: passports, maps |
+| `sbl-general`             | transliteration | Ancient         | Biblical studies, as the SBL Handbook writes Greek: no accent            |
+| `tlg-core`                | Beta Code       | Ancient         | Uppercase-ASCII TLG Beta Code for polytonic interchange                  |
+| `perseus`                 | Beta Code       | Ancient         | Lowercase-ASCII Beta Code for Perseus and Morpheus                       |
 
 Without a preset, the transliteration is the library's own: the letters of the
 SBL Handbook, with the accents, iota subscript, diaeresis, and quantity marks
@@ -41,7 +42,7 @@ convert("Φίληβος ἢ Περὶ ἡδονῆς", "greek", "transliteration
 // → Philēbos ē Peri hēdonēs
 
 convert("Βίος Μπάλα", "greek", "transliteration", {
-  preset: "ala-lc-modern",
+  preset: "ala-lc-modern-monotonic",
 });
 // → Vios Bala
 
@@ -75,7 +76,8 @@ same codes, `tlg-core` in capitals and `perseus` in lowercase.
 | --- | --- | --- | --- | --- | --- | --- |
 | No preset (the default) | <span class="form">b</span> | <span class="form">ē</span> | <span class="form">y</span> | <span class="form">ph</span> | <span class="form">ch</span> | <span class="form">ō</span> |
 | `ala-lc-ancient` | <span class="form">b</span> | <span class="form">ē</span> | <span class="form">y</span> | <span class="form">ph</span> | <span class="form">ch</span> | <span class="form">ō</span> |
-| `ala-lc-modern` | <span class="form">v</span> | <span class="form">ē</span> | <span class="form">y</span> | <span class="form">ph</span> | <span class="form">ch</span> | <span class="form">ō</span> |
+| `ala-lc-modern-monotonic` | <span class="form">v</span> | <span class="form">ē</span> | <span class="form">y</span> | <span class="form">ph</span> | <span class="form">ch</span> | <span class="form">ō</span> |
+| `ala-lc-modern-polytonic` | <span class="form">v</span> | <span class="form">ē</span> | <span class="form">y</span> | <span class="form">ph</span> | <span class="form">ch</span> | <span class="form">ō</span> |
 | `bnf-ancient` | <span class="form">b</span> | <span class="form">ē</span> | <span class="form">y</span> | <span class="form">ph</span> | <span class="form">ch</span> | <span class="form">ō</span> |
 | `iso-843-type-1` | <span class="form">v</span> | <span class="form">ī</span> | <span class="form">y</span> | <span class="form">f</span> | <span class="form">ch</span> | <span class="form">ō</span> |
 | `iso-843-type-2` | <span class="form">v</span> | <span class="form">i</span> | <span class="form">y</span> | <span class="form">f</span> | <span class="form">ch</span> | <span class="form">o</span> |
@@ -87,7 +89,8 @@ same codes, `tlg-core` in capitals and `perseus` in lowercase.
 | --- | --- | --- | --- |
 | No preset (the default) | <span class="form">autós</span> | <span class="form">euchḗ</span> | <span class="form">oúte</span> |
 | `ala-lc-ancient` | <span class="form">autos</span> | <span class="form">euchē</span> | <span class="form">oute</span> |
-| `ala-lc-modern` | <span class="form">autos</span> | <span class="form">euchē</span> | <span class="form">oute</span> |
+| `ala-lc-modern-monotonic` | <span class="form">autos</span> | <span class="form">euchē</span> | <span class="form">oute</span> |
+| `ala-lc-modern-polytonic` | <span class="form">autos</span> | <span class="form">euchē</span> | <span class="form">oute</span> |
 | `bnf-ancient` | <span class="form">autós</span> | <span class="form">euchḗ</span> | <span class="form">oúte</span> |
 | `iso-843-type-1` | <span class="form">autós</span> | <span class="form">euchī́</span> | <span class="form">oúte</span> |
 | `iso-843-type-2` | <span class="form">aftós</span> | <span class="form">efchí</span> | <span class="form">oúte</span> |
@@ -99,7 +102,8 @@ same codes, `tlg-core` in capitals and `perseus` in lowercase.
 | --- | --- | --- | --- | --- |
 | No preset (the default) | <span class="form">ángelos</span> | <span class="form">ankaliá</span> | <span class="form">mpampás</span> | <span class="form">ntomáta</span> |
 | `ala-lc-ancient` | <span class="form">angelos</span> | <span class="form">ankalia</span> | <span class="form">mpampas</span> | <span class="form">ntomata</span> |
-| `ala-lc-modern` | <span class="form">angelos</span> | <span class="form">ankalia</span> | <span class="form">bampas</span> | <span class="form">d̲omata</span> |
+| `ala-lc-modern-monotonic` | <span class="form">angelos</span> | <span class="form">ankalia</span> | <span class="form">bampas</span> | <span class="form">d̲omata</span> |
+| `ala-lc-modern-polytonic` | <span class="form">angelos</span> | <span class="form">ankalia</span> | <span class="form">bampas</span> | <span class="form">d̲omata</span> |
 | `bnf-ancient` | <span class="form">ággelos</span> | <span class="form">agkaliá</span> | <span class="form">mpampás</span> | <span class="form">ntomáta</span> |
 | `iso-843-type-1` | <span class="form">ággelos</span> | <span class="form">agkaliá</span> | <span class="form">mpampás</span> | <span class="form">ntomáta</span> |
 | `iso-843-type-2` | <span class="form">ángelos</span> | <span class="form">agkaliá</span> | <span class="form">bampás</span> | <span class="form">ntomáta</span> |
@@ -111,7 +115,8 @@ same codes, `tlg-core` in capitals and `perseus` in lowercase.
 | --- | --- | --- | --- | --- | --- |
 | No preset (the default) | <span class="form">ha</span> | <span class="form">a</span> | <span class="form">a̧</span> | <span class="form">á</span> | <span class="form">ō̃</span> |
 | `ala-lc-ancient` | <span class="form">ha</span> | <span class="form">a</span> | <span class="form">a</span> | <span class="form">a</span> | <span class="form">ō</span> |
-| `ala-lc-modern` | <span class="form">ha</span> | <span class="form">a</span> | <span class="form">a</span> | <span class="form">a</span> | <span class="form">ō</span> |
+| `ala-lc-modern-monotonic` | <span class="form">ha</span> | <span class="form">a</span> | <span class="form">a</span> | <span class="form">a</span> | <span class="form">ō</span> |
+| `ala-lc-modern-polytonic` | <span class="form">ha</span> | <span class="form">a</span> | <span class="form">a</span> | <span class="form">a</span> | <span class="form">ō</span> |
 | `bnf-ancient` | <span class="form">ha</span> | <span class="form">a̓</span> | <span class="form">a̧</span> | <span class="form">á</span> | <span class="form">ō̂</span> |
 | `iso-843-type-1` | <span class="form">ha</span> | <span class="form">’a</span> | <span class="form">a̧</span> | <span class="form">á</span> | <span class="form">ō̂</span> |
 | `iso-843-type-2` | <span class="form">ha</span> | <span class="form">’a</span> | <span class="form">a̧</span> | <span class="form">á</span> | <span class="form">ô</span> |
@@ -141,7 +146,8 @@ own (see [Knowing what a conversion loses](/guide/losses/)).
 | --- | --- | --- |
 | No preset (the default) | The absence of a breathing | Coronis |
 | `ala-lc-ancient` | Accents; diaeresis | Accents; smooth breathing; iota subscript; coronis |
-| `ala-lc-modern` | Accents; diaeresis | Accents; smooth breathing; iota subscript; coronis |
+| `ala-lc-modern-monotonic` | Accents; diaeresis | Accents; smooth breathing; iota subscript; coronis |
+| `ala-lc-modern-polytonic` | Accents; diaeresis | Accents; smooth breathing; iota subscript; coronis |
 | `bnf-ancient` | Nothing | Nothing |
 | `iso-843-type-1` | Nothing | Nothing |
 | `iso-843-type-2` | The letters eta, omega, upsilon | The letters eta, omega |
@@ -164,7 +170,7 @@ stays in force. Defaults apply first, then the preset, then your options:
 import { convert } from "@humanities/greek-conversion";
 
 convert("Βίος Μπάλα", "greek", "transliteration", {
-  preset: "ala-lc-modern",
+  preset: "ala-lc-modern-monotonic",
   transliteration: { beta: "b" },
 });
 // → Bios Bala

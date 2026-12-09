@@ -14,7 +14,8 @@ import { parse } from "../src/document.ts";
 test("exposes descriptive metadata for every preset", () => {
   assertEquals(listPresetMetadata().map(({ id }) => id), [
     "ala-lc-ancient",
-    "ala-lc-modern",
+    "ala-lc-modern-monotonic",
+    "ala-lc-modern-polytonic",
     "bnf-ancient",
     "iso-843-type-1",
     "iso-843-type-2",
@@ -30,13 +31,13 @@ test("exposes descriptive metadata for every preset", () => {
     description:
       "Romanization profile for Ancient and Medieval Greek before 1454.",
     domains: ["Ancient Greek", "Medieval Greek before 1454"],
-    coverage: "partial",
+    coverage: "complete",
     references: [{
       title: "ALA-LC Romanization Tables: Greek (Ancient and Medieval)",
       url: "https://www.loc.gov/catdir/cpso/romanization/greeka.pdf",
     }],
     limitations: [
-      "The table supplies a missing rough breathing (ΑΙΤΙΑ ΡΩΜΑΙΚΑ, Aitia Rhōmaika), which the preset does not (AITIA RŌMAIKA). That of an initial rho follows from the text alone, which keeps the coverage partial; the others need a dictionary, that of an initial upsilon included, for its few exceptions (ὔμμες).",
+      "The table supplies a missing rough breathing. The preset supplies that of a rho, which starts a word or follows another (ΑΙΤΙΑ ΡΩΜΑΙΚΑ, AITIA RHŌMAIKA; ΠΥΡΡΟΣ, PYRRHOS), as the text alone determines it; the others need a dictionary, that of an initial upsilon included, for its few exceptions (ὔμμες).",
       "An iota adscript, written on the line after its vowel (Ἅιδῃ, τῶι, ΘΕΩΙ), is kept as a letter rather than omitted as the table prescribes (ΑΓΝΩΣΤΩΙ ΘΕΩΙ, Agnōstō theō): it cannot be told mechanically from an iota of its own (ΠΡΩΙ).",
       "Omitted diaeresis is recoverable only in the deterministic contextual y/u cases implemented by the parser.",
       "Stigma, modern koppa, and sampi are documented only as marked numerals; their unmarked engine defaults are outside the ALA-LC table.",
@@ -93,7 +94,7 @@ test("returns detached preset metadata", () => {
 
 test("resolves custom options after nested preset options", () => {
   const resolved = resolveConversionOptions({
-    preset: "ala-lc-modern",
+    preset: "ala-lc-modern-monotonic",
     diacritics: { accents: "preserve" },
     transliteration: { beta: "b" },
     text: { letterCase: "uppercase" },
@@ -117,6 +118,7 @@ test("resolves custom options after nested preset options", () => {
       muPi: "b-initial",
       nasalGamma: "nasal-medial-kappa",
       nuTau: "d-underline-initial",
+      rho: "marked",
       upsilon: "y-with-diphthong-u",
     },
     text: {
@@ -148,8 +150,8 @@ test("publishes immutable effective defaults", () => {
 });
 
 test("returns detached preset option objects", () => {
-  const first = getPresetOptions("ala-lc-modern");
-  const second = getPresetOptions("ala-lc-modern");
+  const first = getPresetOptions("ala-lc-modern-monotonic");
+  const second = getPresetOptions("ala-lc-modern-monotonic");
 
   first.transliteration!.beta = "b";
   assertEquals(second.transliteration!.beta, "v");
@@ -166,7 +168,7 @@ test("rejects unknown preset names at runtime", () => {
   assertEquals(error instanceof RangeError, true);
   assertEquals(
     (error as Error).message,
-    'Unknown conversion preset: unknown; expected one of "ala-lc-ancient", "ala-lc-modern", "bnf-ancient", "iso-843-type-1", "iso-843-type-2", "perseus", "sbl-general", "tlg-core".',
+    'Unknown conversion preset: unknown; expected one of "ala-lc-ancient", "ala-lc-modern-monotonic", "ala-lc-modern-polytonic", "bnf-ancient", "iso-843-type-1", "iso-843-type-2", "perseus", "sbl-general", "tlg-core".',
   );
 
   error = undefined;
@@ -346,7 +348,7 @@ test("applies modern ALA-LC contextual spellings", () => {
       "Βίος Μπάλα ΝΤΟ αγκά αγκ βʹ",
       "greek",
       "transliteration",
-      { preset: "ala-lc-modern" },
+      { preset: "ala-lc-modern-monotonic" },
     ),
     "Vios Bala D̲O anka agk 2",
   );

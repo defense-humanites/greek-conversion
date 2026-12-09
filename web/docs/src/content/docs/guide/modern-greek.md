@@ -12,11 +12,12 @@ complete them.
 
 ## Choose a convention
 
-| To write                                                 | Preset           | `Ευρώπη` |
-| -------------------------------------------------------- | ---------------- | -------- |
-| Names as passports, road signs, and maps write them      | `iso-843-type-2` | `Evrópi` |
-| A transliteration that converts back without loss        | `iso-843-type-1` | `Eurṓpī` |
-| Library catalogue records, after the Library of Congress | `ala-lc-modern`  | `Eurōpē` |
+| To write                                                 | Preset                    | `Ευρώπη` |
+| -------------------------------------------------------- | ------------------------- | -------- |
+| Names as passports, road signs, and maps write them      | `iso-843-type-2`          | `Evrópi` |
+| A transliteration that converts back without loss        | `iso-843-type-1`          | `Eurṓpī` |
+| Library catalogue records, after the Library of Congress | `ala-lc-modern-monotonic` | `Eurōpē` |
+| The same, for a text in polytonic orthography            | `ala-lc-modern-polytonic` | `Eurōpē` |
 
 ```ts
 import { convert } from "@humanities/greek-conversion";
@@ -126,7 +127,8 @@ convert("Ē Athḗna eínai ē prōteúousa", "transliteration", "greek", {
 // → Η Αθήνα είναι η πρωτεύουσα
 ```
 
-The three Modern Greek presets need no option: they infer no breathing.
+`iso-843-type-2` and `ala-lc-modern-monotonic` need no option: they infer no
+breathing.
 Greek output is written with the tonos, as monotonic Greek is typed, so that
 a text converts back to itself code point for code point.
 

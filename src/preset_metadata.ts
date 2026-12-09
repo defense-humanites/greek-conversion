@@ -53,35 +53,54 @@ const PRESET_METADATA = {
     description:
       "Romanization profile for Ancient and Medieval Greek before 1454.",
     domains: ["Ancient Greek", "Medieval Greek before 1454"],
-    coverage: "partial",
+    coverage: "complete",
     references: [{
       title: "ALA-LC Romanization Tables: Greek (Ancient and Medieval)",
       url: "https://www.loc.gov/catdir/cpso/romanization/greeka.pdf",
     }],
     limitations: [
-      "The table supplies a missing rough breathing (ΑΙΤΙΑ ΡΩΜΑΙΚΑ, Aitia Rhōmaika), which the preset does not (AITIA RŌMAIKA). That of an initial rho follows from the text alone, which keeps the coverage partial; the others need a dictionary, that of an initial upsilon included, for its few exceptions (ὔμμες).",
+      "The table supplies a missing rough breathing. The preset supplies that of a rho, which starts a word or follows another (ΑΙΤΙΑ ΡΩΜΑΙΚΑ, AITIA RHŌMAIKA; ΠΥΡΡΟΣ, PYRRHOS), as the text alone determines it; the others need a dictionary, that of an initial upsilon included, for its few exceptions (ὔμμες).",
       "An iota adscript, written on the line after its vowel (Ἅιδῃ, τῶι, ΘΕΩΙ), is kept as a letter rather than omitted as the table prescribes (ΑΓΝΩΣΤΩΙ ΘΕΩΙ, Agnōstō theō): it cannot be told mechanically from an iota of its own (ΠΡΩΙ).",
       "Omitted diaeresis is recoverable only in the deterministic contextual y/u cases implemented by the parser.",
       "Stigma, modern koppa, and sampi are documented only as marked numerals; their unmarked engine defaults are outside the ALA-LC table.",
       "Yot is not part of the cited ALA-LC inventory.",
     ],
   },
-  "ala-lc-modern": {
-    id: "ala-lc-modern",
-    name: "ALA-LC — Modern Greek",
+  "ala-lc-modern-monotonic": {
+    id: "ala-lc-modern-monotonic",
+    name: "ALA-LC — Modern Greek, monotonic",
     authority: "American Library Association and Library of Congress",
-    description: "Romanization profile for Modern Greek after 1453.",
-    domains: ["Modern Greek after 1453"],
-    coverage: "partial",
+    description:
+      "Romanization profile for Modern Greek after 1453, in monotonic orthography.",
+    domains: ["Modern Greek after 1453", "Monotonic orthography"],
+    coverage: "complete",
     references: [{
       title: "ALA-LC Romanization Tables: Greek (Modern)",
       url: "https://www.loc.gov/catdir/cpso/romanization/greekm.pdf",
     }],
     limitations: [
-      "The table supplies a rough breathing missing from polytonic text, which the preset does not (ΡΟΔΟΣ, RODOS): a text in capitals may be monotonic or polytonic, which only the item tells, and most breathings need a dictionary.",
+      "The table writes the h of a rough breathing, which monotonic text has none of; the preset writes the h of the breathings that a text writes, and supplies none (Ερρίκος, Errikos; ΡΟΔΟΣ, RODOS). For polytonic text, use ala-lc-modern-polytonic.",
+      "Only the documented contextual mu-pi, nu-tau, and gamma-kappa rules are implemented.",
+      "Digamma, stigma, both koppa forms, and sampi are documented only as marked numerals; their unmarked engine defaults are outside the ALA-LC table.",
+      "Yot is not part of the cited ALA-LC inventory.",
+    ],
+  },
+  "ala-lc-modern-polytonic": {
+    id: "ala-lc-modern-polytonic",
+    name: "ALA-LC — Modern Greek, polytonic",
+    authority: "American Library Association and Library of Congress",
+    description:
+      "Romanization profile for Modern Greek after 1453, in polytonic orthography.",
+    domains: ["Modern Greek after 1453", "Polytonic orthography"],
+    coverage: "complete",
+    references: [{
+      title: "ALA-LC Romanization Tables: Greek (Modern)",
+      url: "https://www.loc.gov/catdir/cpso/romanization/greekm.pdf",
+    }],
+    limitations: [
+      "The table supplies a rough breathing missing from polytonic text. The preset supplies that of a rho, which starts a word or follows another (ΡΟΔΟΣ, RHODOS; Πύρρος, Pyrrhos), as the text alone determines it; the others need a dictionary.",
       "An iota adscript, written on the line after its vowel (Ἅιδῃ, τῶι, ΘΕΩΙ), is kept as a letter rather than omitted as the table prescribes (ΑΓΝΩΣΤΩΙ ΘΕΩΙ, Agnōstō theō): it cannot be told mechanically from an iota of its own (ΠΡΩΙ).",
       "Only the documented contextual mu-pi, nu-tau, and gamma-kappa rules are implemented.",
-      "The preset supplies the h of a double rho in monotonic text too (Ερρίκος, Errhikos), where the current table states the rule for polytonic text only, as the 2010 table did for both. A text with accents and no breathing shows itself monotonic, which the preset does not look for: this keeps the coverage partial.",
       "Digamma, stigma, both koppa forms, and sampi are documented only as marked numerals; their unmarked engine defaults are outside the ALA-LC table.",
       "Yot is not part of the cited ALA-LC inventory.",
     ],

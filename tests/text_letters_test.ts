@@ -40,7 +40,13 @@ test("a letter kept in another format reads back as a letter of its word", () =>
     // The case of the word around a kept capital.
     [noSigma, "ΣἙ", "transliteration", {}, "ΣHE"],
     // Numerals: `*e#` is no numeral alone.
-    [noSigma, "ΔΣΈʹ", "beta-code", { preset: "ala-lc-modern" }, "*dΣ*e#"],
+    [
+      noSigma,
+      "ΔΣΈʹ",
+      "beta-code",
+      { preset: "ala-lc-modern-monotonic" },
+      "*dΣ*e#",
+    ],
   ];
   for (const [converter, source, target, options, written] of cases) {
     const detailed = converter.convertDetailed(

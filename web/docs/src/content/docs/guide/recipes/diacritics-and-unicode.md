@@ -45,7 +45,9 @@ convert("ἄνθρωπος ἅγιος κἀγώ", "greek", "transliteration", {
 `all` sets every class; a class named with it is the exception. Structural
 letters stay distinct (`η → ē`, `ω → ō`). The rough breathing goes with its
 class in every format: removed, it disappears from Greek and Beta Code and its
-`h` from transliteration; kept, it stays everywhere.
+`h` from transliteration, but for the `h` of a rho that starts a word or
+follows another, which the default writes whether Greek marks the breathing
+or not; kept, it stays everywhere.
 
 In Greek, removing the marks changes nothing else: by default, Greek output
 keeps the letter forms the source writes. To also place every sigma by its

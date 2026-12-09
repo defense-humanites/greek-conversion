@@ -46,7 +46,7 @@ import {
   type ValidationCode,
 } from "@humanities/greek-conversion/document";
 
-const options: StyleOptions = { preset: "ala-lc-modern" };
+const options: StyleOptions = { preset: "ala-lc-modern-monotonic" };
 const document: Document = parse("ἄ", "greek", options);
 const letter: Grapheme = grapheme("alpha", false, ["acute"]);
 const codes: ValidationCode[] = validateDocument([letter]).map((item) => item.code);
@@ -66,7 +66,7 @@ import {
 import { greekFormat, greekReader } from "@humanities/greek-conversion/greek";
 import { betaCodeWriter } from "@humanities/greek-conversion/beta-code";
 import { transliterationFormat } from "@humanities/greek-conversion/transliteration";
-import { alaLcModern } from "@humanities/greek-conversion/presets";
+import { alaLcModernMonotonic } from "@humanities/greek-conversion/presets";
 
 const reader: Reader = greekReader;
 const both: ReaderWriter = transliterationFormat;
@@ -74,12 +74,12 @@ const both: ReaderWriter = transliterationFormat;
 const forged: Reader = {};
 void forged;
 // @ts-expect-error: prepared options are not a reader.
-convert("ἄ", alaLcModern, betaCodeWriter);
-const prepared: PreparedOptions = prepareOptions({ preset: "ala-lc-modern" });
-const beta: string = convert("ἄ", reader, betaCodeWriter, alaLcModern);
+convert("ἄ", alaLcModernMonotonic, betaCodeWriter);
+const prepared: PreparedOptions = prepareOptions({ preset: "ala-lc-modern-monotonic" });
+const beta: string = convert("ἄ", reader, betaCodeWriter, alaLcModernMonotonic);
 convertDetailed(beta, greekFormat, both, prepared);
 // @ts-expect-error: the core functions take prepared options only.
-convert("ἄ", reader, betaCodeWriter, { preset: "ala-lc-modern" });
+convert("ἄ", reader, betaCodeWriter, { preset: "ala-lc-modern-monotonic" });
 // @ts-expect-error: a reader is not a writer.
 convert("ἄ", reader, greekReader);
 // @ts-expect-error: convertDetailed() takes whole formats.
@@ -135,13 +135,13 @@ const core = require("@humanities/greek-conversion/core");
 const { greekWriter } = require("@humanities/greek-conversion/greek");
 const { betaCodeReader } = require("@humanities/greek-conversion/beta-code");
 const { transliterationWriter } = require("@humanities/greek-conversion/transliteration");
-const { alaLcModern } = require("@humanities/greek-conversion/presets");
+const { alaLcModernMonotonic } = require("@humanities/greek-conversion/presets");
 
 assert.equal(main.convert("a)/nqrwpos", "beta-code", "greek"), "ἄνθρωπος");
 assert.equal(encode(parse("a)/nqrwpos", "beta-code"), "greek"), "ἄνθρωπος");
 assert.equal(core.convert("a)/nqrwpos", betaCodeReader, greekWriter), "ἄνθρωπος");
 assert.equal(
-  core.convert("Βίος Μπάλα", require("@humanities/greek-conversion/greek").greekReader, transliterationWriter, alaLcModern),
+  core.convert("Βίος Μπάλα", require("@humanities/greek-conversion/greek").greekReader, transliterationWriter, alaLcModernMonotonic),
   "Vios Bala",
 );
 import("@humanities/greek-conversion").then((imported) => {

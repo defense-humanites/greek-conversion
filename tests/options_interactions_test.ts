@@ -501,14 +501,17 @@ test("keeps each rough breathing where the output reads it back", () => {
   assertNfcEquals(t("τἁἱς"), "thais");
   // Such an h takes the case of the consonant, which the letter they make
   // reads back with, and a capital vowel keeps its own: `rHa` would read
-  // back as `rha`. A rho written with an h of its own leaves the vowel its h.
+  // back as `rha`. A rho written with an h of its own leaves the vowel its h:
+  // one with a rough breathing, and one that starts a word.
   for (
     const [greek, expected] of [
-      ["ρἉ", "rhA"],
+      ["αρἉ", "arhA"],
       ["τἉΙ", "thAI"],
-      ["ρΑἱ", "rhAi"],
-      ["ΡἉι", "RHAi"],
+      ["αρΑἱ", "arhAi"],
+      ["ΑΡἉι", "ARHAi"],
       ["ῥἉ", "rhHa"],
+      ["ρἉ", "rhHa"],
+      ["ΡἉι", "RHHai"],
     ]
   ) {
     const output = t(greek);
@@ -518,7 +521,8 @@ test("keeps each rough breathing where the output reads it back", () => {
       output,
     );
   }
-  assertNfcEquals(convert("r#1521(", "beta-code", "transliteration"), "rhOu");
+  assertNfcEquals(convert("ar#1521(", "beta-code", "transliteration"), "arhOu");
+  assertNfcEquals(convert("r#1521(", "beta-code", "transliteration"), "rhHou");
   // A numeral has no diphthong: the h goes right before the vowel that bears
   // the breathing, where the reader leaves it, and the upsilon is written as
   // outside a diphthong. Under ISO 843 Type 2, the u of ου reads back so.
@@ -548,7 +552,7 @@ test("keeps each rough breathing where the output reads it back", () => {
   assertNfcEquals(t("αὑʹ", bnf), "haú");
   // The output reads back as the letters it was written from, whose upsilon
   // a diphthong would write otherwise once ALA-LC leaves out the accent.
-  const alaModern = { preset: "ala-lc-modern" } as const;
+  const alaModern = { preset: "ala-lc-modern-monotonic" } as const;
   const numeral = t("κῶὑʹ", alaModern);
   assertNfcEquals(numeral, "kōhyʹ");
   assertNfcEquals(
@@ -581,7 +585,8 @@ test("vowel pairs stay idempotent next to breathings, diphthongs, and capitals",
             const word of [
               pair,
               `τ${pair}ς`,
-              `ρ${pair}`,
+              // A rho that starts a word writes its own h (ρἁ → rhha).
+              `αρ${pair}`,
               `κ${pair}`,
               `αυ${second}${after}`.normalize(),
               pair.toUpperCase(),

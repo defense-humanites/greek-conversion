@@ -227,7 +227,7 @@ test("bound presets apply their options and audited scope", () => {
     ["digamma"],
   );
 
-  const modernAlaLc = converterFor({ preset: "ala-lc-modern" });
+  const modernAlaLc = converterFor({ preset: "ala-lc-modern-monotonic" });
   const alaResult = modernAlaLc.convertDetailed(
     "ϛ ϛʹ ϳ",
     "greek",
@@ -298,7 +298,7 @@ test("rejects all out-of-scope source characters with structured diagnostics", (
 
 test("strict ALA-LC accepts marked numerals but rejects unmarked letters", () => {
   const converter = converterFor({
-    preset: "ala-lc-modern",
+    preset: "ala-lc-modern-monotonic",
     outOfScopeBehavior: "reject",
   });
 
@@ -576,7 +576,7 @@ test("bound preset scopes match the audited additional-letter matrix", () => {
   const cases = [
     ["ala-lc-ancient", ["yot", "stigma", "koppa", "sampi"]],
     [
-      "ala-lc-modern",
+      "ala-lc-modern-monotonic",
       ["digamma", "yot", "stigma", "koppa", "archaic-koppa", "sampi"],
     ],
     ["bnf-ancient", []],
@@ -1192,7 +1192,7 @@ test("an excluded letter of a transliteration is copied from the source", () => 
   const copy = (
     letter: string,
     input: string,
-    configuration: { preset?: "bnf-ancient" | "ala-lc-modern" } = {},
+    configuration: { preset?: "bnf-ancient" | "ala-lc-modern-monotonic" } = {},
   ) =>
     converterFor({ ...configuration, exclude: [letter] }).convert(
       input,
@@ -1218,14 +1218,18 @@ test("an excluded letter of a transliteration is copied from the source", () => 
   assertNfcEquals(copy("alpha", "ta̓hi"), "τa̓ἱ");
   assertNfcEquals(copy("iota", "ta̓hi"), "τἀhi");
   // A letter whose spelling it shares with a neighbour is written alone.
-  assertNfcEquals(copy("pi", "bála", { preset: "ala-lc-modern" }), "μpαλα");
   assertNfcEquals(
-    converterFor({ preset: "ala-lc-modern", exclude: ["mu"] }).convert(
-      "bála",
-      "transliteration",
-      "greek",
-      { text: { letterCase: "title" } },
-    ),
+    copy("pi", "bála", { preset: "ala-lc-modern-monotonic" }),
+    "μpαλα",
+  );
+  assertNfcEquals(
+    converterFor({ preset: "ala-lc-modern-monotonic", exclude: ["mu"] })
+      .convert(
+        "bála",
+        "transliteration",
+        "greek",
+        { text: { letterCase: "title" } },
+      ),
     "Mπαλα",
   );
 });
