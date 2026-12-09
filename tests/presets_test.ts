@@ -394,13 +394,6 @@ test("core presets remain conservative and mixable", () => {
     }),
     "ḳ",
   );
-  assertNfcEquals(
-    convert("ϳ", "greek", "beta-code", {
-      preset: "tlg-core",
-      betaCode: { yot: "j" },
-    }),
-    "J",
-  );
 });
 
 test("Perseus emits lowercase Beta Code", () => {

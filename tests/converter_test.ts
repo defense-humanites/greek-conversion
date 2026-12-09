@@ -1124,10 +1124,12 @@ test("an excluded letter keeps its spelling in its word", () => {
     "λόγοs",
   );
   assertNfcEquals(
-    converterFor({ exclude: ["yot"] }).convert("ja", "beta-code", "greek", {
-      betaCode: { yot: "#401" },
-    }),
-    "jα",
+    converterFor({ exclude: ["yot"] }).convert("ja", "beta-code", "greek"),
+    "#401α",
+  );
+  assertNfcEquals(
+    converterFor({ exclude: ["yot"] }).convert("#401a", "beta-code", "greek"),
+    "#401α",
   );
 });
 

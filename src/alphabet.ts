@@ -32,7 +32,7 @@ export const ALPHABET: Record<Letter, Forms> = {
   psi: { greek: "ψ", beta: "y", tr: "ps" },
   omega: { greek: "ω", beta: "w", tr: "ō" },
   digamma: { greek: "ϝ", beta: "v", tr: "w" },
-  yot: { greek: "\u03F3", beta: "j", tr: "j" },
+  yot: { greek: "\u03F3", beta: "#401", tr: "j" },
   stigma: { greek: "ϛ", beta: "#2", tr: "c\u0304" },
   koppa: { greek: "ϟ", beta: "#1", tr: "q" },
   "archaic-koppa": { greek: "ϙ", beta: "#3", tr: "k\u0323" },
@@ -69,7 +69,13 @@ export const BY_GREEK: Map<string, Letter> = /* @__PURE__ */ (() => {
   ) byGreek.set(symbol, letter);
   return byGreek;
 })();
-export const BY_BETA: Map<string, Letter> = /* @__PURE__ */ reverse("beta");
+// Single-letter codes only: the `#` codes, such as `#401` for yot, are read
+// by the parser. `j` is read as yot too, the spelling written before rc.20.
+export const BY_BETA: Map<string, Letter> = /* @__PURE__ */ (() => {
+  const byBeta = reverse("beta");
+  byBeta.set("j", "yot");
+  return byBeta;
+})();
 
 export const GREEK_MARKS = new Map<string, Diacritic>([
   ["\u0313", "smooth"],

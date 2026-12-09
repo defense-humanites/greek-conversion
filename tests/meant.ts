@@ -62,4 +62,9 @@ export const MEANT: readonly MeantChange[] = [
     reason:
       "The set writes iso-843-type-2, which leaves out the quantity marks, and reads ala-lc-modern, which reads rh after a rho as the h of a double rho.",
   },
+  {
+    input: /[ϳͿjJ]/,
+    reason:
+      "Beta Code writes yot #401, its TLG code, under every option: betaCode.yot is removed, and j, which other tools read as final sigma, is no longer written.",
+  },
 ];

@@ -344,7 +344,6 @@ source can be reconstructed from the output: yes, no, or partly.
 | Option | Effect | Reconstructible from output? |
 | --- | --- | --- |
 | `case: "lowercase"` or `"uppercase"` | Selects the insignificant ASCII case of Beta Code letters without changing `*` markers | Yes: the canonical graphemes are unchanged |
-| `yot: "#401"` | Uses the TLG character code instead of `j` for yot | Yes: both spellings parse as yot |
 
 ### `text`
 

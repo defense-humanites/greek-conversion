@@ -188,6 +188,12 @@ Its ownership, validation, and option boundaries are documented in
 
 ### Updating from `1.0.0-rc.19`
 
+Beta Code writes yot `#401`, its TLG code, where it wrote `j` by default:
+`betaCode.yot` is removed, and with it the type `BetaCodeYot`. Remove the
+option; no option writes `j` any more. A Beta Code text that writes yot `j`
+is still read as before, and converting it from Beta Code to Beta Code
+(`reencode(text, "beta-code")`) gives it the TLG spelling.
+
 Three presets change their output to follow their tables (see the
 [changelog](CHANGELOG.md)). `bnf-ancient` writes gamma `g` before a velar
 (`ἄγγελος` → `a̓́ggelos`); `transliteration: { nasalGamma: "nasal" }` gives

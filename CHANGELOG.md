@@ -9,6 +9,16 @@ change.
 
 ### Changed
 
+- **Beta Code writes yot `#401`, its TLG code, and `betaCode.yot` is
+  removed.** The default `j` was the library's own spelling: no reference
+  writes it for yot, and the Perseids mapping that `perseus` cites reads
+  `j` as final sigma, as other tools do. `ϳ` gives `#401` under every
+  option, `perseus` included (`*#401` for the capital); `j` is still read
+  as yot. A yot before a digit is reported lost, as `tlg-core` already
+  reported it: `ϳ9` gives `#4019`, which reads back as a code kept as text.
+  `betaCode.yot`, and its rc.5 key `orthography.betaCodeYot`, throw an
+  `OptionError` with no `replacement`, and the type `BetaCodeYot` is
+  removed (MIGRATION).
 - **Coverage has a sharper definition.** A `complete` preset applies every
   rule of its reference that the text alone determines; what needs a
   dictionary, the document, or the cataloguing context is stated among its

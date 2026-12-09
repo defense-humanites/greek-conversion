@@ -93,8 +93,8 @@ Python package, under the same version in the spelling of PEP 440
    then `npm ci`. The script sets `greek-conversion-previous` to the version
    in `package.json` and `package-lock.json`, for that alias alone, and
    empties `MEANT` in `tests/meant.ts`, whose changes the release now holds,
-   and `RENAMED_PRESETS` and `RENAMED_VALUES` in `tests/differential.ts`,
-   whose names it now has; remove by hand any other adaptation of the
+   and `RENAMED_PRESETS`, `RENAMED_VALUES`, and `REMOVED_OPTIONS` in
+   `tests/differential.ts`, whose names and options it now has; remove by hand any other adaptation of the
    options given to the reference, such as the form of the acute that
    rc.19 changed.
 

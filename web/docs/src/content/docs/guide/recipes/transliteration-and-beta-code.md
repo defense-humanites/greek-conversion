@@ -156,5 +156,5 @@ convert("ἄνθρωπος", "greek", "beta-code", { preset: "tlg-core" });
 // → A)/NQRWPOS
 ```
 
-`betaCode.case` selects lowercase or uppercase ASCII, and `betaCode.yot: "#401"`
-writes yot with its TLG code instead of `j`.
+`betaCode.case` selects lowercase or uppercase ASCII. Yot is written `#401`,
+its TLG code; `j`, which earlier releases wrote, is still read as yot.

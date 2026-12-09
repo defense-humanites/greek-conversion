@@ -522,17 +522,6 @@ Selects the insignificant ASCII letter case used in Beta Code output.
 | `"lowercase"` (default) | <span class="conversion"><span lang="el">Ἕλλησιν</span> <span class="to">→</span> <code>*(/ellhsin</code></span> | `perseus` |
 | `"uppercase"` | <span class="conversion"><span lang="el">Ἕλλησιν</span> <span class="to">→</span> <code>*(/ELLHSIN</code></span> | `tlg-core` |
 
-### `betaCode.yot`
-
-Beta Code spelling of yot. Defaults to `"j"`; TLG uses `"#401"`.
-
-Selects the Beta Code spelling emitted for yot.
-
-| Value | Greek → Beta Code | Presets |
-| --- | --- | --- |
-| `"j"` (default) | <span class="conversion"><span lang="el">ϳ</span> <span class="to">→</span> <code>j</code></span> |  |
-| `"#401"` | <span class="conversion"><span lang="el">ϳ</span> <span class="to">→</span> <code>#401</code></span> | `tlg-core` |
-
 ## `text`
 
 Transformations of the text as a whole, in every output format.

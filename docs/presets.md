@@ -396,8 +396,7 @@ Canonical Beta Code together with the TLG characters implemented by the engine.
 ```json
 {
   "betaCode": {
-    "case": "uppercase",
-    "yot": "#401"
+    "case": "uppercase"
   }
 }
 ```

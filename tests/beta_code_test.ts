@@ -59,17 +59,22 @@ test("reads * before anything but a letter as an asterisk", () => {
   assertNfcEquals(convert("*(/A", "beta-code", "greek"), "Ἅ");
 });
 
-test("recognizes TLG yot and selects its canonical output", () => {
+test("writes yot with its TLG code, and reads j as yot too", () => {
   assertNfcEquals(convert("#401", "beta-code", "greek"), "ϳ");
-  assertNfcEquals(convert("ϳ", "greek", "beta-code"), "j");
+  assertNfcEquals(convert("ϳ Ϳ", "greek", "beta-code"), "#401 *#401");
   assertNfcEquals(
     convert("ϳ", "greek", "beta-code", { preset: "tlg-core" }),
     "#401",
   );
-  assertNfcEquals(
-    reencode("j #401", "beta-code", { preset: "tlg-core" }),
-    "#401 #401",
-  );
+  assertNfcEquals(reencode("j *j #401", "beta-code"), "#401 *#401 #401");
+});
+
+test("reports a yot whose code a digit would extend", () => {
+  // `#4019` reads back as one unknown code, kept as text.
+  const result = convertDetailed("ϳ9", "greek", "beta-code");
+  assertEquals(result.output, "#4019");
+  assertEquals(result.lossy, true);
+  assertNfcEquals(convert("#4019", "beta-code", "greek"), "#4019");
 });
 
 test("reads and writes vowel quantity with the TLG percent codes", () => {

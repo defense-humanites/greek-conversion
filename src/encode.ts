@@ -486,17 +486,10 @@ const HASH_CODE_LETTERS: ReadonlySet<Letter> = /* @__PURE__ */ (() =>
  * digit after it extends into another code (`ϛ5` gives `#25`): read back, it
  * is text, and a sigma before it ends its word.
  */
-function extendedByDigit(
-  document: Document,
-  index: number,
-  options: ConversionOptions,
-): boolean {
+function extendedByDigit(document: Document, index: number): boolean {
   const token = document[index];
   if (token?.kind !== "grapheme" || token.diacritics.size !== 0) return false;
-  if (
-    !HASH_CODE_LETTERS.has(token.letter) &&
-    !(token.letter === "yot" && options.betaCode?.yot === "#401")
-  ) return false;
+  if (!HASH_CODE_LETTERS.has(token.letter)) return false;
   const next = document[index + 1];
   const unit = next?.kind === "literal" ? next.value.charCodeAt(0) : 0;
   return unit >= 0x30 && unit <= 0x39;
@@ -536,7 +529,7 @@ export function betaSigma(
   if (!noted && !beforeDigit) return "s";
   const ends = !numeral &&
     (sigmaEndsWord(document, index, context) ||
-      extendedByDigit(document, index + 1, options));
+      extendedByDigit(document, index + 1));
   const final = noted
     ? token.glyphVariant === "final-sigma"
     : policy !== "medial" && ends;
@@ -740,7 +733,6 @@ export function encodeBetaCode(
   // are read.
   let overline = false;
   const uppercaseCodes = options.betaCode?.case === "uppercase";
-  const yotCode = options.betaCode?.yot === "#401";
   const context: DocumentContext = {};
   // The tokens that an earlier one writes: the letters after the first of a
   // ligature, which its code writes, or the marks that compose with a letter
@@ -834,8 +826,6 @@ export function encodeBetaCode(
       ? (betaStigma(doc, rendered, index, token, options)
         ? ALPHABET.stigma.beta
         : betaSigma(doc, index, token, options, context))
-      : token.letter === "yot" && yotCode
-      ? "#401"
       : ALPHABET[token.letter].beta;
     const base = uppercaseCodes ? code.toUpperCase() : code;
 
@@ -845,7 +835,7 @@ export function encodeBetaCode(
     const [beforeLetter, afterLetter] = capitalMarkCodes(token);
     // A capital whose code a digit extends reads back as an asterisk before
     // another code: it is written so, as it reads back.
-    const capital = extendedByDigit(doc, index, options) ? "%2" : "*";
+    const capital = extendedByDigit(doc, index) ? "%2" : "*";
     return `${capital}${beforeLetter}${base}${afterLetter}`;
   });
   // Every letter's marks are read above: the code of a ligature writes
