@@ -232,6 +232,15 @@ rc.19 under `bnf-ancient` as it was read then (`ángelos` as `άγγελος`), 
 the former option in `source`:
 `source: { preset: "bnf-ancient", transliteration: { nasalGamma: "nasal" } }`.
 
+An unusable character definition (a duplicate identifier, an empty or
+ambiguous spelling, a spelling that already has a meaning without
+`override`) throws an `OptionError` with its `path`, where it threw a
+`TypeError`: catch `OptionError` (in Python, `ValueError`) for it. The
+validation codes `invalid-case` and `invalid-diacritics` are now
+`invalid-uppercase` and `invalid-diacritic-set`. `PresetCoverage` has the
+values `"complete"` and `"partial"` only. In Python, `PreparedOptions(...)`
+throws a `TypeError`: prepare options with `prepare_options()`.
+
 ### Updating from `1.0.0-rc.18`
 
 Option values are renamed or removed, and nothing changes in the output:

@@ -83,6 +83,23 @@ def _tables() -> tuple[dict[str, str], frozenset[str]]:
     return {snake(key): key for key in camel_keys}, camel_keys
 
 
+def _accepted(path: str) -> tuple[str, ...]:
+    """The keys, in snake_case, of the options at ``path``: the top level,
+    ``source``, or an option group; none for another place."""
+    values = constants()["conversionOptionValues"]
+    groups = tuple(snake(group) for group in values)
+    if path == "":
+        return ("preset", *groups, "source", "characters")
+    last = path.rsplit(".", 1)[-1]
+    if last == "source":
+        return ("preset", *groups)
+    to_camel, _ = _tables()
+    group = to_camel.get(last, last)
+    if group in values:
+        return tuple(snake(key) for key in values[group])
+    return ()
+
+
 def to_js(value: Any, path: str = "") -> Any:
     """Options as the library reads them: its keys in camelCase.
 
@@ -122,7 +139,7 @@ def to_js(value: Any, path: str = "") -> Any:
                     f"snake_case: {written}",
                     path=where,
                     received=None,
-                    accepted=(),
+                    accepted=_accepted(path),
                     replacement=written,
                 )
             name = to_camel.get(key, key) if isinstance(key, str) else key

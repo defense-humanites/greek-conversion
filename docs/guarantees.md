@@ -160,9 +160,11 @@ protects these behaviors.
   checked the same way: an unknown key, of the group, of an alias, or of a
   custom character, throws an `OptionError`, as does a value outside a known
   set (a scope, an out-of-scope behavior, the letter of an alias, a
-  character identifier). The functions of the `core` and `document` entry
-  points and `resolveConversionOptions()` refuse them, and options prepared
-  with them: an `OptionError` or a `TypeError`.
+  character identifier) or a definition that cannot be used (a duplicate
+  identifier, an empty or ambiguous spelling). The functions of the `core`
+  and `document` entry points and `resolveConversionOptions()` refuse them:
+  character options with an `OptionError`, and options prepared with them
+  with a `TypeError`.
 
 The first three properties are checked for every preset and every format pair
 on each change, over a corpus of difficult forms

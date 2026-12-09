@@ -428,11 +428,6 @@ test("names the current path of the options of 1.0.0-rc.5", () => {
       "orthography.betaCodeCase",
       "betaCode.case",
     ],
-    [
-      { orthography: { modernDigraphs: "ala-lc" } },
-      "orthography.modernDigraphs",
-      "transliteration.muPi, transliteration.nuTau, and transliteration.nasalGamma",
-    ],
     [{ unicode: { acute: "oxia" } }, "unicode.acute", "greek.acute"],
     [{ removeDiacritics: true }, "removeDiacritics", "diacritics.all"],
   ];
@@ -446,6 +441,23 @@ test("names the current path of the options of 1.0.0-rc.5", () => {
     assertEquals(error.replacement, replacement, JSON.stringify(options));
     assertEquals(error.message.includes(replacement), true, error.message);
   }
+  // A key whose values bundled several rules has no one replacement: its
+  // message names the keys, and `replacement` is not set (stability.md).
+  const digraphs = assertThrows(
+    () =>
+      resolveConversionOptions(
+        { orthography: { modernDigraphs: "ala-lc" } } as never,
+      ),
+    OptionError,
+  );
+  assertEquals(digraphs.path, "orthography.modernDigraphs");
+  assertEquals("replacement" in digraphs, false);
+  assertEquals(
+    digraphs.message,
+    "Unknown conversion option: orthography.modernDigraphs (removed: use " +
+      "transliteration.muPi, transliteration.nuTau, and " +
+      "transliteration.nasalGamma)",
+  );
   assertEquals(
     assertThrows(
       () => resolveConversionOptions({ orthography: { eta: "i" } } as never),

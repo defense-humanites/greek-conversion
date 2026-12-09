@@ -85,8 +85,8 @@ has none of them.
 | --- | --- |
 | `invalid-token` | A token that is not an object, or whose `kind` is neither `"grapheme"` nor `"literal"` |
 | `invalid-literal` | A literal whose `value` is not text |
-| `invalid-case` | A grapheme whose `uppercase` is not a boolean |
-| `invalid-diacritics` | A grapheme whose `diacritics` is not a `Set` |
+| `invalid-uppercase` | A grapheme whose `uppercase` is not a boolean |
+| `invalid-diacritic-set` | A grapheme whose `diacritics` is not a `Set` |
 | `invalid-letter` | A grapheme whose `letter` is not a known Greek letter |
 | `invalid-diacritic` | A diacritic the model does not know |
 | `invalid-glyph-variant` | An unknown `glyphVariant`, or one that does not fit its letter or its case |

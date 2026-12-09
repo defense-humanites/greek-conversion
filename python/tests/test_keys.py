@@ -131,3 +131,11 @@ def test_character_options():
         }],
     }
     assert gc.convert("ϳα", "greek", "beta-code", characters=characters) == "ja"
+
+
+def test_a_camel_case_key_lists_the_keys_of_its_group():
+    with pytest.raises(gc.OptionError) as caught:
+        gc.convert("α", "greek", "greek", greek={"kaiAccent": "grave"})
+    assert caught.value.replacement == "greek.kai_accent"
+    assert "kai_accent" in caught.value.accepted
+    assert "kaiAccent" not in caught.value.accepted
