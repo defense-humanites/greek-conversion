@@ -383,6 +383,9 @@ footer {
   align-items: center;
   gap: 10px;
   transform-origin: left center;
+  /* A logo, not text to select, as in the documentation. */
+  -webkit-user-select: none;
+  user-select: none;
   transition: scale 0.2s ease;
 }
 .identity img {
