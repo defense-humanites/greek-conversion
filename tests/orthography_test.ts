@@ -347,6 +347,34 @@ test("writes the h of a rho that starts a word, marked or not", () => {
     }),
     "rhódon",
   );
+  // The h of the next vowel, merged into a rho that writes none (`marked`,
+  // or a numeral), is that vowel's breathing, reported removed there: the
+  // rho infers none.
+  const losses = (
+    greek: string,
+    from: "greek" | "transliteration",
+    options: ConversionOptions,
+  ) =>
+    convertDetailed(greek, from, "transliteration", options).losses.map((
+      { code, diacritic, index },
+    ) => `${code}:${diacritic}@${index}`);
+  for (
+    const [greek, options] of [
+      ["ρἁ", { transliteration: { rho: "marked" } }],
+      ["ρἁι", { preset: "ala-lc-modern-monotonic" }],
+      ["ρἁʹ", {}],
+    ] as const
+  ) {
+    assertEquals(losses(greek, "greek", options), [
+      "removed-diacritic:rough@1",
+    ]);
+  }
+  // Read from a transliteration that marks rho, an initial rho is written
+  // with its h, which is reported inferred once.
+  assertEquals(
+    losses("Rodos", "transliteration", { source: { preset: "bnf-ancient" } }),
+    ["inferred-breathing:rough@0"],
+  );
 });
 
 test("writes the h of rho only for a written rough breathing on demand", () => {

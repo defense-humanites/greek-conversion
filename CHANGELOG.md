@@ -20,8 +20,10 @@ change.
   numeral take none. `convertDetailed()` reports the breathing inferred
   (`inferred-breathing`, `diacritic: "rough"`) where the source did not
   write it, since `rhódon` reads back as `ῥόδον`. The output of the default
-  options, `sbl-general`, and `ala-lc-ancient` changes only for text that
-  does not mark that breathing: monotonic or unmarked Greek, and capitals.
+  options, `sbl-general`, and `ala-lc-ancient` changes only for a rho that
+  starts a word without a rough breathing: in monotonic or unmarked Greek,
+  in capitals, and under a smooth breathing that is not written (`ῤόδον` →
+  `rhódon`).
   `ala-lc-modern` gives way to `ala-lc-modern-monotonic`, which writes no
   `h` that Greek does not write (`rho: "marked"`, `Ερρίκος` → `Errikos`), as
   the table does for monotonic text and as rc.19 did, and

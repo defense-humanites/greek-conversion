@@ -267,8 +267,13 @@ function addRhoBreathing(
     source.kind !== "grapheme" || source.letter !== "rho" ||
     target?.kind !== "grapheme" || target.letter !== "rho"
   ) return;
+  // The rough breathing of a rho that starts a word is that of the
+  // transliteration written from the target, reported inferred there
+  // (addInferredBreathing()); greek.doubleRho writes none on it.
+  const initial = sourceDocument[index - 1]?.kind !== "grapheme";
   for (const mark of marks) {
     if (!target.diacritics.has(mark) || source.diacritics.has(mark)) continue;
+    if (initial && mark === "rough") continue;
     losses.add(
       "added-diacritic",
       index,
@@ -687,9 +692,20 @@ function addInferredBreathing(
   if (
     sourceToken.kind === "grapheme" && targetToken.kind === "grapheme" &&
     sourceToken.letter === "rho" && targetToken.diacritics.has("rough") &&
-    !sourceToken.diacritics.has("rough") &&
+    !BREATHINGS.some((mark) => sourceToken.diacritics.has(mark)) &&
     source[index - 1]?.kind !== "grapheme"
   ) {
+    // An h that is the breathing of the next vowel group, merged into the
+    // rho (`ρἁ` → `rha` under `rho: "marked"`, or a rho of a numeral), reads
+    // back on the rho: that breathing is reported removed from its vowel,
+    // and the rho infers none of its own.
+    const mergedFromVowel = [1, 2].some((step) => {
+      const after = source[index + step];
+      const read = target[targetIndex + step];
+      return after?.kind === "grapheme" && after.diacritics.has("rough") &&
+        !(read?.kind === "grapheme" && read.diacritics.has("rough"));
+    });
+    if (mergedFromVowel) return;
     losses.add(
       "inferred-breathing",
       index,

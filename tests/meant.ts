@@ -34,23 +34,26 @@ export interface MeantChange {
 }
 
 /**
- * Whether `current` is `reference` with an `h` or `H` written after some
- * rhos that start a word (`r`, `R`, with their marks), compared decomposed.
+ * Whether `current` is `reference` with an `h` or `H` written right after
+ * some rhos that start a word (`r`, `R`), compared decomposed: not before
+ * another rho, which takes it (`RRH`), nor before a keraia, since a rho of a
+ * numeral takes none; marks of the rho follow its `h`.
  */
 function insertsInitialRhoH(reference: string, current: string): boolean {
   const before = [...reference.normalize("NFD")];
   const after = [...current.normalize("NFD")];
   if (after.length <= before.length) return false;
   const isMark = (character: string) => /\p{M}/u.test(character);
-  // Whether the h at `index` of `after` follows a rho that starts a word.
+  // Whether the h at `index` of `after` may be one that the change writes.
   const follows = (index: number) => {
     if (after[index] !== "h" && after[index] !== "H") return false;
-    let at = index - 1;
+    if (after[index - 1] !== "r" && after[index - 1] !== "R") return false;
+    let at = index - 2;
     while (at >= 0 && isMark(after[at])) at--;
-    if (after[at] !== "r" && after[at] !== "R") return false;
-    at--;
-    while (at >= 0 && isMark(after[at])) at--;
-    return at < 0 || !/\p{L}/u.test(after[at]);
+    if (at >= 0 && /\p{L}/u.test(after[at])) return false;
+    let next = index + 1;
+    while (next < after.length && isMark(after[next])) next++;
+    return !/^[rRʹ͵\u0374\u0375]$/u.test(after[next] ?? "");
   };
   // reach[i] after j steps: whether before[0, i) matches after[0, j).
   let reach = new Uint8Array(before.length + 1);
@@ -72,12 +75,20 @@ function insertsInitialRhoH(reference: string, current: string): boolean {
  * Whether two outcomes differ only by the h after a rho that starts a word:
  * written by the current tree, and, in a detailed result, reported as an
  * inferred rough breathing where the source did not write it, or no longer
- * reported removed where it did. The positions of the detailed result follow
- * the output, and are left to their own tests.
+ * reported removed where it did. The rest of a detailed result is the same:
+ * the diagnostics, the input range of each span, and `lossy`, which tells
+ * whether losses remain.
  */
 function addsInitialRhoH(reference: string, current: string): boolean {
   type Loss = { code: string; diacritic?: string };
-  type Detailed = { output: string; losses: Loss[] };
+  type Span = { inputStart: number; inputEnd: number };
+  type Detailed = {
+    output: string;
+    lossy: boolean;
+    losses: Loss[];
+    spans?: Span[];
+    diagnostics?: unknown;
+  };
   // The outcomes are JSON: a string, or a detailed result.
   let before: Detailed | string, after: Detailed | string;
   try {
@@ -92,9 +103,18 @@ function addsInitialRhoH(reference: string, current: string): boolean {
   if (
     typeof before?.output !== "string" || typeof after?.output !== "string" ||
     !Array.isArray(before.losses) || !Array.isArray(after.losses) ||
-    before.output !== after.output &&
-      !insertsInitialRhoH(before.output, after.output)
+    !insertsInitialRhoH(before.output, after.output) ||
+    after.lossy !== after.losses.length > 0 ||
+    JSON.stringify(after.diagnostics) !== JSON.stringify(before.diagnostics)
   ) return false;
+  const inputs = (spans: Span[] | undefined) =>
+    JSON.stringify(
+      spans?.map(({ inputStart, inputEnd }) => [
+        inputStart,
+        inputEnd,
+      ]),
+    );
+  if (inputs(after.spans) !== inputs(before.spans)) return false;
   // The losses of one side that the other lacks.
   const unmatched = (from: Loss[], to: Loss[]) => {
     const left = to.map((loss) => JSON.stringify(loss));
@@ -105,12 +125,23 @@ function addsInitialRhoH(reference: string, current: string): boolean {
       return false;
     });
   };
-  return unmatched(after.losses, before.losses).every((loss) =>
+  const added = unmatched(after.losses, before.losses);
+  const dropped = unmatched(before.losses, after.losses);
+  // Each h written reads back as a rough breathing: inferred where the
+  // source wrote none, no longer removed where the options removed it, or
+  // where it merged into the rho (`ρἁ`). A token with another loss reports
+  // no inferred breathing, as for a vowel; a lossless reference makes it
+  // the only one.
+  const written = [...after.output.normalize("NFD")].length -
+    [...before.output.normalize("NFD")].length;
+  return added.every((loss) =>
     loss.code === "inferred-breathing" && loss.diacritic === "rough"
   ) &&
-    unmatched(before.losses, after.losses).every((loss) =>
+    dropped.every((loss) =>
       loss.code === "removed-diacritic" && loss.diacritic === "rough"
-    );
+    ) &&
+    added.length <= written &&
+    (added.length + dropped.length > 0 || before.lossy);
 }
 
 /** The changes of output that are meant. */
@@ -141,12 +172,16 @@ export const MEANT: readonly MeantChange[] = [
   },
   {
     input: "ρὅϊ̓ΖώȣϟΥ῎ϕ漢̣",
-    label: /ala-lc|sbl-general|"preset":"(ala-lc|sbl-general)/,
+    label: /^(scope of )?(ala-lc-ancient|sbl-general)$/,
     call: "convertDetailed(greek → transliteration)",
     reason:
       "The rho that starts the word writes its own h, so that the rough breathing of ὅ keeps its h too; ALA-LC and SBL leaving out the diaeresis, the two read back on the diphthong οι, which the detailed conversion reports displaced, where it reported it removed.",
   },
   {
+    // The sets that write rho: "contextual" into transliteration: neither a
+    // preset nor options that select another value.
+    label:
+      /^(?!.*(iso-843|bnf-ancient|ala-lc-modern|"rho":"(marked|systematic)"|^source$))/,
     differs: addsInitialRhoH,
     reason:
       'Under rho: "contextual", transliteration writes the h of a rho that starts a word, which Greek orthography always aspirates, as it writes that of the second rho of a pair; the detailed conversion reports the breathing inferred where the source did not write it.',
