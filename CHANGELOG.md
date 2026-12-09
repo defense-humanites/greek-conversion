@@ -164,6 +164,27 @@ change.
 
 ### Fixed
 
+- **ISO 843 scope: numerals under decimal numerals.** In the scope of
+  `iso-843-type-1` or `iso-843-type-2` (`characters: { scope: "preset" }`),
+  under `text.numerals: "decimal"`, a stigma, koppa, sampi, or archaic koppa
+  was exempt from its diagnostic by its place in a numeral, not by how the
+  numeral is written. A numeral that decimal numerals leave as letters passed
+  without one (`͵ϡ` gave `͵s̄`); it is now reported and kept, as under
+  alphabetic numerals. A letter of a numeral written as a number is exempt
+  wherever it stands in the number: `͵ϛϛ` gives `6006` without a diagnostic,
+  where the second stigma was reported, and strict mode
+  (`outOfScope: "reject"`) no longer rejects it (#341).
+- **A letter kept as its Beta Code beside a numeral.** Read from Beta Code,
+  a letter kept out of the scope of the character options keeps its Beta
+  Code, which may end with a digit (`#2`, `*#2`, `s1`). Beside a keraia, even
+  across a combining mark, it made the numeral next to it read as part of a
+  number, which then stayed letters under decimal numerals: without a
+  diagnostic under ISO 843's scope (`#2##2` gave `c̄ʹ#2`, which converts to
+  `6#2`), with one saying that the kept letter was written in a decimal
+  numeral when it was excluded, and reported lossless though it did not
+  convert back (`a#s1`, with sigma out of scope, gave `aʹs1`, which converts
+  back to `1s1`). A kept letter is no digit there: the numeral is written
+  as one (`6#2`, `1s1`).
 - **Fonts: the BnF's breathings in Literata GC.** The documentation and the
   playground set the combining comma above and reversed comma above (U+0313,
   U+0314), which the BnF's transliteration puts on Latin letters (`a̓`,

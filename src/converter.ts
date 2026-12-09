@@ -1105,29 +1105,17 @@ export class Converter {
         return numeral ? [token] : keptTokens(kept, index);
       }
       const issue = this.#preset !== undefined && target !== undefined
-        ? presetMappingIssue(
-          this.#preset,
-          token.letter,
-          parsed,
-          index,
-          format,
-          target,
-          options,
-          kept.context ??= {},
-        )
+        ? presetMappingIssue(this.#preset, token.letter, format, target)
         : undefined;
-      if (issue === undefined) return undefined;
-      const numeral = inDecimalNumeral(kept, index);
+      // A letter of a numeral written as a number needs no mapping; one of a
+      // numeral that stays letters does.
+      if (issue === undefined || inDecimalNumeral(kept, index)) {
+        return undefined;
+      }
       diagnostics.push(
-        mappingDiagnostic(
-          index,
-          token.letter,
-          issue,
-          this.#outOfScope,
-          numeral,
-        ),
+        mappingDiagnostic(index, token.letter, issue, this.#outOfScope),
       );
-      return numeral ? [token] : keptTokens(kept, index);
+      return keptTokens(kept, index);
     }
 
     const custom = this.#sentinels.get(token.value);
@@ -1752,7 +1740,6 @@ function mappingDiagnostic(
   character: string,
   code: "undefined-preset-mapping" | "unresolved-preset-mapping",
   behavior: OutOfScopeBehavior,
-  numeral = false,
 ): CharacterScopeDiagnostic {
   const reason = code === "undefined-preset-mapping"
     ? "has no ISO 843 conversion"
@@ -1764,7 +1751,7 @@ function mappingDiagnostic(
     length: 0,
     character,
     message: `Character ${character} ${reason} and was ${
-      outcome(behavior, numeral)
+      outcome(behavior, false)
     }.`,
   };
 }
