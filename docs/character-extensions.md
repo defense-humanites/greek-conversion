@@ -259,9 +259,10 @@ kept capital is among capitals (`ΘΕΟΣ`, with epsilon out of scope, gives
   non-joiner (U+200C) after it, as before a capital that cannot carry it,
   since the writer cannot tell whether the kept spelling would take it: the
   sign stays apart when the output is read again (`῾ά` or `΄ά`, with alpha
-  out of scope, in capitals). Before a kept consonant, which no reader joins
-  it to, the sign is written as it is (`΄Ϡ` in the scope of
-  `iso-843-type-1`).
+  out of scope, in capitals). Before a kept capital that could not carry it,
+  a consonant other than rho or a vowel or rho that the sign does not suit,
+  which no reader joins it to, the sign is written as it is (`΄Ϡ` in the
+  scope of `iso-843-type-1`).
 
 Read again, a kept letter is a letter that the reader of the target keeps as
 text, which is also a letter of its word (see

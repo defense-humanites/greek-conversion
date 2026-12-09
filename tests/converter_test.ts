@@ -1860,6 +1860,17 @@ test("a spacing sign before a kept consonant needs no non-joiner", () => {
       assertEquals(iso.convert(result.output, to, "greek"), text);
     }
   }
+  // Nor before a kept vowel or rho that the sign does not suit.
+  for (
+    const [text, letter] of [["῏Ε", "epsilon"], ["΄Ρ", "rho"]] as const
+  ) {
+    const output = converterFor({ exclude: [letter] }).convert(
+      text,
+      "greek",
+      "transliteration",
+    );
+    assertEquals(output, text);
+  }
   // `῾ά` in capitals, with alpha out of scope (character extensions).
   const capitals = converterFor({ exclude: ["alpha"] }).convert(
     "῾ά",

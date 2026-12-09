@@ -171,7 +171,9 @@ change.
   followed the text into a conversion back that had none: `΄Ϡ`, in the
   scope of `iso-843-type-1`, gave `΄‌Ϡ` in transliteration, reported
   lossless, which converts back to `΄‌Ϡ`. The sign is now written as it is
-  before a kept consonant other than rho (`΄Ϡ`).
+  before a kept capital that could not carry it, as before any capital: a
+  consonant other than rho (`΄Ϡ`), or a vowel or rho that the sign does not
+  suit (`῏Ε`, with epsilon out of scope; `΄Ρ`, with rho out of scope).
 - **Fonts: the BnF's breathings in Literata GC.** The documentation and the
   playground set the combining comma above and reversed comma above (U+0313,
   U+0314), which the BnF's transliteration puts on Latin letters (`a̓`,
