@@ -9,6 +9,16 @@ change.
 
 ### Changed
 
+- **Coverage has a sharper definition.** A `complete` preset applies every
+  rule of its reference that the text alone determines; what needs a
+  dictionary, the document, or the cataloguing context is stated among its
+  limitations. `bnf-ancient` is `complete`: none of its limitations is such
+  a rule. ALA-LC stays `partial`, its limitations now saying why:
+  `ala-lc-ancient` does not supply the h of an initial rho, which follows
+  from the text alone (`ΑΙΤΙΑ ΡΩΜΑΙΚΑ`, `Aitia Rhōmaika`), and
+  `ala-lc-modern` writes the h of a double rho in a text that shows itself
+  monotonic. The `perseus` limitation says that the Perseids mapping's
+  reading of `j` as final sigma is not part of the Beta Code of Morpheus.
 - **Three presets follow their tables more closely.** `bnf-ancient`
   writes gamma `g` before a velar, letter by letter as the BnF
   transliterates (its examples 24, `Γκασπάρ` → `Gkaspár`, and 31,

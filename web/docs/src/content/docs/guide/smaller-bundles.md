@@ -173,7 +173,7 @@ convert("Θεσσαλονίκη", greekReader, transliterationWriter, offered[ch
 
 A bundler keeps only the presets that the record reads. The application
 writes the names that it shows: `listPresetMetadata()`, from the main entry
-point, would bring the metadata of every preset, about 13 kB.
+point, would bring the metadata of every preset, about 14 kB.
 
 ## Keeping the gain
 
@@ -181,7 +181,7 @@ point, would bring the metadata of every preset, about 13 kB.
   the main entry point, or of the functions of the `document` entry point, in the
   application or in one of its dependencies, brings every format back into
   the bundle. `listPresetMetadata()` brings the metadata of the presets, about
-  13 kB. A library that converts Greek in the browser should import from
+  14 kB. A library that converts Greek in the browser should import from
   `core` too.
 - **Character options stay in the main entry point.** The functions and
   `prepareOptions()` of `core` refuse `characters`, and options prepared with

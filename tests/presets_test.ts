@@ -36,7 +36,7 @@ test("exposes descriptive metadata for every preset", () => {
       url: "https://www.loc.gov/catdir/cpso/romanization/greeka.pdf",
     }],
     limitations: [
-      "Missing rough breathings are not inferred from lexical knowledge or capitalization.",
+      "The table supplies a missing rough breathing (ΑΙΤΙΑ ΡΩΜΑΙΚΑ, Aitia Rhōmaika), which the preset does not (AITIA RŌMAIKA). That of an initial rho follows from the text alone, which keeps the coverage partial; the others need a dictionary, that of an initial upsilon included, for its few exceptions (ὔμμες).",
       "An iota adscript, written on the line after its vowel (Ἅιδῃ, τῶι, ΘΕΩΙ), is kept as a letter rather than omitted as the table prescribes (ΑΓΝΩΣΤΩΙ ΘΕΩΙ, Agnōstō theō): it cannot be told mechanically from an iota of its own (ΠΡΩΙ).",
       "Omitted diaeresis is recoverable only in the deterministic contextual y/u cases implemented by the parser.",
       "Stigma, modern koppa, and sampi are documented only as marked numerals; their unmarked engine defaults are outside the ALA-LC table.",
@@ -69,7 +69,7 @@ test("exposes descriptive metadata for every preset", () => {
     ],
     limitations: [
       "The Perseus subset covers letters, accents, breathings, diaeresis, and iota subscript; TLG markup escapes are outside its scope.",
-      "The cited Perseids mapping contains the standard alphabet and lunate sigma, but none of the engine's six additional letter entries (digamma, yot, stigma, either koppa, or sampi). It reads j as a final sigma, the engine as yot.",
+      "The cited Perseids mapping contains the standard alphabet and lunate sigma, but none of the engine's six additional letter entries (digamma, yot, stigma, either koppa, or sampi). It reads j as a final sigma, the engine as yot: that j belongs to the mapping, not to the Beta Code of Morpheus, whose subset the preset covers.",
       "The dot below (?) is not read.",
     ],
   });

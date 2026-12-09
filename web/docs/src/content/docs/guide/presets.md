@@ -185,7 +185,7 @@ import {
   resolveConversionOptions,
 } from "@humanities/greek-conversion";
 
-getPresetMetadata("bnf-ancient").coverage; // → partial
+getPresetMetadata("bnf-ancient").coverage; // → complete
 DEFAULT_CONVERSION_OPTIONS.transliteration.longVowels; // → macron
 resolveConversionOptions({ preset: "sbl-general" }).diacritics.accents;
 // → remove
