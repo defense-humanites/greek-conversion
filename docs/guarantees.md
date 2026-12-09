@@ -93,6 +93,17 @@ protects these behaviors.
     gamma `n` (by default gamma, kappa, xi, and chi): the nu, written `n`,
     reads back as a nasal gamma, before which the first gamma is written `n`
     too (`γνγ` gives `gng`, then `nng`, and `γνκ` gives `gnk`, then `nnk`);
+  - a Latin `h` after a rho in transliteration, with a mark between them that
+    the options remove (the quantity under `bnf-ancient` and ISO 843, the
+    marks that ALA-LC leaves out): without the mark, the `h` reads back as
+    the rough breathing of the rho, which the options may write otherwise
+    (under `bnf-ancient`, `ar̄h̄` gives `arh̄`, then `arh`; under
+    `ala-lc-ancient`, `ar̄hr` gives `arhr`, then `arhrh`);
+  - under `transliteration.upsilon: "y-with-ou-v-f"` and
+    `longVowels: "omit"`, a rho that writes its `h` before an omega and an
+    upsilon that each carry a rough breathing, which Greek does not write:
+    the omega reads back as an omicron, and the upsilon after it is written
+    with a diaeresis (`ῥὡὑ` gives `rhhohy`, then `rhhoÿ`);
   - under `greek.iotaSubscript: "adscript"`, or `"capital-adscript"` after a
     capital, and decimal numerals, letters that make a numeral once the iota
     is written beside its vowel (`ῳαʹ` gives `ωιαʹ`, then `811`), as a
