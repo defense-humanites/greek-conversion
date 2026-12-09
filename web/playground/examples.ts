@@ -62,8 +62,9 @@ const THUCYDIDES =
 
 /**
  * The opening of Thucydides, first among the examples of every standard,
- * under one title: loaded under one standard, it stays the example on
- * screen under another, whose output can be compared.
+ * under one title, and, without a standard, to each format: loaded under
+ * one standard, it stays the example on screen under another, whose output
+ * can be compared.
  */
 const thucydides = (
   note: string,
@@ -96,6 +97,21 @@ export const EXAMPLES: Readonly<Record<Preset | "", readonly Example[]>> = {
       "Opening of the History, every accent and breathing kept",
       "Héllēsin egéneto kaì mérei tinì tō̃n barbárōn, hōs dè eipeĩn kaì epì pleĩston anthrṓpōn.",
     ),
+    thucydides(
+      "Every accent and breathing in Beta Code",
+      "*(/ellhsin e)ge/neto kai\\ me/rei tini\\ tw=n barba/rwn, w(s de\\ ei)pei=n kai\\ e)pi\\ plei=ston a)nqrw/pwn.",
+      "beta-code",
+    ),
+    {
+      title: "Thucydides 1.1",
+      note: "Read back from transliteration, every mark restored",
+      text:
+        "Héllēsin egéneto kaì mérei tinì tō̃n barbárōn, hōs dè eipeĩn kaì epì pleĩston anthrṓpōn.",
+      from: "transliteration",
+      to: "greek",
+      output: THUCYDIDES,
+      sourceBound: true,
+    },
     {
       title: "Iliad 1.1",
       note: "The first line, from Beta Code to Greek",
@@ -464,15 +480,6 @@ export const EXAMPLES: Readonly<Record<Preset | "", readonly Example[]>> = {
       "*(/ellhsin e)ge/neto kai\\ me/rei tini\\ tw=n barba/rwn, w(s de\\ ei)pei=n kai\\ e)pi\\ plei=ston a)nqrw/pwn.",
       "beta-code",
     ),
-    {
-      title: "Iliad 1.1",
-      note: "The first line, from Beta Code to Greek",
-      text: "*mh=nin a)/eide qea\\ *phlhi+a/dew *)axilh=os",
-      from: "beta-code",
-      to: "greek",
-      output: "Μῆνιν ἄειδε θεὰ Πηληϊάδεω Ἀχιλῆος",
-      sourceBound: true,
-    },
     greek(
       "Common noun",
       "Lowercase Beta Code, breathing and accent after the letter",

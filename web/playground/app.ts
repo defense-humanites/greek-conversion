@@ -514,14 +514,18 @@ function showPreset(): void {
 }
 
 /**
- * The examples of the standard. Once the reader chooses the source format,
- * each is written in that format, and those that cannot be are left out.
+ * The examples of the standard to the target format, which loading one
+ * never changes. Once the reader chooses the source format, each is written
+ * in that format, and those that cannot be are left out.
  */
-function examples(): readonly Example[] {
+function examples(
+  target: Format = targetFormat(),
+  choice: Format | "auto" = sourceChoice(),
+): readonly Example[] {
   const preset = currentPreset();
-  const choice = sourceChoice();
-  if (choice === "auto") return EXAMPLES[preset];
-  return EXAMPLES[preset].flatMap((example) =>
+  const toTarget = EXAMPLES[preset].filter(({ to }) => to === target);
+  if (choice === "auto") return toTarget;
+  return toTarget.flatMap((example) =>
     exampleFrom(example, choice, preset) ?? []
   );
 }
@@ -544,6 +548,9 @@ function formatInProse(format: Format): string {
 /** The source choice the examples were last listed for. */
 let examplesFor: Format | "auto" | undefined;
 
+/** The target format the examples were last listed for. */
+let examplesTo: Format | undefined;
+
 /** The example on screen, if the text and settings are still its own. */
 function activeExample(): Example | undefined {
   return examples().find((example) =>
@@ -563,29 +570,38 @@ function activeExample(): Example | undefined {
  */
 function renderExamples(): void {
   examplesFor = sourceChoice();
+  examplesTo = targetFormat();
   exampleMenu.replaceChildren(new Option("Choose an example", ""));
   const standard = document.createElement("optgroup");
   const name = currentPreset()
     ? `${presets.find(({ id }) => id === currentPreset())?.name ?? ""}`
     : "Library defaults";
-  standard.label = examplesFor === "auto"
-    ? name
-    : `${name}, from ${formatInProse(examplesFor)}`;
+  const from = examplesFor === "auto"
+    ? ""
+    : ` from ${formatInProse(examplesFor)}`;
+  standard.label = `${name},${from} to ${formatInProse(examplesTo)}`;
   examples().forEach((example, index) => {
     standard.append(
       new Option(`${example.title} — ${example.note}`, String(index)),
     );
   });
   if (!standard.children.length) {
-    const others = FORMATS.filter((format) =>
-      format !== examplesFor &&
-      EXAMPLES[currentPreset()].some((example) =>
-        exampleFrom(example, format, currentPreset())
-      )
+    // Another target first, which keeps the text; else another source.
+    const targets = FORMATS.filter((format) =>
+      format !== examplesTo && examples(format, examplesFor).length
     ).map(formatInProse);
+    const sources = examplesFor === "auto"
+      ? []
+      : FORMATS.filter((format) =>
+        format !== examplesFor && examples(examplesTo, format).length
+      ).map(formatInProse);
+    const advice = targets.length
+      ? `: choose ${targets.join(" or ")} as the target`
+      : sources.length
+      ? `: choose ${sources.join(" or ")} as the source`
+      : "";
     const none = new Option(
-      `None from ${formatInProse(examplesFor as Format)}` +
-        (others.length ? `: choose ${others.join(" or ")} as the source` : ""),
+      `None${from} to ${formatInProse(examplesTo)}${advice}`,
       "none",
     );
     none.disabled = true;
@@ -2487,7 +2503,7 @@ function update(): void {
   if (syncPresets(from, to)) {
     showPreset();
     renderExamples();
-  } else if (sourceChoice() !== examplesFor) {
+  } else if (sourceChoice() !== examplesFor || to !== examplesTo) {
     renderExamples();
   }
   syncSourceStyle(from, to);
