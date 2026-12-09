@@ -1182,3 +1182,33 @@ test("an iota written like eta keeps the separation of the next y", () => {
     ["unrepresented-grapheme", "added-diacritic"],
   );
 });
+
+test("a Latin h after a rho whose mark the options remove reads back as its breathing", () => {
+  // Exceptions to idempotence that the guarantees list: the h, separated
+  // from the rho by a mark, becomes the rho's rough breathing once the mark
+  // is gone, which the options write otherwise.
+  for (
+    const [input, options, once, twice] of [
+      ["ar̄h̄", { preset: "bnf-ancient" }, "arh̄", "arh"],
+      ["ar̄hr", { preset: "ala-lc-ancient" }, "arhr", "arhrh"],
+    ] as const
+  ) {
+    const first = convert(input, "transliteration", "transliteration", options);
+    assertNfcEquals(first, once);
+    assertNfcEquals(
+      convert(first, "transliteration", "transliteration", options),
+      twice,
+    );
+  }
+  // Two rough vowels after a rho, under upsilon v/f without length marks:
+  // the omega reads back as an omicron, whose upsilon takes a diaeresis.
+  const options = {
+    transliteration: { upsilon: "y-with-ou-v-f", longVowels: "omit" },
+  } as const;
+  const first = convert("ῥὡὑ", "greek", "transliteration", options);
+  assertNfcEquals(first, "rhhohy");
+  assertNfcEquals(
+    convert(first, "transliteration", "transliteration", options),
+    "rhhoÿ",
+  );
+});

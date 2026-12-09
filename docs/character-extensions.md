@@ -272,9 +272,12 @@ reads otherwise:
 - the spelling of a kept letter in its source format, its case, marks, and
   codes included, which the target reads as its own characters: `a+`, from
   Beta Code with alpha out of scope, gives `a+` in Greek, whose `+` reads
-  back as a plus sign (`a%7` in Beta Code), and `1’a`, under ISO 843, gives
-  `1’a`, whose apostrophe transliteration writes again as a modifier letter
-  (`1ʼa`), lest it read back as a smooth breathing;
+  back as a plus sign (`a%7` in Beta Code), a letter that Beta Code writes as
+  a TLG code keeps the code, which no other format reads as that letter
+  (`#2a`, with stigma out of scope, gives `#2α` in Greek, whose `#2` reads
+  back as text, `%1012a` in Beta Code; so does a yot, `#401`), and `1’a`,
+  under ISO 843, gives `1’a`, whose apostrophe transliteration writes again
+  as a modifier letter (`1ʼa`), lest it read back as a smooth breathing;
 - a kept letter in the target's own format, which reads back as that letter:
   with sigma out of scope, a `Σ` kept in Greek output is a sigma, which can
   begin a numeral under decimal numerals (`ΣΤ΄`);
@@ -296,10 +299,10 @@ therefore converts back to its source, as the [guarantees](guarantees.md)
 say, but for a restyled transliteration under decimal numerals, when a kept
 letter that the output reads back alone as itself reads otherwise beside
 the letter before it, in a chain of numerals that stays letters: from
-`iso-843-type-1` to `ala-lc-modern-monotonic`, with iota out of scope, `aʹ͵wui` gives
-`aʹ͵wyi`, whose `yi` `ala-lc-modern-monotonic` reads back as upsilon and iota with a
-diaeresis, which is no numeral for `iso-843-type-1`: restyled back, the
-output gives `1͵wyi`.
+`iso-843-type-1` to `ala-lc-modern-monotonic`, with iota out of scope,
+`aʹ͵wui` gives `aʹ͵wyi`, whose `yi` `ala-lc-modern-monotonic` reads back as
+upsilon and iota with a diaeresis, which is no numeral for
+`iso-843-type-1`: restyled back, the output gives `1͵wyi`.
 
 `convertDetailed()` keeps scope diagnostics separate from conversion losses:
 
