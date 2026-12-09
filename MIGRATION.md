@@ -201,7 +201,8 @@ Under `transliteration.rho: "contextual"`, the default, which `sbl-general`
 and `ala-lc-ancient` keep, transliteration writes the `h` of a capital rho
 that starts a word, which capitals leave unmarked (`ΡΩΜΗ` → `RHŌMĒ`, where
 it wrote `RŌMĒ`), and that of the second rho of a pair that a word cut
-at the end of a line separates (`Πύρ-` and `ρος` give `Pýr-` and `rhos`).
+at the end of a line separates (`Πύρ-` and `ρος` give `Pýr-` and `rhos`),
+which `convertDetailed()` reports as an inferred rough breathing.
 Lowercase text gives what it gave otherwise, unless `text.letterCase`
 writes it in capitals. No option writes the
 former spelling of an unmarked initial capital rho with the `rrh` of a

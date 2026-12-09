@@ -1065,12 +1065,13 @@ export function encodeTransliteration(
     if (markedRho || systematicRho) return false;
     const before = doc[index - 1];
     if (before?.kind === "grapheme" && before.letter === "rho") return true;
-    const cut = cutWord(pieces);
-    if (cut >= 0) {
-      const letter = doc[cut];
-      return letter.kind === "grapheme" && letter.letter === "rho";
-    }
     const token = rendered[index];
+    const cut = cutWord(pieces, index);
+    if (cut >= 0) {
+      return /[rR][hH]?\p{M}*$/u.test(pieces[cut].normalize("NFD")) &&
+        !(smoothInPlace && token.kind === "grapheme" &&
+          token.diacritics.has("smooth"));
+    }
     const source = doc[index];
     const after = doc[index + 1];
     return wordStart === index && token.kind === "grapheme" &&
@@ -2704,8 +2705,8 @@ const HYPHENS: ReadonlySet<string> = new Set([
  * reads back so, and not on the document: a mark written as punctuation
  * (`’`, `ʹ`) is no letter there.
  */
-function cutWord(pieces: readonly string[]): number {
-  let at = pieces.length - 1;
+function cutWord(pieces: readonly string[], end: number): number {
+  let at = end - 1;
   let space = false;
   for (; at >= 0; at--) {
     if (pieces[at] === "") continue;

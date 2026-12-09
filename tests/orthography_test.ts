@@ -375,6 +375,11 @@ test("writes the h of a rho that starts a word in capitals", () => {
         diacritics: { roughBreathing: "remove" },
       }],
       ["a-\nΡΑ", "a-\nRA", { diacritics: { roughBreathing: "remove" } }],
+      // The rho of the pair is read on the output, and the h of a rough
+      // breathing after it keeps the case of its vowel.
+      ["ΠΥr-\nΡΟΣ", "PYr-\nRHOS", {}],
+      ["ΠΥΡ-\nρἉ", "PYR-\nrhHa", {}],
+      ["ρ\u00ADρἉ", "r\u00ADrhHa", {}],
     ] as const
   ) {
     const once = convert(greek, "greek", "transliteration", options);
@@ -409,6 +414,13 @@ test("writes the h of a rho that starts a word in capitals", () => {
       transliteration: { smoothBreathing: "greek" },
     }),
     "r̓ódon",
+  );
+  // Across a cut too, a smooth breathing written in place takes no h.
+  assertNfcEquals(
+    convert("ρ\u00ADῤ", "greek", "transliteration", {
+      transliteration: { smoothBreathing: "greek" },
+    }),
+    "r\u00ADr̓",
   );
   for (const greek of ["Ρ̓όδος", "Ρ̓ΌΔΟΣ"]) {
     assertNfcEquals(
