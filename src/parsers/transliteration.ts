@@ -211,8 +211,8 @@ function readTransliteration(
   // Without a length mark, e and o are epsilon and omicron, and a circumflex
   // on them is an accent: one that only the long vowel can bear.
   const omitLength = transliteration?.longVowels === "omit";
-  // As French academic writing has it, a grave on e is the length of eta
-  // (`hylè`), under a style without Greek accents.
+  // In a style found in some French-language scholarship, a grave on e is
+  // the length of eta (`hylè`), without Greek accents.
   const graveEta = transliteration?.longVowels === "grave-circumflex" &&
     transliteration.eta !== "i";
   // An eta written like an iota, with no length mark (ISO 843 Type 2).

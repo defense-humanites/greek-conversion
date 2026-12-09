@@ -43,29 +43,30 @@ and accent: `longVowels: "circumflex"` with `circumflexAccent: "circumflex"`
 throws an `OptionError`, since the length mark and the accent would be
 written alike.
 
-French academic writing marks eta with a grave and omega with a circumflex,
-without the Greek accents: `longVowels: "grave-circumflex"`, which requires
-`diacritics.accents: "remove"`, since the grave of eta would otherwise be the
-accent of `ὲ`. Read under it, `è` and `ê` are eta, and `ô` omega; the accents
-that the usage leaves out are not restored.
+Some French-language scholarship, without a standard to follow, marks eta
+with a grave and omega with a circumflex, and writes no Greek accent:
+`longVowels: "grave-circumflex"`, which requires `diacritics.accents:
+"remove"`, since the grave of eta would otherwise be the accent of `ὲ`. Read
+under it, `è` and `ê` are eta, and `ô` omega; the accents that the style
+leaves out are not restored.
 
 ```ts
 import { convert } from "@humanities/greek-conversion";
 
 const french = {
-  transliteration: {
-    longVowels: "grave-circumflex",
-    chi: "kh",
-    upsilon: "u",
-  },
+  transliteration: { longVowels: "grave-circumflex" },
   diacritics: { accents: "remove" },
 } as const;
 
-convert("ἠώς, ὕλη, χώρα", "greek", "transliteration", french);
-// → èôs, hulè, khôra
+convert("ψυχή, ὕλη, χώρα", "greek", "transliteration", french);
+// → psychè, hylè, chôra
 convert("hylè, technê", "transliteration", "greek", french);
 // → ὑλη, τεχνη
 ```
+
+Works in this style differ on chi and upsilon: `psychè`, `hylè` and `chôra`,
+as by default, or `khôra` (the title of Derrida's essay) with `chi: "kh"`
+and `psuchè` with `upsilon: "u"`.
 
 Further options cover nasal gamma, Modern Greek digraphs, systematic `rh`,
 double rho, the coronis, numerals, and more; every key and its accepted values
