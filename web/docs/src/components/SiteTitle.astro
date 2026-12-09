@@ -126,6 +126,9 @@ const home = `${root}${language === "python" ? "/python/" : "/"}`;
     gap: 10px;
     min-width: 0;
     text-decoration: none;
+    /* A logo, not text to select, as in the playground. */
+    -webkit-user-select: none;
+    user-select: none;
     transition: scale 0.32s var(--ease-bounce);
   }
   /* Pressed, the logo shrinks and springs back, as the action buttons. */
