@@ -60,9 +60,18 @@ const sets = optionSets().map(({ label, options }) => ({
   options: currentOptions(options),
 }));
 const inputs = differentialInputs();
-const lines: string[] = [];
-const write = (record: Record<string, unknown>) =>
+// The lines go out in batches: joined in one string, the whole dump would
+// pass the longest string V8 allows (about 512 MiB).
+const BATCH = 10_000;
+let lines: string[] = [];
+const flush = () => {
+  if (lines.length) process.stdout.write(lines.join("\n") + "\n");
+  lines = [];
+};
+const write = (record: Record<string, unknown>) => {
   lines.push(JSON.stringify(record));
+  if (lines.length >= BATCH) flush();
+};
 
 for (const from of DIFFERENTIAL_FORMATS) {
   for (const input of inputs[from]) {
@@ -185,4 +194,4 @@ for (const from of DIFFERENTIAL_FORMATS) {
   }
 }
 
-process.stdout.write(lines.join("\n") + "\n");
+flush();
