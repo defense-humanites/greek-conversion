@@ -164,6 +164,13 @@ change.
 
 ### Fixed
 
+- **ISO 843 scope: a numeral left as letters under decimal numerals.** In
+  the scope of `iso-843-type-1` or `iso-843-type-2`
+  (`characters: { scope: "preset" }`), under `text.numerals: "decimal"`, a
+  stigma, koppa, or sampi of any numeral passed without a diagnostic, even
+  one that decimal numerals leave as letters (`͵ϡ` gave `͵s̄`). Only a
+  numeral written as a number is exempt now (`ϡʹ` → `900`); the others are
+  reported and kept, as under alphabetic numerals (#341).
 - **Fonts: the BnF's breathings in Literata GC.** The documentation and the
   playground set the combining comma above and reversed comma above (U+0313,
   U+0314), which the BnF's transliteration puts on Latin letters (`a̓`,

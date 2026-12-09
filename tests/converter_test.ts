@@ -674,6 +674,30 @@ for (const preset of ["iso-843-type-1", "iso-843-type-2"] as const) {
       }),
       "6",
     );
+    // A numeral that decimal numerals leave as letters needs the mapping
+    // that it would need under alphabetic numerals (#341).
+    for (
+      const [text, from, to] of [
+        ["͵ϡ", "greek", "transliteration"],
+        ["͵ϡʹ", "greek", "transliteration"],
+        ["͵s̄", "transliteration", "greek"],
+      ] as const
+    ) {
+      const outcomes = (["decimal", "alphabetic"] as const).map((numerals) => {
+        const { output, diagnostics } = converter.convertDetailed(
+          text,
+          from,
+          to,
+          { text: { numerals } },
+        );
+        return [
+          output,
+          diagnostics.map(({ code, character }) => [code, character]),
+        ];
+      });
+      assertEquals(outcomes[0], outcomes[1], text);
+      assertEquals(outcomes[0][1], [["undefined-preset-mapping", "sampi"]]);
+    }
   });
 }
 
