@@ -514,14 +514,18 @@ function showPreset(): void {
 }
 
 /**
- * The examples of the standard. Once the reader chooses the source format,
- * each is written in that format, and those that cannot be are left out.
+ * The examples of the standard to the target format, which loading one
+ * never changes. Once the reader chooses the source format, each is written
+ * in that format, and those that cannot be are left out.
  */
-function examples(): readonly Example[] {
+function examples(
+  target: Format = targetFormat(),
+  choice: Format | "auto" = sourceChoice(),
+): readonly Example[] {
   const preset = currentPreset();
-  const choice = sourceChoice();
-  if (choice === "auto") return EXAMPLES[preset];
-  return EXAMPLES[preset].flatMap((example) =>
+  const toTarget = EXAMPLES[preset].filter(({ to }) => to === target);
+  if (choice === "auto") return toTarget;
+  return toTarget.flatMap((example) =>
     exampleFrom(example, choice, preset) ?? []
   );
 }
@@ -544,9 +548,16 @@ function formatInProse(format: Format): string {
 /** The source choice the examples were last listed for. */
 let examplesFor: Format | "auto" | undefined;
 
-/** The example on screen, if the text and settings are still its own. */
-function activeExample(): Example | undefined {
-  return examples().find((example) =>
+/** The target format the examples were last listed for. */
+let examplesTo: Format | undefined;
+
+/**
+ * The index in the menu of the example on screen, if the text and settings
+ * are still its own, or -1. Found by its content: two examples may share a
+ * title, as Thucydides does under one standard to several formats.
+ */
+function activeExampleIndex(): number {
+  return examples().findIndex((example) =>
     example.text === source.value &&
     example.to === targetFormat() &&
     example.from === sourceFormat() &&
@@ -556,36 +567,58 @@ function activeExample(): Example | undefined {
 }
 
 /**
- * Lists the examples of the standard in the menu of the source field: the
- * title, then the rule it shows. Under them, whatever the standard, a text
- * with marks Greek does not allow, which are hard to type: one per format,
- * or one in the chosen source format.
+ * Lists the examples of the standard to the target format in the menu of
+ * the source field: the title, then the rule it shows. When none is, the
+ * menu says which target, source, or both have some. Under them, whatever
+ * the standard, a text with marks Greek does not allow, which are hard to
+ * type: one per format, or one in the chosen source format.
  */
 function renderExamples(): void {
   examplesFor = sourceChoice();
+  examplesTo = targetFormat();
   exampleMenu.replaceChildren(new Option("Choose an example", ""));
   const standard = document.createElement("optgroup");
   const name = currentPreset()
     ? `${presets.find(({ id }) => id === currentPreset())?.name ?? ""}`
     : "Library defaults";
-  standard.label = examplesFor === "auto"
-    ? name
-    : `${name}, from ${formatInProse(examplesFor)}`;
+  const from = examplesFor === "auto"
+    ? ""
+    : `from ${formatInProse(examplesFor)} `;
+  standard.label = `${name} · ${from}to ${formatInProse(examplesTo)}`;
   examples().forEach((example, index) => {
     standard.append(
       new Option(`${example.title} — ${example.note}`, String(index)),
     );
   });
   if (!standard.children.length) {
-    const others = FORMATS.filter((format) =>
-      format !== examplesFor &&
-      EXAMPLES[currentPreset()].some((example) =>
-        exampleFrom(example, format, currentPreset())
-      )
+    // Another target first, which keeps the text; else another source.
+    const targets = FORMATS.filter((format) =>
+      format !== examplesTo && examples(format, examplesFor).length
     ).map(formatInProse);
+    const sources = examplesFor === "auto"
+      ? []
+      : FORMATS.filter((format) =>
+        format !== examplesFor && examples(examplesTo, format).length
+      ).map(formatInProse);
+    // Else a pair: another source with another target.
+    const pair = targets.length || sources.length || examplesFor === "auto"
+      ? undefined
+      : FORMATS.flatMap((source) =>
+        FORMATS.map((target) => [source, target] as const)
+      ).find(([source, target]) =>
+        source !== examplesFor && target !== examplesTo &&
+        examples(target, source).length
+      );
+    const advice = targets.length
+      ? `: choose ${targets.join(" or ")} as the target`
+      : sources.length
+      ? `: choose ${sources.join(" or ")} as the source`
+      : pair
+      ? `: choose ${formatInProse(pair[0])} as the source and ` +
+        `${formatInProse(pair[1])} as the target`
+      : "";
     const none = new Option(
-      `None from ${formatInProse(examplesFor as Format)}` +
-        (others.length ? `: choose ${others.join(" or ")} as the source` : ""),
+      `None ${from}to ${formatInProse(examplesTo)}${advice}`,
       "none",
     );
     none.disabled = true;
@@ -612,10 +645,10 @@ function activeMarksExample(): number {
 
 /** Selects the example on screen in the menu, or none once it is edited. */
 function markActiveExample(): void {
-  const active = activeExample();
+  const active = activeExampleIndex();
   const marks = activeMarksExample();
-  exampleMenu.value = active
-    ? String(examples().findIndex(({ title }) => title === active.title))
+  exampleMenu.value = active >= 0
+    ? String(active)
     : marks >= 0
     ? `marks-${marks}`
     : "";
@@ -626,12 +659,25 @@ function markActiveExample(): void {
  * source's own format: the marks show whatever the conversion.
  */
 function loadMarksExample(example: MarksExample): void {
+  const preset = currentPreset();
   source.value = example.text;
   keepSourceChoice(example.from);
   if (targetFormat() === example.from) {
     setTarget(example.from === "greek" ? "transliteration" : "greek");
   }
+  keepPreset(preset);
   update();
+}
+
+/**
+ * Keeps the standard an example was chosen under once its formats are set:
+ * the new formats would otherwise bring back the last standard chosen for
+ * them. Only then is it the reader's choice: a standard the old formats
+ * hid stays to come back.
+ */
+function keepPreset(preset: Preset | ""): void {
+  syncPresets(sourceFormat(), targetFormat());
+  if (currentPreset() !== preset) choosePreset(preset);
 }
 
 /**
@@ -645,10 +691,12 @@ function keepSourceChoice(from: Format): void {
 }
 
 function loadExample(example: Example): void {
+  const preset = currentPreset();
   source.value = example.text;
   keepSourceChoice(example.from);
   setTarget(example.to);
   sourceStyle = example.sourceStyle ?? "";
+  keepPreset(preset);
   conversionOptions = knownOptions(example.options ?? {});
   update();
 }
@@ -2487,7 +2535,7 @@ function update(): void {
   if (syncPresets(from, to)) {
     showPreset();
     renderExamples();
-  } else if (sourceChoice() !== examplesFor) {
+  } else if (sourceChoice() !== examplesFor || to !== examplesTo) {
     renderExamples();
   }
   syncSourceStyle(from, to);

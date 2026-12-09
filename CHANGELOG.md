@@ -145,6 +145,17 @@ change.
   returns, and the example of `kaiAccent` in the options reference shows
   the words around `καί`, which decide its accent.
 
+- **Playground: examples to the chosen target, Thucydides under every
+  standard.** The menu lists the examples whose output is in the target
+  format, so that loading one no longer changes it, and says which formats
+  have some when none is left. Loading an example keeps the standard it was
+  chosen under. The opening of Thucydides comes first under every standard,
+  under one title, and is read back to Greek where the standard writes
+  transliteration or Beta Code: loaded under one standard, it stays the
+  example on screen under another, whose output can be compared. Every
+  standard has examples to each format it can be chosen for, and the
+  standards that had the fewest gain six to nine each.
+
 ### Removed
 
 - **`betaCode.yot` and the type `BetaCodeYot`.** Beta Code writes yot
