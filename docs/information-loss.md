@@ -386,8 +386,8 @@ assimilation by first deleting a blocking mark. `all` sets every class and a
 class named alongside it is the exception; the rough breathing goes with its
 class in every format, as a mark in Greek and Beta Code and as the letter `h`
 in transliteration, but for the `h` that `rho: "contextual"` writes on a rho
-that follows another, as the second of a pair even across a cut word, or on a capital rho that starts a word, which stays. Structural
-marks used to distinguish letters remain: `ē/ō`, `c̄/s̄`, and `ḳ` are not
+that follows another, even across a cut word, or on a capital rho that
+starts a word, which stays. Structural marks used to distinguish letters remain: `ē/ō`, `c̄/s̄`, and `ḳ` are not
 removable diacritics.
 
 ## Idempotence

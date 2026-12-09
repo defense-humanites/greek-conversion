@@ -203,7 +203,7 @@ that starts a word, which capitals leave unmarked (`ΡΩΜΗ` → `RHŌMĒ`, whe
 it wrote `RŌMĒ`), and that of the second rho of a pair that a word cut
 at the end of a line separates (`Πύρ-` and `ρος` give `Pýr-` and `rhos`),
 which `convertDetailed()` reports as an inferred rough breathing.
-Lowercase text gives what it gave otherwise, unless `text.letterCase`
+Other lowercase text gives what it gave, unless `text.letterCase`
 writes it in capitals. No option writes the
 former spelling of an unmarked initial capital rho with the `rrh` of a
 double rho; `rho: "marked"` writes neither `h` without a written breathing.

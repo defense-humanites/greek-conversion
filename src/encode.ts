@@ -1068,7 +1068,13 @@ export function encodeTransliteration(
     const token = rendered[index];
     const cut = cutWord(pieces, index);
     if (cut >= 0) {
-      return /[rR][hH]?\p{M}*$/u.test(pieces[cut].normalize("NFD")) &&
+      // The rho may end before marks written apart, as a keraia written as
+      // an acute (`ŕ` under `keraia: "acute-comma"`).
+      let first = cut;
+      while (first > 0 && /^\p{M}*$/u.test(pieces[first])) first--;
+      return /[rR][hH]?\p{M}*$/u.test(
+        pieces.slice(first, cut + 1).join("").normalize("NFD"),
+      ) &&
         !(smoothInPlace && token.kind === "grapheme" &&
           token.diacritics.has("smooth"));
     }

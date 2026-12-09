@@ -26,8 +26,8 @@ change.
   which leave the overline out, `Ρ̅Κ̅` gives `RHK`, which reads back as a
   word), or when it continues a word cut by a hyphen and a line break or a
   space, or by a soft hyphen (`ΠΑ-` and `ΡΑ`), unless it is the second rho
-  of a pair (`ΠΥΡ-` and `ΡΟΣ` give `PYR-` and `RHOS`, `Πύρ-` and `ρος`
-  give `Pýr-` and `rhos`); a hyphen between letters joins a compound,
+  of a pair without a smooth breathing written in place (`ΠΥΡ-` and `ΡΟΣ`
+  give `PYR-` and `RHOS`, `Πύρ-` and `ρος` give `Pýr-` and `rhos`); a hyphen between letters joins a compound,
   whose second part starts a word. The case is that of the output, which
   `text.letterCase` sets: in capitals, every rho that starts a word is one.
   `convertDetailed()` reports the breathing inferred

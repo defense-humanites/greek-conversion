@@ -380,6 +380,15 @@ test("writes the h of a rho that starts a word in capitals", () => {
       ["ΠΥr-\nΡΟΣ", "PYr-\nRHOS", {}],
       ["ΠΥΡ-\nρἉ", "PYR-\nrhHa", {}],
       ["ρ\u00ADρἉ", "r\u00ADrhHa", {}],
+      // A keraia written as an acute after the first rho stays a mark of it.
+      ["Πυρ́- ρος", "Pyŕ- rhos", {
+        transliteration: { keraia: "acute-comma" },
+        diacritics: { roughBreathing: "remove" },
+      }],
+      ["ΠΥΡ́-\nΡΟΣ", "PYŔ-\nRHOS", {
+        transliteration: { keraia: "acute-comma" },
+        diacritics: { roughBreathing: "remove" },
+      }],
     ] as const
   ) {
     const once = convert(greek, "greek", "transliteration", options);

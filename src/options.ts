@@ -329,8 +329,9 @@ export type NuTauTransliteration = "nt" | "d-initial" | "d-underline-initial";
  * `RHODOS`), unless a smooth breathing written in place says otherwise, it
  * is a numeral whose keraia or overline the output writes, or it continues
  * a word cut by a hyphen and a line break or a space, or by a soft hyphen;
- * the second rho of a pair keeps its `h` across such a cut. The case is that of the output (`text.letterCase`). A lowercase
- * rho without a breathing keeps `r` (`ρόδον` → `ródon`): in a text that
+ * the second rho of a pair keeps its `h` across such a cut, unless a smooth
+ * breathing written in place says otherwise. The case is that of the
+ * output (`text.letterCase`). A lowercase rho without a breathing keeps `r` (`ρόδον` → `ródon`): in a text that
  * writes the breathings it is part of a word (a syllable, an ending), and in
  * a monotonic one it has none. `"marked"` writes it only where Greek writes
  * a rough breathing, as ISO 843 and the BnF do (`Πύρρος` → `Pýrros`,
@@ -431,10 +432,9 @@ export interface DiacriticClassOptions {
  * class (`{ all: "remove", roughBreathing: "preserve" }` keeps it), but for
  * the `h` that `transliteration.rho` writes on a rho without a written
  * breathing (under `"contextual"`, a capital that starts a word or one that
- * follows another rho; under `"systematic"`, every one), which stays when
- * the class is removed (`ΡΥΘΜΟΣ` → `RHYTHMOS`, but `ῥυθμός` → `rythmos`).
- * The
- * letters stay as they are spelled: in transliteration, eta and omega keep
+ * follows another rho, even across a cut word; under `"systematic"`, every
+ * one), which stays when the class is removed (`ΡΥΘΜΟΣ` → `RHYTHMOS`, but
+ * `ῥυθμός` → `rythmos`). The letters stay as they are spelled: in transliteration, eta and omega keep
  * the length mark that `longVowels` selects (`η` → `ē`, `ω` → `ō` by
  * default), which spells the letter and is not a diacritic.
  */
