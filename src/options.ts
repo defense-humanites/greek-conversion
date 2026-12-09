@@ -214,7 +214,7 @@ export type UpsilonTransliteration =
  * Selects the mark that shows the length of eta and omega in
  * transliteration: a macron (`ē`, `ō`), a circumflex (`ê`, `ô`), a grave on
  * eta and a circumflex on omega (`ἠώς` → `èôs`, a style found in some
- * French-language scholarship: `psychè`, `hylè`, `technè`), or none (`e`,
+ * French-language scholarship: `psychè`, `hylè`, `chôra`), or none (`e`,
  * `o`, as in ISO 843 Type 2).
  * The letter that carries it on eta is chosen by {@link EtaTransliteration}.
  * The same mark distinguishes stigma and sampi from `c` and `s` (`c̄`, `ĉ`);

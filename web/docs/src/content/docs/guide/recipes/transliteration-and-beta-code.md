@@ -58,14 +58,15 @@ const french = {
   diacritics: { accents: "remove" },
 } as const;
 
-convert("ψυχή, ὕλη, ἠώς", "greek", "transliteration", french);
-// → psychè, hylè, èôs
+convert("ψυχή, ὕλη, χώρα", "greek", "transliteration", french);
+// → psychè, hylè, chôra
 convert("hylè, technê", "transliteration", "greek", french);
 // → ὑλη, τεχνη
 ```
 
-Works in this style differ on chi and upsilon: `psychè` and `hylè`, as by
-default, or `khôra` with `chi: "kh"` and `psuchè` with `upsilon: "u"`.
+Works in this style differ on chi and upsilon: `psychè`, `hylè` and `chôra`,
+as by default, or `khôra` (the title of Derrida's essay) with `chi: "kh"`
+and `psuchè` with `upsilon: "u"`.
 
 Further options cover nasal gamma, Modern Greek digraphs, systematic `rh`,
 double rho, the coronis, numerals, and more; every key and its accepted values
