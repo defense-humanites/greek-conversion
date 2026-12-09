@@ -46,7 +46,7 @@ export interface ConversionLoss {
    * The affected semantic mark when {@link code} is `"removed-diacritic"`,
    * `"added-diacritic"`, `"displaced-diacritic"`, or `"inferred-breathing"`:
    * the smooth breathing of an unmarked initial vowel, or the rough one of a
-   * rho that starts a word, which transliteration writes `rh`.
+   * capital rho that starts a word, which transliteration writes `RH`.
    * An added diacritic is the diaeresis that transliteration writes on a
    * contextual `y`, or Greek output in capitals under `greek.capitalMarks`,
    * the accent of `καί` that `greek.kaiAccent` writes for `ϗ`, or a
@@ -743,7 +743,7 @@ function addInferredBreathing(
     losses.add(
       "inferred-breathing",
       index,
-      "The target representation writes the h of a rho that starts a word, which Greek orthography always aspirates, whether the source marks the breathing or not; the breathing is inferred when the target is read back.",
+      "The target representation writes the h of a capital rho that starts a word, which Greek orthography always aspirates and capitals leave unmarked; the breathing is inferred when the target is read back.",
       "rough",
     );
     return true;

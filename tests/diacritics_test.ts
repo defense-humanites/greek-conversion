@@ -231,11 +231,16 @@ test("the rough breathing's h goes with its class", () => {
     reencode("hódos-rhythmós", "transliteration", WITHOUT_MARKS),
     "hodos-rhythmos",
   );
-  // The h of a rho that starts a word is a letter of its spelling, which
-  // Greek orthography always aspirates: it stays without the breathing.
+  // Removed, the rough breathing of a lowercase rho goes with it, as in
+  // the Greek written without it; a capital rho that starts a word keeps
+  // its h, which capitals leave the breathing out of.
   assertNfcEquals(
     convert(greek, "greek", "transliteration", WITHOUT_DIACRITICS),
-    "odos odos rhythmos",
+    "odos odos rythmos",
+  );
+  assertNfcEquals(
+    convert("ΡΥΘΜΟΣ", "greek", "transliteration", WITHOUT_DIACRITICS),
+    "RHYTHMOS",
   );
 });
 

@@ -106,9 +106,10 @@ Default transliteration has these intrinsic ambiguities:
 - the conventional `rrh` spelling does not retain whether double rho was
   explicitly marked smooth–rough in Greek or Beta Code (`rho: "marked"`,
   which ISO 843, BnF, and `ala-lc-modern-monotonic` select, writes `rr` for
-  an unmarked pair), and the `rh` of a rho that starts a word, whether it was
-  marked rough: `ρόδον` and `ῥόδον` both give `rhódon`, which reads back as
-  the latter, and `convertDetailed()` reports the breathing inferred;
+  an unmarked pair), and the `RH` of a capital rho that starts a word,
+  whether it was marked rough: `ΡΟΔΟΣ` and `ῬΟΔΟΣ` both give `RHODOS`, which
+  reads back as the latter, and `convertDetailed()` reports the breathing
+  inferred;
 - an initial vowel with explicit quantity has no inferred smooth breathing, so
   an explicitly smooth quantity-marked source converges to the unmarked form;
 - a smooth breathing written on the first vowel of a pair that could form a

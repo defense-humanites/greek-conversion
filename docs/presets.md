@@ -123,7 +123,7 @@ Romanization profile for Ancient and Medieval Greek before 1454.
 
 **Known limitations:**
 
-- The table supplies a missing rough breathing. The preset supplies that of a rho, which starts a word or follows another (ΑΙΤΙΑ ΡΩΜΑΙΚΑ, AITIA RHŌMAIKA; ΠΥΡΡΟΣ, PYRRHOS), as the text alone determines it; the others need a dictionary, that of an initial upsilon included, for its few exceptions (ὔμμες).
+- The table supplies a missing rough breathing. The preset supplies that of a rho that follows another, and of a capital rho that starts a word, which capitals leave out (ΑΙΤΙΑ ΡΩΜΑΙΚΑ, AITIA RHŌMAIKA; ΠΥΡΡΟΣ, PYRRHOS), as the text alone determines them; the others need a dictionary, that of an initial upsilon included, for its few exceptions (ὔμμες).
 - An iota adscript, written on the line after its vowel (Ἅιδῃ, τῶι, ΘΕΩΙ), is kept as a letter rather than omitted as the table prescribes (ΑΓΝΩΣΤΩΙ ΘΕΩΙ, Agnōstō theō): it cannot be told mechanically from an iota of its own (ΠΡΩΙ).
 - Omitted diaeresis is recoverable only in the deterministic contextual y/u cases implemented by the parser.
 - Stigma, modern koppa, and sampi are documented only as marked numerals; their unmarked engine defaults are outside the ALA-LC table.
@@ -217,7 +217,7 @@ Romanization profile for Modern Greek after 1453, in polytonic orthography.
 
 **Known limitations:**
 
-- The table supplies a rough breathing missing from polytonic text. The preset supplies that of a rho, which starts a word or follows another (ΡΟΔΟΣ, RHODOS; Πύρρος, Pyrrhos), as the text alone determines it; the others need a dictionary.
+- The table supplies a rough breathing missing from polytonic text. The preset supplies that of a rho that follows another, and of a capital rho that starts a word, which capitals leave out (ΡΟΔΟΣ, RHODOS; Πύρρος, Pyrrhos), as the text alone determines them; the others need a dictionary.
 - An iota adscript, written on the line after its vowel (Ἅιδῃ, τῶι, ΘΕΩΙ), is kept as a letter rather than omitted as the table prescribes (ΑΓΝΩΣΤΩΙ ΘΕΩΙ, Agnōstō theō): it cannot be told mechanically from an iota of its own (ΠΡΩΙ).
 - Only the documented contextual mu-pi, nu-tau, and gamma-kappa rules are implemented.
 - Digamma, stigma, both koppa forms, and sampi are documented only as marked numerals; their unmarked engine defaults are outside the ALA-LC table.
