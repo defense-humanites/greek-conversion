@@ -288,7 +288,10 @@ reads otherwise:
   which the target reads as one of its own letters: Beta Code reads no case,
   and with iota out of scope, transliteration `Ia` gives `Ia` in Beta Code,
   and `ia` when converted again. Between these two formats, whose letters
-  are both Latin, this is frequent;
+  are both Latin, this is frequent. So is a sign of the kept spelling that
+  the target writes otherwise: with eta out of scope, transliteration `᾿Ē`
+  gives `᾿Ē` in Beta Code, whose spacing breathing Beta Code writes `%30`
+  when converted again;
 - under decimal numerals, a numeral after a kept letter whose combining mark
   the target reads apart: `μὰςʹ`, with alpha out of scope, gives `mὰsʹ` in
   transliteration, whose `sʹ` reads back as the numeral 200.
