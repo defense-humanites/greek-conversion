@@ -145,6 +145,13 @@ change.
   returns, and the example of `kaiAccent` in the options reference shows
   the words around `καί`, which decide its accent.
 
+- **Playground: Thucydides under every standard, and more examples.** The
+  opening of Thucydides comes first among the examples of every standard,
+  under one title: loaded under one, it stays the example on screen under
+  another, whose output can be compared. The standards with the fewest
+  examples gain three or four each: `ala-lc-modern-polytonic`,
+  `iso-843-type-1`, `iso-843-type-2`, `perseus`, and `sbl-general`.
+
 ### Removed
 
 - **`betaCode.yot` and the type `BetaCodeYot`.** Beta Code writes yot

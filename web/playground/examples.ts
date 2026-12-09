@@ -60,6 +60,17 @@ export function exampleOptions(
 const THUCYDIDES =
   "Ἕλλησιν ἐγένετο καὶ μέρει τινὶ τῶν βαρβάρων, ὡς δὲ εἰπεῖν καὶ ἐπὶ πλεῖστον ἀνθρώπων.";
 
+/**
+ * The opening of Thucydides, first among the examples of every standard,
+ * under one title: loaded under one standard, it stays the example on
+ * screen under another, whose output can be compared.
+ */
+const thucydides = (
+  note: string,
+  output: string,
+  to: Format = "transliteration",
+): Example => greek("Thucydides 1.1", note, THUCYDIDES, output, to);
+
 const DOXOLOGY = "ϗ νῦν ϗ ἀεὶ ϗ εἰς τοὺς αἰῶνας τῶν αἰώνων";
 const NOMINA_SACRA = "ἐν τῷ ὀνόματι τοῦ κ̅υ̅ ι̅υ̅ χ̅υ̅";
 const BYZANTINE_DATE = "ἔτους ͵ϛφιϛʹ, ἰνδικτιῶνος ιεʹ";
@@ -73,17 +84,16 @@ const greek = (
 ): Example => ({ title, note, text, from: "greek", to, output });
 
 /**
- * The examples offered with each standard, and without one (`""`): each
- * shows a rule of that standard, drawn from its conformance corpus where
- * there is one (`docs/ala-lc-conformance-corpus.md`,
+ * The examples offered with each standard, and without one (`""`): the
+ * opening of Thucydides, then examples that each show a rule of that
+ * standard, drawn from its conformance corpus where there is one
+ * (`docs/ala-lc-conformance-corpus.md`,
  * `docs/preset-conformance-corpus.md`).
  */
 export const EXAMPLES: Readonly<Record<Preset | "", readonly Example[]>> = {
   "": [
-    greek(
-      "Thucydides 1.1",
+    thucydides(
       "Opening of the History, every accent and breathing kept",
-      THUCYDIDES,
       "Héllēsin egéneto kaì mérei tinì tō̃n barbárōn, hōs dè eipeĩn kaì epì pleĩston anthrṓpōn.",
     ),
     {
@@ -233,10 +243,8 @@ export const EXAMPLES: Readonly<Record<Preset | "", readonly Example[]>> = {
     },
   ],
   "ala-lc-ancient": [
-    greek(
-      "Thucydides 1.1",
+    thucydides(
       "Accents and breathings dropped, long vowels marked",
-      THUCYDIDES,
       "Hellēsin egeneto kai merei tini tōn barbarōn, hōs de eipein kai epi pleiston anthrōpōn.",
     ),
     greek("Word with double gamma", "γγ is romanized ng", "ἄγγελος", "angelos"),
@@ -270,6 +278,10 @@ export const EXAMPLES: Readonly<Record<Preset | "", readonly Example[]>> = {
     },
   ],
   "ala-lc-modern-monotonic": [
+    thucydides(
+      "β becomes v; a polytonic text keeps the h of its rough breathings",
+      "Hellēsin egeneto kai merei tini tōn varvarōn, hōs de eipein kai epi pleiston anthrōpōn.",
+    ),
     greek(
       "Book title",
       "Zorba the Greek: β becomes v, accents dropped",
@@ -305,6 +317,28 @@ export const EXAMPLES: Readonly<Record<Preset | "", readonly Example[]>> = {
     },
   ],
   "ala-lc-modern-polytonic": [
+    thucydides(
+      "β becomes v; accents dropped, rough breathings written h",
+      "Hellēsin egeneto kai merei tini tōn varvarōn, hōs de eipein kai epi pleiston anthrōpōn.",
+    ),
+    greek(
+      "Phrase with rough breathings",
+      "A rough breathing is written h, as monotonic text cannot",
+      "Ἡ Ἑλλάδα",
+      "Hē Hellada",
+    ),
+    greek(
+      "Word with αυ",
+      "αυ stays au; η keeps its macron",
+      "αὐτοκίνητο",
+      "autokinēto",
+    ),
+    greek(
+      "Word with initial μπ",
+      "μπ at the start is romanized b",
+      "μπάλα",
+      "bala",
+    ),
     greek(
       "Place name",
       "Rh for a rho that starts a word",
@@ -319,6 +353,10 @@ export const EXAMPLES: Readonly<Record<Preset | "", readonly Example[]>> = {
     ),
   ],
   "bnf-ancient": [
+    thucydides(
+      "Accents kept; the smooth breathing written as a comma above",
+      "Héllēsin e̓géneto kaì mérei tinì tō̂n barbárōn, hōs dè ei̓peîn kaì e̓pì pleîston a̓nthrṓpōn.",
+    ),
     greek(
       "Numerals and archaic letters",
       "Keraia, stigma, koppa, sampi, and digamma",
@@ -352,6 +390,10 @@ export const EXAMPLES: Readonly<Record<Preset | "", readonly Example[]>> = {
     ),
   ],
   "iso-843-type-1": [
+    thucydides(
+      "η and ω become ī and ō, β v; the smooth breathing an apostrophe",
+      "Héllīsin ’egéneto kaì mérei tinì tō̂n varvárōn, hōs dè ’eipeîn kaì ’epì pleîston ’anthrṓpōn.",
+    ),
     greek(
       "Letters β, η, φ",
       "Romanized v, ī, f: the ISO main forms",
@@ -365,8 +407,30 @@ export const EXAMPLES: Readonly<Record<Preset | "", readonly Example[]>> = {
       "toû",
     ),
     greek("Word in capitals", "Capitals stay capitals", "ΘΑΛΑΣΣΑ", "THALASSA"),
+    greek(
+      "Place name",
+      "υ of ευ before a voiced sound becomes v",
+      "Εύβοια",
+      "Eúvoia",
+    ),
+    greek(
+      "Word with initial μπ",
+      "Letter for letter, μπ is mp",
+      "μπάλα",
+      "mpála",
+    ),
+    greek(
+      "Word with double gamma",
+      "γγ stays gg, which reads back",
+      "ἄγγελος",
+      "’ággelos",
+    ),
   ],
   "iso-843-type-2": [
+    thucydides(
+      "η and ω become i and o, β v; no length marks",
+      "Héllisin ’egéneto kaì mérei tinì tôn varváron, hos dè ’eipeîn kaì ’epì pleîston ’anthrópon.",
+    ),
     greek(
       "Place name",
       "ευ before a voiced sound becomes ev",
@@ -380,8 +444,35 @@ export const EXAMPLES: Readonly<Record<Preset | "", readonly Example[]>> = {
       "dêvro",
     ),
     greek("Word in capitals", "η and ω become i and o", "ΕΥΡΩΠΗ", "EVROPI"),
+    greek(
+      "Word with initial μπ",
+      "μπ at the start is romanized b",
+      "μπάλα",
+      "bála",
+    ),
+    greek("Word with γκ", "γκ is romanized gk", "γκρεμός", "gkremós"),
+    greek(
+      "Place name",
+      "η becomes i, θ th",
+      "Θεσσαλονίκη",
+      "Thessaloníki",
+    ),
   ],
   perseus: [
+    thucydides(
+      "Lowercase Beta Code, every mark kept",
+      "*(/ellhsin e)ge/neto kai\\ me/rei tini\\ tw=n barba/rwn, w(s de\\ ei)pei=n kai\\ e)pi\\ plei=ston a)nqrw/pwn.",
+      "beta-code",
+    ),
+    {
+      title: "Iliad 1.1",
+      note: "The first line, from Beta Code to Greek",
+      text: "*mh=nin a)/eide qea\\ *phlhi+a/dew *)axilh=os",
+      from: "beta-code",
+      to: "greek",
+      output: "Μῆνιν ἄειδε θεὰ Πηληϊάδεω Ἀχιλῆος",
+      sourceBound: true,
+    },
     greek(
       "Common noun",
       "Lowercase Beta Code, breathing and accent after the letter",
@@ -403,8 +494,26 @@ export const EXAMPLES: Readonly<Record<Preset | "", readonly Example[]>> = {
       "w)|dh/",
       "beta-code",
     ),
+    greek(
+      "Word with initial rho",
+      "The rough breathing written after the rho",
+      "ῥήτωρ",
+      "r(h/twr",
+      "beta-code",
+    ),
+    greek(
+      "Name with a diaeresis",
+      "The diaeresis written +",
+      "Πηληϊάδεω",
+      "*phlhi+a/dew",
+      "beta-code",
+    ),
   ],
   "sbl-general": [
+    thucydides(
+      "Accents and breathings dropped; a rough breathing gives h",
+      "Hellēsin egeneto kai merei tini tōn barbarōn, hōs de eipein kai epi pleiston anthrōpōn.",
+    ),
     greek(
       "Word with initial rho",
       "No accent; η and ω keep their macron",
@@ -418,12 +527,28 @@ export const EXAMPLES: Readonly<Record<Preset | "", readonly Example[]>> = {
       "Ἰησοῦς",
       "Iēsous",
     ),
+    greek(
+      "John 1.1",
+      "The iota subscript left out",
+      "ἐν ἀρχῇ ἦν ὁ λόγος",
+      "en archē ēn ho logos",
+    ),
+    greek(
+      "Word with a diphthong",
+      "A rough breathing on υι gives hu",
+      "υἱός",
+      "huios",
+    ),
+    greek(
+      "Word with double gamma",
+      "γγ is transliterated ng",
+      "εὐαγγέλιον",
+      "euangelion",
+    ),
   ],
   "tlg-core": [
-    greek(
-      "Thucydides 1.1",
+    thucydides(
       "The opening of the History, every mark kept",
-      THUCYDIDES,
       "*(/ELLHSIN E)GE/NETO KAI\\ ME/REI TINI\\ TW=N BARBA/RWN, W(S DE\\ EI)PEI=N KAI\\ E)PI\\ PLEI=STON A)NQRW/PWN.",
       "beta-code",
     ),
