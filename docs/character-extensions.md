@@ -254,12 +254,14 @@ kept capital is among capitals (`ΘΕΟΣ`, with epsilon out of scope, gives
 - A letter whose spelling the reader shares with a neighbour, as the two
   letters of a modern digraph do (`b` for μπ), is written alone, as it was
   read.
-- A spacing breathing or tonos (`΄`) before a kept capital, at the start of
-  a word, is written with a zero-width non-joiner (U+200C) after it, as
-  before a capital that cannot carry it, since the writer cannot tell
-  whether the kept capital would take it: the sign stays apart when the
-  output is read again (`῾ά` or `΄ά`, with alpha out of scope, in
-  capitals).
+- A spacing breathing or tonos (`΄`) before a kept capital that could carry
+  it, a vowel or a rho, at the start of a word, is written with a zero-width
+  non-joiner (U+200C) after it, as before a capital that cannot carry it,
+  since the writer cannot tell whether the kept spelling would take it: the
+  sign stays apart when the output is read again (`῾ά` or `΄ά`, with alpha
+  out of scope, in capitals). Before a kept consonant, which no reader joins
+  it to, the sign is written as it is (`΄Ϡ` in the scope of
+  `iso-843-type-1`).
 
 Read again, a kept letter is a letter that the reader of the target keeps as
 text, which is also a letter of its word (see

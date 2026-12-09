@@ -1847,3 +1847,25 @@ test("an alias keeps its case for the reader, which reports a change", () => {
     }
   }
 });
+
+test("a spacing sign before a kept consonant needs no non-joiner", () => {
+  // No reader joins the sign to a consonant other than rho: written as it
+  // is, it converts back; before a vowel the non-joiner keeps it apart.
+  const iso = converterFor({ preset: "iso-843-type-1" });
+  for (const text of ["΄Ϡ", "῾Ϡ", "᾿Ϛ"]) {
+    for (const to of ["transliteration", "greek"] as const) {
+      const result = iso.convertDetailed(text, "greek", to);
+      assertEquals(result.output.includes("‌"), false, `${text} ${to}`);
+      assertEquals(result.lossy, false);
+      assertEquals(iso.convert(result.output, to, "greek"), text);
+    }
+  }
+  // `῾ά` in capitals, with alpha out of scope (character extensions).
+  const capitals = converterFor({ exclude: ["alpha"] }).convert(
+    "῾ά",
+    "greek",
+    "greek",
+    { text: { letterCase: "uppercase" } },
+  );
+  assertEquals(capitals.includes("‌"), true, capitals);
+});

@@ -106,12 +106,28 @@ const DENTALS = new Set<Letter>(["tau", "delta", "theta"]);
  * letter they write.
  */
 const KEPT_LETTERS = new WeakMap<Token, boolean>();
+/**
+ * The letter that a kept literal writes, for the one rule that asks it: a
+ * spacing sign before a capital is kept apart only if the capital could
+ * carry it (`standsApart()`).
+ */
+const KEPT_LETTER_NAMES = new WeakMap<Token, Letter>();
 
 /** A literal that writes (part of) a letter kept as it was. */
-export function keptLetter(value: string, uppercase: boolean): Literal {
+export function keptLetter(
+  value: string,
+  uppercase: boolean,
+  letter?: Letter,
+): Literal {
   const token = literal(value);
   KEPT_LETTERS.set(token, uppercase);
+  if (letter !== undefined) KEPT_LETTER_NAMES.set(token, letter);
   return token;
+}
+
+/** The letter that a kept literal writes, when its converter said. */
+export function keptLetterName(token: Token): Letter | undefined {
+  return KEPT_LETTER_NAMES.get(token);
 }
 
 /**

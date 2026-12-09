@@ -1842,7 +1842,12 @@ function keptTokens(kept: KeptLetters, index: number): readonly Token[] {
   const uppercase = keptCase(kept, index);
   const spelling = keptSpelling(kept, index, uppercase);
   if (spelling === "") return [];
-  const token = keptLetter(spelling, uppercase);
+  const source = kept.parsed[index];
+  const token = keptLetter(
+    spelling,
+    uppercase,
+    source.kind === "grapheme" ? source.letter : undefined,
+  );
   // A letter of a chain of numerals that stays letters: the writer of
   // numerals keeps the chain whole (`writtenNumerals()`) where the output
   // reads the letter back as that letter. A spelling it does not read so
