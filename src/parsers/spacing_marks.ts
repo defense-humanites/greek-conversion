@@ -1,6 +1,11 @@
 import { GREEK_MARKS } from "../alphabet.ts";
 import { ligatureLength } from "../ligatures.ts";
-import { isVowel, keptLetterCase, TONOS_SIGN } from "../context.ts";
+import {
+  isVowel,
+  keptLetterCase,
+  keptLetterName,
+  TONOS_SIGN,
+} from "../context.ts";
 import {
   type Diacritic,
   type Document,
@@ -128,7 +133,10 @@ export const ZWNJ = "\u200C";
  * `῾Α` in monotonic Greek) would take it when read again, so writers put a
  * zero-width non-joiner after such a sign, which keeps it apart in every
  * format. So they do before a capital that a converter keeps as it was,
- * whose letter no rule reads, and which may be one that takes the sign.
+ * whose spelling no rule reads, and which may be one that takes the sign:
+ * not one whose letter could not carry it (a sampi kept out of ISO 843's
+ * mappings), whose sign a reader never joins to it, and which the zero-width
+ * non-joiner would follow into a conversion back that has no such letter.
  */
 export function standsApart(document: Document, index: number): boolean {
   const token = document[index];
@@ -139,7 +147,10 @@ export function standsApart(document: Document, index: number): boolean {
     next === undefined || endsWithLetter(document[index - 1], true)
   ) return false;
   if (keptLetterCase(next) === true) {
-    return breathingMarks(token.value) !== undefined;
+    const marks = breathingMarks(token.value);
+    const letter = keptLetterName(next);
+    return marks !== undefined && (letter === undefined ||
+      (letter === "rho" || isVowel(letter)) && carries(letter, new Set(marks)));
   }
   if (
     next.kind !== "grapheme" || !next.uppercase ||

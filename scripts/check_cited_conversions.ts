@@ -81,6 +81,7 @@ const NOT_CONVERSIONS: Readonly<
     "σα": "needs a converter with alpha out of its scope",
     "#2̅a#b#": "needs a converter with stigma out of its scope",
     "ϟἀσʹ": "needs a converter with the scope of iso-843-type-2",
+    "᾿Ē": "needs a converter with eta out of its scope",
     "Ϸ": "the form of a custom character, not a conversion",
   },
   "docs/greek-unicode.md": {

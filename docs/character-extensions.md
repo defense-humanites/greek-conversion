@@ -254,12 +254,15 @@ kept capital is among capitals (`ΘΕΟΣ`, with epsilon out of scope, gives
 - A letter whose spelling the reader shares with a neighbour, as the two
   letters of a modern digraph do (`b` for μπ), is written alone, as it was
   read.
-- A spacing breathing or tonos (`΄`) before a kept capital, at the start of
-  a word, is written with a zero-width non-joiner (U+200C) after it, as
-  before a capital that cannot carry it, since the writer cannot tell
-  whether the kept capital would take it: the sign stays apart when the
-  output is read again (`῾ά` or `΄ά`, with alpha out of scope, in
-  capitals).
+- A spacing breathing or tonos (`΄`) before a kept capital that could carry
+  it, a vowel or a rho, at the start of a word, is written with a zero-width
+  non-joiner (U+200C) after it, as before a capital that cannot carry it,
+  since the writer cannot tell whether the kept spelling would take it: the
+  sign stays apart when the output is read again (`῾ά` or `΄ά`, with alpha
+  out of scope, in capitals). Before a kept capital that could not carry it,
+  a consonant other than rho or a vowel or rho that the sign does not suit,
+  which no reader joins it to, the sign is written as it is (`΄Ϡ` in the
+  scope of `iso-843-type-1`).
 
 Read again, a kept letter is a letter that the reader of the target keeps as
 text, which is also a letter of its word (see
@@ -285,7 +288,10 @@ reads otherwise:
   which the target reads as one of its own letters: Beta Code reads no case,
   and with iota out of scope, transliteration `Ia` gives `Ia` in Beta Code,
   and `ia` when converted again. Between these two formats, whose letters
-  are both Latin, this is frequent;
+  are both Latin, this is frequent. So is a sign of the kept spelling that
+  the target writes otherwise: with eta out of scope, transliteration `᾿Ē`
+  gives `᾿Ē` in Beta Code, whose spacing breathing Beta Code writes `%30`
+  when converted again;
 - under decimal numerals, a numeral after a kept letter whose combining mark
   the target reads apart: `μὰςʹ`, with alpha out of scope, gives `mὰsʹ` in
   transliteration, whose `sʹ` reads back as the numeral 200; and a chain of

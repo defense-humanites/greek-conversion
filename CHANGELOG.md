@@ -185,6 +185,16 @@ change.
   convert back (`a#s1`, with sigma out of scope, gave `aʹs1`, which converts
   back to `1s1`). A kept letter is no digit there: the numeral is written
   as one (`6#2`, `1s1`).
+- **A spacing sign before a kept consonant.** A spacing breathing or tonos
+  before a capital kept out of the scope of the options was written with a
+  zero-width non-joiner after it, lest a reader join the sign to the
+  capital. Before a consonant, which no reader joins it to, the non-joiner
+  followed the text into a conversion back that had none: `΄Ϡ`, in the
+  scope of `iso-843-type-1`, gave `΄‌Ϡ` in transliteration, reported
+  lossless, which converts back to `΄‌Ϡ`. The sign is now written as it is
+  before a kept capital that could not carry it, as before any capital: a
+  consonant other than rho (`΄Ϡ`), or a vowel or rho that the sign does not
+  suit (`῏Ε`, with epsilon out of scope; `΄Ρ`, with rho out of scope).
 - **Fonts: the BnF's breathings in Literata GC.** The documentation and the
   playground set the combining comma above and reversed comma above (U+0313,
   U+0314), which the BnF's transliteration puts on Latin letters (`a̓`,
