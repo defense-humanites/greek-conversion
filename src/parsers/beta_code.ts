@@ -205,14 +205,19 @@ export function parseBetaCode(
 
     // `s3` is the lunate sigma, and `s1` and `s2` the medial and final
     // sigma, which have no capital (`*s1` is a capital sigma and a digit).
+    // `j` is the final sigma too, as the Perseids mapping reads it, and `*j`
+    // a capital sigma, read below as a letter (`BY_BETA`).
+    const small = text.charCodeAt(i) | 0x20;
     const digit = text.charCodeAt(i + 1) - 0x30;
-    const code = (text.charCodeAt(i) | 0x20) === 0x73 && digit >= 1 &&
-        digit <= 3
+    const finalJ = small === 0x6a && !upper;
+    const code = finalJ
+      ? 2
+      : small === 0x73 && digit >= 1 && digit <= 3
       ? digit
       : 0;
     if (code === 3 || code > 0 && !upper) {
       // Marks follow the code, as they follow a letter.
-      [i, marks] = consumeMarks(text, i + 2, marks);
+      [i, marks] = consumeMarks(text, i + (finalJ ? 1 : 2), marks);
       out.push(
         share
           ? sharedGrapheme(SIGMA, (upper ? 1 : 0) | SIGMA_FLAGS[code], marks)

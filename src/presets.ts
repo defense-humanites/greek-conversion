@@ -171,7 +171,6 @@ const PRESET_OPTIONS = {
   "tlg-core": {
     betaCode: {
       case: "uppercase",
-      yot: "#401",
     },
   },
 } as const satisfies Record<Preset, PresetOptions>;
@@ -545,7 +544,6 @@ const REPLACED_KEYS: Readonly<Record<string, string>> = {
   "orthography.modernDigraphs":
     "transliteration.muPi, transliteration.nuTau, and transliteration.nasalGamma",
   "orthography.betaCodeCase": "betaCode.case",
-  "orthography.betaCodeYot": "betaCode.yot",
   ...Object.fromEntries(
     Object.keys(CONVERSION_OPTION_VALUES.transliteration).map((
       key,
@@ -571,6 +569,15 @@ const REPLACED_KEYS: Readonly<Record<string, string>> = {
       key,
     ) => [`unicode.${key}`, `greek.${key}`]),
   ),
+};
+
+/**
+ * Options removed before 1.0.0, with the reason, named in the error for
+ * them. `orthography.betaCodeYot` is the key of `betaCode.yot` in rc.5.
+ */
+const REMOVED_KEYS: Readonly<Record<string, string>> = {
+  "betaCode.yot": "Beta Code writes yot #401, its TLG code",
+  "orthography.betaCodeYot": "Beta Code writes yot #401, its TLG code",
 };
 
 /** Options whose `diacritics.all` has been expanded into the classes. */
@@ -709,9 +716,12 @@ function validateConversionOptions(options: unknown, prefix: string): void {
       if (choice === undefined) continue;
       const accepted = Object.hasOwn(table, key) ? table[key] : undefined;
       if (accepted === undefined) {
+        const removed = REMOVED_KEYS[`${group}.${key}`];
         throw new OptionError(
           `Unknown conversion option: ${prefix}${group}.${key}${
-            didYouMean(prefix, suggestKey(key, group))
+            removed === undefined
+              ? didYouMean(prefix, suggestKey(key, group))
+              : ` (removed: ${removed})`
           }`,
           {
             path: `${prefix}${group}.${key}`,
@@ -811,9 +821,14 @@ function unknownKey(key: string, prefix: string): OptionError {
   // The keys of rc.5 were never accepted in `source`, which is newer: they
   // have no replacement there (docs/stability.md).
   const replacement = prefix === "" ? replaced : undefined;
+  const removed = prefix === "" && Object.hasOwn(REMOVED_KEYS, key)
+    ? REMOVED_KEYS[key]
+    : undefined;
   return new OptionError(
     `Unknown conversion option: ${path}${
-      replacement === undefined
+      removed !== undefined
+        ? ` (removed: ${removed})`
+        : replacement === undefined
         ? didYouMean(
           prefix,
           replaced === undefined ? suggestKey(key) : undefined,

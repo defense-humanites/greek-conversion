@@ -112,6 +112,11 @@ const stated: readonly [string, RegExp, number][] = [
     /\bThere are (\d+) of them\b/,
     optionCount,
   ],
+  [
+    "web/docs/src/content/docs/python/guide/getting-started.md",
+    /\bThere are (\d+) of them\b/,
+    optionCount,
+  ],
 ];
 for (const [path, pattern, count] of stated) {
   const text = await readFile(new URL(`../${path}`, import.meta.url), "utf8");

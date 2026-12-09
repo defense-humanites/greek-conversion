@@ -107,9 +107,29 @@ const RENAMED_VALUES: Readonly<
 > = {};
 
 /**
+ * The options removed since the reference, by group: this tree is not given
+ * them. RELEASING.md empties it with `RENAMED_PRESETS`.
+ */
+const REMOVED_OPTIONS: Readonly<Record<string, readonly string[]>> = {
+  betaCode: ["yot"],
+};
+
+/** `values` without the options of `group` removed since the reference. */
+function withoutRemoved(group: string, values: unknown): unknown {
+  const removed = REMOVED_OPTIONS[group];
+  if (removed === undefined || typeof values !== "object" || values === null) {
+    return values;
+  }
+  if (!removed.some((key) => Object.hasOwn(values, key))) return values;
+  return Object.fromEntries(
+    Object.entries(values).filter(([key]) => !removed.includes(key)),
+  );
+}
+
+/**
  * `options`, with the current names of the presets that they name and of
- * the values that they give: the option sets name them as the reference
- * does.
+ * the values that they give, and without the options removed since: the
+ * option sets name them as the reference does.
  */
 export function currentOptions(options: StyleOptions): StyleOptions {
   const { preset, source } = options as {
@@ -118,6 +138,21 @@ export function currentOptions(options: StyleOptions): StyleOptions {
   };
   const renamed: Record<string, unknown> = { ...options };
   let changed = false;
+  for (const group of Object.keys(REMOVED_OPTIONS)) {
+    const values = withoutRemoved(group, renamed[group]);
+    if (values !== renamed[group]) {
+      renamed[group] = values;
+      changed = true;
+    }
+    const inSource = renamed.source as Record<string, unknown> | undefined;
+    if (typeof inSource === "object" && inSource !== null) {
+      const sourceValues = withoutRemoved(group, inSource[group]);
+      if (sourceValues !== inSource[group]) {
+        renamed.source = { ...inSource, [group]: sourceValues };
+        changed = true;
+      }
+    }
+  }
   for (const [group, keys] of Object.entries(RENAMED_VALUES)) {
     const values = renamed[group] as Record<string, unknown> | undefined;
     if (typeof values !== "object" || values === null) continue;

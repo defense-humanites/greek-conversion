@@ -238,5 +238,5 @@ export const sblGeneral: PreparedOptions = /* @__PURE__ */ preset(
  * characters implemented by the engine.
  */
 export const tlgCore: PreparedOptions = /* @__PURE__ */ preset("tlg-core", {
-  betaCode: { case: "uppercase", yot: "#401" },
+  betaCode: { case: "uppercase" },
 });

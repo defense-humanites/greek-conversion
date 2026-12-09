@@ -251,11 +251,6 @@ export const OPTION_RELEVANCE: Readonly<Record<string, readonly string[]>> = {
     "beta-code>beta-code",
     "transliteration>beta-code",
   ],
-  "betaCode.yot": [
-    "greek>beta-code",
-    "beta-code>beta-code",
-    "transliteration>beta-code",
-  ],
   "text.letterCase": [
     "greek>greek",
     "greek>beta-code",

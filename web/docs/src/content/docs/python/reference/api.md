@@ -355,7 +355,7 @@ The options a preset sets.
 
 ```python
 >>> get_preset_options("tlg-core")
-{'beta_code': {'case': 'uppercase', 'yot': '#401'}}
+{'beta_code': {'case': 'uppercase'}}
 ```
 
 ### `get_preset_metadata()`

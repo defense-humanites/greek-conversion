@@ -67,7 +67,6 @@ export const DEFAULT_CONVERSION_OPTIONS: DefaultConversionOptions = Object
       }),
       betaCode: Object.freeze({
         case: "lowercase",
-        yot: "j",
       }),
       text: Object.freeze({
         letterCase: "preserve",

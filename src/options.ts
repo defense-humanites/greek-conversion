@@ -213,9 +213,9 @@ export type UpsilonTransliteration =
 /**
  * Selects the mark that shows the length of eta and omega in
  * transliteration: a macron (`ē`, `ō`), a circumflex (`ê`, `ô`), a grave on
- * eta and a circumflex on omega (`ἠώς` → `èôs`, as French academic writing
- * has it: `hylè`, `technè`, `khôra`), or none (`e`, `o`, as in ISO 843 Type
- * 2).
+ * eta and a circumflex on omega (`ἠώς` → `èôs`, a style found in some
+ * French-language scholarship: `psychè`, `hylè`, `chôra`), or none (`e`,
+ * `o`, as in ISO 843 Type 2).
  * The letter that carries it on eta is chosen by {@link EtaTransliteration}.
  * The same mark distinguishes stigma and sampi from `c` and `s` (`c̄`, `ĉ`);
  * under `"grave-circumflex"`, they take the circumflex, and under `"omit"`,
@@ -226,7 +226,7 @@ export type UpsilonTransliteration =
  * are read back as those letters. `"circumflex"` cannot be combined with
  * `circumflexAccent: "circumflex"`, which would write the length mark and the
  * accent alike. `"grave-circumflex"` requires `diacritics.accents:
- * "remove"`, as the usage writes no Greek accent: the grave of eta would be
+ * "remove"`, as the style writes no Greek accent: the grave of eta would be
  * written as the grave accent of epsilon. Read under it, `è` and `ê` are eta,
  * and `ô` is omega.
  */
@@ -364,9 +364,6 @@ export type LetterCaseOrthography =
 
 /** Selects the insignificant ASCII letter case used in Beta Code output. */
 export type BetaCodeCase = "lowercase" | "uppercase";
-
-/** Selects the Beta Code spelling emitted for yot. */
-export type BetaCodeYot = "j" | "#401";
 
 /** Selects the transliteration emitted for archaic koppa. */
 export type ArchaicKoppaTransliteration = "k-dot-below" | "q";
@@ -540,8 +537,6 @@ export interface GreekOptions {
 export interface BetaCodeOptions {
   /** Insignificant ASCII letter case of Beta Code output. Defaults to `"lowercase"`. */
   case?: BetaCodeCase;
-  /** Beta Code spelling of yot. Defaults to `"j"`; TLG uses `"#401"`. */
-  yot?: BetaCodeYot;
 }
 
 /** Transformations of the text as a whole, in every output format. */
@@ -735,7 +730,6 @@ export interface DefaultConversionOptions {
   /** Literal default Beta Code conventions. */
   readonly betaCode: {
     readonly case: "lowercase";
-    readonly yot: "j";
   };
   /** Literal default whole-text transformations. */
   readonly text: {
@@ -855,7 +849,6 @@ export const CONVERSION_OPTION_VALUES: ConversionOptionValues =
     }),
     betaCode: /* @__PURE__ */ freezeTable<BetaCodeOptions>({
       case: ["lowercase", "uppercase"],
-      yot: ["j", "#401"],
     }),
     text: /* @__PURE__ */ freezeTable<TextOptions>({
       letterCase: ["preserve", "lowercase", "uppercase", "title"],

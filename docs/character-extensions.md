@@ -199,8 +199,8 @@ kept as the source writes it in its word:
 - from Greek or Beta Code, in that format's canonical spelling, which notes
   every mark and shape the source can note: a final sigma stays final, a
   lunate sigma stays lunate, and Beta Code is written in lowercase, with `*`
-  for a capital and `j` for yot, whatever the conversion's `betaCode`
-  options, which only shape the converted text. A letter of a sign for
+  for a capital, whatever the conversion's `betaCode` options, which only
+  shape the converted text. A letter of a sign for
   several letters is written alone (`ϗ`, with iota out of scope, gives
   `kaι`), and a letter overlined in Beta Code in an overline of its own
   (`<i#2>`, with stigma out of scope, gives `i̅<#2>`). A mark that the

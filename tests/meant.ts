@@ -227,4 +227,9 @@ export const MEANT: readonly MeantChange[] = [
     reason:
       'Under rho: "contextual", transliteration writes the h of a rho that starts a word, which Greek orthography always aspirates, as it writes that of the second rho of a pair; the detailed conversion reports the breathing inferred where the source did not write it.',
   },
+  {
+    input: /[ϳͿjJ]/,
+    reason:
+      "Beta Code writes yot #401, its TLG code, under every option (betaCode.yot is removed), and reads j as a final sigma, as the Perseids mapping does.",
+  },
 ];

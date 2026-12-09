@@ -99,8 +99,8 @@ The cited executable Perseids mapping makes that subset concrete: it contains
 the ordinary alphabet and lunate sigma, but none of the engine's six additional
 letter entries. Perseus-specific character options may therefore use the ordinary
 twenty-four letters as its exact semantic allow-list. The mapping also reads
-`j` as a final sigma (and `*j` as a capital sigma), which the engine reads
-and writes as yot.
+`j` as a final sigma (and `*j` as a capital sigma), as the engine does; the
+engine writes yot `#401`.
 
 ### SBL
 
@@ -115,8 +115,9 @@ was removed before `1.0.0`, and the defaults write what it wrote.
 
 The TLG quick reference assigns `V`, `#2`, `#1`, `#3`, and `#5` to digamma,
 stigma, koppa, archaic koppa, and sampi respectively; these agree with the
-engine apart from configurable ASCII case. TLG assigns `#401` to yot. The
-preset selects that spelling; the parser also accepts the default `j`.
+engine apart from configurable ASCII case. TLG assigns `#401` to yot, which
+the engine writes, and no Greek letter to `j`, which the parser reads as a
+final sigma, as the Perseids mapping does.
 
 ## Lunate sigma
 

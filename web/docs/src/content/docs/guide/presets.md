@@ -65,8 +65,7 @@ monotonic and a polytonic text, and the pages on
 The conventions differ on a few letters, on the vowel pairs with upsilon, on
 the digraphs of Modern Greek, and on the marks they keep. These tables give
 what each transliteration preset returns; the two Beta Code presets write the
-same codes, `tlg-core` in capitals and `perseus` in lowercase, but for yot
-(`#401` and `j`).
+same codes, `tlg-core` in capitals and `perseus` in lowercase.
 
 <!-- BEGIN GENERATED PRESET COMPARISON -->
 <!-- This section is generated. Do not edit it directly. -->

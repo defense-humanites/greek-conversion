@@ -128,7 +128,7 @@ test("finds options by name, key, or group", () => {
   assertEquals(labels("ups"), ["Upsilon"]);
   assertEquals(labels("eta").slice(0, 2), ["Eta", "Beta"]);
   assertEquals(labels("longV"), ["Long vowels"]);
-  assertEquals(labels("beta code"), ["Beta Code case", "Yot"]);
+  assertEquals(labels("beta code"), ["Beta Code case"]);
 });
 
 test("finds the first changed word, without its punctuation", () => {
