@@ -28,6 +28,8 @@ on:
       - web/docs/scripts/**
       - web/docs/src/content/docs/**
       - web/docs/src/documentations.ts
+      # Its examples are among the inputs compared with Node's.
+      - web/playground/examples.ts
   pull_request:
     paths:
       - .github/workflows/python.yml
@@ -42,6 +44,8 @@ on:
       - web/docs/scripts/**
       - web/docs/src/content/docs/**
       - web/docs/src/documentations.ts
+      # Its examples are among the inputs compared with Node's.
+      - web/playground/examples.ts
   schedule:
     - cron: "17 5 * * 1"
   workflow_dispatch:
