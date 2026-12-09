@@ -112,8 +112,9 @@ change.
 - **Python: errors in Python's terms.** A value of an option that JSON
   cannot carry as it is (a float that is not finite, an integer beyond
   2⁵³ − 1, a set, bytes) raises a `TypeError` that names its path and its type,
-  where it raised the `ValueError` or `TypeError` of the JSON encoder, or an
-  `OptionError` for `null`. The messages of the library name Python's types
+  where a float that is not finite, a set, or bytes raised the `ValueError`
+  or `TypeError` of the JSON encoder, and an integer beyond 2⁵³ − 1 an
+  `OptionError`. The messages of the library name Python's types
   and values: `received None`, `to be a mapping`, `True`.
 
 - **Documentation.** The links of the TypeScript documentation, and of the
@@ -133,10 +134,12 @@ change.
   vowel group or in a crasis; the Python documentation counts positions in
   characters and gives the options of presets in snake_case; the tables of
   option-induced loss list `quantity: "omit"`, `keraia: "acute-comma"`,
-  `enotikon: "hyphen"`, and `whitespace: "collapse"`; the guarantees list two more exceptions to
+  `enotikon: "hyphen"`, and `whitespace: "collapse"`; the guarantees list four more exceptions to
   idempotence, a hiatus whose diaeresis is removed under monotonic
-  accentuation, and a run of dentals that `dentalSigma: "assimilate"`
-  assimilates one at a time; the stability policy covers the types of the
+  accentuation, a run of dentals that `dentalSigma: "assimilate"`
+  assimilates one at a time, a Latin `h` after a rho with a mark that the
+  options remove, and a rho with its `h` before two vowels with a rough
+  breathing under `longVowels: "omit"`; the stability policy covers the types of the
   Python package, and counts the titles of the references of presets among
   the descriptive texts of metadata; the Python package says that a keyword replaces the key
   of the same name in a mapping of options, a whole group included. The

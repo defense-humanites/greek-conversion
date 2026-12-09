@@ -220,7 +220,7 @@ digit has no such spelling, since `#4019` reads as another code: convert
 that text to Greek with the earlier release instead. Releases 0.x wrote
 yot `J` too, when the additional letters were enabled.
 
-Two presets change their output to follow their tables (see the
+Three presets change their output to follow their tables (see the
 [changelog](CHANGELOG.md)). `bnf-ancient` writes gamma `g` before a velar
 (`ἄγγελος` → `a̓́ggelos`); `transliteration: { nasalGamma: "nasal" }` gives
 back the former output. `iso-843-type-1` and `iso-843-type-2` leave out the
@@ -231,6 +231,23 @@ Each preset reads its new spelling. To read a transliteration written by
 rc.19 under `bnf-ancient` as it was read then (`ángelos` as `άγγελος`), give
 the former option in `source`:
 `source: { preset: "bnf-ancient", transliteration: { nasalGamma: "nasal" } }`.
+
+`inferred-breathing` now also reports the rough breathing that
+transliteration infers on a rho (`diacritic: "rough"`): code that expected
+only `"smooth"` there should read the field. Fixes change some outputs
+(see the [changelog](CHANGELOG.md)): in the scope of ISO 843, the spellings
+of stigma, koppa, and sampi read from a transliteration are kept and
+reported (`c̄ʹ` stays `c̄ʹ`, where it gave `ϛʹ`); a spacing sign before a
+kept consonant is written without a zero-width non-joiner.
+
+In Python, a value of an option that JSON cannot carry (a float that is
+not finite, an integer beyond 2⁵³ − 1, a set, bytes) raises a `TypeError`,
+where it raised a `ValueError` or an `OptionError`: catch `TypeError` too.
+The resolved options (`resolve_conversion_options()`,
+`DEFAULT_CONVERSION_OPTIONS`) are a `ResolvedConversionOptions`, and
+`set_engine()` takes an `Engine`: given as `source`, or a group alone, the
+resolved options take a `cast`, and so does a `str` given to
+`set_engine()`; a type checker reports them.
 
 ### Updating from `1.0.0-rc.18`
 

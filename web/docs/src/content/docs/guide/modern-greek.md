@@ -5,9 +5,9 @@ description: "Romanize Modern Greek names and texts after ISO 843, ELOT 743, or 
 
 The library reads monotonic Greek, the official orthography since 1982,
 as it reads polytonic: the tonos is an acute accent, the dialytika a
-diaeresis. Three presets romanize Modern Greek after the conventions in use
+diaeresis. Four presets romanize Modern Greek after the conventions in use
 today: for identity documents and maps, for a strict transliteration, and for
-library catalogues. This page helps you choose one, and shows the options that
+library catalogues, monotonic or polytonic. This page helps you choose one, and shows the options that
 complete them.
 
 ## Choose a convention

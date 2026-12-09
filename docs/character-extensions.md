@@ -256,8 +256,7 @@ kept capital is among capitals (`ΘΕΟΣ`, with epsilon out of scope, gives
   read.
 - A spacing breathing or tonos (`΄`) before a kept capital that could carry
   it, a vowel or a rho, at the start of a word, is written with a zero-width
-  non-joiner (U+200C) after it, as before a capital that cannot carry it,
-  since the writer cannot tell whether the kept spelling would take it: the
+  non-joiner (U+200C) after it, since the writer cannot tell whether the kept spelling would take it: the
   sign stays apart when the output is read again (`῾ά` or `΄ά`, with alpha
   out of scope, in capitals). Before a kept capital that could not carry it,
   a consonant other than rho or a vowel or rho that the sign does not suit,
