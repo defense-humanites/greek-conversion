@@ -1124,13 +1124,11 @@ test("an excluded letter keeps its spelling in its word", () => {
     "λόγοs",
   );
   assertNfcEquals(
-    converterFor({ exclude: ["yot"] }).convert("ja", "beta-code", "greek"),
-    "#401α",
-  );
-  assertNfcEquals(
     converterFor({ exclude: ["yot"] }).convert("#401a", "beta-code", "greek"),
     "#401α",
   );
+  // `j` is a final sigma, which keeps its shape when sigma is excluded.
+  assertNfcEquals(sigma.convert("ja", "beta-code", "greek"), "s2α");
 });
 
 test("an excluded letter that does not convert back is reported lost", () => {

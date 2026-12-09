@@ -59,14 +59,36 @@ test("reads * before anything but a letter as an asterisk", () => {
   assertNfcEquals(convert("*(/A", "beta-code", "greek"), "Ἅ");
 });
 
-test("writes yot with its TLG code, and reads j as yot too", () => {
-  assertNfcEquals(convert("#401", "beta-code", "greek"), "ϳ");
+test("writes yot with its TLG code", () => {
+  assertNfcEquals(convert("#401 *#401", "beta-code", "greek"), "ϳ Ϳ");
   assertNfcEquals(convert("ϳ Ϳ", "greek", "beta-code"), "#401 *#401");
   assertNfcEquals(
     convert("ϳ", "greek", "beta-code", { preset: "tlg-core" }),
     "#401",
   );
-  assertNfcEquals(reencode("j *j #401", "beta-code"), "#401 *#401 #401");
+  assertNfcEquals(
+    convert("ϳ", "greek", "beta-code", { preset: "perseus" }),
+    "#401",
+  );
+});
+
+test("reads j as a final sigma, as the Perseids mapping does", () => {
+  // `j` is `s2`, and `*j` a capital sigma; neither is written back.
+  assertNfcEquals(convert("logoj ja *j", "beta-code", "greek"), "λογος ςα Σ");
+  assertNfcEquals(convert("LOGOJ JA *J", "beta-code", "greek"), "λογος ςα Σ");
+  assertNfcEquals(reencode("logoj ja *ja", "beta-code"), "logos s2a *sa");
+  // Marks follow it as they follow s2; a digit after it is text.
+  assertNfcEquals(convert("j) j2", "beta-code", "greek"), "ς̓ ς2");
+  assertNfcEquals(
+    convert("ja", "beta-code", "greek", {
+      greek: { finalSigma: "contextual" },
+    }),
+    "σα",
+  );
+  const result = convertDetailed("logoj", "beta-code", "beta-code");
+  assertEquals(result.lossy, false);
+  // A Latin j in Greek reads back as a sigma: the loss is reported.
+  assertEquals(convertDetailed("j", "greek", "beta-code").lossy, true);
 });
 
 test("reports a yot whose code a digit would extend", () => {

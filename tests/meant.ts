@@ -65,6 +65,6 @@ export const MEANT: readonly MeantChange[] = [
   {
     input: /[ϳͿjJ]/,
     reason:
-      "Beta Code writes yot #401, its TLG code, under every option: betaCode.yot is removed, and j, which other tools read as final sigma, is no longer written.",
+      "Beta Code writes yot #401, its TLG code, under every option (betaCode.yot is removed), and reads j as a final sigma, as the Perseids mapping does.",
   },
 ];

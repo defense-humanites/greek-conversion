@@ -157,4 +157,5 @@ convert("ἄνθρωπος", "greek", "beta-code", { preset: "tlg-core" });
 ```
 
 `betaCode.case` selects lowercase or uppercase ASCII. Yot is written `#401`,
-its TLG code; `j`, which earlier releases wrote, is still read as yot.
+its TLG code. `j` is read as a final sigma, as the Perseids mapping reads
+it.

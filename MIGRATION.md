@@ -190,9 +190,15 @@ Its ownership, validation, and option boundaries are documented in
 
 Beta Code writes yot `#401`, its TLG code, where it wrote `j` by default:
 `betaCode.yot` is removed, and with it the type `BetaCodeYot`. Remove the
-option; no option writes `j` any more. A Beta Code text that writes yot `j`
-is still read as before, and converting it from Beta Code to Beta Code
-(`reencode(text, "beta-code")`) gives it the TLG spelling.
+option; no option writes `j` any more.
+
+The reader now reads `j` as a final sigma, as the Perseids mapping does, and
+`*j` as a capital sigma: a Beta Code text that an earlier release wrote
+with yot `j`, under its default options, reads as sigma, and no loss is
+reported. Before reading such a text with this release, replace `j` and `J`
+with `#401` (`*j` becomes `*#401`). TLG Beta Code gives `j` no other Greek
+letter; check only the Latin passages that follow `&`. Releases 0.x wrote
+yot `J` too, when the additional letters were enabled.
 
 Three presets change their output to follow their tables (see the
 [changelog](CHANGELOG.md)). `bnf-ancient` writes gamma `g` before a velar

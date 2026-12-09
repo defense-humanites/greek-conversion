@@ -124,8 +124,9 @@ A reader reads the convention that its format and options define:
 
 - the spellings the encoder writes under those options;
 - their Unicode equivalents (composition and combining-mark order);
-- the variant spellings this documentation lists, such as `j` and `#401` for
-  yot in Beta Code, or `ϐ`, `ϲ`, and the other
+- the variant spellings this documentation lists, such as `j` for final
+  sigma in Beta Code, as the Perseids mapping reads it, or `ϐ`, `ϲ`, and the
+  other
   [letter forms](greek-unicode.md#letter-forms) in Greek.
 
 These spellings are protected like output: a release that stops reading one

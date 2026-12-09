@@ -409,7 +409,7 @@ test("converts additional Greek letters in every format", () => {
     "v #401 #2 #1 #3 #5",
   );
   assertNfcEquals(
-    convert("v j #2 #1 #3 #5", "beta-code", "greek"),
+    convert("v #401 #2 #1 #3 #5", "beta-code", "greek"),
     "ϝ ϳ ϛ ϟ ϙ ϡ",
   );
   assertNfcEquals(

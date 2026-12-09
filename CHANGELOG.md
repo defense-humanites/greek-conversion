@@ -9,16 +9,19 @@ change.
 
 ### Changed
 
-- **Beta Code writes yot `#401`, its TLG code, and `betaCode.yot` is
-  removed.** The default `j` was the library's own spelling: no reference
-  writes it for yot, and the Perseids mapping that `perseus` cites reads
-  `j` as final sigma, as other tools do. `ϳ` gives `#401` under every
-  option, `perseus` included (`*#401` for the capital); `j` is still read
-  as yot. A yot before a digit is reported lost, as `tlg-core` already
-  reported it: `ϳ9` gives `#4019`, which reads back as a code kept as text.
-  `betaCode.yot`, and its rc.5 key `orthography.betaCodeYot`, throw an
-  `OptionError` with no `replacement`, and the type `BetaCodeYot` is
-  removed (MIGRATION).
+- **Beta Code writes yot `#401`, its TLG code, reads `j` as final sigma,
+  and `betaCode.yot` is removed.** The default `j` was the library's own
+  spelling: no reference writes it for yot. The TLG gives `j` no Greek
+  letter, and the Perseids mapping that `perseus` cites reads it as final
+  sigma, as the reader now does: `j` is read as `s2` (`logoj` → `λογος`,
+  `ja` → `ςα`), and `*j` as a capital sigma. `ϳ` gives `#401` under every
+  option, `perseus` included (`*#401` for the capital). A yot before a
+  digit is reported lost, as `tlg-core` already reported it: `ϳ9` gives
+  `#4019`, which reads back as a code kept as text. Beta Code written by an
+  earlier release with yot `j` reads otherwise, without loss reported
+  (MIGRATION). `betaCode.yot`, and its rc.5 key `orthography.betaCodeYot`,
+  throw an `OptionError` with no `replacement`, and the type `BetaCodeYot`
+  is removed.
 - **Coverage has a sharper definition.** A `complete` preset applies every
   rule of its reference that the text alone determines; what needs a
   dictionary, the document, or the cataloguing context is stated among its
@@ -27,8 +30,7 @@ change.
   `ala-lc-ancient` does not supply the h of an initial rho, which follows
   from the text alone (`ΑΙΤΙΑ ΡΩΜΑΙΚΑ`, `Aitia Rhōmaika`), and
   `ala-lc-modern` writes the h of a double rho in a text that shows itself
-  monotonic. The `perseus` limitation says that the Perseids mapping's
-  reading of `j` as final sigma is not part of the Beta Code of Morpheus.
+  monotonic.
 - **Three presets follow their tables more closely.** `bnf-ancient`
   writes gamma `g` before a velar, letter by letter as the BnF
   transliterates (its examples 24, `Γκασπάρ` → `Gkaspár`, and 31,
