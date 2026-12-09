@@ -110,7 +110,7 @@ convert("τȣ̃ θεȣ̃", "greek", "transliteration");
 
 // A Modern Greek author, for a library record
 convert("Νίκος Καζαντζάκης", "greek", "transliteration", {
-  preset: "ala-lc-modern",
+  preset: "ala-lc-modern-monotonic",
 });
 // → Nikos Kazantzakēs
 

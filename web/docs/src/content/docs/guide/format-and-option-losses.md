@@ -63,8 +63,8 @@ latin.losses.map((loss) => loss.diacritic ?? loss.glyphVariant);
 ```
 
 The other conventions keep more or less: `bnf-ancient` writes the smooth
-breathing and the coronis as marks of their own, and the presets for Modern
-Greek infer no breathing. See [Each preset](#each-preset).
+breathing and the coronis as marks of their own, and the monotonic presets
+for Modern Greek infer no breathing. See [Each preset](#each-preset).
 
 ## Options that remove information
 
@@ -132,6 +132,6 @@ typed.lossy; // → false
 
 A preset combines options, and loses what they lose.
 [What each preset loses](/guide/presets/#what-each-preset-loses) compares the
-eight presets, and the default, on a monotonic and a polytonic text: the two Beta Code presets,
+nine presets, and the default, on a monotonic and a polytonic text: the two Beta Code presets,
 `bnf-ancient`, and `iso-843-type-1` keep both texts, and `sbl-general` and the
 ALA-LC presets drop the accents.

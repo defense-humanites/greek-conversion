@@ -79,7 +79,7 @@ test("document parsing and encoding share transliteration options", () => {
 test("the public Greek orthography helper resolves preset options", () => {
   const original = parse("αʹ", "greek");
   const transformed = applyGreekOrthography(original, {
-    preset: "ala-lc-modern",
+    preset: "ala-lc-modern-monotonic",
   });
   assertEquals(transformed, [{ kind: "literal", value: "1" }]);
   assertNfcEquals(encode(original, "greek"), "αʹ");
@@ -126,7 +126,7 @@ test("Greek orthographic views own all tokens", () => {
 test("preset Greek views remain valid across source formats", () => {
   const presets = [
     "ala-lc-ancient",
-    "ala-lc-modern",
+    "ala-lc-modern-monotonic",
     "bnf-ancient",
     "iso-843-type-1",
     "iso-843-type-2",

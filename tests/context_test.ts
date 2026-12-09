@@ -262,7 +262,7 @@ test("writes an internal rough breathing before its diphthong", () => {
       greek,
     );
   }
-  for (const preset of ["ala-lc-ancient", "ala-lc-modern"] as const) {
+  for (const preset of ["ala-lc-ancient", "ala-lc-modern-monotonic"] as const) {
     assertNfcEquals(
       convert("χοὗτος", "greek", "transliteration", { preset }),
       "chhoutos",

@@ -103,7 +103,7 @@ transliteration, say how it is written with `source`:
 import { reencode } from "@humanities/greek-conversion";
 
 reencode("tōn barbarōn", "transliteration", {
-  preset: "ala-lc-modern",
+  preset: "ala-lc-modern-monotonic",
   source: { preset: "sbl-general" },
 });
 // → tōn varvarōn

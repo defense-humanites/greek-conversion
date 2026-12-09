@@ -72,7 +72,8 @@ test("each format's entry point holds its reader, its writer, and both", () => {
 test("the presets entry point holds one prepared preset per preset", () => {
   assertEquals(Object.keys(presetsApi).sort(), [
     "alaLcAncient",
-    "alaLcModern",
+    "alaLcModernMonotonic",
+    "alaLcModernPolytonic",
     "bnfAncient",
     "iso843Type1",
     "iso843Type2",

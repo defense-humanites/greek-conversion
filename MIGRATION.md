@@ -188,20 +188,34 @@ Its ownership, validation, and option boundaries are documented in
 
 ### Updating from `1.0.0-rc.19`
 
-Three presets change their output to follow their tables (see the
+`ala-lc-modern` is split in two, by the orthography of the text:
+`preset: "ala-lc-modern"` throws an `OptionError` that names both presets,
+and the prepared preset `alaLcModern` is gone. `ala-lc-modern-monotonic`
+(`alaLcModernMonotonic`) writes what `ala-lc-modern` wrote in rc.19, and
+reads what it wrote. `ala-lc-modern-polytonic` (`alaLcModernPolytonic`)
+writes the `h` of a rho that starts a word or follows another, where the
+text does not write the breathing (`ΡΟΔΟΣ` → `RHODOS`, `Πύρρος` →
+`Pyrrhos`), as the table does for polytonic text.
+
+Under `transliteration.rho: "contextual"`, the default, which `sbl-general`
+and `ala-lc-ancient` keep, transliteration writes the `h` of a rho that
+starts a word whether the source marks the breathing or not (`ΡΩΜΗ` →
+`RHŌMĒ`, where it wrote `RŌMĒ`). A text that writes the breathing (`Ῥώμη`)
+gives what it gave. No option writes the former spelling of an unmarked
+initial rho with the `rrh` of a double rho; `rho: "marked"` writes neither
+`h` without a written breathing.
+
+Two presets change their output to follow their tables (see the
 [changelog](CHANGELOG.md)). `bnf-ancient` writes gamma `g` before a velar
 (`ἄγγελος` → `a̓́ggelos`); `transliteration: { nasalGamma: "nasal" }` gives
 back the former output. `iso-843-type-1` and `iso-843-type-2` leave out the
 macron and the breve of the source; `transliteration: { quantity:
-"preserve" }` keeps them. `ala-lc-modern` writes the `h` of a double rho
-(`Πύρρος` → `Pyrrhos`); `transliteration: { rho: "marked" }` writes it only
-for a rough breathing that Greek writes.
+"preserve" }` keeps them.
 
 Each preset reads its new spelling. To read a transliteration written by
-rc.19 under `bnf-ancient` or `ala-lc-modern` as it was read then (`ángelos`
-as `άγγελος`, `Pyrrhos` as `Πυρῥος`), give the former option in `source`:
-`source: { preset: "bnf-ancient", transliteration: { nasalGamma: "nasal" } }`,
-or `source: { preset: "ala-lc-modern", transliteration: { rho: "marked" } }`.
+rc.19 under `bnf-ancient` as it was read then (`ángelos` as `άγγελος`), give
+the former option in `source`:
+`source: { preset: "bnf-ancient", transliteration: { nasalGamma: "nasal" } }`.
 
 ### Updating from `1.0.0-rc.18`
 

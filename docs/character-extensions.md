@@ -296,8 +296,8 @@ therefore converts back to its source, as the [guarantees](guarantees.md)
 say, but for a restyled transliteration under decimal numerals, when a kept
 letter that the output reads back alone as itself reads otherwise beside
 the letter before it, in a chain of numerals that stays letters: from
-`iso-843-type-1` to `ala-lc-modern`, with iota out of scope, `aʹ͵wui` gives
-`aʹ͵wyi`, whose `yi` `ala-lc-modern` reads back as upsilon and iota with a
+`iso-843-type-1` to `ala-lc-modern-monotonic`, with iota out of scope, `aʹ͵wui` gives
+`aʹ͵wyi`, whose `yi` `ala-lc-modern-monotonic` reads back as upsilon and iota with a
 diaeresis, which is no numeral for `iso-843-type-1`: restyled back, the
 output gives `1͵wyi`.
 

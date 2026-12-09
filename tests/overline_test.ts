@@ -86,7 +86,7 @@ test("an overline after a transliterated digraph is its last letter's", () => {
   // `b` and `d̲`, read as two letters, take the overline on the second, as a
   // sign for several letters does: the overline is a mark, and Greek output
   // that removes it reads back alike.
-  const modern = { preset: "ala-lc-modern" } as const;
+  const modern = { preset: "ala-lc-modern-monotonic" } as const;
   for (const text of ["i̅b̅", "B̅", "d̲̅a"]) {
     const greek = convert(text, "transliteration", "greek", modern);
     assertEquals(convert(greek, "greek", "greek", modern), greek, text);

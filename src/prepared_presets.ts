@@ -71,12 +71,40 @@ export const alaLcAncient: PreparedOptions = /* @__PURE__ */ preset(
 );
 
 /**
- * `ala-lc-modern`, ALA-LC — Modern Greek, as prepared options: the options of
- * `{ preset: "ala-lc-modern" }`. Romanization profile for Modern Greek after
- * 1453.
+ * `ala-lc-modern-monotonic`, ALA-LC — Modern Greek, monotonic, as prepared
+ * options: the options of `{ preset: "ala-lc-modern-monotonic" }`. Romanization
+ * profile for Modern Greek after 1453, in monotonic orthography.
  */
-export const alaLcModern: PreparedOptions = /* @__PURE__ */ preset(
-  "ala-lc-modern",
+export const alaLcModernMonotonic: PreparedOptions = /* @__PURE__ */ preset(
+  "ala-lc-modern-monotonic",
+  {
+    transliteration: {
+      beta: "v",
+      muPi: "b-initial",
+      nuTau: "d-underline-initial",
+      rho: "marked",
+      nasalGamma: "nasal-medial-kappa",
+    },
+    text: { numerals: "decimal" },
+    diacritics: {
+      accents: "remove",
+      smoothBreathing: "remove",
+      coronis: "remove",
+      diaeresis: "remove",
+      iotaSubscript: "remove",
+      quantity: "remove",
+      overline: "remove",
+    },
+  },
+);
+
+/**
+ * `ala-lc-modern-polytonic`, ALA-LC — Modern Greek, polytonic, as prepared
+ * options: the options of `{ preset: "ala-lc-modern-polytonic" }`. Romanization
+ * profile for Modern Greek after 1453, in polytonic orthography.
+ */
+export const alaLcModernPolytonic: PreparedOptions = /* @__PURE__ */ preset(
+  "ala-lc-modern-polytonic",
   {
     transliteration: {
       beta: "v",

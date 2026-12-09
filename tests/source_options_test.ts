@@ -19,7 +19,7 @@ const GREEK = "Θουκυδίδης Ἀθηναῖος ξυνέγραψε τὸ�
 
 const PRESETS = [
   "ala-lc-ancient",
-  "ala-lc-modern",
+  "ala-lc-modern-monotonic",
   "bnf-ancient",
   "iso-843-type-1",
   "iso-843-type-2",
@@ -79,7 +79,7 @@ test("source restyles a transliteration that its options would read otherwise", 
     ],
     [
       "tōn barbarōn",
-      { preset: "ala-lc-modern" },
+      { preset: "ala-lc-modern-monotonic" },
       "tōn barmparōn",
       "tōn varvarōn",
     ],
@@ -168,7 +168,7 @@ test("source reads the input of a conversion between formats", () => {
   ]);
   assertEquals(detailed.spans[0], { start: 0, end: 1 });
   const document = parse("ἄνθρωπος", "greek");
-  const modern = { source: { preset: "ala-lc-modern" } } as const;
+  const modern = { source: { preset: "ala-lc-modern-monotonic" } } as const;
   assertEquals(
     encode(document, "transliteration", modern),
     encode(document, "transliteration"),
@@ -203,7 +203,7 @@ test("a lossless restyle converts back with source and the other options swapped
 });
 
 test("source changes nothing in reading Greek and Beta Code", () => {
-  const source = { preset: "ala-lc-modern" } as const;
+  const source = { preset: "ala-lc-modern-monotonic" } as const;
   assertNfcEquals(
     reencode("λόγος", "greek", { greek: { finalSigma: "medial" }, source }),
     "λόγοσ",
@@ -219,7 +219,7 @@ test("convertDetailed reports what a restyle loses", () => {
     "tōn barbarōn",
     "transliteration",
     "transliteration",
-    { preset: "ala-lc-modern", source: {} },
+    { preset: "ala-lc-modern-monotonic", source: {} },
   );
   assertNfcEquals(restyle.output, "tōn varvarōn");
   assertEquals(restyle.lossy, false);
@@ -244,7 +244,7 @@ test("convertDetailed reports what a restyle loses", () => {
 
 test("a converter reads the input as source describes it", () => {
   // The bound preset writes the output; source may name another one.
-  const modern = converterFor({ preset: "ala-lc-modern" });
+  const modern = converterFor({ preset: "ala-lc-modern-monotonic" });
   assertNfcEquals(
     modern.convert("tōn barbarōn", "transliteration", "transliteration", {
       source: {},

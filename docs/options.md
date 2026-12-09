@@ -69,7 +69,7 @@ Selects `b` or modern `v` for beta in transliteration.
 | Value | Greek → transliteration | Presets |
 | --- | --- | --- |
 | `"b"` (default) | <span class="conversion"><span lang="el">βαρβάρων</span> <span class="to">→</span> barbárōn</span> |  |
-| `"v"` | <span class="conversion"><span lang="el">βαρβάρων</span> <span class="to">→</span> varvárōn</span> | `ala-lc-modern`, `iso-843-type-1`, `iso-843-type-2` |
+| `"v"` | <span class="conversion"><span lang="el">βαρβάρων</span> <span class="to">→</span> varvárōn</span> | `ala-lc-modern-monotonic`, `ala-lc-modern-polytonic`, `iso-843-type-1`, `iso-843-type-2` |
 
 ### `transliteration.eta`
 
@@ -127,7 +127,7 @@ Selects the transliterated spelling of upsilon.
 | --- | --- | --- |
 | `"u"` | <span class="conversion"><span lang="el">ὑπὲρ</span> <span class="to">→</span> hupèr</span> |  |
 | `"y"` | <span class="conversion"><span lang="el">εὐθύς</span> <span class="to">→</span> eythýs</span> |  |
-| `"y-with-diphthong-u"` (default) | <span class="conversion"><span lang="el">ὑπὲρ</span> <span class="to">→</span> hypèr</span><br><span class="conversion"><span lang="el">εὐθύς</span> <span class="to">→</span> euthýs</span><br><span class="conversion"><span lang="el">ηὑρέθη</span> <span class="to">→</span> hēuréthē</span> | `ala-lc-ancient`, `ala-lc-modern`, `sbl-general` |
+| `"y-with-diphthong-u"` (default) | <span class="conversion"><span lang="el">ὑπὲρ</span> <span class="to">→</span> hypèr</span><br><span class="conversion"><span lang="el">εὐθύς</span> <span class="to">→</span> euthýs</span><br><span class="conversion"><span lang="el">ηὑρέθη</span> <span class="to">→</span> hēuréthē</span> | `ala-lc-ancient`, `ala-lc-modern-monotonic`, `ala-lc-modern-polytonic`, `sbl-general` |
 | `"y-with-au-eu-ou"` | <span class="conversion"><span lang="el">ηὑρέθη</span> <span class="to">→</span> hēyréthē</span> | `bnf-ancient`, `iso-843-type-1` |
 | `"y-with-ou-v-f"` | <span class="conversion"><span lang="el">εὐθύς</span> <span class="to">→</span> efthýs</span> | `iso-843-type-2` |
 
@@ -140,7 +140,7 @@ Selects the transliteration of `μπ`: `mp` letter by letter, or `b` at the begi
 | Value | Greek → transliteration | Presets |
 | --- | --- | --- |
 | `"mp"` (default) | <span class="conversion"><span lang="el">μπαμπάς</span> <span class="to">→</span> mpampás</span> |  |
-| `"b-initial"` | <span class="conversion"><span lang="el">μπαμπάς</span> <span class="to">→</span> bampás</span> | `ala-lc-modern` |
+| `"b-initial"` | <span class="conversion"><span lang="el">μπαμπάς</span> <span class="to">→</span> bampás</span> | `ala-lc-modern-monotonic`, `ala-lc-modern-polytonic` |
 | `"b-initial-final"` | <span class="conversion"><span lang="el">μπαμπάς</span> <span class="to">→</span> bampás</span> | `iso-843-type-2` |
 
 ### `transliteration.nuTau`
@@ -153,18 +153,18 @@ Selects the transliteration of `ντ`: `nt` letter by letter, or, at the beginni
 | --- | --- | --- |
 | `"nt"` (default) | <span class="conversion"><span lang="el">ντομάτα</span> <span class="to">→</span> ntomáta</span> |  |
 | `"d-initial"` | <span class="conversion"><span lang="el">ντομάτα</span> <span class="to">→</span> domáta</span> |  |
-| `"d-underline-initial"` | <span class="conversion"><span lang="el">ντομάτα</span> <span class="to">→</span> d̲omáta</span> | `ala-lc-modern` |
+| `"d-underline-initial"` | <span class="conversion"><span lang="el">ντομάτα</span> <span class="to">→</span> d̲omáta</span> | `ala-lc-modern-monotonic`, `ala-lc-modern-polytonic` |
 
 ### `transliteration.rho`
 
 Rho transliteration. Defaults to `"contextual"`.
 
-Selects how rho is written. `"contextual"` writes the `h` of a rough breathing, and after the second rho of a pair, as classical studies write it whether Greek marks it or not (`Πύρρος` → `Pýrrhos`); `"marked"` writes it only where Greek writes a rough breathing, as ISO 843 and the BnF do (`Πύρρος` → `Pýrros`, `ῥήτωρ` → `rhḗtōr`), and reads every `rh` as a rho with a rough breathing; `"systematic"` writes one final `h` per contiguous rho group.
+Selects how rho is written. `"contextual"` writes the `h` of a rough breathing, and that of a rho which Greek orthography always aspirates, whether Greek marks it or not, as the SBL Handbook (§5.3.2, note 3) and the ALA-LC tables do: a rho that starts a word, unless a smooth breathing written in place says otherwise (`ρόδον` → `rhódon`), and the second rho of a pair (`Πύρρος` → `Pýrrhos`); `"marked"` writes it only where Greek writes a rough breathing, as ISO 843 and the BnF do (`Πύρρος` → `Pýrros`, `ῥήτωρ` → `rhḗtōr`), and reads every `rh` as a rho with a rough breathing; `"systematic"` writes one final `h` per contiguous rho group.
 
 | Value | Greek → transliteration | Presets |
 | --- | --- | --- |
 | `"contextual"` (default) | <span class="conversion"><span lang="el">ἄρρητος</span> <span class="to">→</span> árrhētos</span><br><span class="conversion"><span lang="el">μέρει</span> <span class="to">→</span> mérei</span> |  |
-| `"marked"` | <span class="conversion"><span lang="el">ἄρρητος</span> <span class="to">→</span> árrētos</span> | `bnf-ancient`, `iso-843-type-1`, `iso-843-type-2` |
+| `"marked"` | <span class="conversion"><span lang="el">ἄρρητος</span> <span class="to">→</span> árrētos</span> | `ala-lc-modern-monotonic`, `bnf-ancient`, `iso-843-type-1`, `iso-843-type-2` |
 | `"systematic"` | <span class="conversion"><span lang="el">μέρει</span> <span class="to">→</span> mérhei</span> |  |
 
 ### `transliteration.nasalGamma`
@@ -179,7 +179,7 @@ Selects contextual nasal gamma (`n`) or literal gamma (`g`).
 | --- | --- | --- |
 | `"nasal"` (default) | <span class="conversion"><span lang="el">ἀνάγκη</span> <span class="to">→</span> anánkē</span><br><span class="conversion"><span lang="el">γκρι</span> <span class="to">→</span> nkri</span><br><span class="conversion"><span lang="el">ἄγγελος</span> <span class="to">→</span> ángelos</span> |  |
 | `"nasal-except-kappa"` | <span class="conversion"><span lang="el">ἀνάγκη</span> <span class="to">→</span> anágkē</span> | `iso-843-type-2` |
-| `"nasal-medial-kappa"` | <span class="conversion"><span lang="el">γκρι</span> <span class="to">→</span> gkri</span> | `ala-lc-modern` |
+| `"nasal-medial-kappa"` | <span class="conversion"><span lang="el">γκρι</span> <span class="to">→</span> gkri</span> | `ala-lc-modern-monotonic`, `ala-lc-modern-polytonic` |
 | `"literal"` | <span class="conversion"><span lang="el">ἄγγελος</span> <span class="to">→</span> ággelos</span> | `bnf-ancient`, `iso-843-type-1` |
 
 ### `transliteration.longVowels`
@@ -574,7 +574,7 @@ Preserves marked alphabetic numerals or renders valid groups as decimals.
 | Value | Greek → transliteration | Presets |
 | --- | --- | --- |
 | `"alphabetic"` (default) | <span class="conversion"><span lang="el">ϛʹ</span> <span class="to">→</span> c̄ʹ</span> |  |
-| `"decimal"` | <span class="conversion"><span lang="el">ϛʹ</span> <span class="to">→</span> 6</span> | `ala-lc-ancient`, `ala-lc-modern` |
+| `"decimal"` | <span class="conversion"><span lang="el">ϛʹ</span> <span class="to">→</span> 6</span> | `ala-lc-ancient`, `ala-lc-modern-monotonic`, `ala-lc-modern-polytonic` |
 
 ## `diacritics`
 
@@ -598,7 +598,7 @@ Accent marks: acute, grave, and circumflex. Defaults to `"preserve"`.
 | Value | Greek → Greek | Presets |
 | --- | --- | --- |
 | `"preserve"` (default) | <span class="conversion"><span lang="el">Ἕλλησιν</span> <span class="to">→</span> <span lang="el">Ἕλλησιν</span></span> |  |
-| `"remove"` | <span class="conversion"><span lang="el">Ἕλλησιν</span> <span class="to">→</span> <span lang="el">Ἑλλησιν</span></span> | `ala-lc-ancient`, `ala-lc-modern`, `sbl-general` |
+| `"remove"` | <span class="conversion"><span lang="el">Ἕλλησιν</span> <span class="to">→</span> <span lang="el">Ἑλλησιν</span></span> | `ala-lc-ancient`, `ala-lc-modern-monotonic`, `ala-lc-modern-polytonic`, `sbl-general` |
 
 ### `diacritics.smoothBreathing`
 
@@ -607,7 +607,7 @@ Smooth breathing marks. Defaults to `"preserve"`.
 | Value | Greek → Greek | Presets |
 | --- | --- | --- |
 | `"preserve"` (default) | <span class="conversion"><span lang="el">ἐγένετο</span> <span class="to">→</span> <span lang="el">ἐγένετο</span></span> |  |
-| `"remove"` | <span class="conversion"><span lang="el">ἐγένετο</span> <span class="to">→</span> <span lang="el">εγένετο</span></span> | `ala-lc-ancient`, `ala-lc-modern`, `sbl-general` |
+| `"remove"` | <span class="conversion"><span lang="el">ἐγένετο</span> <span class="to">→</span> <span lang="el">εγένετο</span></span> | `ala-lc-ancient`, `ala-lc-modern-monotonic`, `ala-lc-modern-polytonic`, `sbl-general` |
 
 ### `diacritics.roughBreathing`
 
@@ -615,7 +615,7 @@ Rough breathing marks. Defaults to `"preserve"`.
 
 | Value | Greek → Greek | Presets |
 | --- | --- | --- |
-| `"preserve"` (default) | <span class="conversion"><span lang="el">Ἕλλησιν</span> <span class="to">→</span> <span lang="el">Ἕλλησιν</span></span> | `ala-lc-ancient`, `ala-lc-modern`, `sbl-general` |
+| `"preserve"` (default) | <span class="conversion"><span lang="el">Ἕλλησιν</span> <span class="to">→</span> <span lang="el">Ἕλλησιν</span></span> | `ala-lc-ancient`, `ala-lc-modern-monotonic`, `ala-lc-modern-polytonic`, `sbl-general` |
 | `"remove"` | <span class="conversion"><span lang="el">Ἕλλησιν</span> <span class="to">→</span> <span lang="el">Έλλησιν</span></span> |  |
 
 ### `diacritics.coronis`
@@ -625,7 +625,7 @@ Internal coronides marking crasis. Defaults to `"preserve"`.
 | Value | Greek → Greek | Presets |
 | --- | --- | --- |
 | `"preserve"` (default) | <span class="conversion"><span lang="el">κἀγώ</span> <span class="to">→</span> <span lang="el">κἀγώ</span></span> |  |
-| `"remove"` | <span class="conversion"><span lang="el">κἀγώ</span> <span class="to">→</span> <span lang="el">καγώ</span></span> | `ala-lc-ancient`, `ala-lc-modern`, `sbl-general` |
+| `"remove"` | <span class="conversion"><span lang="el">κἀγώ</span> <span class="to">→</span> <span lang="el">καγώ</span></span> | `ala-lc-ancient`, `ala-lc-modern-monotonic`, `ala-lc-modern-polytonic`, `sbl-general` |
 
 ### `diacritics.diaeresis`
 
@@ -634,7 +634,7 @@ Diaeresis marks. Defaults to `"preserve"`.
 | Value | Greek → Greek | Presets |
 | --- | --- | --- |
 | `"preserve"` (default) | <span class="conversion"><span lang="el">ὑϊός</span> <span class="to">→</span> <span lang="el">ὑϊός</span></span> |  |
-| `"remove"` | <span class="conversion"><span lang="el">ὑϊός</span> <span class="to">→</span> <span lang="el">ὑιός</span></span> | `ala-lc-ancient`, `ala-lc-modern`, `sbl-general` |
+| `"remove"` | <span class="conversion"><span lang="el">ὑϊός</span> <span class="to">→</span> <span lang="el">ὑιός</span></span> | `ala-lc-ancient`, `ala-lc-modern-monotonic`, `ala-lc-modern-polytonic`, `sbl-general` |
 
 ### `diacritics.iotaSubscript`
 
@@ -643,7 +643,7 @@ Iota subscripts. Defaults to `"preserve"`.
 | Value | Greek → Greek | Presets |
 | --- | --- | --- |
 | `"preserve"` (default) | <span class="conversion"><span lang="el">ᾠδῇ</span> <span class="to">→</span> <span lang="el">ᾠδῇ</span></span> |  |
-| `"remove"` | <span class="conversion"><span lang="el">ᾠδῇ</span> <span class="to">→</span> <span lang="el">ὠδῆ</span></span> | `ala-lc-ancient`, `ala-lc-modern`, `sbl-general` |
+| `"remove"` | <span class="conversion"><span lang="el">ᾠδῇ</span> <span class="to">→</span> <span lang="el">ὠδῆ</span></span> | `ala-lc-ancient`, `ala-lc-modern-monotonic`, `ala-lc-modern-polytonic`, `sbl-general` |
 
 ### `diacritics.quantity`
 
@@ -652,7 +652,7 @@ Explicit macron and breve quantity marks. Defaults to `"preserve"`.
 | Value | Greek → Greek | Presets |
 | --- | --- | --- |
 | `"preserve"` (default) | <span class="conversion"><span lang="el">ᾱ̓́</span> <span class="to">→</span> <span lang="el">ᾱ̓́</span></span> |  |
-| `"remove"` | <span class="conversion"><span lang="el">ᾱ̓́</span> <span class="to">→</span> <span lang="el">ἄ</span></span> | `ala-lc-ancient`, `ala-lc-modern`, `sbl-general` |
+| `"remove"` | <span class="conversion"><span lang="el">ᾱ̓́</span> <span class="to">→</span> <span lang="el">ἄ</span></span> | `ala-lc-ancient`, `ala-lc-modern-monotonic`, `ala-lc-modern-polytonic`, `sbl-general` |
 
 ### `diacritics.overline`
 
@@ -661,6 +661,6 @@ The overline of abbreviations and numerals, such as the nomina sacra (`θ̅ς̅`
 | Value | Greek → Greek | Presets |
 | --- | --- | --- |
 | `"preserve"` (default) | <span class="conversion"><span lang="el">θ̅ς̅</span> <span class="to">→</span> <span lang="el">θ̅ς̅</span></span> |  |
-| `"remove"` | <span class="conversion"><span lang="el">θ̅ς̅</span> <span class="to">→</span> <span lang="el">θς</span></span> | `ala-lc-ancient`, `ala-lc-modern`, `sbl-general` |
+| `"remove"` | <span class="conversion"><span lang="el">θ̅ς̅</span> <span class="to">→</span> <span lang="el">θς</span></span> | `ala-lc-ancient`, `ala-lc-modern-monotonic`, `ala-lc-modern-polytonic`, `sbl-general` |
 
 <!-- END GENERATED OPTION REFERENCE -->

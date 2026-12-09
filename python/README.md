@@ -108,7 +108,7 @@ the options it is given:
 'toũ theoũ'
 
 >>> # A Modern Greek author, for a library record
->>> convert("Νίκος Καζαντζάκης", "greek", "transliteration", preset="ala-lc-modern")
+>>> convert("Νίκος Καζαντζάκης", "greek", "transliteration", preset="ala-lc-modern-monotonic")
 'Nikos Kazantzakēs'
 
 >>> # A search key, without marks or capitals

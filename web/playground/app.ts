@@ -1325,9 +1325,14 @@ function restoreState(): void {
   if (state.has("text")) source.value = state.get("text") ?? "";
   // A preset the library no longer has falls back to the defaults, which
   // write what `sbl-academic` wrote before 1.0.0, and a renamed one is read
-  // by its new name.
+  // by its new name; `ala-lc-modern`, split in two, by that of the preset
+  // that writes what it wrote in 1.0.0-rc.19.
   const renamed = (id: string | null): string | null =>
-    id === "bnf-core" ? "bnf-ancient" : id;
+    id === "bnf-core"
+      ? "bnf-ancient"
+      : id === "ala-lc-modern"
+      ? "ala-lc-modern-monotonic"
+      : id;
   const preset = presets.find(({ id }) => id === renamed(state.get("preset")))
     ?.id;
   choosePreset(preset ?? "");

@@ -104,7 +104,10 @@ Default transliteration has these intrinsic ambiguities:
   marked;
 - the conventional `rrh` spelling does not retain whether double rho was
   explicitly marked smooth–rough in Greek or Beta Code (`rho: "marked"`,
-  which ISO 843 and BnF select, writes `rr` for an unmarked pair);
+  which ISO 843, BnF, and `ala-lc-modern-monotonic` select, writes `rr` for
+  an unmarked pair), and the `rh` of a rho that starts a word, whether it was
+  marked rough: `ρόδον` and `ῥόδον` both give `rhódon`, which reads back as
+  the latter, and `convertDetailed()` reports the breathing inferred;
 - an initial vowel with explicit quantity has no inferred smooth breathing, so
   an explicitly smooth quantity-marked source converges to the unmarked form;
 - a smooth breathing written on the first vowel of a pair that could form a
@@ -303,7 +306,7 @@ source can be reconstructed from the output: yes, no, or partly.
 | `nuTau: "d-underline-initial"` | Writes word-initial `ντ` as `d̲` (ALA-LC) | Yes: `d̲` remains distinct from delta |
 | `upsilon: "y-with-ou-v-f"` | Writes the upsilon of `αυ/ευ/ηυ` as `v` or `f` and moves its accent to the vowel (ISO 843 Type 2); a macron or breve on that upsilon is left out | Partly: yes alone, but for the macron or breve; no with `beta: "v"` or `phi: "f"`, as in ISO 843 Type 2, under which `v` and `f` read back as beta and phi, and the accent stays on the vowel. A circumflex moved to epsilon is written as a tilde where `ê` is eta (`εὖ` → `’ẽf` under ISO 843 Type 1), and a `v` or `f` after an eta written `i` without a length mark reads back as the upsilon of `ηυ`. Under `longVowels: "omit"`, `ωυ` is written letter by letter (`oy`) and reads back as omega and upsilon, except in a numeral, written as it reads back (`ωυʹ` → `ouʹ`) |
 | `longVowels: "omit"` | Writes eta and omega without a length mark (ISO 843 Type 2); a vowel pair is written as it reads back, so `ωυ` is written like `ου` (but `oy` under `upsilon: "y-with-ou-v-f"`, outside a numeral), and `ηἱ` like `εἱ` (or like `ιἱ` under `eta: "i"`) | No: they read back as epsilon (or iota) and omicron, except where a circumflex or an iota subscript only fits the long vowel, and a bare `o` before `y` under `upsilon: "y-with-ou-v-f"` |
-| `rho: "marked"` | Writes the `h` of rho only for a rough breathing that Greek writes, the second rho of a pair included (ISO 843, BnF), and reads every `rh` as one | Yes, but for a smooth breathing on rho, and a `ρ` before a rough breathing inside a word, which merges with its `h`, as under any value (see [the matrix](#pairwise-matrix-with-default-options)) |
+| `rho: "marked"` | Writes the `h` of rho only for a rough breathing that Greek writes, the second rho of a pair and a rho that starts a word included (ISO 843, BnF, `ala-lc-modern-monotonic`), and reads every `rh` as one | Yes, but for a smooth breathing on rho, and a `ρ` before a rough breathing inside a word, which merges with its `h`, as under any value (see [the matrix](#pairwise-matrix-with-default-options)) |
 | `rho: "systematic"` | Adds one final `h` to every contiguous rho group | Partly: the rho letters are recoverable; an explicit rough breathing is not |
 | `quantity: "omit"` | Omits explicit macrons and breves in transliteration (BnF) | No: the quantity marks are reported as removed |
 | `keraia: "acute-comma"` | Writes the right keraia as an acute and the left one as a comma (BnF) | Partly: the acute reads back as the right keraia after a consonant, and as an accent after a vowel; the comma reads back as the left keraia before `c̄` or `s̄`, and as a comma elsewhere |

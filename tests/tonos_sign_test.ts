@@ -8,7 +8,7 @@ import { applyGreekOrthography } from "./greek_orthography_view.ts";
 // one (`Β΄ Παγκόσμιος`), and older encodings typed it before a capital for
 // its tonos (`΄Ελληνας`).
 
-const ALA_LC = { preset: "ala-lc-modern" } as const;
+const ALA_LC = { preset: "ala-lc-modern-monotonic" } as const;
 
 test("a spacing tonos after the letters of a numeral is its keraia", () => {
   for (

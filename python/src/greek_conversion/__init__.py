@@ -9,7 +9,7 @@ JavaScript engine: its results are the library's.
 >>> from greek_conversion import convert
 >>> convert("ἄνδρα μοι ἔννεπε, μοῦσα", "greek", "beta-code")
 'a)/ndra moi e)/nnepe, mou=sa'
->>> convert("Νίκος Καζαντζάκης", "greek", "transliteration", preset="ala-lc-modern")
+>>> convert("Νίκος Καζαντζάκης", "greek", "transliteration", preset="ala-lc-modern-monotonic")
 'Nikos Kazantzakēs'
 
 Options are those of the JavaScript library, given as a mapping, as keyword
@@ -659,7 +659,7 @@ def list_preset_metadata() -> list[PresetMetadata]:
     """The metadata of every preset.
 
     >>> [metadata["id"] for metadata in list_preset_metadata()][:3]
-    ['ala-lc-ancient', 'ala-lc-modern', 'bnf-ancient']
+    ['ala-lc-ancient', 'ala-lc-modern-monotonic', 'ala-lc-modern-polytonic']
     """
     return from_js(_engine.call("listPresetMetadata"))
 

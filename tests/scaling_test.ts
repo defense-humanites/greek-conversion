@@ -236,7 +236,7 @@ const CASES: readonly {
   {
     format: "greek",
     target: "transliteration",
-    options: { preset: "ala-lc-modern" },
+    options: { preset: "ala-lc-modern-monotonic" },
     passage: LONG_WORD,
     name: "one long word",
   },

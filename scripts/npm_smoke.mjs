@@ -9,7 +9,7 @@ import {
   greekReader,
   greekWriter,
 } from "../npm/esm/formats/greek.js";
-import { alaLcModern } from "../npm/esm/prepared_presets.js";
+import { alaLcModernMonotonic } from "../npm/esm/prepared_presets.js";
 import { transliterationWriter } from "../npm/esm/formats/transliteration.js";
 import { checkPositionsUnicode } from "./positions_unicode_check.mjs";
 
@@ -22,7 +22,7 @@ assert.equal(packageJson.license, "MIT");
 assert.equal(convert("a)/nqrwpos", "beta-code", "greek"), "ἄνθρωπος");
 assert.equal(
   convert("Βίος Μπάλα", "greek", "transliteration", {
-    preset: "ala-lc-modern",
+    preset: "ala-lc-modern-monotonic",
   }),
   "Vios Bala",
 );
@@ -61,7 +61,12 @@ assert.equal(
   "ἄνθρωπος",
 );
 assert.equal(
-  core.convert("Βίος Μπάλα", greekReader, transliterationWriter, alaLcModern),
+  core.convert(
+    "Βίος Μπάλα",
+    greekReader,
+    transliterationWriter,
+    alaLcModernMonotonic,
+  ),
   "Vios Bala",
 );
 assert.equal(

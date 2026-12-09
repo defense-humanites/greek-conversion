@@ -110,7 +110,7 @@ test("medialBeta: symbol writes ϐ by position, whatever the source", () => {
 test("a form the target cannot write is lost, and named", () => {
   assertNfcEquals(
     convert(SYMBOLS, "greek", "transliteration"),
-    "bíos theós phō̃s p k r e Y Ý Ÿ Th",
+    "bíos theós phō̃s p k rh e Y Ý Ÿ Th",
   );
   assertEquals(
     glyphLosses("ϐίος ϑεός ϲῶμα λόγοσ ϴ", "greek", "transliteration"),
@@ -470,7 +470,7 @@ test("a final sigma as the units of a numeral is a stigma", () => {
     const [input, options, output] of [
       ["ἰςʹ", { diacritics: { all: "remove" } }, "i#2#"],
       ["ἰςʹ", { greek: { accentuation: "monotonic" } }, "i#2#"],
-      ["ιαʹἰςʹ", { preset: "ala-lc-modern" }, "ia#i#2#"],
+      ["ιαʹἰςʹ", { preset: "ala-lc-modern-monotonic" }, "ia#i#2#"],
       // Kept, the marks keep it a sigma: the breathing, an overline, or the
       // diaeresis that monotonic accentuation writes for a hiatus.
       ["ἰςʹ", {}, "i)s2#"],

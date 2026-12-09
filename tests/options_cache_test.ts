@@ -144,8 +144,14 @@ test("simple options are resolved once, and shared frozen", () => {
       [undefined, {}],
       [{ preset: "perseus" }, { preset: "perseus" }],
       [
-        { preset: "iso-843-type-2", source: { preset: "ala-lc-modern" } },
-        { source: { preset: "ala-lc-modern" }, preset: "iso-843-type-2" },
+        {
+          preset: "iso-843-type-2",
+          source: { preset: "ala-lc-modern-monotonic" },
+        },
+        {
+          source: { preset: "ala-lc-modern-monotonic" },
+          preset: "iso-843-type-2",
+        },
       ],
       [{ source: {} }, { source: {} }],
     ] as [ConversionOptions | undefined, ConversionOptions][]
@@ -241,7 +247,7 @@ test("only registered names are keys, read one way only", () => {
     const [valid, invalid] of [
       [{ preset: "sbl-general", source: {} }, { preset: "sbl-general " }],
       [
-        { preset: "ala-lc-modern", source: { preset: "tlg-core" } },
+        { preset: "ala-lc-modern-monotonic", source: { preset: "tlg-core" } },
         { preset: "ala-lc-modern tlg-core" },
       ],
       [{ source: { preset: "perseus" } }, { preset: " perseus" }],

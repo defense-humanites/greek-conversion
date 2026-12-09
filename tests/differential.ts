@@ -69,11 +69,14 @@ function isMeant(
   call: string,
   input: string,
   undone: (options: StyleOptions) => boolean,
+  reference: string,
+  current: string,
 ): boolean {
   return MEANT.some((meant) =>
     matches(meant.input, input) && matches(meant.label, label) &&
     (meant.call ?? call) === call &&
-    (meant.undoneBy === undefined || undone(meant.undoneBy))
+    (meant.undoneBy === undefined || undone(meant.undoneBy)) &&
+    (meant.differs === undefined || meant.differs(reference, current))
   );
 }
 
@@ -82,7 +85,10 @@ function isMeant(
  * is given the current name. RELEASING.md empties it with `MEANT`, once the
  * reference has the new names.
  */
-const RENAMED_PRESETS: Readonly<Record<string, string>> = {};
+const RENAMED_PRESETS: Readonly<Record<string, string>> = {
+  // Split in two: the monotonic preset writes what the reference's did.
+  "ala-lc-modern": "ala-lc-modern-monotonic",
+};
 
 /** A preset by its current name. */
 function currentPreset(preset: unknown): unknown {
@@ -173,10 +179,11 @@ export function optionSets(random = 12): OptionSet[] {
     })),
     {
       label: "source",
+      // The reference's name, which this tree is given renamed.
       options: {
         preset: "iso-843-type-2",
         source: { preset: "ala-lc-modern" },
-      },
+      } as unknown as StyleOptions,
     },
     {
       label: "letters for signs",
@@ -301,6 +308,8 @@ export function compareConversions(
         call,
         input,
         (more) => outcome(() => run(more)) === expected,
+        expected,
+        actual,
       )
     ) {
       differences.push({
@@ -449,6 +458,8 @@ export function compareCharacters(
                 outcome(() =>
                   releases[1][method](input, from, to, { ...more, ...options })
                 ) === expected,
+              expected,
+              actual,
             )
           ) {
             differences.push({

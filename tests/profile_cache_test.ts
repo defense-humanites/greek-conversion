@@ -165,7 +165,7 @@ test("the transliteration reader keeps the spellings of each profile", () => {
   const variants: StyleOptions[] = [
     {},
     { preset: "iso-843-type-1" },
-    { preset: "ala-lc-modern" },
+    { preset: "ala-lc-modern-monotonic" },
     { preset: "iso-843-type-2" },
     { transliteration: { eta: "i", beta: "v" } },
     { transliteration: { eta: "i", beta: "v", longVowels: "circumflex" } },

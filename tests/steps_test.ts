@@ -30,7 +30,8 @@ const VALUES = {
 } as const;
 const PRESETS = [
   ["ala-lc-ancient", presets.alaLcAncient],
-  ["ala-lc-modern", presets.alaLcModern],
+  ["ala-lc-modern-monotonic", presets.alaLcModernMonotonic],
+  ["ala-lc-modern-polytonic", presets.alaLcModernPolytonic],
   ["bnf-ancient", presets.bnfAncient],
   ["iso-843-type-1", presets.iso843Type1],
   ["iso-843-type-2", presets.iso843Type2],

@@ -214,7 +214,7 @@ test("a vowel and a capital after it keep their case through a second conversion
   for (
     const options of [
       {},
-      { preset: "ala-lc-modern" },
+      { preset: "ala-lc-modern-monotonic" },
       { preset: "ala-lc-ancient" },
       { preset: "sbl-general" },
       { preset: "iso-843-type-1" },
@@ -243,7 +243,9 @@ test("a vowel and a capital after it keep their case through a second conversion
     }
   }
   assertNfcEquals(
-    convert("ἝΙα", "greek", "transliteration", { preset: "ala-lc-modern" }),
+    convert("ἝΙα", "greek", "transliteration", {
+      preset: "ala-lc-modern-monotonic",
+    }),
     "HEIa",
   );
 });
@@ -296,7 +298,54 @@ test("transliterates every rho with one final h per group", () => {
   );
   assertNfcEquals(
     convert("ρ αρ ρρ", "greek", "transliteration"),
-    "r ar rrh",
+    "rh ar rrh",
+  );
+});
+
+test("writes the h of a rho that starts a word, marked or not", () => {
+  // Greek orthography always aspirates a rho that starts a word, as the
+  // second rho of a pair: transliteration writes its h whether the source
+  // marks the breathing or not, and reports the breathing inferred where it
+  // does not. A rho of a numeral takes none, and a pair at the start of a
+  // word takes one, after its second rho.
+  const result = convertDetailed(
+    "ρόδον Ῥόδος ΡΟΔΟΣ ῤόδον ρʹ ΡΡ κατ’ ρ πολύρριζος",
+    "greek",
+    "transliteration",
+  );
+  assertNfcEquals(
+    result.output,
+    "rhódon Rhódos RHODOS rhódon rʹ RRH kat’ rh polýrrhizos",
+  );
+  assertEquals(
+    result.losses.map(({ code, diacritic, index }) =>
+      `${code}:${diacritic}@${index}`
+    ),
+    [
+      "inferred-breathing:rough@0",
+      "inferred-breathing:rough@12",
+      "removed-diacritic:smooth@18",
+      "inferred-breathing:rough@35",
+    ],
+  );
+  assertNfcEquals(
+    convert(result.output, "transliteration", "greek"),
+    "ῥόδον Ῥόδος ΡΟΔΟΣ ῥόδον ρʹ ΡΡ κατ’ ῥ πολύρριζος",
+  );
+  // A smooth breathing written in place says that the rho is not aspirated
+  // (Aeolic); the h stays without the rough breathing, a letter of the
+  // spelling.
+  assertNfcEquals(
+    convert("ῤόδον", "greek", "transliteration", {
+      transliteration: { smoothBreathing: "greek" },
+    }),
+    "r̓ódon",
+  );
+  assertNfcEquals(
+    convert("ῥόδον", "greek", "transliteration", {
+      diacritics: { roughBreathing: "remove" },
+    }),
+    "rhódon",
   );
 });
 
@@ -629,7 +678,7 @@ test("μπ, ντ, and γκ follow one option each", () => {
   // Under ala-lc-modern, γκ now follows nasalGamma like every other gamma.
   assertNfcEquals(
     convert("άγκυρα γκρεμός", "greek", "transliteration", {
-      preset: "ala-lc-modern",
+      preset: "ala-lc-modern-monotonic",
       transliteration: { nasalGamma: "literal" },
     }),
     "agkyra gkremos",
@@ -703,7 +752,7 @@ test("applies contextual ALA-LC modern digraphs", () => {
 test("reads nk at the edge of a word as nu and kappa under ALA-LC", () => {
   // ALA-LC writes γκ gk at either end of a word: nk there is νκ, which a
   // foreign name has (Φρανκ), and converts to itself.
-  const modern = { preset: "ala-lc-modern" } as const;
+  const modern = { preset: "ala-lc-modern-monotonic" } as const;
   assertNfcEquals(
     convert("Φρανκ Νκρούμα Ενκελάδος", "greek", "transliteration", modern),
     "Phrank Nkrouma Enkelados",
@@ -1250,7 +1299,7 @@ test("writes no numeral as a number beside another", () => {
   const decimal = { text: { numerals: "decimal" } } as const;
   assertEquals(
     convert("Α΄Β΄ Γυμνασίου", "greek", "transliteration", {
-      preset: "ala-lc-modern",
+      preset: "ala-lc-modern-monotonic",
     }),
     "AʹVʹ Gymnasiou",
   );
@@ -1507,7 +1556,7 @@ test("reads a numeral of one letter for each order only", () => {
   // tonos, as it did: no stigma.
   assertEquals(
     convert("ως΄ τότε", "greek", "transliteration", {
-      preset: "ala-lc-modern",
+      preset: "ala-lc-modern-monotonic",
     }),
     "ōs΄ tote",
   );
@@ -1536,7 +1585,7 @@ test("reads a numeral on its letters as the output writes them", () => {
   // ALA-LC removes the accents and the smooth breathing, and writes numerals
   // as numbers: a letter whose marks it removes is a digit, as the output
   // would read back. The rough breathing stays.
-  const alaLc = { preset: "ala-lc-modern" } as const;
+  const alaLc = { preset: "ala-lc-modern-monotonic" } as const;
   assertNfcEquals(
     convert("σόʹ ἰβʹ ἰστʹ σ́τʹ ς́ʹ ἱβʹ", "greek", "greek", alaLc),
     "270 12 16 6 6 ἱβʹ",

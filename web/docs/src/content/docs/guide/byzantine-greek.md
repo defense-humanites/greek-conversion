@@ -13,7 +13,8 @@ several letters, the overline, and punctuation.
 
 The ALA-LC table for Ancient Greek is also that of Medieval Greek, up to 1453:
 `ala-lc-ancient` romanizes a Byzantine text for a library catalogue, and
-`ala-lc-modern` a text written after that date. The other presets apply as
+`ala-lc-modern-monotonic` or `ala-lc-modern-polytonic` a text written after
+that date, by its orthography. The other presets apply as
 they do to [Ancient Greek](/guide/ancient-greek/#choose-a-convention); none
 is specific to Byzantine studies.
 

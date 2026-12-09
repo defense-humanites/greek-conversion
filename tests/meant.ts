@@ -24,7 +24,93 @@ export interface MeantChange {
   label?: string | RegExp;
   call?: string;
   undoneBy?: StyleOptions;
+  /**
+   * Whether the outcome of the reference and the current one differ only as
+   * meant, where no option restores the reference: the outcomes as the
+   * comparison gives them, a string or the JSON of a detailed result.
+   */
+  differs?: (reference: string, current: string) => boolean;
   reason: string;
+}
+
+/**
+ * Whether `current` is `reference` with an `h` or `H` written after some
+ * rhos that start a word (`r`, `R`, with their marks), compared decomposed.
+ */
+function insertsInitialRhoH(reference: string, current: string): boolean {
+  const before = [...reference.normalize("NFD")];
+  const after = [...current.normalize("NFD")];
+  if (after.length <= before.length) return false;
+  const isMark = (character: string) => /\p{M}/u.test(character);
+  // Whether the h at `index` of `after` follows a rho that starts a word.
+  const follows = (index: number) => {
+    if (after[index] !== "h" && after[index] !== "H") return false;
+    let at = index - 1;
+    while (at >= 0 && isMark(after[at])) at--;
+    if (after[at] !== "r" && after[at] !== "R") return false;
+    at--;
+    while (at >= 0 && isMark(after[at])) at--;
+    return at < 0 || !/\p{L}/u.test(after[at]);
+  };
+  // reach[i] after j steps: whether before[0, i) matches after[0, j).
+  let reach = new Uint8Array(before.length + 1);
+  reach[0] = 1;
+  for (let index = 0; index < after.length; index++) {
+    const next = new Uint8Array(before.length + 1);
+    const skips = follows(index);
+    for (let at = 0; at <= before.length; at++) {
+      if (!reach[at]) continue;
+      if (skips) next[at] = 1;
+      if (at < before.length && before[at] === after[index]) next[at + 1] = 1;
+    }
+    reach = next;
+  }
+  return reach[before.length] === 1;
+}
+
+/**
+ * Whether two outcomes differ only by the h after a rho that starts a word:
+ * written by the current tree, and, in a detailed result, reported as an
+ * inferred rough breathing where the source did not write it, or no longer
+ * reported removed where it did. The positions of the detailed result follow
+ * the output, and are left to their own tests.
+ */
+function addsInitialRhoH(reference: string, current: string): boolean {
+  type Loss = { code: string; diacritic?: string };
+  type Detailed = { output: string; losses: Loss[] };
+  // The outcomes are JSON: a string, or a detailed result.
+  let before: Detailed | string, after: Detailed | string;
+  try {
+    [before, after] = [JSON.parse(reference), JSON.parse(current)];
+  } catch {
+    return false;
+  }
+  if (typeof before === "string" || typeof after === "string") {
+    return typeof before === "string" && typeof after === "string" &&
+      insertsInitialRhoH(before, after);
+  }
+  if (
+    typeof before?.output !== "string" || typeof after?.output !== "string" ||
+    !Array.isArray(before.losses) || !Array.isArray(after.losses) ||
+    before.output !== after.output &&
+      !insertsInitialRhoH(before.output, after.output)
+  ) return false;
+  // The losses of one side that the other lacks.
+  const unmatched = (from: Loss[], to: Loss[]) => {
+    const left = to.map((loss) => JSON.stringify(loss));
+    return from.filter((loss) => {
+      const at = left.indexOf(JSON.stringify(loss));
+      if (at < 0) return true;
+      left.splice(at, 1);
+      return false;
+    });
+  };
+  return unmatched(after.losses, before.losses).every((loss) =>
+    loss.code === "inferred-breathing" && loss.diacritic === "rough"
+  ) &&
+    unmatched(before.losses, after.losses).every((loss) =>
+      loss.code === "removed-diacritic" && loss.diacritic === "rough"
+    );
 }
 
 /** The changes of output that are meant. */
@@ -48,18 +134,21 @@ export const MEANT: readonly MeantChange[] = [
       "ISO 843 converts no makron or vrachy (note 14): its presets leave out the quantity marks.",
   },
   {
-    label: /^(scope of )?ala-lc-modern$|"preset":"ala-lc-modern"/,
-    undoneBy: { transliteration: { rho: "marked" } },
+    label: "source",
+    undoneBy: { transliteration: { quantity: "preserve" } },
     reason:
-      "ALA-LC Modern supplies the h of a double rho, as its polytonic notes and the ancient table do (rh after rho).",
+      "The set writes iso-843-type-2, which leaves out the quantity marks.",
   },
   {
-    label: "source",
-    undoneBy: {
-      transliteration: { quantity: "preserve" },
-      source: { preset: "ala-lc-modern", transliteration: { rho: "marked" } },
-    },
+    input: "ρὅϊ̓ΖώȣϟΥ῎ϕ漢̣",
+    label: /ala-lc|sbl-general|"preset":"(ala-lc|sbl-general)/,
+    call: "convertDetailed(greek → transliteration)",
     reason:
-      "The set writes iso-843-type-2, which leaves out the quantity marks, and reads ala-lc-modern, which reads rh after a rho as the h of a double rho.",
+      "The rho that starts the word writes its own h, so that the rough breathing of ὅ keeps its h too; ALA-LC and SBL leaving out the diaeresis, the two read back on the diphthong οι, which the detailed conversion reports displaced, where it reported it removed.",
+  },
+  {
+    differs: addsInitialRhoH,
+    reason:
+      'Under rho: "contextual", transliteration writes the h of a rho that starts a word, which Greek orthography always aspirates, as it writes that of the second rho of a pair; the detailed conversion reports the breathing inferred where the source did not write it.',
   },
 ];

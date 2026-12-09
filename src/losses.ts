@@ -44,7 +44,9 @@ export interface ConversionLoss {
   message: string;
   /**
    * The affected semantic mark when {@link code} is `"removed-diacritic"`,
-   * `"added-diacritic"`, `"displaced-diacritic"`, or `"inferred-breathing"`.
+   * `"added-diacritic"`, `"displaced-diacritic"`, or `"inferred-breathing"`:
+   * the smooth breathing of an unmarked initial vowel, or the rough one of a
+   * rho that starts a word, which transliteration writes `rh`.
    * An added diacritic is the diaeresis that transliteration writes on a
    * contextual `y`, or Greek output in capitals under `greek.capitalMarks`,
    * the accent of `καί` that `greek.kaiAccent` writes for `ϗ`, or a
@@ -665,7 +667,8 @@ function includesMarks(
 
 /**
  * Reports a smooth breathing that the target carries on a vowel the source
- * left unmarked.
+ * left unmarked, and a rough one on a rho, which transliteration under
+ * `rho: "contextual"` writes `rh` at the start of a word.
  *
  * Transliteration writes nothing for a smooth breathing and nothing for an
  * unmarked initial vowel, so the reparsed target infers a smooth breathing
@@ -681,6 +684,20 @@ function addInferredBreathing(
 ): void {
   const sourceToken = source[index];
   const targetToken = target[targetIndex];
+  if (
+    sourceToken.kind === "grapheme" && targetToken.kind === "grapheme" &&
+    sourceToken.letter === "rho" && targetToken.diacritics.has("rough") &&
+    !sourceToken.diacritics.has("rough") &&
+    source[index - 1]?.kind !== "grapheme"
+  ) {
+    losses.add(
+      "inferred-breathing",
+      index,
+      "The target representation writes the h of a rho that starts a word, which Greek orthography always aspirates, whether the source marks the breathing or not; the breathing is inferred when the target is read back.",
+      "rough",
+    );
+    return;
+  }
   if (
     sourceToken.kind !== "grapheme" || targetToken.kind !== "grapheme" ||
     !isVowel(sourceToken.letter) ||

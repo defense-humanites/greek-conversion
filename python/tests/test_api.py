@@ -87,7 +87,7 @@ def test_readme_examples():
     )
     assert gc.convert("τȣ̃ θεȣ̃", "greek", "transliteration") == "toũ theoũ"
     assert (
-        gc.convert("Νίκος Καζαντζάκης", "greek", "transliteration", preset="ala-lc-modern")
+        gc.convert("Νίκος Καζαντζάκης", "greek", "transliteration", preset="ala-lc-modern-monotonic")
         == "Nikos Kazantzakēs"
     )
     assert gc.reencode("ἔτει ͵αωκαʹ", "greek", text={"numerals": "decimal"}) == "ἔτει 1821"

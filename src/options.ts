@@ -322,12 +322,14 @@ export type NuTauTransliteration = "nt" | "d-initial" | "d-underline-initial";
 
 /**
  * Selects how rho is written. `"contextual"` writes the `h` of a rough
- * breathing, and after the second rho of a pair, as classical studies write
- * it whether Greek marks it or not (`Πύρρος` → `Pýrrhos`); `"marked"` writes
- * it only where Greek writes a rough breathing, as ISO 843 and the BnF do
- * (`Πύρρος` → `Pýrros`, `ῥήτωρ` → `rhḗtōr`),
- * and reads every `rh` as a rho with a rough breathing; `"systematic"` writes
- * one final `h` per contiguous rho group.
+ * breathing, and that of a rho which Greek orthography always aspirates,
+ * whether Greek marks it or not, as the SBL Handbook (§5.3.2, note 3) and
+ * the ALA-LC tables do: a rho that starts a word, unless a smooth breathing
+ * written in place says otherwise (`ρόδον` → `rhódon`), and the second rho of
+ * a pair (`Πύρρος` → `Pýrrhos`); `"marked"` writes it only where Greek writes
+ * a rough breathing, as ISO 843 and the BnF do (`Πύρρος` → `Pýrros`,
+ * `ῥήτωρ` → `rhḗtōr`), and reads every `rh` as a rho with a rough breathing;
+ * `"systematic"` writes one final `h` per contiguous rho group.
  */
 export type RhoTransliteration = "contextual" | "marked" | "systematic";
 
@@ -383,7 +385,8 @@ export type DiacriticDisposition = "preserve" | "remove";
  */
 export type Preset =
   | "ala-lc-ancient"
-  | "ala-lc-modern"
+  | "ala-lc-modern-monotonic"
+  | "ala-lc-modern-polytonic"
   | "bnf-ancient"
   | "iso-843-type-1"
   | "iso-843-type-2"
@@ -603,7 +606,7 @@ export interface StyleOptions {
    * import { reencode } from "@humanities/greek-conversion";
    *
    * reencode("tōn barbarōn", "transliteration", {
-   *   preset: "ala-lc-modern",
+   *   preset: "ala-lc-modern-monotonic",
    *   source: { preset: "sbl-general" },
    * });
    * // → tōn varvarōn
