@@ -1246,10 +1246,10 @@ export class Converter {
  * depth, an alias of no built-in letter, a value of `scope` or `outOfScope`
  * that is not accepted, or an identifier of `repertoire` or `exclude` that
  * names no character, throws an {@link OptionError} whose `path` names it
- * (`"characters.exclude[0]"`). A list, a definition, or a field of the
- * wrong type, or an invalid definition (an empty or ambiguous spelling, a
- * duplicate identifier, a spelling that already has a meaning without
- * `override`), throws a `TypeError`.
+ * (`"characters.exclude[0]"`), as does a definition that cannot be used (an
+ * empty or ambiguous spelling, a duplicate identifier, a spelling that
+ * already has a meaning without `override`). A list, a definition, or a
+ * field of the wrong type throws a `TypeError`.
  */
 export function converterOf(
   group: unknown,

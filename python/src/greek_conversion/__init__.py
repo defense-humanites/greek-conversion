@@ -28,7 +28,7 @@ from __future__ import annotations
 import copy
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Never
 
 from . import _engine
 from ._engine import Engine, Handle, JavaScriptError, engine_name, set_engine
@@ -147,7 +147,8 @@ class PreparedOptions(Handle):
     __slots__ = ()
     _operation = "prepareOptions"
 
-    def __init__(self, *args: object, **kwargs: object) -> None:
+    # Never: a type checker reports a call, which only prepare_options() makes.
+    def __init__(self, *args: Never, **kwargs: Never) -> None:
         raise TypeError(
             "Prepared options are made by prepare_options(), which checks them."
         )

@@ -568,7 +568,7 @@ def test_threads():
 def test_prepared_options_come_from_prepare_options():
     # The constructor would skip the checks of prepare_options().
     with pytest.raises(TypeError, match="prepare_options"):
-        gc.PreparedOptions({"preset": "tlg-core"})  # type: ignore[call-arg]
+        gc.PreparedOptions({"preset": "tlg-core"})  # type: ignore
     import pickle
 
     prepared = gc.prepare_options(preset="sbl-general")

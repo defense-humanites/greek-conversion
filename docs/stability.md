@@ -40,8 +40,8 @@ Not covered, and free to change in any release:
   suite and its fixtures;
 - the English text of diagnostic and error messages (see below);
 - the texts of preset metadata (`name`, `authority`, `description`,
-  `domains`, `limitations`, and the titles of its references), which are
-  descriptive; its `id`, `coverage` code, and reference URLs are covered;
+  `domains`, `limitations`, and the titles and URLs of its references), which
+  are descriptive; its `id` and `coverage` code are covered;
 - the `npm` package layout beyond its declared `exports`;
 - which modules a bundle keeps from an entry point, and its size: the guide
   on smaller bundles gives the sizes of a release, which its checks keep up to
@@ -180,8 +180,8 @@ message is not. The `diagnostics` of a `CharacterScopeError` follow the
 diagnostic rules above; the `path`, `received`, and `accepted` of an
 `OptionError` are part of the contract.
 
-The `replacement` of an `OptionError` is a migration aid, always a path or a
-value that the options take in place of the one at `path`. It is set:
+The `replacement` of an `OptionError` is a migration aid: one spelling to
+write in place of the key or value at `path`. It is set:
 
 - for keys and values that a `1.0.0` release candidate accepted: the current
   path of the key at `path` or the current spelling of the value received
@@ -190,8 +190,10 @@ value that the options take in place of the one at `path`. It is set:
 - for a character option given outside `characters` (`outOfScope` at the top
   level): its path in `characters`, as long as the key is a character
   option;
-- in Python, for a key written in camelCase: its snake_case path, as long as
-  keys are written in snake_case.
+- in Python, for a key written in camelCase: the same path in snake_case,
+  which is a key only if the camelCase one was a key there; and for
+  `beta_code` among the forms of a custom character: `beta-code`, the key
+  of that format.
 
 The `1.0.0` release keeps the aids of the release candidates; a minor
 release may remove them. The

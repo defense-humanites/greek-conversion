@@ -308,8 +308,8 @@ at the start of a word (`῾Ρωμαῖοι` is `Ῥωμαῖοι`, `΄Ελλη�
   [preset behavior audit](preset-behavior-audit.md) lists, for each standard,
   the rules that depend on such knowledge.
 - **It does not claim complete conformance to a standard.** Each preset states
-  its references, its coverage (`complete`, `partial`, `adapted`, or
-  `planned`), and what it does not implement, in the
+  its references, its coverage (`complete` or `partial`), and what it does
+  not implement, in the
   [preset reference](presets.md) and at run time (`getPresetMetadata()`).
 - **It does not separate languages**, as described above.
 - **It does not lay out text.** Letter shapes, uncial ones included, are a

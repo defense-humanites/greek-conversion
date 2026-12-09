@@ -84,20 +84,34 @@ def _tables() -> tuple[dict[str, str], frozenset[str]]:
 
 
 def _accepted(path: str) -> tuple[str, ...]:
-    """The keys, in snake_case, of the options at ``path``: the top level,
-    ``source``, or an option group; none for another place."""
+    """The keys, in snake_case, of the options at ``path``, as the library
+    lists them for an unknown key there: the top level, ``source``, an
+    option group, or a place in the character options."""
     values = constants()["conversionOptionValues"]
     groups = tuple(snake(group) for group in values)
     if path == "":
-        return ("preset", *groups, "source", "characters")
-    last = path.rsplit(".", 1)[-1]
-    if last == "source":
+        return ("preset", *groups, "source")
+    if path == "source":
         return ("preset", *groups)
     to_camel, _ = _tables()
-    group = to_camel.get(last, last)
-    if group in values:
-        return tuple(snake(key) for key in values[group])
+    group = re.fullmatch(r"(?:source\.)?(\w+)", path)
+    if group is not None and to_camel.get(group[1], group[1]) in values:
+        return tuple(snake(key) for key in values[to_camel.get(group[1], group[1])])
+    for pattern, keys in _CHARACTER_KEYS:
+        if re.fullmatch(pattern, path):
+            return keys
     return ()
+
+
+# The keys of the places of the character options, as the library lists them.
+_CHARACTER_KEYS: tuple[tuple[str, tuple[str, ...]], ...] = (
+    (r"characters",
+     ("scope", "out_of_scope", "repertoire", "exclude", "aliases", "custom")),
+    (r"characters\.aliases\[\d+\]",
+     ("letter", "format", "spellings", "uppercase", "override")),
+    (r"characters\.custom\[\d+\]", ("id", "forms", "override")),
+    (r"characters\.custom\[\d+\]\.forms\.[\w-]+", ("lowercase", "uppercase")),
+)
 
 
 def to_js(value: Any, path: str = "") -> Any:

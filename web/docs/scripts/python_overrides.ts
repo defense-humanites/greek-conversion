@@ -115,6 +115,10 @@ Python counts them)`,
   ],
   "docs/stability.md": [
     [
+      "(`outOfScope` at the top\n  level)",
+      "(`out_of_scope` at the top\n  level)",
+    ],
+    [
       "`ConversionOptions` is the input type, and `StyleOptions` the same without\n`characters`, for the functions that refuse them: every field optional,",
       "`ConversionOptions` is the input type: every field optional,",
     ],
@@ -160,11 +164,13 @@ metadata or options.`,
 `,
     ],
     [
-      `The functions of the \`core\` and \`document\` entry
-  points and \`resolveConversionOptions()\` refuse them, and options prepared
-  with them: an \`OptionError\` or a \`TypeError\`.`,
-      `\`resolve_conversion_options()\` refuses them, and
-  options prepared with them.`,
+      `The functions of the \`core\`
+  and \`document\` entry points and \`resolveConversionOptions()\` refuse them:
+  character options with an \`OptionError\`, and options prepared with them
+  with a \`TypeError\`.`,
+      `\`resolve_conversion_options()\`
+  refuses them: character options with an \`OptionError\`, and options
+  prepared with them with a \`TypeError\`.`,
     ],
     [
       `code unit by code unit`,
