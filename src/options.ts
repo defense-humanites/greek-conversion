@@ -363,9 +363,6 @@ export type LetterCaseOrthography =
 /** Selects the insignificant ASCII letter case used in Beta Code output. */
 export type BetaCodeCase = "lowercase" | "uppercase";
 
-/** Selects the Beta Code spelling emitted for yot. */
-export type BetaCodeYot = "j" | "#401";
-
 /** Selects the transliteration emitted for archaic koppa. */
 export type ArchaicKoppaTransliteration = "k-dot-below" | "q";
 
@@ -533,8 +530,6 @@ export interface GreekOptions {
 export interface BetaCodeOptions {
   /** Insignificant ASCII letter case of Beta Code output. Defaults to `"lowercase"`. */
   case?: BetaCodeCase;
-  /** Beta Code spelling of yot. Defaults to `"j"`; TLG uses `"#401"`. */
-  yot?: BetaCodeYot;
 }
 
 /** Transformations of the text as a whole, in every output format. */
@@ -728,7 +723,6 @@ export interface DefaultConversionOptions {
   /** Literal default Beta Code conventions. */
   readonly betaCode: {
     readonly case: "lowercase";
-    readonly yot: "j";
   };
   /** Literal default whole-text transformations. */
   readonly text: {
@@ -848,7 +842,6 @@ export const CONVERSION_OPTION_VALUES: ConversionOptionValues =
     }),
     betaCode: /* @__PURE__ */ freezeTable<BetaCodeOptions>({
       case: ["lowercase", "uppercase"],
-      yot: ["j", "#401"],
     }),
     text: /* @__PURE__ */ freezeTable<TextOptions>({
       letterCase: ["preserve", "lowercase", "uppercase", "title"],

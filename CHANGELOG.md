@@ -9,6 +9,23 @@ change.
 
 ### Changed
 
+- **Beta Code writes yot `#401`, its TLG code, reads `j` as final sigma,
+  and `betaCode.yot` is removed.** The default `j` was the library's own
+  spelling: no reference writes it for yot. The TLG gives `j` no Greek
+  letter, and the Perseids mapping that `perseus` cites reads it as final
+  sigma, as the reader now does: `j` is read as `s2` (`logoj` → `λογος`,
+  `ja` → `ςα`), and `*j` as a capital sigma. `ϳ` gives `#401` under every
+  option, `perseus` included (`*#401` for the capital). A yot before a
+  digit is reported lost, as `tlg-core` already reported it: `ϳ9` gives
+  `#4019`, which reads back as a code kept as text. A yot read from Beta
+  Code and kept out of the scope of the character options (`exclude:
+  ["yot"]`, or `scope: "preset"` under a preset without yot) is kept as
+  `#401`, as stigma, koppa, and sampi are kept as their codes, and reported
+  lost: `#401a` gives `#401α`, where it gave `jα`. Kept from a
+  transliteration, a yot stays `j` in Beta Code, which now reads back as a
+  final sigma, and is reported lost. Beta Code written by an
+  earlier release with yot `j` reads otherwise, without loss reported
+  (MIGRATION).
 - **Coverage has a sharper definition.** A `complete` preset applies every
   rule of its reference that the text alone determines; what needs a
   dictionary, the document, or the cataloguing context is stated among its
@@ -17,8 +34,7 @@ change.
   `ala-lc-ancient` does not supply the h of an initial rho, which follows
   from the text alone (`ΑΙΤΙΑ ΡΩΜΑΙΚΑ`, `Aitia Rhōmaika`), and
   `ala-lc-modern` writes the h of a double rho in a text that shows itself
-  monotonic. The `perseus` limitation says that the Perseids mapping's
-  reading of `j` as final sigma is not part of the Beta Code of Morpheus.
+  monotonic.
 - **Three presets follow their tables more closely.** `bnf-ancient`
   writes gamma `g` before a velar, letter by letter as the BnF
   transliterates (its examples 24, `Γκασπάρ` → `Gkaspár`, and 31,
@@ -114,6 +130,12 @@ change.
   are (`ISO 843:1997 (sample pages)`), a title that `getPresetMetadata()`
   returns, and the example of `kaiAccent` in the options reference shows
   the words around `καί`, which decide its accent.
+
+### Removed
+
+- **`betaCode.yot` and the type `BetaCodeYot`.** Beta Code writes yot
+  `#401` under every option. The option, and its rc.5 key
+  `orthography.betaCodeYot`, throw an `OptionError` with no `replacement`.
 
 ### Fixed
 

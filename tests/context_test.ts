@@ -406,15 +406,15 @@ test("shares transparent boundaries with medial beta", () => {
 test("converts additional Greek letters in every format", () => {
   assertNfcEquals(
     convert("ϝ ϳ ϛ ϟ ϙ ϡ", "greek", "beta-code"),
-    "v j #2 #1 #3 #5",
+    "v #401 #2 #1 #3 #5",
   );
   assertNfcEquals(
-    convert("v j #2 #1 #3 #5", "beta-code", "greek"),
+    convert("v #401 #2 #1 #3 #5", "beta-code", "greek"),
     "ϝ ϳ ϛ ϟ ϙ ϡ",
   );
   assertNfcEquals(
     convert("Ϝ Ϳ Ϛ Ϟ Ϙ Ϡ", "greek", "beta-code"),
-    "*v *j *#2 *#1 *#3 *#5",
+    "*v *#401 *#2 *#1 *#3 *#5",
   );
   assertNfcEquals(
     convert("w j c̄ q ḳ s̄", "transliteration", "greek"),

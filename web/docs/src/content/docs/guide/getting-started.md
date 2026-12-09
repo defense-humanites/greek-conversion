@@ -116,7 +116,7 @@ preset: see [Options and presets](#options-and-presets).
 
 Every conversion is set by options. An option sets one thing, such as
 whether the accents are kept (`diacritics.accents`) or how eta is written
-(`transliteration.eta`), and has a default. There are 52 of them, in five
+(`transliteration.eta`), and has a default. There are 51 of them, in five
 groups named after what they describe: `transliteration`, `greek`,
 `betaCode`, `text`, and `diacritics`. They combine freely: here chi is
 written `kh` and upsilon `u`, and the accents are left out:

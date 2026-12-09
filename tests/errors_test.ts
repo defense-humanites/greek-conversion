@@ -409,11 +409,6 @@ test("names the current path of the options of 1.0.0-rc.5", () => {
       "betaCode.case",
     ],
     [
-      { orthography: { betaCodeYot: "#401" } },
-      "orthography.betaCodeYot",
-      "betaCode.yot",
-    ],
-    [
       { orthography: { modernDigraphs: "ala-lc" } },
       "orthography.modernDigraphs",
       "transliteration.muPi, transliteration.nuTau, and transliteration.nasalGamma",
@@ -463,6 +458,26 @@ test("names the current path of the options of 1.0.0-rc.5", () => {
     assertEquals(error.path, path, JSON.stringify(options));
     assertEquals(error.replacement, undefined, JSON.stringify(options));
     assertEquals(error.message, `Unknown conversion option: ${path}`);
+  }
+  // An option removed before 1.0.0 says why, with no replacement, under its
+  // rc.5 key too; in `source` as well, where rc.19 took it.
+  for (
+    const [options, path] of [
+      [{ betaCode: { yot: "#401" } }, "betaCode.yot"],
+      [{ source: { betaCode: { yot: "j" } } }, "source.betaCode.yot"],
+      [{ orthography: { betaCodeYot: "#401" } }, "orthography.betaCodeYot"],
+    ] as const
+  ) {
+    const error = assertThrows(
+      () => resolveConversionOptions(options as never),
+      OptionError,
+    );
+    assertEquals(error.path, path, JSON.stringify(options));
+    assertEquals(error.replacement, undefined, JSON.stringify(options));
+    assertEquals(
+      error.message,
+      `Unknown conversion option: ${path} (removed: Beta Code writes yot #401, its TLG code)`,
+    );
   }
   // A value renamed before 1.0.0 names its replacement too.
   assertEquals(

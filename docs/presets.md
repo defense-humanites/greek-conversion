@@ -338,7 +338,7 @@ Lowercase-ASCII subset of TLG Beta Code used by the Perseus Digital Library proj
 **Known limitations:**
 
 - The Perseus subset covers letters, accents, breathings, diaeresis, and iota subscript; TLG markup escapes are outside its scope.
-- The cited Perseids mapping contains the standard alphabet and lunate sigma, but none of the engine's six additional letter entries (digamma, yot, stigma, either koppa, or sampi). It reads j as a final sigma, the engine as yot: that j belongs to the mapping, not to the Beta Code of Morpheus, whose subset the preset covers.
+- The cited Perseids mapping contains the standard alphabet and lunate sigma, but none of the engine's six additional letter entries (digamma, yot, stigma, either koppa, or sampi).
 - The dot below (?) is not read.
 
 ### `sbl-general` — SBL — General-purpose style
@@ -396,8 +396,7 @@ Canonical Beta Code together with the TLG characters implemented by the engine.
 ```json
 {
   "betaCode": {
-    "case": "uppercase",
-    "yot": "#401"
+    "case": "uppercase"
   }
 }
 ```

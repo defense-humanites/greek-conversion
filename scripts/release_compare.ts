@@ -3,8 +3,8 @@
  * (RELEASING.md, step 9): `greek-conversion-previous` in `package.json`
  * and `package-lock.json`, for that alias alone, with the registry's
  * integrity; `MEANT` in `tests/meant.ts`, whose changes the version holds;
- * `RENAMED_PRESETS` and `RENAMED_VALUES` in `tests/differential.ts`, whose
- * names it has; and the `bench:ab` examples of `CONTRIBUTING.md`. Any other
+ * `RENAMED_PRESETS`, `RENAMED_VALUES`, and `REMOVED_OPTIONS` in
+ * `tests/differential.ts`, whose names and options it has; and the `bench:ab` examples of `CONTRIBUTING.md`. Any other
  * adaptation of the options given to the reference is removed by hand.
  *
  * Run with `npm run release:compare -- <version>`, then `npm ci`.
@@ -78,6 +78,7 @@ const files = await Promise.all([
       /^(const RENAMED_VALUES: Readonly<\n[^\n]+\n> = )\{[\s\S]*?\};$/m,
       "$1{};",
     ],
+    [/^(const REMOVED_OPTIONS: [^=]+= )\{[\s\S]*?\};$/m, "$1{};"],
   ]),
   replaced("CONTRIBUTING.md", [
     [/(npm run bench:ab -- [^\n]*?)v\d\S* \./g, `$1v${version} .`],

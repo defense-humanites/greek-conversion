@@ -81,7 +81,6 @@ export type {
   ArchaicKoppaTransliteration,
   BetaCodeCase,
   BetaCodeOptions,
-  BetaCodeYot,
   BetaTransliteration,
   CapitalMarksOrthography,
   ChiTransliteration,

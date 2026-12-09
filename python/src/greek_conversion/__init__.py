@@ -641,7 +641,7 @@ def get_preset_options(preset: Preset) -> ConversionOptions:
     """The options a preset sets.
 
     >>> get_preset_options("tlg-core")
-    {'beta_code': {'case': 'uppercase', 'yot': '#401'}}
+    {'beta_code': {'case': 'uppercase'}}
     """
     return from_js(_engine.call("getPresetOptions", preset))
 
