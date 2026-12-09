@@ -1056,13 +1056,20 @@ export function encodeTransliteration(
   // overline that the output keeps), that a rho follows, which takes the h
   // (`ΡΡ` → `RRH`), that a smooth breathing written in place marks (`R̓`;
   // one that the output leaves out would read back as no breathing, which
-  // takes the h), or that continues a word cut by a hyphen and a space or a
-  // line break (`ΠΑ-` and `ΡΑ`). Uses `wordStart`, as the tokens are
-  // written in order.
+  // takes the h), or that continues a word cut by a hyphen (`ΠΑ-` and
+  // `ΡΑ`), where it takes the h only as the second of a pair (`ΠΥΡ-` and
+  // `ΡΟΣ`). The cut is read on the text written so far, as the output reads
+  // back (cutWord). Uses `wordStart` and `pieces`, as the tokens are written
+  // in order.
   const suppliesRhoH = (index: number): boolean => {
     if (markedRho || systematicRho) return false;
     const before = doc[index - 1];
     if (before?.kind === "grapheme" && before.letter === "rho") return true;
+    const cut = cutWord(pieces);
+    if (cut >= 0) {
+      const letter = doc[cut];
+      return letter.kind === "grapheme" && letter.letter === "rho";
+    }
     const token = rendered[index];
     const source = doc[index];
     const after = doc[index + 1];
@@ -1071,7 +1078,6 @@ export function encodeTransliteration(
       !token.diacritics.has("overline") &&
       !(after?.kind === "grapheme" && after.letter === "rho") &&
       !(smoothInPlace && token.diacritics.has("smooth")) &&
-      !continuesHyphenatedLine(doc, index) &&
       !isGreekNumeralContext(rendered, index, context);
   };
 
@@ -1108,7 +1114,8 @@ export function encodeTransliteration(
   const apostropheMarks = smoothApostrophe || coronisApostrophe;
   let apostrophes: number[] | undefined;
 
-  const pieces = rendered.map((token, index) => {
+  const pieces: string[] = [];
+  const writeToken = (token: Token, index: number): string => {
     if (token.kind === "literal") {
       // A space, the most frequent literal, ends a word and is written as
       // itself.
@@ -1345,7 +1352,10 @@ export function encodeTransliteration(
         vowelUpsilonVF && token.letter === "upsilon" &&
           writesUpsilonAsVF(rendered, doc, index - 1, options, context),
       );
-  });
+  };
+  for (let index = 0; index < rendered.length; index++) {
+    pieces.push(writeToken(rendered[index], index));
+  }
   if (apostrophes !== undefined) {
     writeApostrophes(pieces, rendered, apostrophes, options);
   }
@@ -2684,24 +2694,30 @@ const HYPHENS: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * Whether the token at `index` continues a word cut by a hyphen after a
- * letter, which white space separates from it: a word cut at the end of a
- * line (OCR, copied pages, a text that keeps the lines of its edition),
- * whose line break `whitespace: "collapse"` or a copy may have made a space.
- * A hyphen between two letters joins the parts of a compound, whose second
- * starts a word (`ΑΓΓΛΟ-ΡΩΜΑΪΚΟΣ`).
+ * The index of the letter whose word the text written so far cuts, or -1:
+ * the text ends with a letter, a hyphen, and white space, a word cut at the
+ * end of a line (OCR, copied pages, a text that keeps the lines of its
+ * edition), whose line break `whitespace: "collapse"` or a copy may have
+ * made a space; or with a letter and a soft hyphen, which cuts a word with
+ * no space. A hyphen between two letters joins the parts of a compound,
+ * whose second starts a word (`ΑΓΓΛΟ-ΡΩΜΑΪΚΟΣ`). Read on the output, which
+ * reads back so, and not on the document: a mark written as punctuation
+ * (`’`, `ʹ`) is no letter there.
  */
-function continuesHyphenatedLine(document: Document, index: number): boolean {
-  let at = index - 1;
+function cutWord(pieces: readonly string[]): number {
+  let at = pieces.length - 1;
   let space = false;
   for (; at >= 0; at--) {
-    const token = document[at];
-    if (token.kind !== "literal" || !/^\s+$/u.test(token.value)) break;
+    if (pieces[at] === "") continue;
+    if (!/^\s+$/u.test(pieces[at])) break;
     space = true;
   }
-  if (!space || at < 1) return false;
-  const hyphen = document[at];
-  const letter = document[at - 1];
-  return hyphen.kind === "literal" && HYPHENS.has(hyphen.value) &&
-    (letter.kind === "grapheme" || isKeptLetter(letter));
+  if (at < 1) return -1;
+  const hyphen = pieces[at];
+  if (!HYPHENS.has(hyphen) || !space && hyphen !== "\u00AD") return -1;
+  for (at--; at >= 0 && pieces[at] === ""; at--);
+  return at >= 0 && /[\p{L}\p{M}]$/u.test(pieces[at]) &&
+      !/[\u02B9\u0374\u0375]$/u.test(pieces[at])
+    ? at
+    : -1;
 }

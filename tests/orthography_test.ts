@@ -354,6 +354,36 @@ test("writes the h of a rho that starts a word in capitals", () => {
     convert("ΠΑ- ΡΑ ΠΑ-ΡΑ", "greek", "transliteration"),
     "PA- RA PA-RHA",
   );
+  // A soft hyphen cuts a word with no space; the second rho of a pair keeps
+  // its h across a cut.
+  assertNfcEquals(
+    convert("ΠΑ\u00ADΡΑ ΠΥΡ-\nΡΟΣ Πύρ- ρος", "greek", "transliteration"),
+    "PA\u00ADRA PYR-\nRHOS Pýr- rhos",
+  );
+  // The cut is read on the output, as it reads back: a keraia, or the
+  // apostrophe of a coronis, is no letter there, and a Latin letter is one.
+  for (
+    const [greek, latin, options] of [
+      ["ΚἈ-\nΡΑ", "KA’-\nRHA", { transliteration: { coronis: "apostrophe" } }],
+      ["Αʹ-\nΡΑ", "Aʹ-\nRHA", {}],
+      ["Αʹ-\nΡΑ", "Á-\nRA", {
+        transliteration: { keraia: "acute-comma" },
+        diacritics: { roughBreathing: "remove" },
+      }],
+      ["ΚΑ‿\nΡΑ", "KA-\nRA", {
+        transliteration: { enotikon: "hyphen" },
+        diacritics: { roughBreathing: "remove" },
+      }],
+      ["a-\nΡΑ", "a-\nRA", { diacritics: { roughBreathing: "remove" } }],
+    ] as const
+  ) {
+    const once = convert(greek, "greek", "transliteration", options);
+    assertNfcEquals(once, latin);
+    assertNfcEquals(
+      convert(once, "transliteration", "transliteration", options),
+      once,
+    );
+  }
   // An overlined capital rho is a numeral, while its overline is written:
   // removed, the numeral reads back as a word, as it is written again.
   assertNfcEquals(convert("Ρ̅Κ̅", "greek", "transliteration"), "R̅K̅");
@@ -380,6 +410,14 @@ test("writes the h of a rho that starts a word in capitals", () => {
     }),
     "r̓ódon",
   );
+  for (const greek of ["Ρ̓όδος", "Ρ̓ΌΔΟΣ"]) {
+    assertNfcEquals(
+      convert(greek, "greek", "transliteration", {
+        transliteration: { smoothBreathing: "greek" },
+      }),
+      greek === "Ρ̓όδος" ? "R̓ódos" : "R̓ÓDOS",
+    );
+  }
   assertNfcEquals(
     convert("ῥόδον", "greek", "transliteration", {
       diacritics: { roughBreathing: "remove" },

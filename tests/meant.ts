@@ -48,20 +48,30 @@ function insertsInitialRhoH(reference: string, current: string): boolean {
   // Whether the h at `index` of `after` may be one that the change writes.
   const follows = (index: number) => {
     if (after[index] !== "h" && after[index] !== "H") return false;
-    // Only after a capital: a lowercase rho without a breathing keeps r.
-    if (after[index - 1] !== "R") return false;
-    // Nor after a hyphen that white space follows, after a letter: the
-    // rest of a word cut at the end of a line.
+    if (!/^[rR]$/u.test(after[index - 1] ?? "")) return false;
+    // After a hyphen that cuts a word (followed by white space, or a soft
+    // hyphen), only the second rho of a pair: the rest of a word cut at the
+    // end of a line.
     let back = index - 2;
     let space = false;
     while (back >= 0 && /\s/u.test(after[back])) {
       space = true;
       back--;
     }
+    const hyphen = after[back] ?? "";
     if (
-      space && /^[-\u2010\u00AD\u2E17\u00AC]$/u.test(after[back] ?? "") &&
+      (space && /^[-\u2010\u00AD\u2E17\u00AC]$/u.test(hyphen) ||
+        hyphen === "\u00AD") &&
       /[\p{L}\p{M}]/u.test(after[back - 1] ?? "")
-    ) return false;
+    ) {
+      let letter = back - 1;
+      while (letter >= 0 && isMark(after[letter])) letter--;
+      if (/^[hH]$/u.test(after[letter] ?? "")) letter--;
+      return /^[rR]$/u.test(after[letter] ?? "");
+    }
+    // Otherwise only after a capital: a lowercase rho without a breathing
+    // keeps r.
+    if (after[index - 1] !== "R") return false;
     if (/^[͵\u0375]$/u.test(after[index - 2] ?? "")) return false;
     let at = index - 2;
     while (at >= 0 && isMark(after[at])) at--;
@@ -247,7 +257,7 @@ export const MEANT: readonly MeantChange[] = [
       /^(?!.*(iso-843|bnf-ancient|ala-lc-modern|"rho":"(marked|systematic)"|^source$))/,
     differs: addsInitialRhoH,
     reason:
-      'Under rho: "contextual", transliteration writes the h of a capital rho that starts a word, which Greek orthography always aspirates and capitals leave unmarked, as it writes that of the second rho of a pair; the detailed conversion reports the breathing inferred.',
+      'Under rho: "contextual", transliteration writes the h of a capital rho that starts a word, which Greek orthography always aspirates and capitals leave unmarked, as it writes that of the second rho of a pair, which a word cut at the end of a line may separate; the detailed conversion reports the breathing inferred.',
   },
   {
     input: /[ϳͿjJ]/,
