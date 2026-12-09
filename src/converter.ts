@@ -534,6 +534,7 @@ export class Converter {
           glyphForm: writerFor(from).glyphForm,
           options: reading,
           format: from,
+          target: to,
         },
         unreadKept,
       );

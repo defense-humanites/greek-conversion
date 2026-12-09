@@ -225,6 +225,7 @@ export function convertDetailed(
       glyphForm: sourceWriter.glyphForm,
       options: reading,
       format: sourceWriter.format,
+      target: targetReader.format,
     },
   );
 

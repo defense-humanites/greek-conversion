@@ -182,8 +182,14 @@ function addsInitialRhoH(reference: string, current: string): boolean {
     // it that now writes its own h (`ρἁ`, whose h merged into the rho).
     dropped.every((loss) =>
       loss.code === "removed-diacritic" && loss.diacritic === "rough" &&
-      near(loss, 2) &&
-      (gained.includes(spanAt(loss)) || /[hH]/.test(text(spanAt(loss))))
+      gained.some((index) => {
+        // The h of a diphthong is written before its first vowel.
+        const at = spanAt(loss);
+        return at === index || at > index && at <= index + 2 &&
+            /[hH]/.test(
+              after.output.slice(spans[index].outputEnd, spans[at].outputEnd),
+            );
+      })
     ) &&
     added.length <= written &&
     // Each rho that gained its h reports a loss, or no longer reports the

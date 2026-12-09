@@ -188,6 +188,7 @@ export function findConversionLosses(
   const rhoBreathings = glyphs.format === "transliteration"
     ? writtenRhoBreathings(glyphs.options)
     : undefined;
+  const hReadsBack = glyphs.target === "transliteration";
 
   for (let index = 0; index < source.length; index++) {
     if (unreadKept?.has(index)) {
@@ -232,6 +233,7 @@ export function findConversionLosses(
         counterpart,
         rhoBreathings,
         inferredRho,
+        hReadsBack,
       );
     }
   }
@@ -272,6 +274,7 @@ function addRhoBreathing(
   targetIndex: number,
   marks: readonly Diacritic[],
   inferredRho: boolean,
+  hReadsBack: boolean,
 ): void {
   const source = sourceDocument[index];
   const target = targetDocument[targetIndex];
@@ -280,19 +283,19 @@ function addRhoBreathing(
     target?.kind !== "grapheme" || target.letter !== "rho"
   ) return;
   // The rough breathing of a rho that starts a word, when the target writes
-  // its h, is reported inferred (addInferredBreathing()); greek.doubleRho
-  // writes none on it. Otherwise, the h after it is the rho's own, beside
-  // another loss (`rodos` under rho: "marked", restyled in capitals), or
-  // that of the vowel group after it (`rohi`), which reads back on the rho.
-  const initial = sourceDocument[index - 1]?.kind !== "grapheme";
+  // its h, is reported inferred (addInferredBreathing()). greek.doubleRho
+  // writes breathings in Greek and Beta Code only: in transliteration, the
+  // rough breathing read back is that of an h after the rho, its own beside
+  // another loss (`rodos` under rho: "marked", restyled in capitals), or that
+  // of the vowel group after it (`rohi`, `arohi`).
   for (const mark of marks) {
     if (!target.diacritics.has(mark) || source.diacritics.has(mark)) continue;
     if (inferredRho && mark === "rough") continue;
     losses.add(
       "added-diacritic",
       index,
-      initial && mark === "rough"
-        ? "The target representation writes an h after a rho that starts a word, which the source does not mark as its breathing; the h reads back as the rough breathing of the rho."
+      hReadsBack && mark === "rough"
+        ? "The target representation writes an h after this rho, which the source does not mark as its breathing; the h reads back as the rough breathing of the rho."
         : `The target representation writes a ${
           DIACRITIC_NAMES[mark]
         } on rho that the source does not have, as greek.doubleRho writes it on a double rho; the source format writes it, and the breathing is read back.`,
@@ -344,6 +347,11 @@ export interface SourceGlyphs {
    * source writes (addRhoBreathing()).
    */
   readonly format?: Format;
+  /**
+   * The target format, which tells addRhoBreathing() whether the breathing
+   * is that of `greek.doubleRho` or of an h that transliteration writes.
+   */
+  readonly target?: Format;
 }
 
 /**
