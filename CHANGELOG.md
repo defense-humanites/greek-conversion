@@ -154,7 +154,7 @@ change.
   transliteration or Beta Code: loaded under one standard, it stays the
   example on screen under another, whose output can be compared. Every
   standard has examples to each format it can be chosen for, and the
-  standards that had the fewest gain six to eight each.
+  standards that had the fewest gain six to nine each.
 
 ### Removed
 
