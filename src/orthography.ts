@@ -6,6 +6,7 @@ import {
   isDiphthongAt,
   isGreekNumeralContext,
   isKeptInNumeral,
+  isKeptLetter,
   isVowel,
   isVowelUpsilonAt,
   isWordInitial,
@@ -1689,9 +1690,13 @@ function readNumeral(
   return undefined;
 }
 
-/** Whether a token is a literal that ends with an ASCII digit. */
+/**
+ * Whether a token is a literal that ends with an ASCII digit. A letter kept
+ * as its Beta Code (`#2`, for a stigma out of scope) is a letter, not a
+ * digit: beside a numeral, it does not make the numeral a part of a number.
+ */
 function isDigit(token: Token | undefined): boolean {
-  if (token?.kind !== "literal") return false;
+  if (token?.kind !== "literal" || isKeptLetter(token)) return false;
   const last = token.value.charCodeAt(token.value.length - 1);
   return last >= 0x30 && last <= 0x39;
 }

@@ -294,7 +294,15 @@ reads otherwise:
   when converted again;
 - under decimal numerals, a numeral after a kept letter whose combining mark
   the target reads apart: `μὰςʹ`, with alpha out of scope, gives `mὰsʹ` in
-  transliteration, whose `sʹ` reads back as the numeral 200.
+  transliteration, whose `sʹ` reads back as the numeral 200; and a chain of
+  numerals after a letter kept as its Beta Code, which ends with a digit,
+  and a combining mark: with stigma out of scope, `#2̅a#b#` gives `#2̅αʹβʹ`
+  in Greek, whose code the target reads as text that ends with a digit,
+  before the numerals, so that they convert again as `#2̅αʹ2`; and a numeral
+  after a kept letter and a vowel whose smooth breathing the output writes
+  as an apostrophe, which the target reads as punctuation after a kept
+  letter: in the scope of `iso-843-type-2`, `ϟἀσʹ` gives `ϟa’sʹ`, whose `sʹ`
+  reads back as the numeral 200.
 
 `convertDetailed()` reports a kept letter whose output does not convert back
 to its spelling in the source as a literal that the target does not
@@ -420,10 +428,12 @@ standard cannot be assigned unambiguously to the engine's two forms. In
 preservation mode, written in a transliteration they remain Greek text, and
 read from one their spellings are kept as written, so that the text converts
 back to them; in Beta Code output, a kept Latin spelling is reported as a
-loss (`unrepresented-literal`). Strict mode rejects them either way. Explicit
-decimal conversion of marked numerals still works. Conversions between Greek and Beta Code, and conversions that
-name the preset in their options without its scope, retain the engine's
-behavior.
+loss (`unrepresented-literal`). Strict mode rejects them either way. Under
+`text.numerals: "decimal"`, a numeral written as a number still converts
+(`ϡʹ` → `900`, `͵ϛϛ` → `6006`); one that decimal numerals leave as letters
+(`͵ϡ`) is reported and kept as under alphabetic numerals. Conversions between Greek and
+Beta Code, and conversions that name the preset in their options without its
+scope, retain the engine's behavior.
 
 Adding an alias or custom character never expands the documented scope of a
 preset. A custom character added in the scope of a preset is allowed as an

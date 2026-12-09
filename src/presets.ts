@@ -965,19 +965,16 @@ export function isCharacterInPresetScope(
 /**
  * A recognized ISO source character without an established Type 1 or 2
  * mapping, written in a transliteration or read from one: the reader and
- * the writer hold the text to the same scope. `context` keeps what the
- * numerals of `document` read for its other occurrences
- * (`isGreekNumeralContext()`).
+ * the writer hold the text to the same scope. A letter of a numeral that
+ * `numerals: "decimal"` writes as a number needs none, as ISO's separate
+ * numeral table permits: the converter, which knows which numerals are
+ * written so, exempts it.
  */
 export function presetMappingIssue(
   preset: Preset,
   character: Letter,
-  document: Document,
-  index: number,
   source: Format,
   target: Format,
-  options: ResolvedConversionOptions,
-  context?: DocumentContext,
 ): "undefined-preset-mapping" | "unresolved-preset-mapping" | undefined {
   // Only ISO 843 reports mappings, as presetChecksLetters() counts on.
   if (
@@ -986,18 +983,12 @@ export function presetMappingIssue(
   ) {
     return undefined;
   }
-  const issue = character === "archaic-koppa"
+  return character === "archaic-koppa"
     ? "unresolved-preset-mapping"
     : character === "stigma" || character === "koppa" ||
         character === "sampi"
     ? "undefined-preset-mapping"
     : undefined;
-  // ISO's separate numeral table permits decimal indexing when requested.
-  if (
-    issue === undefined || options.text.numerals === "decimal" &&
-      isGreekNumeralContext(document, index, context)
-  ) return undefined;
-  return issue;
 }
 
 /**
