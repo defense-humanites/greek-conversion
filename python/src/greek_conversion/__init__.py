@@ -148,7 +148,7 @@ class PreparedOptions(Handle):
     _operation = "prepareOptions"
 
     # Never: a type checker reports a call, which only prepare_options() makes.
-    def __init__(self, *args: Never, **kwargs: Never) -> None:
+    def __init__(self, _: Never, /, *args: Never, **kwargs: Never) -> None:
         raise TypeError(
             "Prepared options are made by prepare_options(), which checks them."
         )

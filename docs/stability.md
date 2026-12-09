@@ -181,19 +181,21 @@ diagnostic rules above; the `path`, `received`, and `accepted` of an
 `OptionError` are part of the contract.
 
 The `replacement` of an `OptionError` is a migration aid: one spelling to
-write in place of the key or value at `path`. It is set:
+write in place of the key or value at `path`. It is set only:
 
-- for keys and values that a `1.0.0` release candidate accepted: the current
-  path of the key at `path` or the current spelling of the value received
-  there (a key whose values bundled several rules, which no one path
-  replaces, has none: its message names the keys to use);
-- for a character option given outside `characters` (`outOfScope` at the top
-  level): its path in `characters`, as long as the key is a character
-  option;
+- for keys and values that a `1.0.0` release candidate accepted and that
+  have a successor: the current path of the key at `path` or the current
+  spelling of the value received there. A key or a preset removed without
+  one (`betaCode.yot`), or whose values bundled several rules, which no one
+  path replaces, has none: its message says what to do;
+- for a character option given at the top level of the options
+  (`outOfScope`): its path in `characters`, as long as the key is a
+  character option;
 - in Python, for a key written in camelCase: the same path in snake_case,
-  which is a key only if the camelCase one was a key there; and for
-  `beta_code` among the forms of a custom character: `beta-code`, the key
-  of that format.
+  which is a key only if the camelCase one was a key there, as long as keys
+  are written in snake_case; and for `beta_code` among the forms of a
+  custom character: the same path with `beta-code`, the key of that
+  format.
 
 The `1.0.0` release keeps the aids of the release candidates; a minor
 release may remove them. The

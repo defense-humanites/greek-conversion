@@ -110,7 +110,10 @@ _CHARACTER_KEYS: tuple[tuple[str, tuple[str, ...]], ...] = (
     (r"characters\.aliases\[\d+\]",
      ("letter", "format", "spellings", "uppercase", "override")),
     (r"characters\.custom\[\d+\]", ("id", "forms", "override")),
-    (r"characters\.custom\[\d+\]\.forms\.[\w-]+", ("lowercase", "uppercase")),
+    (r"characters\.custom\[\d+\]\.forms",
+     ("greek", "beta-code", "transliteration")),
+    (r"characters\.custom\[\d+\]\.forms\.(?:greek|beta-code|transliteration)",
+     ("lowercase", "uppercase")),
 )
 
 
@@ -144,9 +147,12 @@ def to_js(value: Any, path: str = "") -> Any:
                 )
             # At the top level, a character option is misplaced before it is
             # misspelled: the library gives its path in `characters`.
+            # The groups of rc.5 are the library's to name with their
+            # successors (`orthography.longVowels` is now
+            # `transliteration.long_vowels`).
             if isinstance(key, str) and key in camel_keys and not (
                 path == "" and key == "outOfScope"
-            ):
+            ) and path.split(".")[0] not in ("orthography", "unicode"):
                 written = f"{path}.{snake(key)}" if path else snake(key)
                 raise OptionError(
                     f"Unknown option: {where}; options are written in "

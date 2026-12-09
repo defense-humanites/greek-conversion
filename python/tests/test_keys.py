@@ -148,3 +148,12 @@ def test_a_camel_case_key_lists_the_keys_of_its_group():
     with pytest.raises(gc.OptionError) as caught:
         gc.convert("α", "greek", "greek", characters={"outOfScope": "reject"})
     assert "out_of_scope" in caught.value.accepted
+    with pytest.raises(gc.OptionError) as caught:
+        gc.convert("α", "greek", "greek",
+                   characters={"custom": [{"id": "ja", "forms": {"betaCode": {}}}]})
+    assert caught.value.accepted == ("greek", "beta-code", "transliteration")
+    # A key of rc.5 is named with its successor, as the library names it.
+    with pytest.raises(gc.OptionError) as caught:
+        gc.convert("α", "greek", "greek", orthography={"longVowels": "omit"})
+    assert caught.value.replacement == "transliteration.long_vowels"
+

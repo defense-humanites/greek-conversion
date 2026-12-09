@@ -115,8 +115,8 @@ Python counts them)`,
   ],
   "docs/stability.md": [
     [
-      "(`outOfScope` at the top\n  level)",
-      "(`out_of_scope` at the top\n  level)",
+      "(`outOfScope`): its path",
+      "(`out_of_scope`): its path",
     ],
     [
       "`ConversionOptions` is the input type, and `StyleOptions` the same without\n`characters`, for the functions that refuse them: every field optional,",
