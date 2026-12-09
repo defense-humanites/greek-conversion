@@ -11,6 +11,12 @@ linearly with the length of the text.
 
 ## Measures
 
+These times were measured with Node.js 24, on one core of a cloud server
+(Intel Xeon), during the development of `1.0.0`. Another machine
+gives other times, but the ratios between the rows hold better;
+`npm run bench`, in a clone of the repository, measures the main ones on
+yours.
+
 Thucydides 1.1–10, the input of `npm run bench` (10,555 characters, 1,671
 words), with `convert()` unless the row says otherwise:
 
@@ -35,12 +41,6 @@ One word, `Ἕλλησιν`, for each call:
 | `convertDetailed()` into transliteration                        | 5.0 µs |
 | `convert()` into transliteration, with character options        | 6 µs   |
 | `convert()` into transliteration, character options prepared   | 2.1 µs |
-
-These times were measured with Node.js 24, on one core of a cloud server
-(Intel Xeon), during the development of `1.0.0`. Another machine
-gives other times, but the ratios between the rows hold better;
-`npm run bench`, in a clone of the repository, measures the main ones on
-yours.
 
 ## What costs what
 
