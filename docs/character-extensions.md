@@ -416,8 +416,8 @@ read from one their spellings are kept as written, so that the text converts
 back to them; in Beta Code output, a kept Latin spelling is reported as a
 loss (`unrepresented-literal`). Strict mode rejects them either way. Under
 `text.numerals: "decimal"`, a numeral written as a number still converts
-(`ϡʹ` → `900`); one that decimal numerals leave as letters (`͵ϡ`) is
-reported and kept as under alphabetic numerals. Conversions between Greek and
+(`ϡʹ` → `900`, `͵ϛϛ` → `6006`); one that decimal numerals leave as letters
+(`͵ϡ`) is reported and kept as under alphabetic numerals. Conversions between Greek and
 Beta Code, and conversions that name the preset in their options without its
 scope, retain the engine's behavior.
 

@@ -164,13 +164,23 @@ change.
 
 ### Fixed
 
-- **ISO 843 scope: a numeral left as letters under decimal numerals.** In
-  the scope of `iso-843-type-1` or `iso-843-type-2`
-  (`characters: { scope: "preset" }`), under `text.numerals: "decimal"`, a
-  stigma, koppa, or sampi of any numeral passed without a diagnostic, even
-  one that decimal numerals leave as letters (`͵ϡ` gave `͵s̄`). Only a
-  numeral written as a number is exempt now (`ϡʹ` → `900`); the others are
-  reported and kept, as under alphabetic numerals (#341).
+- **ISO 843 scope: numerals under decimal numerals.** In the scope of
+  `iso-843-type-1` or `iso-843-type-2` (`characters: { scope: "preset" }`),
+  under `text.numerals: "decimal"`, a stigma, koppa, sampi, or archaic koppa
+  was exempt from its diagnostic by its place in a numeral, not by how the
+  numeral is written. A numeral that decimal numerals leave as letters passed
+  without one (`͵ϡ` gave `͵s̄`); it is now reported and kept, as under
+  alphabetic numerals. A letter of a numeral written as a number is exempt
+  wherever it stands in the number: `͵ϛϛ` gives `6006` without a diagnostic,
+  where the first stigma was reported, and strict mode
+  (`outOfScope: "reject"`) no longer rejects it (#341).
+- **A letter kept as its TLG code after a keraia.** Read from Beta Code, a
+  letter kept out of the scope of the character options is written as its
+  TLG code, which ends with a digit (`#2`); after a keraia, it made the
+  numeral before it read as part of a number, which then stayed letters
+  without a diagnostic (`#2##2`, with stigma out of scope under decimal
+  numerals, gave `c̄ʹ#2`, which converts to `6#2`). It is a letter there:
+  the numeral is written as one (`6#2`).
 - **Fonts: the BnF's breathings in Literata GC.** The documentation and the
   playground set the combining comma above and reversed comma above (U+0313,
   U+0314), which the BnF's transliteration puts on Latin letters (`a̓`,

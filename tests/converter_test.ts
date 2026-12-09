@@ -698,6 +698,44 @@ for (const preset of ["iso-843-type-1", "iso-843-type-2"] as const) {
       assertEquals(outcomes[0], outcomes[1], text);
       assertEquals(outcomes[0][1], [["undefined-preset-mapping", "sampi"]]);
     }
+    // A numeral written as a number needs none, in any position of the
+    // number, and strict mode accepts it.
+    const strict = converterFor({ preset, outOfScopeBehavior: "reject" });
+    for (const [text, number] of [["͵ϛϛ", "6006"], ["͵αϡ", "1900"]]) {
+      const options = { text: { numerals: "decimal" } } as const;
+      const result = converter.convertDetailed(
+        text,
+        "greek",
+        "transliteration",
+        options,
+      );
+      assertEquals([result.output, result.diagnostics], [number, []]);
+      assertEquals(
+        strict.convert(text, "greek", "transliteration", options),
+        number,
+      );
+    }
+    assertThrows(
+      () =>
+        strict.convert("͵ϡ", "greek", "transliteration", {
+          text: { numerals: "decimal" },
+        }),
+      CharacterScopeError,
+    );
+    // A letter kept as its TLG code after a keraia is no digit that would
+    // make the numeral before it part of a number: that numeral is written
+    // as one, and the kept letter alone is reported.
+    const kept = converter.convertDetailed(
+      "#2##2",
+      "beta-code",
+      "transliteration",
+      { text: { numerals: "decimal" } },
+    );
+    assertEquals(kept.output, "6#2");
+    assertEquals(
+      kept.diagnostics.map(({ code, index }) => [code, index]),
+      [["undefined-preset-mapping", 2]],
+    );
   });
 }
 
