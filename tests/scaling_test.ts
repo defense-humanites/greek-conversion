@@ -28,18 +28,24 @@ import { converterFor } from "./characters.ts";
  * input's runs). A ratio over the threshold is therefore measured again, up
  * to three times, and the lowest one is kept: noise does not repeat three
  * times in a row, a superlinear cost does (a deliberately quadratic path
- * measures about 50 to 64 on every attempt).
+ * measures about 35 to 64 on every attempt).
  */
 const PASSAGE =
   "κίνησις γὰρ αὕτη δὴ μεγίστη τοῖς Ἕλλησιν ἐγένετο καὶ μέρει τινὶ τῶν βαρβάρων, ὡς δὲ εἰπεῖν καὶ ἐπὶ πλεῖστον ἀνθρώπων. ἀυτμή ἄυλος ϛʹ Μπάλα ϲῶμα. ";
-// Repetitions of a passage: long enough for the small input to take well over
-// the 0.05 ms floor of fastest(), even with fast readers. A small input that
-// takes less than MIN_SMALL_MS, measured once its code is compiled, is
-// doubled until it does, up to 16 times its size, so that the noise of a
-// loaded machine does not weigh on the ratio of a short passage.
+// Repetitions of a passage. The sizes stay fixed: the large input of a short
+// passage stays near 20,000 characters, where a quadratic cost already
+// shows. A conversion of a few hundred thousand characters takes four to five
+// times as long as one of half its size, in Node 22, for any text and any
+// options, before growing linearly again: the small input of a short
+// passage, once doubled until it took 1 ms, made the large one that long, and
+// its ratio was 26 to 45 on every attempt. A fast input is timed instead by
+// calling it several times in a row (fastest()).
 const SMALL = 60;
 const LARGE = 480;
-const MIN_SMALL_MS = 1;
+// The processor time of a measure, below which fastest() calls the input
+// several times in a row, so that the noise of a loaded machine does not weigh
+// on the ratio of a short passage.
+const MIN_MEASURE_MS = 1;
 const MAX_RATIO = 25;
 const ATTEMPTS = 3;
 
@@ -130,17 +136,24 @@ const BNF_NUMERAL_WORD = "ϚϠΑ".repeat(12);
  */
 const KAI_WORD = "ϗϗϗἀ".repeat(10);
 
-/** The lowest processor time of three runs, in milliseconds, after one more. */
+/**
+ * The processor time of one run, in milliseconds: the lowest of three
+ * measures, after one more run. A measure makes as many runs in a row as
+ * take MIN_MEASURE_MS, up to 1,024, and is divided by their number.
+ */
 function fastest(run: () => unknown): number {
   run();
-  let best = Infinity;
-  for (let i = 0; i < 3; i++) {
+  const measure = (runs: number) => {
     const start = process.cpuUsage();
-    run();
+    for (let i = 0; i < runs; i++) run();
     const { user, system } = process.cpuUsage(start);
-    best = Math.min(best, (user + system) / 1000);
-  }
-  return Math.max(best, 0.05);
+    return (user + system) / 1000;
+  };
+  let runs = 1;
+  while (runs < 1024 && measure(runs) < MIN_MEASURE_MS) runs *= 2;
+  let best = Infinity;
+  for (let i = 0; i < 3; i++) best = Math.min(best, measure(runs) / runs);
+  return Math.max(best, 0.001);
 }
 
 const CASES: readonly {
@@ -290,19 +303,10 @@ test("conversion cost grows linearly with the input", () => {
         ],
       ] as const
     ) {
-      // The first measure of a case compiles its code, and would take a
-      // fast input for a slow one: the second decides.
-      const warm = (text: string) => {
-        fastest(() => run(text));
-        return fastest(() => run(text));
-      };
-      let times = SMALL;
-      let small = input(times);
-      while (times < SMALL * 16 && warm(small) < MIN_SMALL_MS) {
-        times *= 2;
-        small = input(times);
-      }
-      const large = input(times * (LARGE / SMALL));
+      const small = input(SMALL);
+      const large = input(LARGE);
+      // The first measure of a case compiles its code.
+      fastest(() => run(small));
       let ratio = Infinity;
       for (
         let attempt = 0;
