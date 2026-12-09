@@ -1909,3 +1909,26 @@ test("an alias keeps its case for the reader, which reports a change", () => {
     }
   }
 });
+
+test("a letter kept as its Beta Code is no digit beside a numeral", () => {
+  // Its code may end with a digit; the numeral before it is written as a
+  // number of its own, and the kept letter alone is reported.
+  for (
+    const [text, letter, output] of [
+      ["a##2", "stigma", "1#2"],
+      ["a#s1", "sigma", "1s1"],
+    ] as const
+  ) {
+    const result = converterFor({ exclude: [letter] }).convertDetailed(
+      text,
+      "beta-code",
+      "transliteration",
+      { text: { numerals: "decimal" } },
+    );
+    assertEquals(result.output, output);
+    assertEquals(
+      result.diagnostics.map(({ code, index }) => [code, index]),
+      [["out-of-scope-character", 2]],
+    );
+  }
+});
