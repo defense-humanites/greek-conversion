@@ -430,7 +430,7 @@ writes it `c` under `transliteration.lunateSigma: "c"`. Under the default
 contradicts its place as `s1` (`σ`) or `s2` (`ς`), the codes of the TLG:
 `λόγοσ` gives `lo/gos1`. The Beta Code reader also reads `j` as a final
 sigma, as the Perseids mapping does (`ja` gives `ςα`), and `*j` as a
-capital sigma; it never writes `j`.
+capital sigma; it writes no letter `j`.
 
 Where its position decides the shape of a sigma (`greek.finalSigma:
 "contextual"`, or `"preserve"` for a sigma whose shape the source does not

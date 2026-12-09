@@ -80,7 +80,8 @@ change it.
 A Latin letter, which Beta Code would read as the Greek letter it spells, is
 written in the case of the letters of the output, so that it reads back and
 converts to itself: `H`, kept from a transliteration, gives `h`, and `H`
-under `betaCode.case: "uppercase"`.
+under `betaCode.case: "uppercase"`. A Latin `j` is the exception: Beta Code reads
+it as a final sigma, which converting the output again writes `s2` or `s`.
 
 As in the TLG, `'` is the apostrophe (U+2019): `ἀλλ’` gives `a)ll'`. The font
 shifts `&` (Latin) and `$` (Greek) are not interpreted: they are kept as text,

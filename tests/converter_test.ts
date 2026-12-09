@@ -1123,10 +1123,23 @@ test("an excluded letter keeps its spelling in its word", () => {
     ),
     "λόγοs",
   );
-  assertNfcEquals(
-    converterFor({ exclude: ["yot"] }).convert("#401a", "beta-code", "greek"),
-    "#401α",
-  );
+  // A yot kept from Beta Code is written #401, as the other letters with a
+  // TLG code are kept as their codes, and reported lost: Greek reads the
+  // code back as text.
+  for (
+    const configuration of [
+      { exclude: ["yot"] },
+      { preset: "perseus", scope: "preset" },
+    ] as const
+  ) {
+    const kept = converterFor(configuration).convertDetailed(
+      "#401a",
+      "beta-code",
+      "greek",
+    );
+    assertNfcEquals(kept.output, "#401α", JSON.stringify(configuration));
+    assertEquals(kept.lossy, true, JSON.stringify(configuration));
+  }
   // `j` is a final sigma, which keeps its shape when sigma is excluded.
   assertNfcEquals(sigma.convert("ja", "beta-code", "greek"), "s2α");
 });

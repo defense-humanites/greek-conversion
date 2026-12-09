@@ -767,7 +767,8 @@ export function encodeBetaCode(
         }
         // A Latin letter reads back as the letter of Beta Code it spells,
         // which convertDetailed() reports: written in the case of the
-        // letters, it converts to itself again.
+        // letters, it converts to itself again, but for `j`, a final sigma,
+        // which the writer writes `s2` or `s`.
         return uppercaseCodes
           ? token.value.toUpperCase()
           : token.value.toLowerCase();

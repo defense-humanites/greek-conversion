@@ -69,9 +69,9 @@ export const BY_GREEK: Map<string, Letter> = /* @__PURE__ */ (() => {
   ) byGreek.set(symbol, letter);
   return byGreek;
 })();
-// Single-letter codes only: the `#` codes, such as `#401` for yot, are read
-// by the parser. `j` is a sigma, as the Perseids mapping reads it: the
-// parser reads the small `j` as a final sigma, as `s2`.
+// The parser looks up single units only: it reads the `#` codes, such as
+// `#401` for yot, itself. `j` is a sigma, as the Perseids mapping reads it:
+// the parser reads the small `j` as a final sigma, as `s2`.
 export const BY_BETA: Map<string, Letter> = /* @__PURE__ */ (() => {
   const byBeta = reverse("beta");
   byBeta.set("j", "sigma");

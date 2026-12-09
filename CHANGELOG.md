@@ -17,11 +17,13 @@ change.
   `ja` → `ςα`), and `*j` as a capital sigma. `ϳ` gives `#401` under every
   option, `perseus` included (`*#401` for the capital). A yot before a
   digit is reported lost, as `tlg-core` already reported it: `ϳ9` gives
-  `#4019`, which reads back as a code kept as text. Beta Code written by an
+  `#4019`, which reads back as a code kept as text. A yot read from Beta
+  Code and kept out of the scope of the character options (`exclude:
+  ["yot"]`, or `scope: "preset"` under a preset without yot) is kept as
+  `#401`, as stigma, koppa, and sampi are kept as their codes, and reported
+  lost: `#401a` gives `#401α`, where it gave `jα`. Beta Code written by an
   earlier release with yot `j` reads otherwise, without loss reported
-  (MIGRATION). `betaCode.yot`, and its rc.5 key `orthography.betaCodeYot`,
-  throw an `OptionError` with no `replacement`, and the type `BetaCodeYot`
-  is removed.
+  (MIGRATION).
 - **Coverage has a sharper definition.** A `complete` preset applies every
   rule of its reference that the text alone determines; what needs a
   dictionary, the document, or the cataloguing context is stated among its
@@ -126,6 +128,12 @@ change.
   are (`ISO 843:1997 (sample pages)`), a title that `getPresetMetadata()`
   returns, and the example of `kaiAccent` in the options reference shows
   the words around `καί`, which decide its accent.
+
+### Removed
+
+- **`betaCode.yot` and the type `BetaCodeYot`.** Beta Code writes yot
+  `#401` under every option. The option, and its rc.5 key
+  `orthography.betaCodeYot`, throw an `OptionError` with no `replacement`.
 
 ### Fixed
 

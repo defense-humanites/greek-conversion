@@ -197,7 +197,9 @@ The reader now reads `j` as a final sigma, as the Perseids mapping does, and
 with yot `j`, under its default options, reads as sigma, and no loss is
 reported. Before reading such a text with this release, replace `j` and `J`
 with `#401` (`*j` becomes `*#401`). TLG Beta Code gives `j` no other Greek
-letter; check only the Latin passages that follow `&`. Releases 0.x wrote
+letter; check only the Latin passages that follow `&`. A `j` right before a
+digit has no such spelling, since `#4019` reads as another code: convert
+that text to Greek with the earlier release instead. Releases 0.x wrote
 yot `J` too, when the additional letters were enabled.
 
 Three presets change their output to follow their tables (see the
