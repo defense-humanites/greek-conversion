@@ -22,11 +22,14 @@ change.
   dot), which the Bailly, among others, writes often, and in a monotonic
   text it has none. A capital takes none either when a smooth breathing is
   written in place (`R̓`), when it is a numeral (`Ρʹ`, `Ρ̅`), or when it
-  continues a word cut at the end of a line, after a hyphen (`ΠΑ-` and
-  `ΡΑ`). `convertDetailed()` reports the breathing inferred
+  continues a word cut by a hyphen and a line break or a space (`ΠΑ-` and
+  `ΡΑ`); a hyphen between letters joins a compound, whose second part
+  starts a word. The case is that of the output, which `text.letterCase`
+  sets: in capitals, every rho that starts a word is one.
+  `convertDetailed()` reports the breathing inferred
   (`inferred-breathing`, `diacritic: "rough"`), since `RHODOS` reads back
-  as `ῬΟΔΟΣ`. The output of the default options, `sbl-general`, and
-  `ala-lc-ancient` changes only for such a capital rho without a rough
+  with a rough breathing on the rho. The output of the default options,
+  `sbl-general`, and `ala-lc-ancient` changes only for such a capital rho without a rough
   breathing.
   `ala-lc-modern` gives way to `ala-lc-modern-monotonic`, which writes no
   `h` that Greek does not write (`rho: "marked"`, `Ερρίκος` → `Errikos`), as

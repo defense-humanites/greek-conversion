@@ -48,7 +48,20 @@ function insertsInitialRhoH(reference: string, current: string): boolean {
   // Whether the h at `index` of `after` may be one that the change writes.
   const follows = (index: number) => {
     if (after[index] !== "h" && after[index] !== "H") return false;
-    if (after[index - 1] !== "r" && after[index - 1] !== "R") return false;
+    // Only after a capital: a lowercase rho without a breathing keeps r.
+    if (after[index - 1] !== "R") return false;
+    // Nor after a hyphen that white space follows, after a letter: the
+    // rest of a word cut at the end of a line.
+    let back = index - 2;
+    let space = false;
+    while (back >= 0 && /\s/u.test(after[back])) {
+      space = true;
+      back--;
+    }
+    if (
+      space && /^[-\u2010\u00AD\u2E17\u00AC]$/u.test(after[back] ?? "") &&
+      /[\p{L}\p{M}]/u.test(after[back - 1] ?? "")
+    ) return false;
     if (/^[͵\u0375]$/u.test(after[index - 2] ?? "")) return false;
     let at = index - 2;
     while (at >= 0 && isMark(after[at])) at--;
@@ -228,20 +241,13 @@ export const MEANT: readonly MeantChange[] = [
       "The set writes iso-843-type-2, which leaves out the quantity marks.",
   },
   {
-    input: "ρὅϊ̓ΖώȣϟΥ῎ϕ漢̣",
-    label: /^(scope of )?(ala-lc-ancient|sbl-general)$/,
-    call: "convertDetailed(greek → transliteration)",
-    reason:
-      "The rho that starts the word writes its own h, so that the rough breathing of ὅ keeps its h too; ALA-LC and SBL leaving out the diaeresis, the two read back on the diphthong οι, which the detailed conversion reports displaced, where it reported it removed.",
-  },
-  {
     // The sets that write rho: "contextual" into transliteration: neither a
     // preset nor options that select another value.
     label:
       /^(?!.*(iso-843|bnf-ancient|ala-lc-modern|"rho":"(marked|systematic)"|^source$))/,
     differs: addsInitialRhoH,
     reason:
-      'Under rho: "contextual", transliteration writes the h of a rho that starts a word, which Greek orthography always aspirates, as it writes that of the second rho of a pair; the detailed conversion reports the breathing inferred where the source did not write it.',
+      'Under rho: "contextual", transliteration writes the h of a capital rho that starts a word, which Greek orthography always aspirates and capitals leave unmarked, as it writes that of the second rho of a pair; the detailed conversion reports the breathing inferred.',
   },
   {
     input: /[ϳͿjJ]/,

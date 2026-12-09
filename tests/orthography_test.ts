@@ -341,8 +341,36 @@ test("writes the h of a rho that starts a word in capitals", () => {
   ) {
     assertNfcEquals(convert(greek, "greek", "transliteration"), latin);
   }
-  // An overlined capital rho is a numeral.
+  // Cut by a hyphen and a space too (a line break collapsed or lost); a
+  // hyphen between letters joins a compound, whose second part starts a
+  // word.
+  assertNfcEquals(
+    convert("ΠΑ-\nΡΑ", "greek", "transliteration", {
+      text: { whitespace: "collapse" },
+    }),
+    "PA- RA",
+  );
+  assertNfcEquals(
+    convert("ΠΑ- ΡΑ ΠΑ-ΡΑ", "greek", "transliteration"),
+    "PA- RA PA-RHA",
+  );
+  // An overlined capital rho is a numeral, while its overline is written:
+  // removed, the numeral reads back as a word, as it is written again.
   assertNfcEquals(convert("Ρ̅Κ̅", "greek", "transliteration"), "R̅K̅");
+  const sbl = { preset: "sbl-general" } as const;
+  const once = convert("Ρ̅Κ̅ ἔτους", "greek", "transliteration", sbl);
+  assertNfcEquals(once, "RHK etous");
+  assertNfcEquals(
+    convert(once, "transliteration", "transliteration", sbl),
+    once,
+  );
+  // The case is that of the output.
+  assertNfcEquals(
+    convert("ρόδον", "greek", "transliteration", {
+      text: { letterCase: "uppercase" },
+    }),
+    "RHÓDON",
+  );
   // A smooth breathing written in place says that the rho is not aspirated
   // (Aeolic); the h stays without the rough breathing, a letter of the
   // spelling.

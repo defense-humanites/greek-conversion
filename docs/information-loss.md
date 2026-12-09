@@ -108,8 +108,8 @@ Default transliteration has these intrinsic ambiguities:
   which ISO 843, BnF, and `ala-lc-modern-monotonic` select, writes `rr` for
   an unmarked pair), and the `RH` of a capital rho that starts a word,
   whether it was marked rough: `ΡΟΔΟΣ` and `ῬΟΔΟΣ` both give `RHODOS`, which
-  reads back as the latter, and `convertDetailed()` reports the breathing
-  inferred;
+  reads back with a rough breathing on the rho, and `convertDetailed()`
+  reports the breathing inferred;
 - an initial vowel with explicit quantity has no inferred smooth breathing, so
   an explicitly smooth quantity-marked source converges to the unmarked form;
 - a smooth breathing written on the first vowel of a pair that could form a
@@ -384,7 +384,7 @@ assimilation by first deleting a blocking mark. `all` sets every class and a
 class named alongside it is the exception; the rough breathing goes with its
 class in every format, as a mark in Greek and Beta Code and as the letter `h`
 in transliteration, but for the `h` that `rho: "contextual"` writes on a rho
-that starts a word or follows another, which stays. Structural
+that follows another or on a capital rho that starts a word, which stays. Structural
 marks used to distinguish letters remain: `ē/ō`, `c̄/s̄`, and `ḳ` are not
 removable diacritics.
 

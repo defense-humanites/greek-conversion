@@ -200,7 +200,8 @@ starts a word, where the text does not write the breathing (`ΡΟΔΟΣ` →
 Under `transliteration.rho: "contextual"`, the default, which `sbl-general`
 and `ala-lc-ancient` keep, transliteration writes the `h` of a capital rho
 that starts a word, which capitals leave unmarked (`ΡΩΜΗ` → `RHŌMĒ`, where
-it wrote `RŌMĒ`). Lowercase text gives what it gave. No option writes the
+it wrote `RŌMĒ`). Lowercase text gives what it gave, unless
+`text.letterCase` writes it in capitals. No option writes the
 former spelling of an unmarked initial capital rho with the `rrh` of a
 double rho; `rho: "marked"` writes neither `h` without a written breathing.
 

@@ -1048,14 +1048,17 @@ export function encodeTransliteration(
   // gives it, whether the source marks the breathing or not (`rho:
   // "contextual"`): on the second rho of a pair, and on a capital rho that
   // starts a word, since capitals leave out the breathings (`ΡΟΔΟΣ` →
-  // `RHODOS`). Not on a lowercase rho without a breathing, even one that
-  // the options removed: in a text that writes the breathings, it is part
-  // of a word (`[ρᾰ]`, `-ρεύσομαι`), and in a monotonic one it has no h.
-  // Nor on a capital that is a numeral (`Ρʹ`,
-  // `Ρ̅`), that a rho follows, which takes the h (`ΡΡ` → `RRH`), that a
-  // smooth breathing written in place marks (`R̓`), or that starts a line
-  // after a hyphen, which cut the word (`ΠΑ-` and `ΡΑ`). Uses `wordStart`,
-  // as the tokens are written in order.
+  // `RHODOS`). The case is that of the output, which `text.letterCase` has
+  // set: the output reads back so. Not on a lowercase rho without a
+  // breathing, even one that the options removed: in a text that writes the
+  // breathings, it is part of a word (`[ρᾰ]`, `-ρεύσομαι`), and in a
+  // monotonic one it has no h. Nor on a capital that is a numeral (`Ρʹ`, an
+  // overline that the output keeps), that a rho follows, which takes the h
+  // (`ΡΡ` → `RRH`), that a smooth breathing written in place marks (`R̓`;
+  // one that the output leaves out would read back as no breathing, which
+  // takes the h), or that continues a word cut by a hyphen and a space or a
+  // line break (`ΠΑ-` and `ΡΑ`). Uses `wordStart`, as the tokens are
+  // written in order.
   const suppliesRhoH = (index: number): boolean => {
     if (markedRho || systematicRho) return false;
     const before = doc[index - 1];
@@ -1065,7 +1068,7 @@ export function encodeTransliteration(
     const after = doc[index + 1];
     return wordStart === index && token.kind === "grapheme" &&
       source.kind === "grapheme" && source.uppercase &&
-      !source.diacritics.has("overline") &&
+      !token.diacritics.has("overline") &&
       !(after?.kind === "grapheme" && after.letter === "rho") &&
       !(smoothInPlace && token.diacritics.has("smooth")) &&
       !continuesHyphenatedLine(doc, index) &&
@@ -2672,22 +2675,31 @@ function writesSeparationDiaeresis(
 }
 
 /** The hyphens that may cut a word at the end of a line. */
-const HYPHENS: ReadonlySet<string> = new Set(["-", "\u2010", "\u00AD"]);
+const HYPHENS: ReadonlySet<string> = new Set([
+  "-",
+  "\u2010",
+  "\u00AD",
+  "\u2E17",
+  "\u00AC",
+]);
 
 /**
- * Whether the token at `index` starts a line after a hyphen that ends the
- * line before it, after a letter: the second part of a word cut at the end
- * of a line (OCR, copied pages, a text that keeps the lines of its edition).
+ * Whether the token at `index` continues a word cut by a hyphen after a
+ * letter, which white space separates from it: a word cut at the end of a
+ * line (OCR, copied pages, a text that keeps the lines of its edition),
+ * whose line break `whitespace: "collapse"` or a copy may have made a space.
+ * A hyphen between two letters joins the parts of a compound, whose second
+ * starts a word (`ΑΓΓΛΟ-ΡΩΜΑΪΚΟΣ`).
  */
 function continuesHyphenatedLine(document: Document, index: number): boolean {
   let at = index - 1;
-  let lineBreak = false;
+  let space = false;
   for (; at >= 0; at--) {
     const token = document[at];
     if (token.kind !== "literal" || !/^\s+$/u.test(token.value)) break;
-    if (/[\n\r\u2028\u2029\u0085]/u.test(token.value)) lineBreak = true;
+    space = true;
   }
-  if (!lineBreak || at < 1) return false;
+  if (!space || at < 1) return false;
   const hyphen = document[at];
   const letter = document[at - 1];
   return hyphen.kind === "literal" && HYPHENS.has(hyphen.value) &&

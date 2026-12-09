@@ -585,7 +585,7 @@ test("vowel pairs stay idempotent next to breathings, diphthongs, and capitals",
             const word of [
               pair,
               `τ${pair}ς`,
-              // A rho that starts a word writes its own h (ρἁ → rhha).
+              // Inside a word, the rho merges its h with the vowel's.
               `αρ${pair}`,
               `κ${pair}`,
               `αυ${second}${after}`.normalize(),

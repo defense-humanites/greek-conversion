@@ -327,7 +327,8 @@ export type NuTauTransliteration = "nt" | "d-initial" | "d-underline-initial";
  * rho of a pair, whether Greek marks it or not (`Πύρρος` → `Pýrrhos`), and a
  * capital rho that starts a word, which capitals leave unmarked (`ΡΟΔΟΣ` →
  * `RHODOS`), unless a smooth breathing written in place says otherwise, it
- * is a numeral, or it continues a word cut at the end of a line. A lowercase
+ * is a numeral, or it continues a word cut by a hyphen and a line break or
+ * a space. The case is that of the output (`text.letterCase`). A lowercase
  * rho without a breathing keeps `r` (`ρόδον` → `ródon`): in a text that
  * writes the breathings it is part of a word (a syllable, an ending), and in
  * a monotonic one it has none. `"marked"` writes it only where Greek writes
