@@ -147,13 +147,14 @@ change.
 
 - **Playground: examples to the chosen target, Thucydides under every
   standard.** The menu lists the examples whose output is in the target
-  format, so that loading one no longer changes it. The opening of
-  Thucydides comes first among the examples of every standard, under one
-  title, and without a standard, to each format: loaded under one standard,
-  it stays the example on screen under another, whose output can be
-  compared. The standards with the fewest examples gain two to four each:
-  `ala-lc-modern-polytonic`, `iso-843-type-1`, `iso-843-type-2`, `perseus`,
-  and `sbl-general`.
+  format, so that loading one no longer changes it, and says which formats
+  have some when none is left. Loading an example keeps the standard it was
+  chosen under. The opening of Thucydides comes first under every standard,
+  under one title, and is read back to Greek where the standard writes
+  transliteration or Beta Code: loaded under one standard, it stays the
+  example on screen under another, whose output can be compared. Every
+  standard has examples to each format it can be chosen for, and the
+  standards that had the fewest gain six to eight each.
 
 ### Removed
 

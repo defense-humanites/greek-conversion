@@ -1,12 +1,18 @@
 import { test } from "node:test";
 import { assertEquals } from "./assertions.ts";
-import { convert, FORMATS, listPresetMetadata } from "../src/mod.ts";
+import {
+  convert,
+  FORMATS,
+  getPresetOptions,
+  listPresetMetadata,
+} from "../src/mod.ts";
 import { parse, validateDocument } from "../src/document.ts";
 import {
   exampleFrom,
   exampleOptions,
   EXAMPLES,
   INVALID_MARKS,
+  THUCYDIDES,
 } from "../web/playground/examples.ts";
 
 test("every playground example gives the output its note describes", () => {
@@ -25,6 +31,61 @@ test("every playground example gives the output its note describes", () => {
 test("every standard has examples", () => {
   for (const { id } of listPresetMetadata()) {
     assertEquals(EXAMPLES[id].length > 0, true, id);
+  }
+});
+
+test("the examples of a standard to one format have distinct titles", () => {
+  // The menu lists the examples to the target format; the reader tells
+  // them apart by their titles.
+  for (const [preset, examples] of Object.entries(EXAMPLES)) {
+    for (const to of FORMATS) {
+      const titles = examples.filter((example) => example.to === to)
+        .map(({ title }) => title);
+      assertEquals(
+        new Set(titles).size,
+        titles.length,
+        `${preset || "library defaults"} to ${to}`,
+      );
+    }
+  }
+});
+
+test("Thucydides comes first under every standard, and to every format", () => {
+  for (const [preset, examples] of Object.entries(EXAMPLES)) {
+    const [first] = examples;
+    assertEquals(
+      [first?.title, first?.text, first?.from],
+      ["Thucydides 1.1", THUCYDIDES, "greek"],
+      preset || "library defaults",
+    );
+  }
+  for (const to of FORMATS) {
+    assertEquals(
+      EXAMPLES[""].some((example) =>
+        example.title === "Thucydides 1.1" && example.to === to
+      ),
+      true,
+      `library defaults to ${to}`,
+    );
+  }
+});
+
+test("every standard has examples to every format it can be chosen for", () => {
+  // A standard is offered when the source or the target is in its format:
+  // a transliteration standard to transliteration and, from it, to Greek;
+  // a Beta Code standard to Beta Code and, from it, to Greek or
+  // transliteration.
+  for (const { id } of listPresetMetadata()) {
+    const targets = "betaCode" in getPresetOptions(id)
+      ? ["beta-code", "greek", "transliteration"]
+      : ["transliteration", "greek"];
+    for (const to of targets) {
+      assertEquals(
+        EXAMPLES[id].some((example) => example.to === to),
+        true,
+        `${id} to ${to}`,
+      );
+    }
   }
 });
 
