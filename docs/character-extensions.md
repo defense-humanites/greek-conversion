@@ -292,7 +292,11 @@ reads otherwise:
   numerals after a letter kept as its Beta Code, which ends with a digit,
   and a combining mark: with stigma out of scope, `#2̅a#b#` gives `#2̅αʹβʹ`
   in Greek, whose code the target reads as text that ends with a digit,
-  before the numerals, so that they convert again as `#2̅αʹ2`.
+  before the numerals, so that they convert again as `#2̅αʹ2`; and a numeral
+  after a kept letter and a vowel whose smooth breathing the output writes
+  as an apostrophe, which the target reads as punctuation after a kept
+  letter: in the scope of `iso-843-type-2`, `ϟἀσʹ` gives `ϟa’sʹ`, whose `sʹ`
+  reads back as the numeral 200.
 
 `convertDetailed()` reports a kept letter whose output does not convert back
 to its spelling in the source as a literal that the target does not
