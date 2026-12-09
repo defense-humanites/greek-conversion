@@ -130,4 +130,19 @@ const isRtl = dir === "rtl";
       translate: 0.25rem 0;
     }
   }
+  /* Pressed, the arrow ends the move the hover began, a little further,
+     in the time the link shrinks: whenever the press comes, the two land
+     together, and spring back together. On a touch screen, without hover,
+     the press makes the whole move. */
+  @media (prefers-reduced-motion: no-preference) {
+    a:active .label :global(svg) {
+      transition: translate 0.06s ease-in;
+    }
+    [rel="prev"]:active .label :global(svg) {
+      translate: -0.375rem 0;
+    }
+    [rel="next"]:active .label :global(svg) {
+      translate: 0.375rem 0;
+    }
+  }
 </style>
