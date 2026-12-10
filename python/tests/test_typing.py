@@ -24,7 +24,14 @@ convert("λόγος", "greek", "beta-code", style)
 characters: CharacterOptions = {"out_of_scope": "reject", "exclude": ["digamma"]}
 convert("λόγος", "greek", "beta-code", characters=characters)
 convert("λόγος", "greek", "beta-code", preset="tlg-core", characters={"scope": "preset"})
-from greek_conversion import CharacterId, Letter
+from collections.abc import Sequence
+
+from greek_conversion import CharacterAlias, CharacterId, Letter
+
+
+def alias(letter: Letter, spellings: Sequence[str]) -> CharacterAlias:
+    return {"letter": letter, "format": "greek", "spellings": spellings}
+
 
 heta = CharacterId("heta")
 convert("λόγος", "greek", "greek", characters={"repertoire": ("alpha", heta), "exclude": []})

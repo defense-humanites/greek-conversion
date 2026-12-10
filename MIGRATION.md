@@ -188,11 +188,15 @@ Its ownership, validation, and option boundaries are documented in
 
 ### Updating from `1.0.0-rc.20`
 
-Nothing changes when the code runs. In Python, a type checker now reports
-an identifier of a custom character written as a plain string in
-`characters.repertoire` or `characters.exclude`: write
-`CharacterId("san")`, or `cast` a list typed `list[str]` (`from typing
-import cast`; `cast(list[Letter | CharacterId], names)`).
+Nothing changes when the code runs. In Python, a type checker now checks
+the names of `characters.repertoire` and `characters.exclude`, which are
+letters (`Letter`) or custom characters (`CharacterId`). It reports an
+identifier of a custom character written as a plain string (write
+`CharacterId("san")`), and a list built apart whose type is `list[str]`,
+as a list of letters left without an annotation is
+(`names = ["digamma"]`): annotate it (`names: list[Letter] = [...]`), or
+`cast` it (`cast(list[Letter | CharacterId], names)`). It also reports a
+string given for a list, there or for the spellings of an alias.
 
 ### Updating from `1.0.0-rc.19`
 

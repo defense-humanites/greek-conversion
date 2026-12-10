@@ -26,10 +26,12 @@ change.
   still a string. In Python, they are `Letter | CharacterId`, where they
   were `str`: an editor offers the letters, and a type checker reports a
   letter misspelled (`"digama"`) and a string given for the list
-  (`exclude="yot"`, which a `str`, a sequence of `str`, passed), as it
-  reports a string given for the spellings of an alias. A custom character
-  is named `CharacterId("san")`, a `NewType` of `str` now exported; a list
-  typed `list[str]` takes a `cast`. Nothing changes when the code runs.
+  (`exclude="yot"`, which a `str`, a sequence of `str`, passed); it now
+  reports a string given for the spellings of an alias too. A custom
+  character is named `CharacterId("san")`, a `NewType` of `str` now
+  exported. A list built apart takes the type of its elements: annotated
+  (`names: list[Letter] = ["digamma"]`), since a list of strings is not a
+  list of letters, or with a `cast`. Nothing changes when the code runs.
 
 ## [1.0.0-rc.20] - 2026-12-10
 

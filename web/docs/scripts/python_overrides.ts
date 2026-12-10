@@ -462,9 +462,9 @@ result.spans[1]
   "docs/character-extensions.md#3": {
     source: "1b1f32655496",
     markdown: `\`\`\`python
-from greek_conversion import CharacterId, convert
+from greek_conversion import CharacterId, CustomCharacter, convert
 
-san = {
+san: CustomCharacter = {
     "id": "san",
     "forms": {
         "greek": {"lowercase": "ϻ"},
