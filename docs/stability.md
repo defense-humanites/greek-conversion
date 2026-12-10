@@ -78,6 +78,8 @@ Not covered, and free to change in any release:
   them, without a default. `Format` is closed: a new format is a major
   change.
 - New optional fields on `Document` tokens, diagnostics, and results.
+- New fields on preset metadata (`PresetMetadata`), an output type: code that
+  builds one by hand is not supported.
 - Recognition of characters or spellings that were previously preserved as
   literals. Such input converts differently afterwards; the previous behavior
   (literal preservation) is the documented fallback for unrecognized input, not
@@ -305,11 +307,12 @@ with:
 - its types (the `Literal`s and `TypedDict`s of the options, the results,
   and the preset metadata), which follow the library's: a minor release
   may add a member to a `Literal` of codes, letters, marks, presets, or
-  option values, as to the library's open unions, or an option to a
-  `TypedDict` of options, so that code should not rely on an exhaustive
-  `match` without a default case. `Engine` names the engines that the
-  package runs on, and `"auto"`: a minor release may add an engine, and
-  removes one only after a deprecation;
+  option values, as to the library's open unions, an option to a
+  `TypedDict` of options, or a field to that of the preset metadata, so that
+  code should not rely on an exhaustive `match` without a default case.
+  `Engine` names the engines that the package runs on, and `"auto"`: a
+  minor release may add an engine, and removes one only after a
+  deprecation;
 - the same output, losses, positions, and diagnostics as the library of the
   same version, positions counted in characters as Python counts them;
 - as its runtimes, the Python versions that `requires-python` declares and
