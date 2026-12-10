@@ -37,6 +37,22 @@ change.
   its character so too. The TypeScript reference writes `string & {}`,
   where it wrote `string & object`. Nothing changes when the code runs.
 
+### Fixed
+
+- **A preset is named by a string.** A value that is not a string was read
+  as the name that it gives when it is made one: an array of one name
+  (`{ preset: ["iso-843-type-2"] }`, as a query string repeated or written
+  `preset[]` gives), a `String` object, or an object whose `toString()`
+  answers a name converted under that preset, where the
+  [guarantees](docs/guarantees.md) say that an unknown preset throws. Each
+  such call also kept its value, and the options expanded for it, for as
+  long as the process ran. Such a value now throws the `OptionError` of an
+  unknown preset, whose message shows it and says that it is not a string,
+  in `source` too, and from `getPresetOptions()` and `getPresetMetadata()`;
+  nothing is kept. A symbol given for a preset throws that error too, where
+  it threw the engine's `TypeError`. In Python, a list or a tuple of one
+  name (`preset=["iso-843-type-2"]`) is refused in the same way.
+
 ## [1.0.0-rc.20] - 2026-12-10
 
 Twentieth release candidate for `1.0.0`. It settles what rc.19 left open
