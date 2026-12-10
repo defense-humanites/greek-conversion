@@ -85,10 +85,7 @@ function isMeant(
  * is given the current name. RELEASING.md empties it with `MEANT`, once the
  * reference has the new names.
  */
-const RENAMED_PRESETS: Readonly<Record<string, string>> = {
-  // Split in two: the monotonic preset writes what the reference's did.
-  "ala-lc-modern": "ala-lc-modern-monotonic",
-};
+const RENAMED_PRESETS: Readonly<Record<string, string>> = {};
 
 /** A preset by its current name. */
 function currentPreset(preset: unknown): unknown {
@@ -110,9 +107,7 @@ const RENAMED_VALUES: Readonly<
  * The options removed since the reference, by group: this tree is not given
  * them. RELEASING.md empties it with `RENAMED_PRESETS`.
  */
-const REMOVED_OPTIONS: Readonly<Record<string, readonly string[]>> = {
-  betaCode: ["yot"],
-};
+const REMOVED_OPTIONS: Readonly<Record<string, readonly string[]>> = {};
 
 /** `values` without the options of `group` removed since the reference. */
 function withoutRemoved(group: string, values: unknown): unknown {
@@ -214,10 +209,9 @@ export function optionSets(random = 12): OptionSet[] {
     })),
     {
       label: "source",
-      // The reference's name, which this tree is given renamed.
       options: {
         preset: "iso-843-type-2",
-        source: { preset: "ala-lc-modern" },
+        source: { preset: "ala-lc-modern-polytonic" },
       } as unknown as StyleOptions,
     },
     {
