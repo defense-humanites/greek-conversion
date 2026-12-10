@@ -88,9 +88,11 @@ convert(city.output, "transliteration", "greek", options); // → Θεσσαλο
 
 ## A reversible transliteration
 
-ISO 843 Type 1 gives each letter and mark a spelling of its own, such as `ī`
-for eta, `ō` for omega, and `au` for `αυ`, so that its output converts back to
-the same Greek. It is also the transliteration of ELOT 743 since its 2001
+ISO 843 Type 1 gives each letter a spelling of its own, such as `ī` for eta,
+`ō` for omega, and `au` for `αυ`, and nearly every mark one too, so that its
+output converts back to the same Greek. The marks that share a spelling are
+the smooth breathing, the coronis, and the apostrophe, all three an
+apostrophe, and the iota subscript and adscript, both a cedilla. It is also the transliteration of ELOT 743 since its 2001
 edition.
 
 ```ts
@@ -257,8 +259,9 @@ A preset applies its rules to the text it is given, and some rules need more:
   BGN/PCGN asks for the stress all the same (`ATHÍNA`), which takes a
   dictionary.
 - **Rough breathing.** Monotonic Greek has no rough breathing, and
-  `ala-lc-modern-monotonic` supplies none: `Ελληνική` gives `Ellēnikē`, as
-  the table asks. In a polytonic text, the table has the `h` supplied where
+  `ala-lc-modern-monotonic` supplies none: `Ελληνική` gives `Ellēnikē`. The
+  table states its rule for the `h` among its notes on polytonic text, and
+  says nothing of it for monotonic text. In a polytonic text, the table has the `h` supplied where
   the breathing is left out, as in capitals: `ala-lc-modern-polytonic`
   supplies that of a capital rho that starts a word, and of a rho that
   follows another (`ΡΟΔΟΣ` gives `RHODOS`); that of a vowel takes knowledge
@@ -266,8 +269,9 @@ A preset applies its rules to the text it is given, and some rules need more:
   [ALA-LC corpus](/reference/ala-lc-conformance-corpus/).
 - **The reversible UN system.** The United Nations system also has a
   reversible version, given in Annex B of ISO 843, which marks with a macron
-  below the letters that Type 2 merges: eta `i̠`, omega `o̠`, and the `v` or
-  `f` of `αυ`, `ευ`, and `ηυ` (`av̠`, `ef̠`). No preset implements it.
+  below the letters that Type 2 merges: eta `i̠`, omega `o̠`, the `v` or
+  `f` of `αυ`, `ευ`, and `ηυ` (`av̠`, `ef̠`), and the `n` of `γγ`, `γξ`, and
+  `γχ` (`ṉg`, `ṉx`, `ṉch`). No preset implements it.
 
 Each preset lists its references and its limits in the
 [preset reference](/reference/presets/).

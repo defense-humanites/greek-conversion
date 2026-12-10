@@ -512,7 +512,8 @@ function readTransliteration(
     }
 
     // Under ISO 843 Type 2, omega is written `o`, and `ωυ`, which Table 2
-    // does not list, letter by letter (note 8): `oy`. `ου` is written `ou`,
+    // does not list, letter by letter, as note 8 has the combinations that
+    // the table gives in parentheses converted: `oy`. `ου` is written `ou`,
     // or `oy` with an accent on the `o` or a diaeresis on the `y` (note 9),
     // so an `o` without marks, or with a coronis or an overline only
     // (crasis, `τὠυ`; an abbreviation), before a `y` without diaeresis is
