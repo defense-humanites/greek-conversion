@@ -46,6 +46,8 @@ quantity marks, but not:
   `Aídēs`, which reads back as `Αἴδης`;
 - the absence of a breathing on an initial vowel, in monotonic or uncial text:
   `άνθρωπος` gives `ánthrōpos`, which reads back with a smooth breathing;
+- the absence of a breathing on a capital rho that starts a word: `ΡΟΔΟΣ`
+  gives `RHODOS`, whose `h` reads back as a rough breathing;
 - a few rarer distinctions, such as a nu before a velar, written `n` like the
   gamma of `ἄγγελος`.
 

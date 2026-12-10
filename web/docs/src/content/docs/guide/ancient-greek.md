@@ -65,11 +65,13 @@ the same text, the symbol forms apart. The transliterations differ:
   on an initial vowel, so that it converts back but for the coronis and the
   few spellings listed under [Limits](#limits);
 - `bnf-ancient` writes the smooth breathing and the coronis as marks of their
-  own, which read back;
+  own, which read back, and leaves out the quantity marks of the source
+  (`ᾱ`, `ῐ`), as its table does;
 - `iso-843-type-1` writes the smooth breathing as an apostrophe before the
   vowel group of a word, which reads back as the breathing, but for a
   breathing on the first vowel of a pair that could form a diphthong
-  (`Ἀίδης`);
+  (`Ἀίδης`), and leaves out the quantity marks of the source, as its table
+  does;
 - `sbl-general` and `ala-lc-ancient` drop the accents and most other marks,
   as their conventions ask.
 
@@ -123,8 +125,9 @@ convert("βιβλίον γʹ, ἔτος ͵αωκαʹ", "greek", "transliteration
 ## Limits
 
 - **What the text does not write.** A breathing left out, as in capitals, is
-  not supplied: under `ala-lc-ancient`, `ΗΣΙΟΔΟΥ` gives `ĒSIODOU`, where the
-  table expects `Hēsiodou`.
+  not supplied on a vowel: under `ala-lc-ancient`, `ΗΣΙΟΔΟΥ` gives `ĒSIODOU`,
+  where the table expects `Hēsiodou`. That of a rho is (`ΡΩΜΑΙΚΑ` gives
+  `RHŌMAIKA`).
 - **A hiatus marked by a breathing alone.** `Ἀίδης` is transliterated
   `Aídēs`, which reads back as the diphthong of `Αἴδης`; the loss is reported
   (`displaced-diacritic`), and `bnf-ancient` keeps the distinction.

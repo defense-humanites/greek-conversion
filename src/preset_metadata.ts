@@ -81,7 +81,7 @@ const PRESET_METADATA = {
     }],
     limitations: [
       "The table writes the h of a rough breathing, which monotonic text has none of; the preset writes the h of the breathings that a text writes, and supplies none (Ερρίκος, Errikos; ΡΟΔΟΣ, RODOS). For polytonic text, use ala-lc-modern-polytonic.",
-      "Only the documented contextual mu-pi, nu-tau, and gamma-kappa rules are implemented.",
+      "The contextual mu-pi, nu-tau, and gamma-kappa rules are those the table documents; no other contextual rule is applied.",
       "Digamma, stigma, both koppa forms, and sampi are documented only as marked numerals; their unmarked engine defaults are outside the ALA-LC table.",
       "Yot is not part of the cited ALA-LC inventory.",
     ],
@@ -101,7 +101,7 @@ const PRESET_METADATA = {
     limitations: [
       "The table supplies a rough breathing missing from polytonic text. The preset supplies that of a rho that follows another, and of a capital rho that starts a word, which capitals leave out (ΡΟΔΟΣ, RHODOS; Πύρρος, Pyrrhos), as the text alone determines them; the others need a dictionary.",
       "An iota adscript, written on the line after its vowel (Ἅιδῃ, τῶι, ΘΕΩΙ), is kept as a letter rather than omitted as the table prescribes (ΑΓΝΩΣΤΩΙ ΘΕΩΙ, Agnōstō theō): it cannot be told mechanically from an iota of its own (ΠΡΩΙ).",
-      "Only the documented contextual mu-pi, nu-tau, and gamma-kappa rules are implemented.",
+      "The contextual mu-pi, nu-tau, and gamma-kappa rules are those the table documents; no other contextual rule is applied.",
       "Digamma, stigma, both koppa forms, and sampi are documented only as marked numerals; their unmarked engine defaults are outside the ALA-LC table.",
       "Yot is not part of the cited ALA-LC inventory.",
     ],
@@ -144,7 +144,6 @@ const PRESET_METADATA = {
         "https://cdn.standards.iteh.ai/samples/5215/ebfdc4425f834833a5fe07c44f2dca79/ISO-843-1997.pdf",
     }],
     limitations: [
-      "The preset implements mechanically expressible Type 1 mappings, not every contextual provision of the standard.",
       "The apostrophe of the smooth breathing reads back as one before the vowel group of a word, and that of the coronis between its vowel and a letter, in a crasis; elsewhere an apostrophe is punctuation, so that a coronis at the end of a word is reported lost. As the h of a rough breathing, the apostrophe precedes the whole vowel group: a breathing on the first vowel of a pair that could form a diphthong (Ἀίδης) reads back on the second, and the detailed conversion reports it displaced.",
       "Note 2 reads a Latin s followed by a hyphen as medial sigma, for a word divided at the end of a line; the parser treats a hyphen as a word boundary and reads final sigma there.",
       "ISO 843 names stigma, koppa, and sampi in its Greek repertoire but does not assign them Type 1 conversions; in the scope of the preset (characters.scope: preset), a conversion to or from transliteration preserves or rejects them, while the preset named alone retains engine defaults.",

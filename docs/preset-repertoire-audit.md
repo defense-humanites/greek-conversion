@@ -64,7 +64,7 @@ digamma, stigma, both koppa forms, and sampi when marked as alphabetic
 numerals.
 
 The modern table has no independent additional-letter rows. Its numeral table
-accepts digamma, stigma, both koppa forms, and sampi; yot is absent. Both ALA-LC
+accepts digamma, stigma, both koppa forms, and sampi; yot is absent. The three ALA-LC
 presets select decimal numeral output, so those marked uses are mechanically
 covered.
 

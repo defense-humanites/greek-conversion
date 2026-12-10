@@ -197,7 +197,9 @@ resolveConversionOptions({ preset: "sbl-general" }).diacritics.accents;
 ```
 
 A preset implements what can be done mechanically from the text. It does not
-supply a rough breathing missing from the source, or anything else that needs a
-dictionary; the
+supply the rough breathing of a vowel missing from the source, or anything else
+that needs a dictionary. Under `transliteration.rho: "contextual"`, the one `h`
+it writes without a breathing is that of a capital rho that starts a word, or
+of a rho that follows another. The
 [preset behavior audit](/reference/preset-behavior-audit/)
 lists those limits for each standard.
