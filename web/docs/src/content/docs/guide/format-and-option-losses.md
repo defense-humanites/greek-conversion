@@ -65,8 +65,8 @@ latin.losses.map((loss) => loss.diacritic ?? loss.glyphVariant);
 ```
 
 The other conventions keep more or less: `bnf-ancient` writes the smooth
-breathing and the coronis as marks of their own, and the monotonic presets
-for Modern Greek infer no breathing. See [Each preset](#each-preset).
+breathing and the coronis as marks of their own, and no preset infers a
+breathing. See [Each preset](#each-preset).
 
 ## Options that remove information
 

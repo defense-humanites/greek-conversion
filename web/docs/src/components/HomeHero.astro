@@ -1,7 +1,8 @@
 ---
 /*
  * The home page, in one centred column: the vertical logo, which is the
- * page's heading, the project's description and the two ways in, then the
+ * page's heading, the project's description and the two ways in, with two
+ * others in a line under them (the presets, the other language), then the
  * example given in the page's body. The playground opens in a new tab, as
  * from the header.
  * The logo follows the system's appearance, as the whole site does; its
@@ -22,6 +23,8 @@ const { language = "typescript" } = Astro.props;
 const python = language === "python";
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 const guide = `${base}${python ? "python/" : ""}guide/getting-started/`;
+const presets = `${base}${python ? "python/" : ""}guide/presets/`;
+const other = python ? base : `${base}python/`;
 
 /*
  * The logo, drawn in the page rather than as an image, so that the two
@@ -126,6 +129,17 @@ const wordmark = drawing("name", name);
         >
       </LinkButton>
     </div>
+    <p class="paths">
+      <span class="line"
+        >Applying a standard? <a href={presets}>Choose a preset</a>.</span
+      >{" "}
+      <span class="line"
+        >{python ? "Using TypeScript?" : "Using Python?"}{" "}
+        <a href={other}
+          >{python ? "The TypeScript library" : "The Python package"}</a
+        >.</span
+      >
+    </p>
   </div>
   <div class="example"><slot /></div>
 </section>
@@ -326,6 +340,20 @@ const wordmark = drawing("name", name);
     }
     .actions :global(.sl-link-button) {
       padding-inline: 0.75rem;
+    }
+  }
+  /* Two other ways in, under the buttons, for who comes with a standard to
+     apply or with the other language: one line on a wide screen, two on a
+     phone. */
+  .paths {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  @media (max-width: 30rem) {
+    .paths .line {
+      display: block;
     }
   }
   .example {

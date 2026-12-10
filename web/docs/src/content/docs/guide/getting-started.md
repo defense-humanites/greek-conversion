@@ -7,8 +7,8 @@ The library converts Ancient, Byzantine, and Modern Greek between Greek
 script, Beta Code, and Latin script, in any direction, with atomic options
 composed into presets that follow published conventions. This page installs
 the package and converts a first text, then presents the options and the
-presets, the conventions of each period, normalizing a text within its
-format, and what counts for the size of a bundle and the speed of a call.
+presets, normalizing a text within its format, the conventions of each
+period, and what counts for the size of a bundle and the speed of a call.
 
 ## Installation
 
@@ -90,28 +90,6 @@ plain.losses[0].code; // → removed-diacritic
 plain.losses[0].diacritic; // → acute
 ```
 
-## Normalizing a text
-
-To normalize a text without changing its format, `reencode()` reads it and
-writes it back in the same format, with the options you give: polytonic Greek
-made monotonic, or Beta Code typed in capitals, as in TLG files, brought back
-to the library's form:
-
-```ts
-import { reencode } from "@humanities/greek-conversion";
-
-const thucydides = "Ἕλλησιν ἐγένετο καὶ μέρει τινὶ τῶν βαρβάρων";
-
-reencode(thucydides, "greek", { greek: { accentuation: "monotonic" } });
-// → Έλλησιν εγένετο και μέρει τινί των βαρβάρων
-
-reencode("*(/ELLHSIN E)GE/NETO KAI\\ ME/REI", "beta-code");
-// → *(/ellhsin e)ge/neto kai\ me/rei
-```
-
-A transliteration is rewritten in another convention the same way, with a
-preset: see [Options and presets](#options-and-presets).
-
 ## Options and presets
 
 Every conversion is set by options. An option sets one thing, such as
@@ -132,7 +110,7 @@ convert("ψυχὴ καὶ σῶμα", "greek", "transliteration", {
 ```
 
 A preset is a set of these options that follows a published convention:
-`iso-843-type-1`, the transliteration of the ISO 843 standard, sets ten of
+`iso-843-type-1`, the transliteration of the ISO 843 standard, sets eleven of
 them. The defaults apply first, then the preset, then the options given
 with it, so that a preset can be adjusted, here to leave out the apostrophe
 that marks the smooth breathing:
@@ -152,6 +130,29 @@ convert(thucydides, "greek", "transliteration", {
   transliteration: { smoothBreathing: "omit" },
 });
 // → Héllīsin egéneto kaì mérei tinì tō̂n varvárōn
+```
+
+[Conversion options](/reference/options/) gives each option with its values
+and what each writes, and [Choosing a preset](/guide/presets/) compares the
+conventions.
+
+## Normalizing a text
+
+To normalize a text without changing its format, `reencode()` reads it and
+writes it back in the same format, with the options you give: polytonic Greek
+made monotonic, or Beta Code typed in capitals, as in TLG files, brought back
+to the library's form:
+
+```ts
+import { reencode } from "@humanities/greek-conversion";
+
+const thucydides = "Ἕλλησιν ἐγένετο καὶ μέρει τινὶ τῶν βαρβάρων";
+
+reencode(thucydides, "greek", { greek: { accentuation: "monotonic" } });
+// → Έλλησιν εγένετο και μέρει τινί των βαρβάρων
+
+reencode("*(/ELLHSIN E)GE/NETO KAI\\ ME/REI", "beta-code");
+// → *(/ellhsin e)ge/neto kai\ me/rei
 ```
 
 A preset also rewrites a text in its own format: here, `reencode()` writes a
@@ -175,10 +176,6 @@ read according to its style: `source` names the style it is written in, here
 `{}`, the library's own, which `convert()` wrote in [A first
 conversion](#a-first-conversion). Read as the BnF's, which marks the smooth
 breathing, `egéneto` would have none.
-
-[Conversion options](/reference/options/) gives each option with its values
-and what each writes, and [Choosing a preset](/guide/presets/) compares the
-conventions.
 
 ## Your Greek
 
@@ -213,7 +210,7 @@ point: it is the simplest way, and fast enough for most uses, as a text of
 10,000 characters converts in 1 to 2 ms. Two refinements count in some
 cases. A web page that converts in one direction can import its conversion
 from the `core` entry point, with only the formats and presets it uses, and
-ship a bundle up to half as heavy, as
+ship a bundle less than half as heavy, as
 [Smaller bundles](/guide/smaller-bundles/) explains. An application that
 converts many short strings under options of its own can prepare them once
 with `prepareOptions()`, which makes each call about twice as fast, as

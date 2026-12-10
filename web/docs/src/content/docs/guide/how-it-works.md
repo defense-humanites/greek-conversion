@@ -52,6 +52,7 @@ its default, an example, and the presets that select it.
 | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------- |
 | Convert a string                                                                           | `convert(input, from, to, options?)`                                  |
 | Normalize or restyle a string without changing its format                                  | `reencode(input, format, options?)`                                   |
+| [Convert only the Greek of a text in another language](/guide/recipes/letters-and-text/#convert-the-greek-of-a-text-in-another-language) | `convertGreekPassages(input, to, options?)` |
 | [Know whether the conversion loses information, and where each token went](/guide/losses/) | `convertDetailed(input, from, to, options?)`                          |
 | [Add characters, or restrict them to a list or to a preset's](/guide/options/)             | The `characters` option of the conversion functions                   |
 | [Inspect or edit the parsed text itself](/guide/document/)                                 | `parse()` and `encode()` from `@humanities/greek-conversion/document` |

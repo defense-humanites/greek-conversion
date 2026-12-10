@@ -375,8 +375,9 @@ Every conversion function rejects the entire input when a
 recognized character falls outside the effective repertoire or has a known
 undefined or unresolved mapping in the target preset. The error contains
 every such occurrence, with the same source token indices as
-`convertDetailed().diagnostics` in preservation mode. Unknown literals remain
-literal: strict mode checks recognized characters, not arbitrary text.
+`convertDetailed().diagnostics` under `outOfScope: "preserve"`. Unknown
+literals remain literal: rejection checks recognized characters, not
+arbitrary text.
 
 Rejection needs a scope narrower than the library's: `scope: "preset"`, a
 `repertoire`, or an `exclude`. Without one, every recognized character is
@@ -427,11 +428,12 @@ ISO 843, `undefined-preset-mapping` is reported when transliterating them, or
 reading the library's spellings of them (`c̄`, `q`, `s̄`) from a
 transliteration; for archaic koppa it
 reports `unresolved-preset-mapping` because the single koppa named in the
-standard cannot be assigned unambiguously to the engine's two forms. In
-preservation mode, written in a transliteration they remain Greek text, and
+standard cannot be assigned unambiguously to the engine's two forms. Under
+`outOfScope: "preserve"`, the default, written in a transliteration they remain Greek text, and
 read from one their spellings are kept as written, so that the text converts
 back to them; in Beta Code output, a kept Latin spelling is reported as a
-loss (`unrepresented-literal`). Strict mode rejects them either way. Under
+loss (`unrepresented-literal`). `outOfScope: "reject"` rejects them either
+way. Under
 `text.numerals: "decimal"`, a numeral written as a number still converts
 (`ϡʹ` → `900`, `͵ϛϛ` → `6006`); one that decimal numerals leave as letters
 (`͵ϡ`) is reported and kept as under alphabetic numerals. Conversions between Greek and

@@ -481,7 +481,9 @@ function external(label, link) {
  * introduces; the Reference group holds the documents of docs/, the
  * preset reference apart, beside the guide to presets. A page is listed
  * under its own title, so that the menu and the page agree: to rename
- * an entry, rename the page.
+ * an entry, rename the page. The links to the previous and next pages
+ * follow this order, but for one leap over the preset reference and the
+ * Conformance group (`routeData.ts`).
  *
  * `llms.mjs` lists the pages for AI agents in the same order.
  */

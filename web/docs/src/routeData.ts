@@ -1,4 +1,7 @@
-import { defineRouteMiddleware } from "@astrojs/starlight/route-data";
+import {
+  defineRouteMiddleware,
+  type StarlightRouteData,
+} from "@astrojs/starlight/route-data";
 import { isPythonPage, pythonNavigation } from "./python_sidebar.ts";
 import { otherVersionHref, VERSIONS } from "./versions.ts";
 
@@ -13,6 +16,19 @@ const PYTHON_CARD = {
   alt:
     "greek conversion: convert Ancient, Byzantine, and Modern Greek to and from Beta Code or Latin script, with atomic options composed into standards-based presets, and information-loss diagnostics. For Python: pip install greek-conversion.",
 };
+
+/** The one leap of the path from page to page: from a page, to a page. */
+const PATH_LEAP = ["/guide/presets/", "/guide/format-and-option-losses/"];
+
+type SidebarEntry = StarlightRouteData["sidebar"][number];
+type SidebarLink = Extract<SidebarEntry, { type: "link" }>;
+
+/** The links of a sidebar, in its order, those of its groups included. */
+function sidebarLinks(entries: readonly SidebarEntry[]): SidebarLink[] {
+  return entries.flatMap((entry) =>
+    entry.type === "link" ? [entry] : sidebarLinks(entry.entries)
+  );
+}
 
 export const onRequest = defineRouteMiddleware((context) => {
   const route = context.locals.starlightRoute;
@@ -57,6 +73,26 @@ export const onRequest = defineRouteMiddleware((context) => {
         );
       } else if (meta === "og:image:alt") attrs!.content = PYTHON_CARD.alt;
     }
+  }
+  /*
+   * The pages lead from one to the next in the order of the sidebar, but
+   * for one leap: from "Choosing a preset" on to what a conversion loses,
+   * and back, over the reference of the presets and their conformance
+   * documents, which stay beside the guide to presets in the sidebar and
+   * are for who checks the library rather than for who learns it. In both
+   * documentations.
+   */
+  const path = context.url.pathname.slice(base.length);
+  const prefix = path.startsWith("/python/") ? "/python" : "";
+  const [from, to] = PATH_LEAP;
+  const linkTo = (target: string) =>
+    sidebarLinks(route.sidebar).find((link) =>
+      link.href === `${base}${prefix}${target}`
+    );
+  if (path === `${prefix}${from}`) {
+    route.pagination.next = linkTo(to) ?? route.pagination.next;
+  } else if (path === `${prefix}${to}`) {
+    route.pagination.prev = linkTo(from) ?? route.pagination.prev;
   }
   /*
    * A home page's title is its own: the tab reads "greek conversion", not

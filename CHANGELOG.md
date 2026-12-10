@@ -36,6 +36,26 @@ change.
   be given back to `exclude`; a diagnostic built by hand, in a test, names
   its character so too. The TypeScript reference writes `string & {}`,
   where it wrote `string & object`. Nothing changes when the code runs.
+- **Documentation, after the audit of rc.20.** The path of the site, from
+  page to page, goes from *Choosing a preset* on to what a conversion
+  loses, where it went through the reference of the presets and four
+  conformance documents; these stay beside the guide in the sidebar.
+  *Choosing a preset* gives the coverage of each preset and says what the
+  word means, and has a section on a preset's style and its scope, which
+  the playground converts in; the home pages lead to it, and to the other
+  language; the README names the Python package. *Getting started*
+  presents the options before the function that normalizes a text, as its
+  introduction said. The glossary gains the standards, by their names, and
+  the library's *coverage*, *format*, *option*, and *scope*. Corrected:
+  `iso-843-type-1` sets eleven options, not ten; `Β΄ Παγκόσμιος` gives
+  `2 Pankosmios` under the ALA-LC presets, and `Vʹ Pagkósmios` under
+  `iso-843-type-2`; `Εύβοια` gives `Évvoia` under that preset, not under
+  its upsilon alone; four options of `greek` choose an encoding, and the
+  others spellings, some of which lose information; no preset infers a
+  breathing; QuickJS is 10 to 25 times slower than Node on a long text,
+  and its wheel weighs 2.5 MB; a bundle of one direction is less than half
+  as heavy; the differential corpus is in `tests/differential.ts`. The
+  table of the functions has `convertGreekPassages()`.
 
 ## [1.0.0-rc.20] - 2026-12-10
 

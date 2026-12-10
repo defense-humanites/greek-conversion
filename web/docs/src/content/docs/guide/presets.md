@@ -13,17 +13,25 @@ what it leaves out.
 
 Nine presets cover the common library, scholarly, and interchange conventions:
 
-| Preset                    | Target          | Greek           | For                                                                      |
-| ------------------------- | --------------- | --------------- | ------------------------------------------------------------------------ |
-| `ala-lc-ancient`          | transliteration | Ancient         | Library romanization, Medieval Greek included (before 1454)              |
-| `ala-lc-modern-monotonic` | transliteration | Modern          | Library romanization after 1453, monotonic text: no breathing, no h      |
-| `ala-lc-modern-polytonic` | transliteration | Modern          | Library romanization after 1453, polytonic text: h of rho supplied       |
-| `bnf-ancient`             | transliteration | Ancient         | BnF/ISO-based romanization for cataloguing                               |
-| `iso-843-type-1`          | transliteration | Ancient, Modern | Strict, reversible transliteration; also ELOT 743                        |
-| `iso-843-type-2`          | transliteration | Ancient, Modern | Transcription by the sound of Modern Greek, as ELOT 743: passports, maps |
-| `sbl-general`             | transliteration | Ancient         | Biblical studies, as the SBL Handbook writes Greek: no accent            |
-| `tlg-core`                | Beta Code       | Ancient         | Uppercase-ASCII TLG Beta Code for polytonic interchange                  |
-| `perseus`                 | Beta Code       | Ancient         | Lowercase-ASCII Beta Code for Perseus and Morpheus                       |
+| Preset                    | Target          | Greek           | Coverage | For                                                                      |
+| ------------------------- | --------------- | --------------- | -------- | ------------------------------------------------------------------------ |
+| `ala-lc-ancient`          | transliteration | Ancient         | complete | Library romanization, Medieval Greek included (before 1454)              |
+| `ala-lc-modern-monotonic` | transliteration | Modern          | complete | Library romanization after 1453, monotonic text: no breathing, no h      |
+| `ala-lc-modern-polytonic` | transliteration | Modern          | complete | Library romanization after 1453, polytonic text: h of rho supplied       |
+| `bnf-ancient`             | transliteration | Ancient         | complete | BnF/ISO-based romanization for cataloguing                               |
+| `iso-843-type-1`          | transliteration | Ancient, Modern | partial  | Strict, reversible transliteration; also ELOT 743                        |
+| `iso-843-type-2`          | transliteration | Ancient, Modern | partial  | Transcription by the sound of Modern Greek, as ELOT 743: passports, maps |
+| `sbl-general`             | transliteration | Ancient         | complete | Biblical studies, as the SBL Handbook writes Greek: no accent            |
+| `tlg-core`                | Beta Code       | Ancient         | partial  | Uppercase-ASCII TLG Beta Code for polytonic interchange                  |
+| `perseus`                 | Beta Code       | Ancient         | complete | Lowercase-ASCII Beta Code for Perseus and Morpheus                       |
+
+The coverage says how a preset stands to its reference. A `complete` preset
+applies every rule of the reference that the text alone determines; what
+takes a dictionary or the cataloguing context is among its limitations. A
+`partial` preset leaves out at least one such rule, which its limitations
+name. Neither is a certification: the
+[preset reference](/reference/presets/) gives the references and the
+limitations of each.
 
 Without a preset, the transliteration is the library's own: the letters of the
 SBL Handbook, with the accents, iota subscript, diaeresis, and quantity marks
@@ -175,6 +183,39 @@ convert("Βίος Μπάλα", "greek", "transliteration", {
 });
 // → Bios Bala
 ```
+
+## A preset's style, and its scope
+
+A preset named alone is a style: it says how letters and marks are written,
+and converts every letter that the library knows, those that its reference
+does not provide for included. The SBL Handbook gives the digamma no
+spelling, and `sbl-general` writes it as the library does:
+
+```ts
+import { convert } from "@humanities/greek-conversion";
+
+convert("ὁ ϝάναξ", "greek", "transliteration", { preset: "sbl-general" });
+// → ho wanax
+```
+
+To hold a text to what the reference covers, convert in the scope of the
+preset: a letter that the reference leaves out is kept as it is written, and
+reported, or the text is rejected.
+
+```ts
+import { convert } from "@humanities/greek-conversion";
+
+convert("ὁ ϝάναξ", "greek", "transliteration", {
+  preset: "sbl-general",
+  characters: { scope: "preset" },
+});
+// → ho ϝanax
+```
+
+The playground converts in the scope of the preset chosen, which is why its
+output can differ from that of the preset named alone.
+[A preset's style, and its scope](/guide/options/#a-presets-style-and-its-scope)
+says which letters each preset keeps, and how to reject them.
 
 ## References and limits
 

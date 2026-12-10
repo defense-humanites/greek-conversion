@@ -105,8 +105,9 @@ The rationale is that a preset's contract is its reference, and the engine's
 contract is its documentation; the version number protects those, not the
 defects. Every such correction is listed in the changelog under _Fixed_ with a
 before-and-after example. Applications that need byte-for-byte stability across
-releases should pin an exact version and rely on the differential corpus in
-`tests/fixtures.ts` and the conformance corpora in `docs/` to review upgrades.
+releases should pin an exact version and rely on the differential corpus
+(`tests/differential.ts`, `tests/differential_inputs.ts`) and the
+conformance corpora in `docs/` to review upgrades.
 
 A correction never changes output that the documentation presents as a
 deliberate choice; changing such a choice is a _canonical spelling_ change or a
