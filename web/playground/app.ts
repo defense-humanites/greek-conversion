@@ -19,6 +19,7 @@ import type {
   Token,
 } from "../../src/mod.ts";
 import { parseDetailed, validateDocument } from "../../src/document.ts";
+import { presetChecksLetters } from "../../src/presets.ts";
 import { icon } from "../shared/icons.ts";
 import { CODE_LANGUAGES, CODE_TOKENS, codeOf } from "./code.ts";
 import type { CodeLanguage } from "./code.ts";
@@ -2636,14 +2637,16 @@ function update(): void {
     }
     showMarks(result.losses, invalid);
     showIssues(result.losses, result.diagnostics, from, invalid);
-    // The code names the characters where they change the conversion: an
-    // inventory, a rejection, or a character outside the preset's scope.
+    // The code names the characters where they make the conversion: an
+    // inventory, a rejection, or the scope of a preset that leaves letters
+    // out, so that the copied code converts another text as this page does.
     showCode(
       from,
       to,
       preset,
       options,
       Object.keys(inventory).length || strict.checked ||
+        preset !== "" && presetChecksLetters(preset) ||
         result.diagnostics.length
         ? characters
         : undefined,
