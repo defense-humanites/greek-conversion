@@ -61,6 +61,8 @@ engine: Engine = engine_name()
 coverage: PresetCoverage = get_preset_metadata("tlg-core")["coverage"]
 domains: list[str] = get_preset_metadata("tlg-core")["domains"]
 code: ConversionLossCode = convert_detailed("ϐ", "greek", "beta-code").losses[0].code
+scoped = convert_detailed("ϝ", "greek", "beta-code", preset="perseus", characters={"scope": "preset"})
+convert("ϝ", "greek", "beta-code", characters={"exclude": [item.character for item in scoped.diagnostics]})
 """
 
 REFUSED = [

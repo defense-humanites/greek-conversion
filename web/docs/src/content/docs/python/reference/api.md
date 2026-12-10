@@ -426,8 +426,8 @@ for those about a letter form.
 | `offset` | `int` |
 | `length` | `int` |
 | `message` | `str` |
-| `diacritic` | `Diacritic | None` |
-| `glyph_variant` | `GlyphVariant | None` |
+| `diacritic` | `Diacritic \| None` |
+| `glyph_variant` | `GlyphVariant \| None` |
 
 ### `ConversionSpan`
 
@@ -454,7 +454,8 @@ class CharacterScopeDiagnostic
 One recognized character outside the scope of the character options:
 excluded, out of their repertoire, or lacking a mapping in the preset
 whose scope they hold the text to. `offset` and `length` are in code
-points of the input, as Python indexes strings.
+points of the input, as Python indexes strings. `character` names it as
+`repertoire` and `exclude` do: a letter, or a custom character.
 
 | Field | Type |
 | --- | --- |
@@ -462,7 +463,7 @@ points of the input, as Python indexes strings.
 | `index` | `int` |
 | `offset` | `int` |
 | `length` | `int` |
-| `character` | `str` |
+| `character` | `Letter \| CharacterId` |
 | `message` | `str` |
 
 ## Errors

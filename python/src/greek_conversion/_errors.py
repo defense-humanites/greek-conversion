@@ -15,7 +15,7 @@ from ._engine import JavaScriptError
 try:
     # At run time too, for the tools that read the annotations
     # (typing.get_type_hints, pydantic, cattrs).
-    from ._options import CharacterScopeDiagnosticCode
+    from ._options import CharacterId, CharacterScopeDiagnosticCode, Letter
 except ImportError:  # pragma: no cover - not built: __init__ says so
     pass
 
@@ -25,13 +25,14 @@ class CharacterScopeDiagnostic:
     """One recognized character outside the scope of the character options:
     excluded, out of their repertoire, or lacking a mapping in the preset
     whose scope they hold the text to. ``offset`` and ``length`` are in code
-    points of the input, as Python indexes strings."""
+    points of the input, as Python indexes strings. ``character`` names it as
+    ``repertoire`` and ``exclude`` do: a letter, or a custom character."""
 
     code: CharacterScopeDiagnosticCode
     index: int
     offset: int
     length: int
-    character: str
+    character: Letter | CharacterId
     message: str
 
     @classmethod

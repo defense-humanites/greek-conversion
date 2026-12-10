@@ -31,7 +31,9 @@ change.
   character is named `CharacterId("san")`, a `NewType` of `str` now
   exported. A list built apart takes the type of its elements: annotated
   (`names: list[Letter] = ["digamma"]`), since a list of strings is not a
-  list of letters, or with a `cast`. Nothing changes when the code runs.
+  list of letters, or with a `cast`. The character that a diagnostic names
+  (`CharacterScopeDiagnostic.character`) has the same type, so that it can
+  be given back to `exclude`. Nothing changes when the code runs.
 
 ## [1.0.0-rc.20] - 2026-12-10
 

@@ -225,8 +225,11 @@ export interface CharacterScopeDiagnostic {
   offset: number;
   /** Length of that spelling in the input, in UTF-16 code units. */
   length: number;
-  /** Built-in letter name or user-defined character identifier. */
-  character: string;
+  /**
+   * Built-in letter name or user-defined character identifier, as
+   * `repertoire` and `exclude` name it.
+   */
+  character: Letter | (string & {});
   /** Human-readable English explanation. */
   message: string;
 }

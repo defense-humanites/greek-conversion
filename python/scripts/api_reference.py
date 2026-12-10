@@ -224,7 +224,9 @@ def entry(name: str) -> list[str]:
         if dataclasses.is_dataclass(obj):
             out += ["| Field | Type |", "| --- | --- |"]
             for field in dataclasses.fields(obj):
-                out.append(f"| `{field.name}` | `{annotation(field.type)}` |")
+                # A union's bar would end the cell: escaped, as GFM reads it.
+                cell = annotation(field.type).replace("|", "\\|")
+                out.append(f"| `{field.name}` | `{cell}` |")
             out.append("")
         for method_name, method in vars(obj).items():
             if method_name.startswith("_") or not callable(method):
