@@ -91,20 +91,20 @@ REFUSED_HEADER = (
 )
 
 
-def mypy(source, tmp_path):
+def mypy(source, tmp_path, *flags):
     """The status of mypy on `source`, and the lines it reports errors on."""
     api = pytest.importorskip("mypy.api")
     path = tmp_path / "user.py"
     path.write_text(source, encoding="utf-8")
     stdout, _, status = api.run(
-        [str(path), "--no-incremental", "--cache-dir", str(tmp_path / "cache")]
+        [str(path), "--no-incremental", "--cache-dir", str(tmp_path / "cache"), *flags]
     )
     # The file's name, not its path, which holds a colon on Windows (C:).
     lines = {int(line) for line in re.findall(r"user\.py:(\d+): error:", stdout)}
     return status, lines, stdout
 
 
-def pyright(source, tmp_path):
+def pyright(source, tmp_path, **settings):
     """The lines that Pyright, in its standard mode, reports errors on."""
     command = shutil.which("pyright")
     if command is None:
@@ -112,7 +112,9 @@ def pyright(source, tmp_path):
     path = tmp_path / "user.py"
     path.write_text(source, encoding="utf-8")
     (tmp_path / "pyrightconfig.json").write_text(
-        json.dumps({"typeCheckingMode": "standard", "pythonVersion": "3.11"}),
+        json.dumps(
+            {"typeCheckingMode": "standard", "pythonVersion": "3.11", **settings}
+        ),
         encoding="utf-8",
     )
     result = subprocess.run(
@@ -156,3 +158,41 @@ def test_accepted_by_pyright(tmp_path):
 def test_refused_by_pyright(tmp_path):
     lines, errors = pyright(REFUSED_HEADER + "\n".join(REFUSED), tmp_path)
     assert lines == refused_lines(), errors
+
+
+# A string alone given for the texts of a batch call: an iterable of strings,
+# which the call refuses. Its overload is deprecated, which editors strike
+# through, and which the checkers report where deprecations are errors. The
+# code after it is unreachable: each call is checked last.
+LONE_STRING = """
+from greek_conversion import convert_detailed_many, convert_many, reencode_many
+
+convert_many(["λόγος"], "greek", "beta-code")
+convert_many(("λόγος",), "greek", "beta-code", preset="tlg-core")
+convert_many((text for text in ["λόγος"]), "greek", "beta-code")
+reencode_many(["λόγος"], "greek")
+convert_detailed_many(["λόγος"], "greek", "beta-code")
+"""
+
+LONE_CALLS = [
+    'convert_many("λόγος", "greek", "beta-code")',
+    'reencode_many("λόγος", "greek")',
+    'convert_detailed_many("λόγος", "greek", "beta-code")',
+]
+
+# The line of the last call.
+LONE_LINE = LONE_STRING.count("\n") + 1
+
+
+@pytest.mark.parametrize("call", LONE_CALLS)
+def test_lone_string_deprecated(tmp_path, call):
+    _, lines, stdout = mypy(
+        LONE_STRING + call + "\n", tmp_path, "--enable-error-code", "deprecated"
+    )
+    assert lines == {LONE_LINE}, stdout
+
+
+@pytest.mark.parametrize("call", LONE_CALLS)
+def test_lone_string_deprecated_by_pyright(tmp_path, call):
+    lines, errors = pyright(LONE_STRING + call + "\n", tmp_path, reportDeprecated="error")
+    assert lines == {LONE_LINE}, errors

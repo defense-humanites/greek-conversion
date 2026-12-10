@@ -77,7 +77,15 @@ except ImportError as error:  # pragma: no cover
     ) from error
 
 if TYPE_CHECKING:
-    from typing_extensions import Unpack
+    from typing import NoReturn, TypeAlias, overload
+
+    from typing_extensions import Unpack, deprecated
+
+    # The options of a call, as a mapping or prepared.
+    _Options: TypeAlias = (
+        "ConversionOptions | StyleOptions | ResolvedConversionOptions"
+        " | PreparedOptions | None"
+    )
 
 __all__ = [
     "CONVERSION_OPTION_VALUES",
@@ -470,6 +478,33 @@ def convert_greek_passages_detailed(
     )
 
 
+if TYPE_CHECKING:
+    # A string alone is an iterable of strings, which the call refuses: a type
+    # checker cannot refuse it, so it is marked deprecated, which editors
+    # strike through with the message, and the code after it unreachable.
+
+    @overload
+    @deprecated("Give the texts as a list of strings: a string alone is refused.")
+    def convert_many(
+        texts: str,
+        source: Format,
+        target: Format,
+        options: _Options = None,
+        /,
+        **keywords: Unpack[ConversionOptions],
+    ) -> NoReturn: ...
+
+    @overload
+    def convert_many(
+        texts: Iterable[str],
+        source: Format,
+        target: Format,
+        options: _Options = None,
+        /,
+        **keywords: Unpack[ConversionOptions],
+    ) -> list[str]: ...
+
+
 def convert_many(
     texts: Iterable[str],
     source: Format,
@@ -503,6 +538,28 @@ def convert_many(
     )
 
 
+if TYPE_CHECKING:
+
+    @overload
+    @deprecated("Give the texts as a list of strings: a string alone is refused.")
+    def reencode_many(
+        texts: str,
+        format: Format,
+        options: _Options = None,
+        /,
+        **keywords: Unpack[ConversionOptions],
+    ) -> NoReturn: ...
+
+    @overload
+    def reencode_many(
+        texts: Iterable[str],
+        format: Format,
+        options: _Options = None,
+        /,
+        **keywords: Unpack[ConversionOptions],
+    ) -> list[str]: ...
+
+
 def reencode_many(
     texts: Iterable[str],
     format: Format,
@@ -525,6 +582,30 @@ def reencode_many(
     return _call(
         "reencodeMany", _texts(texts), _format(format), options=options, keywords=keywords
     )
+
+
+if TYPE_CHECKING:
+
+    @overload
+    @deprecated("Give the texts as a list of strings: a string alone is refused.")
+    def convert_detailed_many(
+        texts: str,
+        source: Format,
+        target: Format,
+        options: _Options = None,
+        /,
+        **keywords: Unpack[ConversionOptions],
+    ) -> NoReturn: ...
+
+    @overload
+    def convert_detailed_many(
+        texts: Iterable[str],
+        source: Format,
+        target: Format,
+        options: _Options = None,
+        /,
+        **keywords: Unpack[ConversionOptions],
+    ) -> list[ConversionResult]: ...
 
 
 def convert_detailed_many(

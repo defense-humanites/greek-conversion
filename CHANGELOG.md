@@ -37,6 +37,25 @@ change.
   its character so too. The TypeScript reference writes `string & {}`,
   where it wrote `string & object`. Nothing changes when the code runs.
 
+### Fixed
+
+- **Python: any sequence in the options.** The types of the options say
+  `Sequence`, but the bridge took only a list or a tuple: a `UserList`, a
+  `deque`, or a sequence of one's own passed the type checker, then raised
+  a `TypeError`. Any sequence is now a list for the library, text and bytes
+  excepted, and the message of a string given for a list says "a list or a
+  tuple" (#356).
+- **Python: a string alone for the texts of a batch call.**
+  `convert_many()`, `reencode_many()`, and `convert_detailed_many()` take
+  an iterable of strings, which a string alone is too: a type checker took
+  `convert_many("λόγος", …)`, which raises a `TypeError`. That call is now
+  marked deprecated, with a message that says to give a list: an editor
+  strikes it through and greys the code after it, and a checker reports it
+  where deprecations are errors (mypy's `deprecated` error code, Pyright's
+  `reportDeprecated`). A list, a tuple, a generator, or an iterable typed
+  `Iterable[str]`, such as a column of a data frame, is taken as before
+  (#355).
+
 ## [1.0.0-rc.20] - 2026-12-10
 
 Twentieth release candidate for `1.0.0`. It settles what rc.19 left open
