@@ -256,11 +256,13 @@ A preset applies its rules to the text it is given, and some rules need more:
   the preset cannot tell where the stress falls: `ΑΘΗΝΑ` gives `ATHINA`.
   BGN/PCGN asks for the stress all the same (`ATHÍNA`), which takes a
   dictionary.
-- **Rough breathing.** Monotonic Greek has no rough breathing, and ALA-LC
-  supplies none: `Ελληνική` gives `Ellēnikē`, as the table asks. In a
-  polytonic text, the table has the `h` supplied where the breathing is left
-  out, as in capitals; that takes knowledge of the word, and the preset
-  writes an `h` only where the source marks the breathing. See the
+- **Rough breathing.** Monotonic Greek has no rough breathing, and
+  `ala-lc-modern-monotonic` supplies none: `Ελληνική` gives `Ellēnikē`, as
+  the table asks. In a polytonic text, the table has the `h` supplied where
+  the breathing is left out, as in capitals: `ala-lc-modern-polytonic`
+  supplies that of a capital rho that starts a word, and of a rho that
+  follows another (`ΡΟΔΟΣ` gives `RHODOS`); that of a vowel takes knowledge
+  of the word. See the
   [ALA-LC corpus](/reference/ala-lc-conformance-corpus/).
 - **The reversible UN system.** The United Nations system also has a
   reversible version, given in Annex B of ISO 843, which marks with a macron

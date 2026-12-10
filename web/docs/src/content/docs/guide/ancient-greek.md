@@ -125,8 +125,9 @@ convert("βιβλίον γʹ, ἔτος ͵αωκαʹ", "greek", "transliteration
 ## Limits
 
 - **What the text does not write.** A breathing left out, as in capitals, is
-  not supplied: under `ala-lc-ancient`, `ΗΣΙΟΔΟΥ` gives `ĒSIODOU`, where the
-  table expects `Hēsiodou`.
+  not supplied on a vowel: under `ala-lc-ancient`, `ΗΣΙΟΔΟΥ` gives `ĒSIODOU`,
+  where the table expects `Hēsiodou`. That of a rho is (`ΡΩΜΑΙΚΑ` gives
+  `RHŌMAIKA`).
 - **A hiatus marked by a breathing alone.** `Ἀίδης` is transliterated
   `Aídēs`, which reads back as the diphthong of `Αἴδης`; the loss is reported
   (`displaced-diacritic`), and `bnf-ancient` keeps the distinction.

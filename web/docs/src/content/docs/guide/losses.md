@@ -98,7 +98,7 @@ The loss codes are:
 | `removed-diacritic`      | A diacritic of the source                                                                                                           |
 | `displaced-diacritic`    | The position of a breathing: a hiatus marked only by a breathing (`Ἀίδης`) reads back as a diphthong (`Αἴδης`)                      |
 | `added-diacritic` | A diaeresis that transliteration writes on a contextual `y`, or Greek output in capitals (`greek.capitalMarks`), to keep a hiatus, or the accent `greek.kaiAccent` writes on the `καί` of `ϗ`, which read back; `diacritic` identifies it |
-| `inferred-breathing`     | The absence of a breathing on an initial vowel, which reads back as a smooth breathing                                              |
+| `inferred-breathing`     | The absence of a breathing on an initial vowel, which reads back as a smooth breathing, or on a capital rho that starts a word (or the second rho of a pair that a cut word separates), whose `h` reads back as a rough breathing; `diacritic` says which |
 | `changed-case`           | The letter case                                                                                                                     |
 | `removed-glyph-variant`  | A letter form, such as `ϲ`, `ϐ`, or a `σ` at the end of a word; `glyphVariant` identifies it                                        |
 | `added-glyph-variant`    | A letter form the target writes where the source has none, and that converts back as another spelling; `glyphVariant` identifies it |
