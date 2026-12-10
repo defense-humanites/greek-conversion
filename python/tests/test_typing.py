@@ -119,7 +119,9 @@ def pyright(source, tmp_path):
         [command, "--outputjson", "--pythonpath", sys.executable, str(path)],
         cwd=tmp_path,
         capture_output=True,
-        text=True,
+        # Pyright writes UTF-8, which a Windows locale (cp1252) cannot decode:
+        # its messages quote the Greek of the source.
+        encoding="utf-8",
         check=False,
     )
     report = json.loads(result.stdout)
