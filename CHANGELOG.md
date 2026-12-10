@@ -5,45 +5,59 @@ project follows [Semantic Versioning](https://semver.org/); the
 [stability policy](docs/stability.md) states what each kind of release may
 change.
 
-## [Unreleased]
+## [1.0.0-rc.20] - 2026-12-10
+
+Twentieth release candidate for `1.0.0`. It settles what rc.19 left open
+before `1.0.0`. Transliteration writes the `h` of a capital rho that starts
+a word, as the SBL Handbook and the ALA-LC tables do, and `ala-lc-modern`
+gives way to `ala-lc-modern-monotonic` and `ala-lc-modern-polytonic`. Beta
+Code writes yot `#401`, its TLG code, and reads `j` as a final sigma;
+`betaCode.yot` is removed. Three presets follow their tables more closely,
+and a preset's coverage is `complete` or `partial`. The surface that
+`1.0.0` will keep is settled: an unusable character definition throws an
+`OptionError` with its path, two validation codes are renamed, and the
+Python package types its engine, results, preset metadata, and resolved
+options as strictly as the options, and raises its errors in Python's
+terms. Fixes keep the scope of ISO 843 as it is written, and letters kept
+out of scope beside numerals or after a spacing sign.
 
 ### Changed
 
 - **Transliteration writes the h of a capital rho that starts a word, and
   `ala-lc-modern` is split in two.** Greek orthography always aspirates a
   rho that starts a word, as the second rho of a pair, and capitals leave
-  its breathing out: under `transliteration.rho: "contextual"`, the
-  default, transliteration writes the `h` of a capital rho that starts a
-  word (`ΑΙΤΙΑ ΡΩΜΑΙΚΑ` → `AITIA RHŌMAIKA`, `Ρόδος` → `Rhódos`), as the SBL
-  Handbook (§5.3.2, note 3) and the ALA-LC tables write it, where it wrote
-  `r` (`AITIA RŌMAIKA`). A lowercase rho without a breathing keeps `r`
-  (`ρόδον` → `ródon`): in a text that writes the breathings, it is part of
-  a word (a syllable in brackets, an ending, a part of a word divided by a
-  dot), which the Bailly, among others, writes often, and in a monotonic
-  text it has none. A capital takes none either when a smooth breathing is
-  written in place (`R̓`), when it is a numeral whose keraia or overline
-  the output writes (`Ρʹ`, `Ρ̅`; under `sbl-general` and `ala-lc-ancient`,
-  which leave the overline out, `Ρ̅Κ̅` gives `RHK`, which reads back as a
-  word), or when it continues a word cut by a hyphen and a line break or a
-  space, or by a soft hyphen (`ΠΑ-` and `ΡΑ`), unless it is the second rho
-  of a pair without a smooth breathing written in place (`ΠΥΡ-` and `ΡΟΣ`
-  give `PYR-` and `RHOS`, `Πύρ-` and `ρος` give `Pýr-` and `rhos`); a hyphen between letters joins a compound,
-  whose second part starts a word. The case is that of the output, which
-  `text.letterCase` sets: in capitals, every rho that starts a word is one.
-  `convertDetailed()` reports the breathing inferred
-  (`inferred-breathing`, `diacritic: "rough"`), since `RHODOS` reads back
-  with a rough breathing on the rho. The output of the default options,
-  `sbl-general`, and `ala-lc-ancient` changes only for such a capital rho
-  without a rough breathing, and for the second rho of a pair that a cut
-  word separates.
-  `ala-lc-modern` gives way to `ala-lc-modern-monotonic`, which writes no
-  `h` that Greek does not write (`rho: "marked"`, `Ερρίκος` → `Errikos`), as
-  the table does for monotonic text and as rc.19 did, and
-  `ala-lc-modern-polytonic`, which writes that of a rho as the table does
-  for polytonic text (`ΡΟΔΟΣ` → `RHODOS`, `Πύρρος` → `Pyrrhos`); the
-  prepared preset `alaLcModern` gives way to `alaLcModernMonotonic` and
-  `alaLcModernPolytonic`. `preset: "ala-lc-modern"` throws an `OptionError`
-  that names both. `ala-lc-ancient` and both modern presets are `complete`.
+  its breathing out: under `transliteration.rho: "contextual"`, the default,
+  transliteration writes the `h` of a capital rho that starts a word (`ΑΙΤΙΑ
+  ΡΩΜΑΙΚΑ` → `AITIA RHŌMAIKA`, `Ρόδος` → `Rhódos`), as the SBL Handbook
+  (§5.3.2, note 3) and the ALA-LC tables write it, where it wrote `r`
+  (`AITIA RŌMAIKA`). A lowercase rho without a breathing keeps `r` (`ρόδον`
+  → `ródon`): in a text that writes the breathings, it is part of a word (a
+  syllable in brackets, an ending, a part of a word divided by a dot), which
+  the Bailly, among others, writes often, and in a monotonic text it has
+  none. A capital takes none either when a smooth breathing is written in
+  place (`R̓`), when it is a numeral whose keraia or overline the output
+  writes (`Ρʹ`, `Ρ̅`; under `sbl-general` and `ala-lc-ancient`, which leave
+  the overline out, `Ρ̅Κ̅` gives `RHK`, which reads back as a word), or when
+  it continues a word cut by a hyphen and a line break or a space, or by a
+  soft hyphen (`ΠΑ-` and `ΡΑ`), unless it is the second rho of a pair
+  without a smooth breathing written in place (`ΠΥΡ-` and `ΡΟΣ` give `PYR-`
+  and `RHOS`, `Πύρ-` and `ρος` give `Pýr-` and `rhos`); a hyphen between
+  letters joins a compound, whose second part starts a word. The case is
+  that of the output, which `text.letterCase` sets: in capitals, every rho
+  that starts a word is one. `convertDetailed()` reports the breathing
+  inferred (`inferred-breathing`, `diacritic: "rough"`), since `RHODOS`
+  reads back with a rough breathing on the rho. The output of the default
+  options, `sbl-general`, and `ala-lc-ancient` changes only for such a
+  capital rho without a rough breathing, and for the second rho of a pair
+  that a cut word separates. `ala-lc-modern` gives way to
+  `ala-lc-modern-monotonic`, which writes no `h` that Greek does not write
+  (`rho: "marked"`, `Ερρίκος` → `Errikos`), as the table does for monotonic
+  text and as rc.19 did, and `ala-lc-modern-polytonic`, which writes that of
+  a rho as the table does for polytonic text (`ΡΟΔΟΣ` → `RHODOS`, `Πύρρος` →
+  `Pyrrhos`); the prepared preset `alaLcModern` gives way to
+  `alaLcModernMonotonic` and `alaLcModernPolytonic`. `preset:
+  "ala-lc-modern"` throws an `OptionError` that names both. `ala-lc-ancient`
+  and both modern presets are `complete` (#333, #339, #349).
 - **Beta Code writes yot `#401`, its TLG code, reads `j` as final sigma,
   and `betaCode.yot` is removed.** The default `j` was the library's own
   spelling: no reference writes it for yot. The TLG gives `j` no Greek
@@ -60,28 +74,28 @@ change.
   transliteration, a yot stays `j` in Beta Code, which now reads back as a
   final sigma, and is reported lost. Beta Code written by an
   earlier release with yot `j` reads otherwise, without loss reported
-  (MIGRATION).
+  (MIGRATION) (#334).
 - **Coverage has a sharper definition.** A `complete` preset applies every
   rule of its reference that the text alone determines; what needs a
   dictionary, the document, or the cataloguing context is stated among its
   limitations. `bnf-ancient` is `complete`: none of its limitations is such
-  a rule.
-- **Three presets follow their tables more closely.** `bnf-ancient`
-  writes gamma `g` before a velar, letter by letter as the BnF
-  transliterates (its examples 24, `Γκασπάρ` → `Gkaspár`, and 31,
-  `Ἀγγελάκη` → `’Aggelákī` in its main form; the preset gives `Gkaspár`
-  and `A̓ggelákē`), where it wrote `n` (`Nkaspár`, `A̓ngelákē`).
-  `iso-843-type-1` and `iso-843-type-2` leave out the macron and the breve
-  of the source, which ISO 843 does not convert (note 14): `ᾱ` gives `a`,
-  where it gave `ā`, and, under Type 1, `ῑ` no longer gives the `ī` of eta.
-  The preset reads its new spelling: a transliteration written by rc.19
-  under `bnf-ancient` reads back otherwise (`ángelos` gives `άνγελος`), and
-  is read as before with the former option in `source` (MIGRATION). The preset metadata state what the presets
-  still leave out: an iota adscript written on the line (`ΑΓΝΩΣΤΩΙ`), which
-  ALA-LC omits and the BnF writes as a cedilla; the BnF's numerals written
-  as numbers in a record; the stress and the marks that BGN/PCGN writes
+  a rule (#332).
+- **Three presets follow their tables more closely.** `bnf-ancient` writes
+  gamma `g` before a velar, letter by letter as the BnF transliterates (its
+  examples 24, `Γκασπάρ` → `Gkaspár`, and 31, `Ἀγγελάκη` → `’Aggelákī` in
+  its main form; the preset gives `Gkaspár` and `A̓ggelákē`), where it wrote
+  `n` (`Nkaspár`, `A̓ngelákē`). `iso-843-type-1` and `iso-843-type-2` leave
+  out the macron and the breve of the source, which ISO 843 does not convert
+  (note 14): `ᾱ` gives `a`, where it gave `ā`, and, under Type 1, `ῑ` no
+  longer gives the `ī` of eta. The preset reads its new spelling: a
+  transliteration written by rc.19 under `bnf-ancient` reads back otherwise
+  (`ángelos` gives `άνγελος`), and is read as before with the former option
+  in `source` (MIGRATION). The preset metadata state what the presets still
+  leave out: an iota adscript written on the line (`ΑΓΝΩΣΤΩΙ`), which ALA-LC
+  omits and the BnF writes as a cedilla; the BnF's numerals written as
+  numbers in a record; the stress and the marks that BGN/PCGN writes
   otherwise than ISO 843, and the UN transliteration version; and the TLG
-  code `#4`, which the Beta Code Manual deprecates.
+  code `#4`, which the Beta Code Manual deprecates (#328).
 - **Python: the engine, the results, and the preset metadata are typed as
   strictly as the options.** `set_engine()` takes, and `engine_name()`
   returns, an `Engine` (`Literal["auto", "v8", "quickjs"]`), where both
@@ -101,7 +115,7 @@ change.
   a comparison with a code that does not exist. These types are exported
   with `Engine`; like those of the options, they are generated from the
   library's, and the type check fails when a code, a name, or a key of the
-  metadata is added or removed, or a key made optional.
+  metadata is added or removed, or a key made optional (#317).
 - **Releases are published from their tag.** Pushing `v<version>` runs the
   publish workflow, which publishes JSR, npm, and PyPI, each skipping a
   version it has already, then creates the GitHub release from the notes
@@ -109,7 +123,7 @@ change.
   redeploys the site. `npm run release:prepare` drafts the release commit
   and its notes, `npm run release:compare` moves the comparison with the
   previous release to the new one, and the workflow *Release notes* gives a
-  published release its corrected notes (RELEASING.md).
+  published release its corrected notes (RELEASING.md) (#316).
 - **Python: the resolved options have every key.**
   `resolve_conversion_options()` returns, and `DEFAULT_CONVERSION_OPTIONS`
   is, a `ResolvedConversionOptions`, whose groups
@@ -117,15 +131,15 @@ change.
   they were a `ConversionOptions` whose keys are optional: Pyright, in its
   standard mode, refused `options["transliteration"]["long_vowels"]`. The
   conversion functions take them as options; as `source`, or a group given
-  alone, they take a `cast`, their keys being required. The package's type tests run Pyright
-  beside mypy.
+  alone, they take a `cast`, their keys being required. The package's type
+  tests run Pyright beside mypy (#320).
 - **Python: errors in Python's terms.** A value of an option that JSON
-  cannot carry as it is (a float that is not finite, an integer beyond
-  2⁵³ − 1, a set, bytes) raises a `TypeError` that names its path and its type,
+  cannot carry as it is (a float that is not finite, an integer beyond 2⁵³ −
+  1, a set, bytes) raises a `TypeError` that names its path and its type,
   where a float that is not finite, a set, or bytes raised the `ValueError`
   or `TypeError` of the JSON encoder, and an integer beyond 2⁵³ − 1 an
-  `OptionError`. The messages of the library name Python's types
-  and values: `received None`, `to be a mapping`, `True`.
+  `OptionError`. The messages of the library name Python's types and values:
+  `received None`, `to be a mapping`, `True` (#320).
 
 - **Documentation.** The links of the TypeScript documentation, and of the
   README, open the playground with `?docs=typescript`, as those of the
@@ -135,28 +149,30 @@ change.
   in Literata, as the option reference does, rather than as code.
   `iso-843-type-2` is listed for Ancient and Modern Greek, the periods to
   which ISO 843 applies, its transcription following the sound of Modern
-  Greek; the playground shows the BnF's cedilla for the iota subscript.
-  The default upsilon and the `sbl-general` metadata say that `ωυ` takes
-  `u` as in ALA-LC, where the SBL Handbook lists five diphthongs only; the
-  preset stays complete, `ωυ` not occurring in Biblical Greek.
+  Greek; the playground shows the BnF's cedilla for the iota subscript. The
+  default upsilon and the `sbl-general` metadata say that `ωυ` takes `u` as
+  in ALA-LC, where the SBL Handbook lists five diphthongs only; the preset
+  stays complete, `ωυ` not occurring in Biblical Greek (#321, #323, #329,
+  #331).
 - **Documentation, after a review before `1.0.0`.** The apostrophe of ISO
   843 is described as it reads back since rc.12, as the mark before the
   vowel group or in a crasis; the Python documentation counts positions in
   characters and gives the options of presets in snake_case; the tables of
   option-induced loss list `quantity: "omit"`, `keraia: "acute-comma"`,
-  `enotikon: "hyphen"`, and `whitespace: "collapse"`; the guarantees list four more exceptions to
-  idempotence, a hiatus whose diaeresis is removed under monotonic
-  accentuation, a run of dentals that `dentalSigma: "assimilate"`
-  assimilates one at a time, a Latin `h` after a rho with a mark that the
-  options remove, and a rho with its `h` before two vowels with a rough
-  breathing under `longVowels: "omit"`; the stability policy covers the types of the
-  Python package, and counts the titles of the references of presets among
-  the descriptive texts of metadata; the Python package says that a keyword replaces the key
-  of the same name in a mapping of options, a whole group included. The
-  references of the ISO 843 presets are titled as the sample pages they
-  are (`ISO 843:1997 (sample pages)`), a title that `getPresetMetadata()`
-  returns, and the example of `kaiAccent` in the options reference shows
-  the words around `καί`, which decide its accent.
+  `enotikon: "hyphen"`, and `whitespace: "collapse"`; the guarantees list
+  four more exceptions to idempotence, a hiatus whose diaeresis is removed
+  under monotonic accentuation, a run of dentals that `dentalSigma:
+  "assimilate"` assimilates one at a time, a Latin `h` after a rho with a
+  mark that the options remove, and a rho with its `h` before two vowels
+  with a rough breathing under `longVowels: "omit"`; the stability policy
+  covers the types of the Python package, and counts the titles of the
+  references of presets among the descriptive texts of metadata; the Python
+  package says that a keyword replaces the key of the same name in a mapping
+  of options, a whole group included. The references of the ISO 843 presets
+  are titled as the sample pages they are (`ISO 843:1997 (sample pages)`), a
+  title that `getPresetMetadata()` returns, and the example of `kaiAccent`
+  in the options reference shows the words around `καί`, which decide its
+  accent (#322, #338, #350).
 
 - **Playground: examples to the chosen target, Thucydides under every
   standard.** The menu lists the examples whose output is in the target
@@ -167,10 +183,10 @@ change.
   transliteration or Beta Code: loaded under one standard, it stays the
   example on screen under another, whose output can be compared. Every
   standard has examples to each format it can be chosen for, and the
-  standards that had the fewest gain six to nine each.
+  standards that had the fewest gain six to nine each (#340).
 
 - **Surface before `1.0.0`.** What `1.0.0` would freeze, after an audit of
-  the public surface:
+  the public surface (#348):
   - An unusable character definition of the right type throws an
     `OptionError` whose `path` names the value, as an unknown value there
     does, where it threw a `TypeError` without a path: an alias without
@@ -200,10 +216,11 @@ change.
 
 - **`PresetCoverage` loses `"adapted"` and `"planned"`,** which no preset
   used, and the second of which overlapped `"partial"`. A minor release may
-  add a value.
-- **`betaCode.yot` and the type `BetaCodeYot`.** Beta Code writes yot
-  `#401` under every option. The option, and its rc.5 key
-  `orthography.betaCodeYot`, throw an `OptionError` with no `replacement`.
+  add a value (#348).
+- **`betaCode.yot` and the type `BetaCodeYot`.** Beta Code writes yot `#401`
+  under every option. The option, and its rc.5 key
+  `orthography.betaCodeYot`, throw an `OptionError` with no `replacement`
+  (#334).
 
 ### Fixed
 
@@ -211,42 +228,43 @@ change.
   `iso-843-type-1` or `iso-843-type-2` (`characters: { scope: "preset" }`),
   under `text.numerals: "decimal"`, a stigma, koppa, sampi, or archaic koppa
   was exempt from its diagnostic by its place in a numeral, not by how the
-  numeral is written. A numeral that decimal numerals leave as letters passed
-  without one (`͵ϡ` gave `͵s̄`); it is now reported and kept, as under
-  alphabetic numerals. A letter of a numeral written as a number is exempt
-  wherever it stands in the number: `͵ϛϛ` gives `6006` without a diagnostic,
-  where the second stigma was reported, and strict mode
-  (`outOfScope: "reject"`) no longer rejects it (#341).
+  numeral is written. A numeral that decimal numerals leave as letters
+  passed without one (`͵ϡ` gave `͵s̄`); it is now reported and kept, as
+  under alphabetic numerals. A letter of a numeral written as a number is
+  exempt wherever it stands in the number: `͵ϛϛ` gives `6006` without a
+  diagnostic, where the second stigma was reported, and strict mode
+  (`outOfScope: "reject"`) no longer rejects it (#341, #344).
 - **A letter kept as its Beta Code beside a numeral.** Read from Beta Code,
   a letter kept out of the scope of the character options keeps its Beta
-  Code, which may end with a digit (`#2`, `*#2`, `s1`). Beside a keraia, even
-  across a combining mark, it made the numeral next to it read as part of a
-  number, which then stayed letters under decimal numerals: without a
+  Code, which may end with a digit (`#2`, `*#2`, `s1`). Beside a keraia,
+  even across a combining mark, it made the numeral next to it read as part
+  of a number, which then stayed letters under decimal numerals: without a
   diagnostic under ISO 843's scope (`#2##2` gave `c̄ʹ#2`, which converts to
   `6#2`), with one saying that the kept letter was written in a decimal
   numeral when it was excluded, and reported lossless though it did not
   convert back (`a#s1`, with sigma out of scope, gave `aʹs1`, which converts
-  back to `1s1`). A kept letter is no digit there: the numeral is written
-  as one (`6#2`, `1s1`).
+  back to `1s1`). A kept letter is no digit there: the numeral is written as
+  one (`6#2`, `1s1`) (#344).
 - **A spacing sign before a kept consonant.** A spacing breathing or tonos
   before a capital kept out of the scope of the options was written with a
   zero-width non-joiner after it, lest a reader join the sign to the
   capital. Before a consonant, which no reader joins it to, the non-joiner
-  followed the text into a conversion back that had none: `΄Ϡ`, in the
-  scope of `iso-843-type-1`, gave `΄‌Ϡ` in transliteration, reported
-  lossless, which converts back to `΄‌Ϡ`. The sign is now written as it is
-  before a kept capital that could not carry it, as before any capital: a
-  consonant other than rho (`΄Ϡ`), or a vowel or rho that the sign does not
-  suit (`῏Ε`, with epsilon out of scope; `΄Ρ`, with rho out of scope).
+  followed the text into a conversion back that had none: `΄Ϡ`, in the scope
+  of `iso-843-type-1`, gave `΄‌Ϡ` in transliteration, reported lossless,
+  which converts back to `΄‌Ϡ`. The sign is now written as it is before a
+  kept capital that could not carry it, as before any capital: a consonant
+  other than rho (`΄Ϡ`), or a vowel or rho that the sign does not suit
+  (`῏Ε`, with epsilon out of scope; `΄Ρ`, with rho out of scope) (#346).
 - **Fonts: the BnF's breathings in Literata GC.** The documentation and the
   playground set the combining comma above and reversed comma above (U+0313,
   U+0314), which the BnF's transliteration puts on Latin letters (`a̓`,
   `e̓géneto`), in Literata GC, which lacked them: a browser took such a
   letter, with its mark, from another font, smaller and of another design,
   the comma beside it. They are drawn as Literata's psili and dasia, and
-  stack on a macron (`ē̓`) and with the acute or the circumflex (`ē̓́`, `a̓̂`)
-  (#324). So is the combining low line (U+0332), which ALA-LC puts under
-  the `d` of initial ντ (`d̲omata`), drawn as Literata's low line.
+  stack on a macron (`ē̓`) and with the acute or the circumflex (`ē̓́`,
+  `a̓̂`) (#324, #325). So is the combining low line (U+0332), which ALA-LC
+  puts under the `d` of initial ντ (`d̲omata`), drawn as Literata's low line
+  (#326).
 - **The scope of ISO 843 reads as it writes.** Under
   `characters: { scope: "preset" }` with `iso-843-type-1` or
   `iso-843-type-2`, stigma, koppa, and sampi were kept in Greek and
@@ -259,29 +277,29 @@ change.
   Beta Code output, a kept spelling is reported `unrepresented-literal`
   (`c̄#`, where it was `#2#`), and `outOfScope: "reject"` rejects these
   spellings as it rejects the letters. A numeral written in decimal is read
-  as before.
+  as before (#318).
 - **A kept spelling with a mark reports its loss before a numeral.** Under
   decimal numerals (`text: { numerals: "decimal" }`, which the ALA-LC
   presets set), a letter kept out of scope whose spelling holds a mark
   (`c̄`, `ē`, under an exclusion or the scope of a preset), before a numeral
   sign, was reported without loss: `c̄͵a` became `c̄͵α`, and `c̄aʹ` became
   `c̄αʹ`, whose mark Greek reads apart, so that they converted back as
-  `c̄1000` and `c̄1`. The loss is now reported.
+  `c̄1000` and `c̄1`. The loss is now reported (#318).
 - **An inherited preset is not an option.** The options read `preset`,
   `source`, and the groups of options as their own enumerable properties,
   as they read `characters` and as spreading copies them: a preset given to
   `Object.prototype`, or inherited from a prototype, no longer changes
-  every conversion.
+  every conversion (#320).
 - **Python: two surrogates in a row stay two code points.** A high
   surrogate followed by a low one, as `surrogatepass` decodes them, reached
   the library as one character outside the BMP: the text changed, and the
   positions after it shifted by one. They now cross the bridge apart, the
   high one as a code point of U+10FC00 to U+10FFFF, which the result gives
   back: a call that holds both such a pair and one of these code points
-  raises a `ValueError`.
+  raises a `ValueError` (#320).
 - A custom character named as a built-in letter (`yot`) says so, and points
   to `characters.aliases`, where it said that the identifier was a
-  duplicate.
+  duplicate (#320).
 
 ## [1.0.0-rc.19] - 2026-12-05
 
@@ -3017,7 +3035,7 @@ This prerelease is a complete rewrite of the `0.14.x` conversion engine.
   legacy API.
 - Parcel, Jest, and the legacy prebuilt distribution pipeline.
 
-[Unreleased]: https://github.com/defense-humanites/greek-conversion/compare/v1.0.0-rc.19...HEAD
+[1.0.0-rc.20]: https://github.com/defense-humanites/greek-conversion/compare/v1.0.0-rc.19...v1.0.0-rc.20
 [1.0.0-rc.19]: https://github.com/defense-humanites/greek-conversion/compare/v1.0.0-rc.18...v1.0.0-rc.19
 [1.0.0-rc.18]: https://github.com/defense-humanites/greek-conversion/compare/v1.0.0-rc.17...v1.0.0-rc.18
 [1.0.0-rc.17]: https://github.com/defense-humanites/greek-conversion/compare/v1.0.0-rc.16...v1.0.0-rc.17

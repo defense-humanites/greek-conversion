@@ -7,13 +7,13 @@ a 1.0 prerelease.
 
 ## Installation
 
-The release candidate `1.0.0-rc.19` is published on JSR, and on npm under the
+The release candidate `1.0.0-rc.20` is published on JSR, and on npm under the
 `next` distribution tag; the stable `1.0.0` will follow with the same content
 unless a problem is found:
 
 ```sh
 npm install @humanities/greek-conversion@next
-npx jsr add @humanities/greek-conversion@1.0.0-rc.19
+npx jsr add @humanities/greek-conversion@1.0.0-rc.20
 ```
 
 The package is ESM-only. CommonJS code loads it with `require()`, as Node.js
