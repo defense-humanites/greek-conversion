@@ -5,6 +5,22 @@ project follows [Semantic Versioning](https://semver.org/); the
 [stability policy](docs/stability.md) states what each kind of release may
 change.
 
+## [Unreleased]
+
+### Changed
+
+- **The scope of a preset, in the playground's code and the metadata.** The
+  playground converts in the scope of the preset chosen
+  (`characters: { scope: "preset" }`), and its *Code* tab now names that
+  scope for every preset that leaves letters out, where it named it only
+  for a text that held such a letter: the copied code converts another
+  text as the page does. The limitations of the ALA-LC presets and of
+  `perseus` say, as those of `sbl-general` and ISO 843 do, that in the
+  scope of the preset the letters their tables leave out (yot; stigma,
+  koppa, and sampi outside a numeral; digamma in Modern Greek; all six
+  additional letters for `perseus`) are kept in Greek, while the preset
+  named alone writes the engine's spellings.
+
 ## [1.0.0-rc.20] - 2026-12-10
 
 Twentieth release candidate for `1.0.0`. It settles what rc.19 left open
@@ -3035,6 +3051,7 @@ This prerelease is a complete rewrite of the `0.14.x` conversion engine.
   legacy API.
 - Parcel, Jest, and the legacy prebuilt distribution pipeline.
 
+[Unreleased]: https://github.com/defense-humanites/greek-conversion/compare/v1.0.0-rc.20...HEAD
 [1.0.0-rc.20]: https://github.com/defense-humanites/greek-conversion/compare/v1.0.0-rc.19...v1.0.0-rc.20
 [1.0.0-rc.19]: https://github.com/defense-humanites/greek-conversion/compare/v1.0.0-rc.18...v1.0.0-rc.19
 [1.0.0-rc.18]: https://github.com/defense-humanites/greek-conversion/compare/v1.0.0-rc.17...v1.0.0-rc.18

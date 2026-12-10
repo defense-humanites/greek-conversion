@@ -63,8 +63,8 @@ const PRESET_METADATA = {
       "The table supplies a missing rough breathing. The preset supplies that of a rho that follows another, and of a capital rho that starts a word, which capitals leave out (ΑΙΤΙΑ ΡΩΜΑΙΚΑ, AITIA RHŌMAIKA; ΠΥΡΡΟΣ, PYRRHOS), as the text alone determines them; the others need a dictionary, that of an initial upsilon included, for its few exceptions (ὔμμες).",
       "An iota adscript, written on the line after its vowel (Ἅιδῃ, τῶι, ΘΕΩΙ), is kept as a letter rather than omitted as the table prescribes (ΑΓΝΩΣΤΩΙ ΘΕΩΙ, Agnōstō theō): it cannot be told mechanically from an iota of its own (ΠΡΩΙ).",
       "Omitted diaeresis is recoverable only in the deterministic contextual y/u cases implemented by the parser.",
-      "Stigma, modern koppa, and sampi are documented only as marked numerals; their unmarked engine defaults are outside the ALA-LC table.",
-      "Yot is not part of the cited ALA-LC inventory.",
+      "Stigma, modern koppa, and sampi are documented only as marked numerals: outside a numeral, in the scope of the preset (characters.scope: preset), they are kept in Greek, while the preset named alone writes the engine's spellings.",
+      "Yot is not part of the cited ALA-LC inventory: in the scope of the preset (characters.scope: preset), it is kept in Greek, while the preset named alone writes the engine's spelling.",
     ],
   },
   "ala-lc-modern-monotonic": {
@@ -82,8 +82,8 @@ const PRESET_METADATA = {
     limitations: [
       "The table writes the h of a rough breathing, which monotonic text has none of; the preset writes the h of the breathings that a text writes, and supplies none (Ερρίκος, Errikos; ΡΟΔΟΣ, RODOS). For polytonic text, use ala-lc-modern-polytonic.",
       "The contextual mu-pi, nu-tau, and gamma-kappa rules are those the table documents; no other contextual rule is applied.",
-      "Digamma, stigma, both koppa forms, and sampi are documented only as marked numerals; their unmarked engine defaults are outside the ALA-LC table.",
-      "Yot is not part of the cited ALA-LC inventory.",
+      "Digamma, stigma, both koppa forms, and sampi are documented only as marked numerals: outside a numeral, in the scope of the preset (characters.scope: preset), they are kept in Greek, while the preset named alone writes the engine's spellings.",
+      "Yot is not part of the cited ALA-LC inventory: in the scope of the preset (characters.scope: preset), it is kept in Greek, while the preset named alone writes the engine's spelling.",
     ],
   },
   "ala-lc-modern-polytonic": {
@@ -102,8 +102,8 @@ const PRESET_METADATA = {
       "The table supplies a rough breathing missing from polytonic text. The preset supplies that of a rho that follows another, and of a capital rho that starts a word, which capitals leave out (ΡΟΔΟΣ, RHODOS; Πύρρος, Pyrrhos), as the text alone determines them; the others need a dictionary.",
       "An iota adscript, written on the line after its vowel (Ἅιδῃ, τῶι, ΘΕΩΙ), is kept as a letter rather than omitted as the table prescribes (ΑΓΝΩΣΤΩΙ ΘΕΩΙ, Agnōstō theō): it cannot be told mechanically from an iota of its own (ΠΡΩΙ).",
       "The contextual mu-pi, nu-tau, and gamma-kappa rules are those the table documents; no other contextual rule is applied.",
-      "Digamma, stigma, both koppa forms, and sampi are documented only as marked numerals; their unmarked engine defaults are outside the ALA-LC table.",
-      "Yot is not part of the cited ALA-LC inventory.",
+      "Digamma, stigma, both koppa forms, and sampi are documented only as marked numerals: outside a numeral, in the scope of the preset (characters.scope: preset), they are kept in Greek, while the preset named alone writes the engine's spellings.",
+      "Yot is not part of the cited ALA-LC inventory: in the scope of the preset (characters.scope: preset), it is kept in Greek, while the preset named alone writes the engine's spelling.",
     ],
   },
   "bnf-ancient": {
@@ -215,7 +215,7 @@ const PRESET_METADATA = {
     ],
     limitations: [
       "The Perseus subset covers letters, accents, breathings, diaeresis, and iota subscript; TLG markup escapes are outside its scope.",
-      "The cited Perseids mapping contains the standard alphabet and lunate sigma, but none of the engine's six additional letter entries (digamma, yot, stigma, either koppa, or sampi).",
+      "The cited Perseids mapping contains the standard alphabet and lunate sigma, but none of the engine's six additional letter entries (digamma, yot, stigma, either koppa, or sampi): in the scope of the preset (characters.scope: preset), they are kept in Greek, while the preset named alone writes the engine's Beta Code.",
       "The dot below (?) is not read.",
     ],
   },
