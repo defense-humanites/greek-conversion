@@ -52,8 +52,8 @@ change.
   `getPresetMetadata()`; nothing is kept. A symbol given for a preset
   throws that error too, where it threw the engine's `TypeError`. In
   Python, a list or a tuple of one name (`preset=["iso-843-type-2"]`) is
-  refused in the same way, and the message shows the value in Python's
-  terms (`None`, `True`) (#360).
+  refused in the same way, and the message shows `None`, `True`, or
+  `False` given for a preset as Python writes them (#360).
 
 ## [1.0.0-rc.20] - 2026-12-10
 
