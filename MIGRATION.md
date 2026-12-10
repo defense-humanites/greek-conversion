@@ -196,7 +196,10 @@ identifier of a custom character written as a plain string (write
 as a list of letters left without an annotation is
 (`names = ["digamma"]`): annotate it (`names: list[Letter] = [...]`), or
 `cast` it (`cast(list[Letter | CharacterId], names)`). It also reports a
-string given for a list, there or for the spellings of an alias.
+string given for a list, there or for the spellings of an alias. The
+character of a diagnostic (`CharacterScopeDiagnostic.character`) has the
+type of these names: a diagnostic built by hand, in a test for example,
+names it as `exclude` does (`CharacterId("san")`).
 
 ### Updating from `1.0.0-rc.19`
 
