@@ -148,8 +148,9 @@ a corpus of millions of words in batches of some thousands of strings.
   QuickJS runs a short call in the calling thread: an empty string costs
   it about 20 µs, and the rest of a call is the conversion itself. A call
   of some hundreds of characters or more runs in a thread of the engine's
-  own, at no cost that shows, so that it can be
-  [interrupted](#interrupting-a-conversion).
+  own, so that it can be [interrupted](#interrupting-a-conversion): some
+  10 µs more, and more beside a Python thread that computes, which the two
+  then take turns with.
 - **The text and the result.** They cross as JSON, each way: a cost that
   grows with their length, and that `convert_detailed()` pays the most,
   with a span for every token and its losses. On a text, it costs 4 to 5
@@ -197,13 +198,11 @@ with the functions that take many strings.
 
 A conversion can be interrupted, with Ctrl+C or the *Interrupt* of a
 notebook: the call raises `KeyboardInterrupt` at once, and the next call
-converts at once. V8 stops converting, and starts again at the next call.
-QuickJS cannot be told to stop: the conversion interrupted goes on to its
-end in the engine's thread, with nothing waiting for it, and the calls that
-follow take a new engine, started in some 30 ms. The process does not wait
-for a conversion left behind to exit. A call of less than some hundreds of
-characters runs in the calling thread, where it cannot be interrupted, and
-takes QuickJS a fraction of a second at most.
+converts at once. Either engine stops converting, within a fraction of a
+second, and starts again at the next call, QuickJS in some 30 ms. The
+process does not wait for a conversion left behind to exit. A call of less
+than some hundreds of characters runs in the calling thread, where it
+cannot be interrupted, and takes QuickJS a fraction of a second at most.
 
 ## Long texts and memory
 

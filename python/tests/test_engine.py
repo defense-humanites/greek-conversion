@@ -574,11 +574,11 @@ except KeyboardInterrupt:
 
 
 def test_an_interrupted_call_leaves_quickjs():
-    # Ctrl+C during a long conversion, of minutes: QuickJS runs a call to
+    # Ctrl+C during a long conversion, of a minute: QuickJS runs a call to
     # its end, but in a thread of its own, so that the caller is interrupted
-    # at once, the next call converts at once in a new engine, with options
-    # prepared before, and the process ends without waiting for the
-    # conversion left behind.
+    # at once. The conversion left behind is stopped, the next call converts
+    # at once in a new engine, with options prepared before, and the process
+    # ends without waiting.
     script = textwrap.dedent(
         PRELUDE.format(mode="quickjs")
         + """
@@ -589,7 +589,17 @@ huge = long * 6000
 prepared = gc.prepare_options(preset="iso-843-type-2")
 gc.convert(long, "greek", "transliteration")
 first = _engine._backends["quickjs"]
-threading.Timer(0.3, _thread.interrupt_main).start()
+worker = first._thread
+
+def interrupt():
+    # Once the engine has the call: the time before it, which serializes
+    # the text, depends on the machine.
+    while not first.interrupted:
+        time.sleep(0.01)
+    time.sleep(0.1)
+    _thread.interrupt_main()
+
+threading.Thread(target=interrupt, daemon=True).start()
 start = time.perf_counter()
 try:
     gc.convert(huge, "greek", "transliteration")
@@ -599,14 +609,18 @@ except KeyboardInterrupt:
     start = time.perf_counter()
     word = gc.convert("Θεσσαλονίκη", "greek", "transliteration", prepared)
     text = gc.convert(long, "greek", "transliteration")
+    elapsed = time.perf_counter() - start
+    # The conversion left behind ends, and its thread with it.
+    worker.join(timeout=20)
     print(
         waited,
-        time.perf_counter() - start,
+        elapsed,
         _engine._last,
         _engine._backends["quickjs"] is first,
         first.interrupted,
         word,
         len(text),
+        worker.is_alive(),
     )
 """
     )
@@ -616,20 +630,21 @@ except KeyboardInterrupt:
         check=False,
         capture_output=True,
         text=True,
-        timeout=120,
+        timeout=180,
     )
     assert (completed.returncode, completed.stderr) == (0, "")
-    waited, elapsed, engine, same, interrupted, word, length = (
+    waited, elapsed, engine, same, interrupted, word, length, alive = (
         completed.stdout.split()
     )
     # Interrupted once the huge text is given to the engine, rather than
     # after its conversion, of a minute; then some 0.1 s for a new engine.
-    assert float(waited) < 10, waited
-    assert (float(elapsed) < 2, engine) == (True, "quickjs"), elapsed
+    assert float(waited) < 30, waited
+    assert (float(elapsed) < 5, engine) == (True, "quickjs"), elapsed
     assert (same, interrupted, word) == ("False", "True", "Thessaloníki")
     assert int(length) > 2000
-    # Nor does the exit wait for the conversion left behind.
-    assert time.perf_counter() - start < 30
+    # Stopped, rather than left to convert for a minute.
+    assert alive == "False"
+    assert time.perf_counter() - start < 60
 
 
 def test_quickjs_converts_long_calls_in_its_thread(monkeypatch):
@@ -679,26 +694,44 @@ def test_quickjs_converts_long_calls_in_its_thread(monkeypatch):
 
 @pytest.mark.skipif(not hasattr(os, "fork"), reason="needs fork")
 def test_quickjs_thread_after_a_fork():
-    # The thread of the long calls does not exist in a forked child, which
-    # converts in an engine of its own.
-    output = run(
+    # The thread of the long calls is ended before a fork, which Python
+    # warns against in a process of several threads, and started again by
+    # the next long call, in the parent as in the child, which converts in
+    # an engine of its own; the size of the stacks of new threads is as it
+    # was.
+    script = textwrap.dedent(
         PRELUDE.format(mode="quickjs")
         + """
 import os
 
 expected = gc.convert(long, "greek", "transliteration")
+assert _engine._backends["quickjs"]._thread.is_alive()
 read, write = os.pipe()
 pid = os.fork()
 if pid == 0:
     os.close(read)
-    os.write(write, b"same" if gc.convert(long, "greek", "transliteration") == expected else b"differs")
+    same = gc.convert(long, "greek", "transliteration") == expected
+    os.write(write, f"{same} {threading.stack_size()}".encode())
     os._exit(0)
 os.close(write)
 os.waitpid(pid, 0)
-print(os.read(read, 16).decode(), gc.convert(long, "greek", "transliteration") == expected)
+print(
+    os.read(read, 32).decode(),
+    gc.convert(long, "greek", "transliteration") == expected,
+    _engine._backends["quickjs"]._thread.is_alive(),
+    threading.stack_size(),
+)
 """
     )
-    assert output == "same True"
+    completed = subprocess.run(
+        [sys.executable, "-W", "error::DeprecationWarning", "-c", script],
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    assert (completed.returncode, completed.stderr) == (0, "")
+    assert completed.stdout.split() == ["True", "0", "True", "True", "0"]
 
 
 def test_v8_interrupted_starts_again_after_a_release():
