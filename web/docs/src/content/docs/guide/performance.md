@@ -106,9 +106,11 @@ by paragraph: a call costing a few microseconds, this is no slower.
 
 One input is slow: thousands of combining marks on one letter, which no
 text has. Normalizing them takes a time that grows with the square of their
-number. `convertDetailed()` from or into Beta Code is slower still, since
-it pairs each mark of the source with the output: 4,000 marks take about
-5 ms to convert, but 1 to 3 s with `convertDetailed()`. Limit the length of untrusted
+number, and seconds from some tens of thousands of them.
+`convertDetailed()` is slower still between most formats, from Beta Code
+or transliteration above all, since it pairs each mark of the source with
+the output: 4,000 marks take about 5 ms to convert, but seconds with
+`convertDetailed()`. Limit the length of untrusted
 input accordingly, as [Guarantees and limits](/reference/guarantees/) says.
 
 The tables kept for options do not grow with use: one for each preset and

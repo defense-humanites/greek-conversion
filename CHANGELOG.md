@@ -20,6 +20,20 @@ change.
   koppa, and sampi outside a numeral; digamma in Modern Greek; all six
   additional letters for `perseus`) are kept in Greek, while the preset
   named alone writes the engine's spellings.
+- **The guarantee of idempotence, and its exceptions.** The
+  [guarantees](docs/guarantees.md) gave the exceptions to idempotence as a
+  closed list, set between the first guarantee and the second, which each
+  audit lengthened. The guarantee now says what it holds for, Greek as it
+  is written, and that the forms that escape it are ones that no such text
+  holds, or the signs of another format; the exceptions have a section of
+  their own, by their kinds, as the examples that are known: the list is
+  not closed. It gains a pi or a kappa before a sigma written as psi or xi
+  are (`λάμπΣα` gives `lámpSa`, then `lámpsa`). The limit on a letter with
+  thousands of combining marks says where the time goes: in the pairing
+  that `convertDetailed()` makes of each mark with the output, between
+  most formats and not Beta Code alone, and, from tens of thousands of
+  marks, in the normalization that every conversion applies. No conversion
+  changes.
 - **The characters named by `repertoire` and `exclude` are typed.** In
   TypeScript, they are `Letter | (string & {})`, where they were `string`:
   an editor offers the letters, and an identifier of a custom character is
