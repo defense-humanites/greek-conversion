@@ -233,7 +233,7 @@ const PRESET_METADATA = {
     }],
     limitations: [
       "The Handbook gives one style for Greek, the general-purpose one: for academic readers, it asks for Greek characters.",
-      "The Handbook writes u in five diphthongs only (au, eu, ēu, ou, ui); the preset also writes the u of ωυ, as ALA-LC does (ἑωυτοῦ, heōutou, where the table gives heōytou), which keeps the diphthong apart from a hiatus. The coverage stays complete: ωυ, an Ionic diphthong, does not occur in the Greek of the Bible, for which the Handbook writes.",
+      "The Handbook writes u in five diphthongs (au, eu, ēu, ou, ui) and y elsewhere: ωυ, which its note does not list, is written ōy (Μωυσῆς, Mōysēs; ἑωυτοῦ, heōytou), where the ALA-LC table and the defaults write ōu. A diaeresis that the Greek writes there (Μωϋσῆς) is left out as the others are, and the two spellings are written alike.",
       "The Handbook makes no provision for the digamma or the other archaic letters, and asks for Greek characters where they matter: in the scope of the preset (characters.scope: preset), they are kept in Greek, while the preset named alone writes the engine's spellings.",
     ],
   },

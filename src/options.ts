@@ -191,6 +191,16 @@ export type ElidedStopOrthography = "preserve" | "aspirate";
 /**
  * Selects the transliterated spelling of upsilon.
  *
+ * `"y-with-diphthong-u"` writes `y`, but `u` in a diphthong: `αυ`, `ευ`,
+ * `ηυ`, `ου`, `υι`, and `ωυ`, the six of the ALA-LC table.
+ * `"y-with-diphthong-u-except-omega"` leaves `ωυ` out, as the SBL Handbook
+ * does, whose note lists the five others only (*au*, *eu*, *ēu*, *ou*,
+ * *ui*): `Μωυσῆς` is `Mōysē̃s`, where the first writes `Mōusē̃s`. Its `ōy`
+ * reads back as `ωυ`; a diaeresis that the Greek writes there (`Μωϋσῆς`)
+ * is written on the `y` where diaereses are kept (`Mōÿsē̃s`). Where omega
+ * is written `o` (`longVowels: "omit"`), `ωυ` is written as `ου` is, under
+ * both values.
+ *
  * `"y-with-ou-v-f"` follows ISO 843 Type 2: `y`, but `u` in the diphthong
  * `ου`, and in the diphthongs `αυ`, `ευ`, `ηυ` a `v` before a voiced
  * consonant (β, γ, δ, ζ, λ, μ, ν, ρ) or a vowel and an `f` before a voiceless
@@ -207,6 +217,7 @@ export type UpsilonTransliteration =
   | "u"
   | "y"
   | "y-with-diphthong-u"
+  | "y-with-diphthong-u-except-omega"
   | "y-with-au-eu-ou"
   | "y-with-ou-v-f";
 
@@ -459,7 +470,7 @@ export interface TransliterationOptions {
   phi?: PhiTransliteration;
   /** Chi transliteration. Defaults to `"ch"`. */
   chi?: ChiTransliteration;
-  /** Upsilon transliteration. Defaults to `"y-with-diphthong-u"`: `u` in the diphthongs of the SBL Handbook (`αυ`, `ευ`, `ηυ`, `ου`, `υι`) and in `ωυ`, which ALA-LC adds; `"y-with-au-eu-ou"` uses `u` only in `αυ`, `ευ`, and `ου`. */
+  /** Upsilon transliteration. Defaults to `"y-with-diphthong-u"`: `u` in the diphthongs of the SBL Handbook (`αυ`, `ευ`, `ηυ`, `ου`, `υι`) and in `ωυ`, which ALA-LC adds; `"y-with-diphthong-u-except-omega"` writes `u` in the five of the Handbook only, and `ωυ` as `ōy`; `"y-with-au-eu-ou"` uses `u` only in `αυ`, `ευ`, and `ου`. */
   upsilon?: UpsilonTransliteration;
   /** Transliteration of `μπ`. Defaults to `"mp"`. */
   muPi?: MuPiTransliteration;
@@ -811,6 +822,7 @@ export const CONVERSION_OPTION_VALUES: ConversionOptionValues =
         "u",
         "y",
         "y-with-diphthong-u",
+        "y-with-diphthong-u-except-omega",
         "y-with-au-eu-ou",
         "y-with-ou-v-f",
       ],

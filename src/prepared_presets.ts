@@ -220,6 +220,7 @@ export const perseus: PreparedOptions = /* @__PURE__ */ preset("perseus", {});
 export const sblGeneral: PreparedOptions = /* @__PURE__ */ preset(
   "sbl-general",
   {
+    transliteration: { upsilon: "y-with-diphthong-u-except-omega" },
     diacritics: {
       accents: "remove",
       smoothBreathing: "remove",

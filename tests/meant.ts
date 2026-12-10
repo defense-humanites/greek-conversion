@@ -34,4 +34,11 @@ export interface MeantChange {
 }
 
 /** The changes of output that are meant. */
-export const MEANT: readonly MeantChange[] = [];
+export const MEANT: readonly MeantChange[] = [
+  {
+    label: /^(scope of )?sbl-general(, reject)?$/,
+    undoneBy: { transliteration: { upsilon: "y-with-diphthong-u" } },
+    reason:
+      "sbl-general writes u in the five diphthongs of the SBL Handbook only, and ωυ as ōy (y-with-diphthong-u-except-omega).",
+  },
+];
