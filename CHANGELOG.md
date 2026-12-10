@@ -37,6 +37,28 @@ change.
   its character so too. The TypeScript reference writes `string & {}`,
   where it wrote `string & object`. Nothing changes when the code runs.
 
+### Fixed
+
+- **Python: a conversion can be interrupted under QuickJS.** QuickJS, the
+  engine of a default installation, runs a call to its end, and Python
+  handled no signal meanwhile: Ctrl+C, or the *Interrupt* of a notebook,
+  waited for the conversion, of half a minute for a letter with thousands
+  of combining marks, and the conversions of the other threads waited with
+  it, where V8 stops at once. A call of 300 characters or more now runs in
+  a thread of the engine's own, where the caller waits and is interrupted
+  at once. QuickJS cannot be told to stop: the conversion left behind goes
+  on to its end in that thread, and the calls that follow take a new
+  engine, started in some 30 ms, as V8 starts again after an interrupted
+  call; options prepared before are made again there. The exit of the
+  process does not wait for it. A shorter call runs where it is called, as
+  before, and takes a fraction of a second at most. The time of a call does
+  not change.
+- **Python: an empty list is checked as any other.** `convert_many()`,
+  `reencode_many()`, and `convert_detailed_many()` given an empty list
+  returned an empty list without checking the formats or the options: an
+  unknown format, option, or preset passed until the first list that held
+  a string. They are checked whatever the list holds.
+
 ## [1.0.0-rc.20] - 2026-12-10
 
 Twentieth release candidate for `1.0.0`. It settles what rc.19 left open

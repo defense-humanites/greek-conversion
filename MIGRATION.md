@@ -201,6 +201,11 @@ character of a diagnostic (`CharacterScopeDiagnostic.character`) has the
 type of these names: a diagnostic built by hand, in a test for example,
 names it as `exclude` does (`CharacterId("san")`).
 
+In Python, `convert_many()`, `reencode_many()`, and `convert_detailed_many()`
+check their formats and options when the list is empty too: a call with an
+unknown format, option, or preset, which returned an empty list, now raises
+the error that it raises for a list that holds a string.
+
 ### Updating from `1.0.0-rc.19`
 
 `ala-lc-modern` is split in two, by the orthography of the text:

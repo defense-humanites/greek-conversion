@@ -79,9 +79,11 @@ function options(opts: Options | null, prepared: number | null): Options {
 
 /**
  * The options of a call over `inputs`: options with character options are
- * prepared once, as their converter is made once, when there is a string to
- * convert; without one, they are checked no more than other options are.
- * The formats are checked first, as a call on one string checks them.
+ * prepared once, as their converter is made once. The formats are checked
+ * first, as a call on one string checks them. Without a string to convert,
+ * no conversion would check the formats or the options: they are checked
+ * here all the same, so that a call that is wrong fails whatever its list
+ * holds, an empty one included.
  */
 function many(
   inputs: readonly string[],
@@ -90,8 +92,16 @@ function many(
   prepared: number | null,
 ): Options {
   const given = options(opts, prepared);
+  if (inputs.length === 0) {
+    for (const format of formats) assertFormat(format);
+    // Prepared options were checked when they were made.
+    if (prepared === null && opts !== null) {
+      prepareOptions(opts as ConversionOptions);
+    }
+    return given;
+  }
   if (
-    inputs.length === 0 || prepared !== null || opts === null ||
+    prepared !== null || opts === null ||
     (opts as ConversionOptions).characters === undefined
   ) {
     return given;

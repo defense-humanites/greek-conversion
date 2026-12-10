@@ -187,6 +187,57 @@ SAMPLE = [
 ]
 
 
+def test_an_empty_list_is_checked_as_any_other():
+    # No string to convert, but the formats and the options are those of a
+    # call: a wrong one fails before the first list that holds a string.
+    calls = (
+        (ValueError, lambda: gc.convert_many([], "nope", "greek")),
+        (ValueError, lambda: gc.convert_detailed_many([], "greek", "nope")),
+        (ValueError, lambda: gc.reencode_many([], "nope")),
+        (
+            ValueError,
+            lambda: gc.convert_many(
+                [], "greek", "nope", gc.prepare_options(preset="tlg-core")
+            ),
+        ),
+        (gc.OptionError, lambda: gc.convert_many([], "greek", "beta-code", preset="nope")),
+        (
+            gc.OptionError,
+            lambda: gc.reencode_many([], "greek", {"greek": {"sigma": "x"}}),
+        ),
+        (
+            gc.OptionError,
+            lambda: gc.convert_detailed_many(
+                [], "greek", "beta-code", characters={"exclude": ["nope"]}
+            ),
+        ),
+        (
+            gc.OptionError,
+            lambda: gc.convert_many(
+                [], "greek", "beta-code", source={"preset": "nope"}
+            ),
+        ),
+    )
+    for error, call in calls:
+        with pytest.raises(error):
+            call()
+    with pytest.raises(gc.OptionError, match="Unknown conversion option: foo"):
+        gc.convert_many([], "greek", "beta-code", {"foo": 1})  # type: ignore[typeddict-unknown-key]
+    # A call that is right gives the empty list.
+    assert gc.convert_many([], "greek", "beta-code", preset="tlg-core") == []
+    assert gc.reencode_many([], "greek") == []
+    assert (
+        gc.convert_detailed_many(
+            [], "greek", "transliteration", characters={"exclude": ["yot"]}
+        )
+        == []
+    )
+    assert (
+        gc.convert_many([], "greek", "beta-code", gc.prepare_options(preset="tlg-core"))
+        == []
+    )
+
+
 def test_many_variants_match_single_calls():
     for options in ({}, {"preset": "iso-843-type-2"}, {"preset": "tlg-core"}):
         assert gc.convert_many(SAMPLE, "greek", "beta-code", **options) == [

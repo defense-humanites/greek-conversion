@@ -115,8 +115,8 @@ QuickJS started in 25 ms (auto mode).
 V8 started in 79 ms (auto mode), after 80 ms lost to QuickJS.
 ```
 
-It also logs V8 started again after an interrupted call, V8 closed before a
-fork, and the engines that `set_engine()` closes. Which engine converts
+It also logs an engine started again after an interrupted call, V8 closed
+before a fork, and the engines that `set_engine()` closes. Which engine converts
 each call is neither logged nor given by the API: the choice may change
 from one release to another, as the costs that decide it are measured
 again.
@@ -145,8 +145,11 @@ a corpus of millions of words in batches of some thousands of strings.
 
 - **The call.** Each call waits for V8: some 0.1 to 0.5 ms, whatever it
   converts, an empty string included.
-  QuickJS runs in the calling thread: an empty string costs it about
-  20 µs, and the rest of a call is the conversion itself.
+  QuickJS runs a short call in the calling thread: an empty string costs
+  it about 20 µs, and the rest of a call is the conversion itself. A call
+  of some hundreds of characters or more runs in a thread of the engine's
+  own, at no cost that shows, so that it can be
+  [interrupted](#interrupting-a-conversion).
 - **The text and the result.** They cross as JSON, each way: a cost that
   grows with their length, and that `convert_detailed()` pays the most,
   with a span for every token and its losses. On a text, it costs 4 to 5
@@ -189,6 +192,18 @@ for one another, and gain nothing. To convert a corpus on several cores,
 use processes, with `multiprocessing` or `concurrent.futures`: each has an
 engine of its own, which it starts once, and converts its share in batches
 with the functions that take many strings.
+
+## Interrupting a conversion
+
+A conversion can be interrupted, with Ctrl+C or the *Interrupt* of a
+notebook: the call raises `KeyboardInterrupt` at once, and the next call
+converts at once. V8 stops converting, and starts again at the next call.
+QuickJS cannot be told to stop: the conversion interrupted goes on to its
+end in the engine's thread, with nothing waiting for it, and the calls that
+follow take a new engine, started in some 30 ms. The process does not wait
+for a conversion left behind to exit. A call of less than some hundreds of
+characters runs in the calling thread, where it cannot be interrupted, and
+takes QuickJS a fraction of a second at most.
 
 ## Long texts and memory
 

@@ -14,7 +14,9 @@ conversion goes to the engine that it should take the least time in, by its
 operation, its formats, and the length of its text (:func:`_choose`).
 QuickJS starts at its first use, and V8 once the time it would have saved
 pays for its start; V8 runs in a thread of its own (:class:`_V8Backend`),
-closed before a fork that would crash it (:func:`_before_fork`).
+closed before a fork that would crash it (:func:`_before_fork`); QuickJS
+runs its short calls where they are made, and the others in a thread of
+its own, where they can be interrupted (:class:`_QuickJSBackend`).
 :func:`set_engine`, or the environment variable ``GREEK_CONVERSION_ENGINE``,
 chooses one engine, or the mode; without V8, QuickJS serves alone. Calls
 are serialized by a lock, since neither binding allows concurrent calls
@@ -31,6 +33,7 @@ import itertools
 import json
 import logging
 import os
+import queue
 import re
 import threading
 import time
@@ -258,6 +261,31 @@ class _V8Backend:
             _v8_unclosed.append(self)
 
 
+# A call of QuickJS whose arguments are at least this long, in characters of
+# JSON, runs in a thread of the engine's own, where the caller waits for it
+# and can be interrupted. A shorter one runs where it is called: it takes
+# QuickJS a fraction of a second at most, even on the slowest input, and the
+# thread would cost it more than it takes.
+_QUICKJS_APART_FROM = 300
+# The stack of that thread: QuickJS's own limit is below it everywhere,
+# where the default of a thread is not (128 kB under musl).
+_QUICKJS_STACK = 8 * 1024 * 1024
+_stack_size_lock = threading.Lock()
+
+
+class _Job:
+    """A call given to QuickJS's thread, and what came of it."""
+
+    __slots__ = ("args_json", "done", "error", "operation", "result")
+
+    def __init__(self, operation: str, args_json: str) -> None:
+        self.operation = operation
+        self.args_json = args_json
+        self.done = threading.Event()
+        self.result: str | None = None
+        self.error: BaseException | None = None
+
+
 class _QuickJSBackend:
     name = "quickjs"
     serial: int
@@ -271,12 +299,89 @@ class _QuickJSBackend:
         self._call: Callable[[str, str], str] = self._context.eval(
             "__greekConversion.call"
         )
+        # The thread of the long calls, started with the first of them.
+        self._jobs: queue.SimpleQueue[_Job | None] = queue.SimpleQueue()
+        self._thread: threading.Thread | None = None
+        self._interrupted = False
+
+    @property
+    def interrupted(self) -> bool:
+        """Whether QuickJS must start again: a call was interrupted, and its
+        thread is still converting, in a context that no other call can
+        use meanwhile."""
+        return self._interrupted
 
     def call(self, operation: str, args_json: str) -> str:
-        return self._call(operation, args_json)
+        if len(args_json) < _QUICKJS_APART_FROM:
+            return self._call(operation, args_json)
+        # QuickJS runs a call to its end, and Python handles no signal
+        # meanwhile: Ctrl+C would wait for the conversion, of minutes for
+        # the slowest inputs. Run in a thread apart, it leaves the caller
+        # waiting in Python, where it can be interrupted.
+        thread = self._thread
+        if thread is None or not thread.is_alive():
+            # None yet, or one of a process that has forked since.
+            thread = self._thread = self._start()
+        job = _Job(operation, args_json)
+        # Until the call ends: an interruption leaves QuickJS converting.
+        self._interrupted = True
+        self._jobs.put(job)
+        try:
+            # Waited for a while at a time: a wait without end cannot be
+            # interrupted on Windows before Python 3.14.
+            while not job.done.wait(0.1):
+                pass
+        except BaseException:
+            # Interrupted. QuickJS cannot be told to stop: the conversion
+            # goes on in its thread, to its end, with nothing waiting for
+            # it, and the calls that follow take a new engine rather than
+            # wait for this one.
+            if job.done.is_set():
+                # Ended meanwhile: QuickJS is as it was.
+                self._interrupted = False
+            raise
+        self._interrupted = False
+        if job.error is not None:
+            raise job.error
+        return cast("str", job.result)
+
+    def _start(self) -> threading.Thread:
+        self._jobs = queue.SimpleQueue()
+        thread = threading.Thread(
+            target=self._run,
+            args=(self._jobs,),
+            name="greek-conversion-quickjs",
+            daemon=True,
+        )
+        # The size of a thread's stack is set for the threads started after
+        # it, by any thread: set for this one alone, as far as can be.
+        with _stack_size_lock:
+            try:
+                former = threading.stack_size(_QUICKJS_STACK)
+            except (ValueError, RuntimeError):
+                # Not a size that the platform takes: its default.
+                thread.start()
+                return thread
+            try:
+                thread.start()
+            finally:
+                threading.stack_size(former)
+        return thread
+
+    def _run(self, jobs: queue.SimpleQueue[_Job | None]) -> None:
+        while True:
+            job = jobs.get()
+            if job is None:
+                return
+            try:
+                job.result = self._call(job.operation, job.args_json)
+            except BaseException as error:  # noqa: BLE001 - raised in the caller.
+                job.error = error
+            job.done.set()
 
     def close(self) -> None:
-        pass
+        # Its thread ends after the call under way, if any.
+        self._jobs.put(None)
 
 
 _FACTORIES: dict[str, Callable[[], _Backend]] = {
