@@ -194,7 +194,11 @@ and `ωυ` is not one. `Μωυσῆς` gives `Mōysēs` (was `Mōusēs`), and `�
 gives `heōytou` (was `heōutou`). The preset takes a new value of
 `transliteration.upsilon`, `"y-with-diphthong-u-except-omega"`; the
 defaults and the ALA-LC presets keep `"y-with-diphthong-u"`, which writes
-the `u` of `ωυ` too, as the ALA-LC table does. To keep the former spelling:
+the `u` of `ωυ` too, as the ALA-LC table does. The preset reads as it
+writes: in a transliteration read with it, converted back to Greek or
+given as `source`, `ōy` is the diphthong `ωυ`, where the `y` was read as an
+upsilon apart (`hōytos` is read `ωὑτος`, was `ὡυτος`). To keep the former
+spelling:
 
 ```ts
 convert("Μωυσῆς", "greek", "transliteration", {

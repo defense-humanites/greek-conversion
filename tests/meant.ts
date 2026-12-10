@@ -36,6 +36,9 @@ export interface MeantChange {
 /** The changes of output that are meant. */
 export const MEANT: readonly MeantChange[] = [
   {
+    // ωυ in the three formats: the change touches no other input, and an
+    // error in the rule for the other diphthongs is not undone with it.
+    input: /ωυ|wu|ō[uy]/i,
     label: /^(scope of )?sbl-general(, reject)?$/,
     undoneBy: { transliteration: { upsilon: "y-with-diphthong-u" } },
     reason:

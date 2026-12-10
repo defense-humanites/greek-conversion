@@ -197,9 +197,10 @@ export type ElidedStopOrthography = "preserve" | "aspirate";
  * does, whose note lists the five others only (*au*, *eu*, *ēu*, *ou*,
  * *ui*): `Μωυσῆς` is `Mōysē̃s`, where the first writes `Mōusē̃s`. Its `ōy`
  * reads back as `ωυ`; a diaeresis that the Greek writes there (`Μωϋσῆς`)
- * is written on the `y` where diaereses are kept (`Mōÿsē̃s`). Where omega
- * is written `o` (`longVowels: "omit"`), `ωυ` is written as `ου` is, under
- * both values.
+ * is written on the `y` where diaereses are kept (`Mōÿsē̃s`). The upsilon
+ * that follows an omega is `y` before an iota too (`ωυι` is `ōyi`), where
+ * the `υι` that follows another vowel is `ui`. Where omega is written `o`
+ * (`longVowels: "omit"`), `ωυ` is written as `ου` is, under both values.
  *
  * `"y-with-ou-v-f"` follows ISO 843 Type 2: `y`, but `u` in the diphthong
  * `ου`, and in the diphthongs `αυ`, `ευ`, `ηυ` a `v` before a voiced
@@ -700,7 +701,8 @@ export interface ResolvedConversionOptions {
 export interface DefaultConversionOptions {
   /**
    * Literal default transliteration spellings: the letters of the SBL
-   * Handbook, with the marks it leaves out.
+   * Handbook, with the marks it leaves out, and `ωυ` as the ALA-LC table
+   * writes it.
    */
   readonly transliteration: {
     readonly beta: "b";

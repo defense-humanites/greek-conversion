@@ -601,7 +601,22 @@ function readTransliteration(
       diphthongU &&
       sourceLower === "y"
     ) {
-      contextualY.add(out.length);
+      // After an omega, `y` is the upsilon of `ωυ`, which says nothing of
+      // the iota after it.
+      let at = out.length - 1;
+      if (bnfKeraia) {
+        for (
+          let token = out[at];
+          token?.kind === "literal" && token.value === DEXIA_KERAIA;
+          token = out[--at]
+        );
+      }
+      const previous = out[at];
+      if (
+        !(upsilon === "y-with-diphthong-u-except-omega" && !omitLength &&
+          previous?.kind === "grapheme" && previous.letter === "omega" &&
+          !splitByCoronis.has(out.length - 1))
+      ) contextualY.add(out.length);
     }
 
     const keraia = bnfKeraia && (marks & ACUTE) !== 0 && !isVowel(letter);
