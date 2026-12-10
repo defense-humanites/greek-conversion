@@ -28,7 +28,7 @@ from __future__ import annotations
 import copy
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Never
 
 from . import _engine
 from ._engine import Engine, Handle, JavaScriptError, engine_name, set_engine
@@ -44,11 +44,13 @@ try:
         ConversionLossCode,
         ConversionOptions,
         CustomCharacter,
+        CustomCharacterForms,
         Diacritic,
         DiacriticsOptions,
         Format,
         GlyphVariant,
         GreekOptions,
+        Letter,
         Preset,
         PresetCoverage,
         PresetMetadata,
@@ -92,6 +94,7 @@ __all__ = [
     "ConversionResult",
     "ConversionSpan",
     "CustomCharacter",
+    "CustomCharacterForms",
     "Diacritic",
     "DiacriticsOptions",
     "Engine",
@@ -99,6 +102,7 @@ __all__ = [
     "GlyphVariant",
     "GreekOptions",
     "JavaScriptError",
+    "Letter",
     "OptionError",
     "PreparedOptions",
     "Preset",
@@ -142,6 +146,23 @@ class PreparedOptions(Handle):
 
     __slots__ = ()
     _operation = "prepareOptions"
+
+    # Never: a type checker reports a call, which only prepare_options() makes.
+    def __init__(self, _: Never, /, *args: Never, **kwargs: Never) -> None:
+        raise TypeError(
+            "Prepared options are made by prepare_options(), which checks them."
+        )
+
+    @classmethod
+    def _make(cls, payload: Any) -> PreparedOptions:
+        """Prepared options of ``payload``, which prepare_options() checked."""
+        created = object.__new__(cls)
+        Handle.__init__(created, payload)
+        return created
+
+    @classmethod
+    def _restore(cls, payload: Any) -> PreparedOptions:
+        return cls._make(payload)
 
 
 
@@ -587,7 +608,7 @@ def prepare_options(
     mapping, prepared = _options(options, keywords)
     if prepared is not None:
         return prepared
-    created = PreparedOptions(mapping or {})
+    created = PreparedOptions._make(mapping or {})
     _engine.make(created)  # Checked now, rather than at the first conversion.
     return created
 
@@ -687,4 +708,5 @@ def __getattr__(name: str) -> Any:
 
 
 def __dir__() -> list[str]:
-    return sorted(set(globals()) | set(_CONSTANTS))
+    # The public names: those of __all__, the constants included.
+    return sorted(__all__)

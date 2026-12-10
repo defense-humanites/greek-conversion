@@ -30,10 +30,14 @@ keys allowed there. So does a value outside a known set: a scope, an
 out-of-scope behavior, the letter of an alias
 (`characters.aliases[0].letter`), or an identifier of `repertoire` or
 `exclude` that names no character (`characters.exclude[1]`), whose
-`accepted` lists the identifiers known, built in and custom. A list, a
-definition, or a field of the wrong type throws a `TypeError`, as an invalid
-definition does (an empty or ambiguous spelling, a duplicate identifier, a
-spelling that already has a meaning without `override`).
+`accepted` lists the identifiers known, built in and custom. So does a
+definition of the right type that cannot be used, whose `path` names the
+value and whose `accepted` is empty: an alias without spellings
+(`characters.aliases[0].spellings`), an empty, duplicate, or built-in
+identifier (`characters.custom[0].id`), an empty or ambiguous spelling, or a
+spelling that already has a meaning without `override`
+(`characters.custom[0].forms.greek.uppercase`). A list, a definition, or a
+field of the wrong type throws a `TypeError`.
 
 A conversion with character options first makes what it looks for in the
 text, from the definitions: a few microseconds, more with many of them. To

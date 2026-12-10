@@ -290,7 +290,7 @@ export const EXAMPLES: Readonly<Record<Preset | "", readonly Example[]>> = {
     ),
     greek(
       "Phrase in capitals",
-      "A rho that starts a word takes h, as in lowercase",
+      "A capital rho that starts a word takes h, which capitals leave unmarked",
       "ΑΙΤΙΑ ΡΩΜΑΙΚΑ",
       "AITIA RHŌMAIKA",
     ),

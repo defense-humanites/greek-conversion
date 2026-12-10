@@ -112,9 +112,9 @@ const CASES = [
   },
   {
     preset: "ala-lc-ancient",
-    rule: "notes: the h of a rho, supplied where the text does not write it",
+    rule: "notes: the h of a rho, supplied in capitals, which leave it out",
     greek: "ΑΙΤΙΑ ΡΩΜΑΙΚΑ ΠΥΡΡΟΣ ρητωρ",
-    latin: "AITIA RHŌMAIKA PYRRHOS rhētōr",
+    latin: "AITIA RHŌMAIKA PYRRHOS rētōr",
     lossy: true,
   },
   {

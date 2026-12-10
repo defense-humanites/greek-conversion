@@ -298,39 +298,122 @@ test("transliterates every rho with one final h per group", () => {
   );
   assertNfcEquals(
     convert("ρ αρ ρρ", "greek", "transliteration"),
-    "rh ar rrh",
+    "r ar rrh",
   );
 });
 
-test("writes the h of a rho that starts a word, marked or not", () => {
+test("writes the h of a rho that starts a word in capitals", () => {
   // Greek orthography always aspirates a rho that starts a word, as the
-  // second rho of a pair: transliteration writes its h whether the source
-  // marks the breathing or not, and reports the breathing inferred where it
-  // does not. A rho of a numeral takes none, and a pair at the start of a
-  // word takes one, after its second rho.
+  // second rho of a pair. Capitals leave the breathing out: transliteration
+  // writes the h of a capital rho, and reports the breathing inferred. A
+  // lowercase rho without one is part of a word in a text that writes the
+  // breathings (`[ρᾰ]`, `-ρεύσομαι`), and has no h in a monotonic one: it
+  // takes none. Nor does a rho of a numeral, or one after a hyphen that
+  // ends a line; a pair at the start of a word takes one, after its second
+  // rho.
   const result = convertDetailed(
-    "ρόδον Ῥόδος ΡΟΔΟΣ ῤόδον ρʹ ΡΡ κατ’ ρ πολύρριζος",
+    "ρόδον Ῥόδος ΡΟΔΟΣ ῤόδον ρʹ ΡΡ κατ’ ρ πολύρριζος Ρόδος [ρᾰ] -ρεύσομαι",
     "greek",
     "transliteration",
   );
   assertNfcEquals(
     result.output,
-    "rhódon Rhódos RHODOS rhódon rʹ RRH kat’ rh polýrrhizos",
+    "ródon Rhódos RHODOS ródon rʹ RRH kat’ r polýrrhizos Rhódos [ră] " +
+      "-reúsomai",
   );
   assertEquals(
     result.losses.map(({ code, diacritic, index }) =>
       `${code}:${diacritic}@${index}`
     ),
     [
-      "inferred-breathing:rough@0",
       "inferred-breathing:rough@12",
       "removed-diacritic:smooth@18",
-      "inferred-breathing:rough@35",
+      "inferred-breathing:rough@48",
     ],
   );
   assertNfcEquals(
     convert(result.output, "transliteration", "greek"),
-    "ῥόδον Ῥόδος ΡΟΔΟΣ ῥόδον ρʹ ΡΡ κατ’ ῥ πολύρριζος",
+    "ρόδον Ῥόδος ΡΟΔΟΣ ρόδον ρʹ ΡΡ κατ’ ρ πολύρριζος Ῥόδος [ρᾰ] \u2010ρεύσομαι",
+  );
+  // A word cut at the end of a line: the rho continues it.
+  for (
+    const [greek, latin] of [["πα-\nρὰ", "pa-\nrà"], ["ΠΑ-\nΡΑ", "PA-\nRA"]]
+  ) {
+    assertNfcEquals(convert(greek, "greek", "transliteration"), latin);
+  }
+  // Cut by a hyphen and a space too (a line break collapsed or lost); a
+  // hyphen between letters joins a compound, whose second part starts a
+  // word.
+  assertNfcEquals(
+    convert("ΠΑ-\nΡΑ", "greek", "transliteration", {
+      text: { whitespace: "collapse" },
+    }),
+    "PA- RA",
+  );
+  assertNfcEquals(
+    convert("ΠΑ- ΡΑ ΠΑ-ΡΑ", "greek", "transliteration"),
+    "PA- RA PA-RHA",
+  );
+  // A soft hyphen cuts a word with no space; the second rho of a pair keeps
+  // its h across a cut.
+  assertNfcEquals(
+    convert("ΠΑ\u00ADΡΑ ΠΥΡ-\nΡΟΣ Πύρ- ρος", "greek", "transliteration"),
+    "PA\u00ADRA PYR-\nRHOS Pýr- rhos",
+  );
+  // The cut is read on the output, as it reads back: a keraia, or the
+  // apostrophe of a coronis, is no letter there, and a Latin letter is one.
+  for (
+    const [greek, latin, options] of [
+      ["ΚἈ-\nΡΑ", "KA’-\nRHA", { transliteration: { coronis: "apostrophe" } }],
+      ["Αʹ-\nΡΑ", "Aʹ-\nRHA", {}],
+      ["Αʹ-\nΡΑ", "Á-\nRA", {
+        transliteration: { keraia: "acute-comma" },
+        diacritics: { roughBreathing: "remove" },
+      }],
+      ["ΚΑ‿\nΡΑ", "KA-\nRA", {
+        transliteration: { enotikon: "hyphen" },
+        diacritics: { roughBreathing: "remove" },
+      }],
+      ["a-\nΡΑ", "a-\nRA", { diacritics: { roughBreathing: "remove" } }],
+      // The rho of the pair is read on the output, and the h of a rough
+      // breathing after it keeps the case of its vowel.
+      ["ΠΥr-\nΡΟΣ", "PYr-\nRHOS", {}],
+      ["ΠΥΡ-\nρἉ", "PYR-\nrhHa", {}],
+      ["ρ\u00ADρἉ", "r\u00ADrhHa", {}],
+      // A keraia written as an acute after the first rho stays a mark of it.
+      ["Πυρ́- ρος", "Pyŕ- rhos", {
+        transliteration: { keraia: "acute-comma" },
+        diacritics: { roughBreathing: "remove" },
+      }],
+      ["ΠΥΡ́-\nΡΟΣ", "PYŔ-\nRHOS", {
+        transliteration: { keraia: "acute-comma" },
+        diacritics: { roughBreathing: "remove" },
+      }],
+    ] as const
+  ) {
+    const once = convert(greek, "greek", "transliteration", options);
+    assertNfcEquals(once, latin);
+    assertNfcEquals(
+      convert(once, "transliteration", "transliteration", options),
+      once,
+    );
+  }
+  // An overlined capital rho is a numeral, while its overline is written:
+  // removed, the numeral reads back as a word, as it is written again.
+  assertNfcEquals(convert("Ρ̅Κ̅", "greek", "transliteration"), "R̅K̅");
+  const sbl = { preset: "sbl-general" } as const;
+  const once = convert("Ρ̅Κ̅ ἔτους", "greek", "transliteration", sbl);
+  assertNfcEquals(once, "RHK etous");
+  assertNfcEquals(
+    convert(once, "transliteration", "transliteration", sbl),
+    once,
+  );
+  // The case is that of the output.
+  assertNfcEquals(
+    convert("ρόδον", "greek", "transliteration", {
+      text: { letterCase: "uppercase" },
+    }),
+    "RHÓDON",
   );
   // A smooth breathing written in place says that the rho is not aspirated
   // (Aeolic); the h stays without the rough breathing, a letter of the
@@ -341,11 +424,26 @@ test("writes the h of a rho that starts a word, marked or not", () => {
     }),
     "r̓ódon",
   );
+  // Across a cut too, a smooth breathing written in place takes no h.
+  assertNfcEquals(
+    convert("ρ\u00ADῤ", "greek", "transliteration", {
+      transliteration: { smoothBreathing: "greek" },
+    }),
+    "r\u00ADr̓",
+  );
+  for (const greek of ["Ρ̓όδος", "Ρ̓ΌΔΟΣ"]) {
+    assertNfcEquals(
+      convert(greek, "greek", "transliteration", {
+        transliteration: { smoothBreathing: "greek" },
+      }),
+      greek === "Ρ̓όδος" ? "R̓ódos" : "R̓ÓDOS",
+    );
+  }
   assertNfcEquals(
     convert("ῥόδον", "greek", "transliteration", {
       diacritics: { roughBreathing: "remove" },
     }),
-    "rhódon",
+    "ródon",
   );
   // The h of the next vowel, merged into a rho that writes none (`marked`,
   // or a numeral), is that vowel's breathing, reported removed there: the
@@ -378,9 +476,9 @@ test("writes the h of a rho that starts a word, marked or not", () => {
   // the vowel's: removed, displaced, or on a vowel of the next word.
   for (
     const [greek, options, vowel] of [
-      ["ρἁ", { diacritics: { roughBreathing: "remove" } }, "removed@1"],
+      ["ΡἉ", { diacritics: { roughBreathing: "remove" } }, "removed@1"],
       ["Ρ Ἁ", { diacritics: { roughBreathing: "remove" } }, "removed@2"],
-      ["ρἁι", {}, "displaced@1"],
+      ["Ρἁι", {}, "displaced@1"],
     ] as const
   ) {
     const [code, index] = vowel.split("@");

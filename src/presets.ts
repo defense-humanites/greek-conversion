@@ -541,8 +541,6 @@ const REPLACED_KEYS: Readonly<Record<string, string>> = {
   removeDiacritics: "diacritics.all",
   // The key of a converter's configuration in rc.16.
   outOfScopeBehavior: "characters.outOfScope",
-  "orthography.modernDigraphs":
-    "transliteration.muPi, transliteration.nuTau, and transliteration.nasalGamma",
   "orthography.betaCodeCase": "betaCode.case",
   ...Object.fromEntries(
     Object.keys(CONVERSION_OPTION_VALUES.transliteration).map((
@@ -578,6 +576,10 @@ const REPLACED_KEYS: Readonly<Record<string, string>> = {
 const REMOVED_KEYS: Readonly<Record<string, string>> = {
   "betaCode.yot": "Beta Code writes yot #401, its TLG code",
   "orthography.betaCodeYot": "Beta Code writes yot #401, its TLG code",
+  // Its values each bundled several rules, which no one path replaces.
+  "orthography.modernDigraphs":
+    "use transliteration.muPi, transliteration.nuTau, and " +
+    "transliteration.nasalGamma",
 };
 
 /** Options whose `diacritics.all` has been expanded into the classes. */
@@ -689,8 +691,10 @@ function validateConversionOptions(options: unknown, prefix: string): void {
       // caller has to move: a key the group had is named with its new path.
       const inner = Object.keys(value as object);
       const first =
-        inner.find((name) => Object.hasOwn(REPLACED_KEYS, `${key}.${name}`)) ??
-          inner[0];
+        inner.find((name) =>
+          Object.hasOwn(REPLACED_KEYS, `${key}.${name}`) ||
+          Object.hasOwn(REMOVED_KEYS, `${key}.${name}`)
+        ) ?? inner[0];
       throw unknownKey(first === undefined ? key : `${key}.${first}`, prefix);
     }
     throw unknownKey(key, prefix);

@@ -187,8 +187,8 @@ test("validation diagnoses malformed tokens before contextual checks", () => {
       ["invalid-token", 0],
       ["invalid-token", 1],
       ["invalid-literal", 2],
-      ["invalid-case", 3],
-      ["invalid-diacritics", 3],
+      ["invalid-uppercase", 3],
+      ["invalid-diacritic-set", 3],
     ],
   );
 });

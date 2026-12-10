@@ -27,8 +27,8 @@ export type ValidationCode =
   | "invalid-glyph-variant"
   | "invalid-token"
   | "invalid-literal"
-  | "invalid-case"
-  | "invalid-diacritics";
+  | "invalid-uppercase"
+  | "invalid-diacritic-set";
 
 /** One structural problem found in a canonical document. */
 export interface ValidationDiagnostic {
@@ -102,12 +102,17 @@ export function validateDocument(
       continue;
     }
     if (typeof token.uppercase !== "boolean") {
-      add(diagnostics, "invalid-case", index, "Expected a boolean case flag.");
+      add(
+        diagnostics,
+        "invalid-uppercase",
+        index,
+        "Expected a boolean case flag.",
+      );
     }
     if (!(token.diacritics instanceof Set)) {
       add(
         diagnostics,
-        "invalid-diacritics",
+        "invalid-diacritic-set",
         index,
         "Expected a set of diacritics.",
       );

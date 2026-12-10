@@ -13,9 +13,10 @@ import { registeredOptions } from "./presets.ts";
  * Implementation status of a preset relative to its cited references.
  * `"complete"` applies every rule of the reference that the text alone
  * determines; `"partial"` leaves out at least one, and the limitations say
- * which. See the preset reference for the full definition.
+ * which. See the preset reference for the full definition. A minor release
+ * may add a value: a `switch` over it needs a default case.
  */
-export type PresetCoverage = "complete" | "partial" | "adapted" | "planned";
+export type PresetCoverage = "complete" | "partial";
 
 /** One normative or explanatory source associated with a preset. */
 export interface PresetReference {
@@ -59,7 +60,7 @@ const PRESET_METADATA = {
       url: "https://www.loc.gov/catdir/cpso/romanization/greeka.pdf",
     }],
     limitations: [
-      "The table supplies a missing rough breathing. The preset supplies that of a rho, which starts a word or follows another (ΑΙΤΙΑ ΡΩΜΑΙΚΑ, AITIA RHŌMAIKA; ΠΥΡΡΟΣ, PYRRHOS), as the text alone determines it; the others need a dictionary, that of an initial upsilon included, for its few exceptions (ὔμμες).",
+      "The table supplies a missing rough breathing. The preset supplies that of a rho that follows another, and of a capital rho that starts a word, which capitals leave out (ΑΙΤΙΑ ΡΩΜΑΙΚΑ, AITIA RHŌMAIKA; ΠΥΡΡΟΣ, PYRRHOS), as the text alone determines them; the others need a dictionary, that of an initial upsilon included, for its few exceptions (ὔμμες).",
       "An iota adscript, written on the line after its vowel (Ἅιδῃ, τῶι, ΘΕΩΙ), is kept as a letter rather than omitted as the table prescribes (ΑΓΝΩΣΤΩΙ ΘΕΩΙ, Agnōstō theō): it cannot be told mechanically from an iota of its own (ΠΡΩΙ).",
       "Omitted diaeresis is recoverable only in the deterministic contextual y/u cases implemented by the parser.",
       "Stigma, modern koppa, and sampi are documented only as marked numerals; their unmarked engine defaults are outside the ALA-LC table.",
@@ -98,7 +99,7 @@ const PRESET_METADATA = {
       url: "https://www.loc.gov/catdir/cpso/romanization/greekm.pdf",
     }],
     limitations: [
-      "The table supplies a rough breathing missing from polytonic text. The preset supplies that of a rho, which starts a word or follows another (ΡΟΔΟΣ, RHODOS; Πύρρος, Pyrrhos), as the text alone determines it; the others need a dictionary.",
+      "The table supplies a rough breathing missing from polytonic text. The preset supplies that of a rho that follows another, and of a capital rho that starts a word, which capitals leave out (ΡΟΔΟΣ, RHODOS; Πύρρος, Pyrrhos), as the text alone determines them; the others need a dictionary.",
       "An iota adscript, written on the line after its vowel (Ἅιδῃ, τῶι, ΘΕΩΙ), is kept as a letter rather than omitted as the table prescribes (ΑΓΝΩΣΤΩΙ ΘΕΩΙ, Agnōstō theō): it cannot be told mechanically from an iota of its own (ΠΡΩΙ).",
       "The contextual mu-pi, nu-tau, and gamma-kappa rules are those the table documents; no other contextual rule is applied.",
       "Digamma, stigma, both koppa forms, and sampi are documented only as marked numerals; their unmarked engine defaults are outside the ALA-LC table.",

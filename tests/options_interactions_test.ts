@@ -510,7 +510,7 @@ test("keeps each rough breathing where the output reads it back", () => {
       ["αρΑἱ", "arhAi"],
       ["ΑΡἉι", "ARHAi"],
       ["ῥἉ", "rhHa"],
-      ["ρἉ", "rhHa"],
+      ["ρἉ", "rhA"],
       ["ΡἉι", "RHHai"],
     ]
   ) {
@@ -522,7 +522,7 @@ test("keeps each rough breathing where the output reads it back", () => {
     );
   }
   assertNfcEquals(convert("ar#1521(", "beta-code", "transliteration"), "arhOu");
-  assertNfcEquals(convert("r#1521(", "beta-code", "transliteration"), "rhHou");
+  assertNfcEquals(convert("r#1521(", "beta-code", "transliteration"), "rhOu");
   // A numeral has no diphthong: the h goes right before the vowel that bears
   // the breathing, where the reader leaves it, and the upsilon is written as
   // outside a diphthong. Under ISO 843 Type 2, the u of ου reads back so.
@@ -585,7 +585,7 @@ test("vowel pairs stay idempotent next to breathings, diphthongs, and capitals",
             const word of [
               pair,
               `τ${pair}ς`,
-              // A rho that starts a word writes its own h (ρἁ → rhha).
+              // Inside a word, the rho merges its h with the vowel's.
               `αρ${pair}`,
               `κ${pair}`,
               `αυ${second}${after}`.normalize(),

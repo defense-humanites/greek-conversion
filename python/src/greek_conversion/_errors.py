@@ -48,13 +48,18 @@ class CharacterScopeDiagnostic:
 
 class OptionError(ValueError):
     """An option that cannot be resolved: an unknown key or preset, a value
-    outside the accepted ones, or two values that cannot be combined.
+    outside the accepted ones, two values that cannot be combined, or a
+    definition of ``characters`` that cannot be used (a duplicate identifier,
+    an empty or ambiguous spelling).
 
     ``path`` names the option (``"transliteration.long_vowels"``,
-    ``"preset"``),
+    ``"preset"``, ``"characters.custom[1].id"``),
     ``received`` is the value given (``None`` for an unknown key),
-    ``accepted`` the accepted values or keys, and ``replacement`` the current
-    name of a key or value that a release candidate knew, if there is one.
+    ``accepted`` the accepted values or keys (empty for a definition that
+    cannot be used), and ``replacement``, if there is one, the spelling to
+    write instead: the current name of a key or value that a release
+    candidate knew, the path in ``characters`` of a character option given
+    outside it, or the snake_case path of a key written in camelCase.
     """
 
     def __init__(

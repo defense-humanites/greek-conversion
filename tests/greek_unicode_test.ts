@@ -131,13 +131,12 @@ test("converts polytonic marks to the mechanical monotonic profile", () => {
 
 test("applies monotonic accentuation in every format", () => {
   // Beta Code and transliteration spell the monotonic text that Greek output
-  // writes: an accent, a diaeresis, and nothing else, but for the h that
-  // transliteration writes on a rho that starts a word.
+  // writes: an accent, a diaeresis, and nothing else.
   const source = "Ἄνθρωπὸς ᾄδει κἀγὼ ῥᾳδίως ἀΐδιος";
   const expected = {
     "greek": "Άνθρωπός άδει καγώ ραδίως αΐδιος",
     "beta-code": "*/anqrwpo/s a/dei kagw/ radi/ws ai+/dios",
-    "transliteration": "Ánthrōpós ádei kagṓ rhadíōs aḯdios",
+    "transliteration": "Ánthrōpós ádei kagṓ radíōs aḯdios",
   } as const;
   const monotonic = convert(source, "greek", "greek", MONOTONIC);
   for (const format of ["greek", "beta-code", "transliteration"] as const) {

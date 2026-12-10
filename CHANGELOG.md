@@ -9,23 +9,33 @@ change.
 
 ### Changed
 
-- **Transliteration writes the h of a rho that starts a word, and
+- **Transliteration writes the h of a capital rho that starts a word, and
   `ala-lc-modern` is split in two.** Greek orthography always aspirates a
-  rho that starts a word, as the second rho of a pair: under
-  `transliteration.rho: "contextual"`, the default, transliteration writes
-  its `h` whether the source marks the breathing or not (`ρόδον` →
-  `rhódon`, `ΑΙΤΙΑ ΡΩΜΑΙΚΑ` → `AITIA RHŌMAIKA`), as the SBL Handbook (§5.3.2,
-  note 3) and the ALA-LC tables write it, where it wrote `r` (`ródon`,
-  `AITIA RŌMAIKA`); a smooth breathing written in place (`r̓`) and a rho of a
-  numeral take none. `convertDetailed()` reports the breathing inferred
-  (`inferred-breathing`, `diacritic: "rough"`) where the source did not
-  write it, since `rhódon` reads back as `ῥόδον`. The output of the default
-  options, `sbl-general`, and `ala-lc-ancient` changes only for a rho that
-  starts a word without a rough breathing: in monotonic or unmarked Greek,
-  in capitals, and under a smooth breathing that is not written (`ῤόδον` →
-  `rhódon`). Under `diacritics.roughBreathing: "remove"`, a rho that starts
-  a word keeps its `h` too (`ῥόδον` → `rhódon`, where it wrote `ródon`), as
-  the second rho of a pair did.
+  rho that starts a word, as the second rho of a pair, and capitals leave
+  its breathing out: under `transliteration.rho: "contextual"`, the
+  default, transliteration writes the `h` of a capital rho that starts a
+  word (`ΑΙΤΙΑ ΡΩΜΑΙΚΑ` → `AITIA RHŌMAIKA`, `Ρόδος` → `Rhódos`), as the SBL
+  Handbook (§5.3.2, note 3) and the ALA-LC tables write it, where it wrote
+  `r` (`AITIA RŌMAIKA`). A lowercase rho without a breathing keeps `r`
+  (`ρόδον` → `ródon`): in a text that writes the breathings, it is part of
+  a word (a syllable in brackets, an ending, a part of a word divided by a
+  dot), which the Bailly, among others, writes often, and in a monotonic
+  text it has none. A capital takes none either when a smooth breathing is
+  written in place (`R̓`), when it is a numeral whose keraia or overline
+  the output writes (`Ρʹ`, `Ρ̅`; under `sbl-general` and `ala-lc-ancient`,
+  which leave the overline out, `Ρ̅Κ̅` gives `RHK`, which reads back as a
+  word), or when it continues a word cut by a hyphen and a line break or a
+  space, or by a soft hyphen (`ΠΑ-` and `ΡΑ`), unless it is the second rho
+  of a pair without a smooth breathing written in place (`ΠΥΡ-` and `ΡΟΣ`
+  give `PYR-` and `RHOS`, `Πύρ-` and `ρος` give `Pýr-` and `rhos`); a hyphen between letters joins a compound,
+  whose second part starts a word. The case is that of the output, which
+  `text.letterCase` sets: in capitals, every rho that starts a word is one.
+  `convertDetailed()` reports the breathing inferred
+  (`inferred-breathing`, `diacritic: "rough"`), since `RHODOS` reads back
+  with a rough breathing on the rho. The output of the default options,
+  `sbl-general`, and `ala-lc-ancient` changes only for such a capital rho
+  without a rough breathing, and for the second rho of a pair that a cut
+  word separates.
   `ala-lc-modern` gives way to `ala-lc-modern-monotonic`, which writes no
   `h` that Greek does not write (`rho: "marked"`, `Ερρίκος` → `Errikos`), as
   the table does for monotonic text and as rc.19 did, and
@@ -159,8 +169,38 @@ change.
   standard has examples to each format it can be chosen for, and the
   standards that had the fewest gain six to nine each.
 
+- **Surface before `1.0.0`.** What `1.0.0` would freeze, after an audit of
+  the public surface:
+  - An unusable character definition of the right type throws an
+    `OptionError` whose `path` names the value, as an unknown value there
+    does, where it threw a `TypeError` without a path: an alias without
+    spellings (`characters.aliases[0].spellings`), an empty, duplicate, or
+    built-in identifier (`characters.custom[0].id`), an empty or ambiguous
+    spelling, a spelling that already has a meaning without `override`
+    (`characters.custom[0].forms.greek.uppercase`). In Python, it is an
+    `OptionError`, a `ValueError`, where it was a `TypeError`.
+  - The validation codes `invalid-case` and `invalid-diacritics` are now
+    `invalid-uppercase` (a grapheme whose `uppercase` is not a boolean) and
+    `invalid-diacritic-set` (whose `diacritics` is not a `Set`), which no
+    longer read as `invalid-diacritic`.
+  - `orthography.modernDigraphs` names the three keys that replace it in
+    its message, and has no `replacement`, which is always one path.
+  - The stability policy declares open the unions of presets, option
+    values, and coverage labels, and names what it covers of preset
+    metadata (not its texts) and of `replacement`.
+  - Python: `PreparedOptions` is made only by `prepare_options()`, which
+    checks the options (its constructor throws a `TypeError`); `dir()` of
+    the module lists the names of `__all__`; `Letter` and
+    `CustomCharacterForms` are exported, and the required fields of
+    `CharacterAlias`, `CustomCharacter`, and `CustomCharacterForms` are
+    marked `Required`, the letter of an alias typed as a `Letter`; a key
+    written in camelCase lists the keys of its group in `accepted`.
+
 ### Removed
 
+- **`PresetCoverage` loses `"adapted"` and `"planned"`,** which no preset
+  used, and the second of which overlapped `"partial"`. A minor release may
+  add a value.
 - **`betaCode.yot` and the type `BetaCodeYot`.** Beta Code writes yot
   `#401` under every option. The option, and its rc.5 key
   `orthography.betaCodeYot`, throw an `OptionError` with no `replacement`.

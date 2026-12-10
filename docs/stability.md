@@ -39,8 +39,9 @@ Not covered, and free to change in any release:
 - the documentation site and the playground, the build scripts, the test
   suite and its fixtures;
 - the English text of diagnostic and error messages (see below);
-- the exact `limitations`, `description`, and `coverage` texts of preset
-  metadata, and the titles of its references, which are descriptive;
+- the texts of preset metadata (`name`, `authority`, `description`,
+  `domains`, `limitations`, and the titles and URLs of its references), which
+  are descriptive; its `id` and `coverage` code are covered;
 - the `npm` package layout beyond its declared `exports`;
 - which modules a bundle keeps from an entry point, and its size: the guide
   on smaller bundles gives the sizes of a release, which its checks keep up to
@@ -68,11 +69,17 @@ Not covered, and free to change in any release:
   presets, and format-independent helpers, provided existing calls keep their
   behavior.
 - New diagnostic codes in `ConversionLossCode`, `ValidationCode`, and
-  `CharacterScopeDiagnosticCode`, and new members of `Letter`, `Diacritic`, and
-  `GlyphVariant`. These unions are **open**: consumers must treat an unknown
-  code or member as possible and should not rely on exhaustive `switch`
-  statements without a default branch.
+  `CharacterScopeDiagnosticCode`; new members of `Letter`, `Diacritic`,
+  `GlyphVariant`, and `PresetCoverage`; new presets in `Preset`; and new
+  values in the unions of option values (`UpsilonTransliteration`,
+  `SigmaOrthography`, and the others). These unions are **open**: consumers
+  must treat an unknown code, member, preset, or value as possible and should
+  not rely on exhaustive `switch` statements, or a `Record` keyed by one of
+  them, without a default. `Format` is closed: a new format is a major
+  change.
 - New optional fields on `Document` tokens, diagnostics, and results.
+- New fields on preset metadata (`PresetMetadata`), an output type: code that
+  builds one by hand is not supported.
 - Recognition of characters or spellings that were previously preserved as
   literals. Such input converts differently afterwards; the previous behavior
   (literal preservation) is the documented fallback for unrecognized input, not
@@ -175,10 +182,25 @@ message is not. The `diagnostics` of a `CharacterScopeError` follow the
 diagnostic rules above; the `path`, `received`, and `accepted` of an
 `OptionError` are part of the contract.
 
-The `replacement` of an `OptionError` is a migration aid. It is set only for
-keys and values that a `1.0.0` release candidate accepted, and is the current
-path of the key at `path` or the current spelling of the value received there.
-The `1.0.0` release keeps these aids; a minor release may remove them. The
+The `replacement` of an `OptionError` is a migration aid: one spelling to
+write in place of the key or value at `path`. It is set only:
+
+- for keys and values that a `1.0.0` release candidate accepted and that
+  have a successor: the current path of the key at `path` or the current
+  spelling of the value received there. A key or a preset removed without
+  one (`betaCode.yot`), or whose values bundled several rules, which no one
+  path replaces, has none: its message says what to do;
+- for a character option given at the top level of the options
+  (`outOfScope`): its path in `characters`, as long as the key is a
+  character option;
+- in Python, for a key written in camelCase: the same path in snake_case,
+  which is a key only if the camelCase one was a key there, as long as keys
+  are written in snake_case; and for `beta_code` among the forms of a
+  custom character: the same path with `beta-code`, the key of that
+  format.
+
+The `1.0.0` release keeps the aids of the release candidates; a minor
+release may remove them. The
 error then keeps its class and its condition, an unknown key or value, and
 loses its `replacement` and the end of its message that names the current
 spelling. A major release that renames an option gives the same aid for the
@@ -243,10 +265,9 @@ on any later version of the same major.
 
 ## Presets
 
-A preset identifier is stable. Its `coverage` may move between `planned`,
-`partial`, `adapted`, and `complete` as implementation progresses; such a move
-is descriptive and accompanies the underlying change, which is classified by
-the rules above. A preset is never removed in a minor release; one that becomes
+A preset identifier is stable. Its `coverage` may move between `partial` and
+`complete` as implementation progresses; such a move is descriptive and
+accompanies the underlying change, which is classified by the rules above. A preset is never removed in a minor release; one that becomes
 obsolete is deprecated first.
 
 ## Deprecation
@@ -276,16 +297,22 @@ library's, written as Python writes versions (`1.0.0rc15` for
 `1.0.0-rc.15`), and this policy applies to it as it does to the library,
 with:
 
-- as its public API, what the `greek_conversion` module exports: its
-  functions, classes, constants, and error classes, with their documented
-  fields, and the option keys, written in snake_case
-  (`long_vowels`, `out_of_scope`), with the library's values;
-- its types (`Engine`, and the `Literal`s and `TypedDict`s of the options,
-  the results, and the preset metadata), which follow the library's: a
-  minor release may add a member to a `Literal` of codes, letters, or
-  marks, as to the library's open unions, or an option to a `TypedDict` of
-  options, so that code should not rely on an exhaustive `match` without a
-  default case;
+- as its public API, the names of the module's `__all__`: its functions,
+  classes, constants, and error classes, with their documented fields, and
+  the option keys, written in snake_case (`long_vowels`, `out_of_scope`),
+  with the library's values. The package has the functions of the main entry
+  point, not those of the `core` and `document` entry points (`parse()`,
+  `encode()`, `validateDocument()`, readers and writers, prepared presets);
+  where the reference speaks of them, it does not apply to Python;
+- its types (the `Literal`s and `TypedDict`s of the options, the results,
+  and the preset metadata), which follow the library's: a minor release
+  may add a member to a `Literal` of codes, letters, marks, presets, or
+  option values, as to the library's open unions, an option to a
+  `TypedDict` of options, or a field to that of the preset metadata, so that
+  code should not rely on an exhaustive `match` without a default case.
+  `Engine` names the engines that the package runs on, and `"auto"`: a
+  minor release may add an engine, and removes one only after a
+  deprecation;
 - the same output, losses, positions, and diagnostics as the library of the
   same version, positions counted in characters as Python counts them;
 - as its runtimes, the Python versions that `requires-python` declares and

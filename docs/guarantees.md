@@ -99,6 +99,10 @@ protects these behaviors.
     the rough breathing of the rho, which the options may write otherwise
     (under `bnf-ancient`, `ar̄h̄` gives `arh̄`, then `arh`; under
     `ala-lc-ancient`, `ar̄hr` gives `arhr`, then `arhrh`);
+  - under `transliteration.quantity: "omit"` (`bnf-ancient`, ISO 843), a
+    sampi after a pi: its spelling `s̄` reads back with the `p` as a psi
+    with a macron, which the options leave out (`πϡ` gives `ps̄`, then
+    `ps`);
   - under `transliteration.upsilon: "y-with-ou-v-f"` and
     `longVowels: "omit"`, a rho that writes its `h` before an omega and an
     upsilon that each carry a rough breathing, which Greek does not write:
@@ -160,9 +164,11 @@ protects these behaviors.
   checked the same way: an unknown key, of the group, of an alias, or of a
   custom character, throws an `OptionError`, as does a value outside a known
   set (a scope, an out-of-scope behavior, the letter of an alias, a
-  character identifier). The functions of the `core` and `document` entry
-  points and `resolveConversionOptions()` refuse them, and options prepared
-  with them: an `OptionError` or a `TypeError`.
+  character identifier) or a definition that cannot be used (a duplicate
+  identifier, an empty or ambiguous spelling). The functions of the `core`
+  and `document` entry points and `resolveConversionOptions()` refuse them:
+  character options with an `OptionError`, and options prepared with them
+  with a `TypeError`.
 
 The first three properties are checked for every preset and every format pair
 on each change, over a corpus of difficult forms
@@ -301,13 +307,16 @@ at the start of a word (`῾Ρωμαῖοι` is `Ῥωμαῖοι`, `΄Ελλη�
   breathing of a vowel, an iota adscript, or anything else that requires a
   dictionary or knowledge of the language is not supplied. The one breathing
   that transliteration supplies is that of a rho which Greek orthography
-  always aspirates: one that starts a word, and the second of a pair
-  (`rho: "contextual"`). The
+  always aspirates: the second of a pair, and a capital that starts a word,
+  which capitals leave unmarked (`rho: "contextual"`). A lowercase rho
+  without a breathing keeps `r`: in a text that writes the breathings it is
+  part of a word (a syllable, an ending, a word cut at the end of a line),
+  and in a monotonic one it has none. The
   [preset behavior audit](preset-behavior-audit.md) lists, for each standard,
   the rules that depend on such knowledge.
 - **It does not claim complete conformance to a standard.** Each preset states
-  its references, its coverage (`complete`, `partial`, `adapted`, or
-  `planned`), and what it does not implement, in the
+  its references, its coverage (`complete` or `partial`), and what it does
+  not implement, in the
   [preset reference](presets.md) and at run time (`getPresetMetadata()`).
 - **It does not separate languages**, as described above.
 - **It does not lay out text.** Letter shapes, uncial ones included, are a
