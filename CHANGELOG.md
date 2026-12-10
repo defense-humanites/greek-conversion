@@ -43,8 +43,8 @@ change.
   `Sequence`, but the bridge took only a list or a tuple: a `UserList`, a
   `deque`, or a sequence of one's own passed the type checker, then raised
   a `TypeError`. Any sequence is now a list for the library, text and bytes
-  excepted, and the message of a string given for a list says "a list or a
-  tuple" (#356).
+  excepted, and the message for a value given where a list is expected says
+  "a list or a tuple" (#356).
 
 ## [1.0.0-rc.20] - 2026-12-10
 
