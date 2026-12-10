@@ -1001,7 +1001,7 @@ export function presetMappingIssue(
  *
  * A preset is named by a string. Any other value is refused, whatever it
  * would give as a string: an array of one name (`["sbl-general"]`, as a
- * query string repeated or written `preset[]` gives), a `String` object, or
+ * query string written `preset[]=sbl-general` gives), a `String` object, or
  * an object whose `toString()` answers a name is not that name, which the
  * tables below, read by their keys, would take it for.
  *
@@ -1058,17 +1058,22 @@ export function registeredOptions(
 /**
  * A value given for a preset, as the message of its error shows it: a
  * string as it is, as the names are written; any other value as JSON, as
- * the value of an option is shown, followed by what it is not. A value that
- * JSON does not write (a symbol, a function, a `bigint`, an object that
- * refers to itself) is shown as what it is.
+ * the value of an option is shown, followed by what it is not. A number is
+ * shown as it is written, since JSON has no `NaN`; a value that JSON does
+ * not write (a symbol, a function, a `bigint`, an object that refers to
+ * itself) is shown as what it is.
  */
 function shownPreset(preset: unknown): string {
   if (typeof preset === "string") return preset;
   let shown: string | undefined;
-  try {
-    shown = JSON.stringify(preset);
-  } catch {
-    // A `bigint`, a cycle, or a `toJSON()` that throws.
+  if (typeof preset === "number") {
+    shown = String(preset);
+  } else {
+    try {
+      shown = JSON.stringify(preset);
+    } catch {
+      // A `bigint`, a cycle, or a `toJSON()` that throws.
+    }
   }
   const kind = typeof preset;
   shown ??= kind === "undefined"

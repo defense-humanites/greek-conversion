@@ -353,6 +353,13 @@ def test_errors():
                 call(preset)
             assert caught.value.path in ("preset", "source.preset")
             assert caught.value.received == (list(preset) if isinstance(preset, tuple) else preset)
+    # The value is shown in Python's terms.
+    for preset, shown in ((None, "None"), (True, "True"), (False, "False"), (3, "3")):
+        with pytest.raises(gc.OptionError) as caught:
+            gc.get_preset_options(preset)  # type: ignore[arg-type]
+        assert str(caught.value).startswith(
+            f"Unknown conversion preset: {shown}, which is not a string; expected one of"
+        )
     assert gc.convert("βῆτα", "greek", "transliteration", preset="iso-843-type-2") == "vîta"
     with pytest.raises(gc.OptionError) as caught:
         gc.convert("λόγος", "greek", "transliteration", transliteration={"eta": "x"})
