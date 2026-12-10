@@ -51,7 +51,7 @@ change.
   in `source` too, and from `getPresetOptions()` and `getPresetMetadata()`;
   nothing is kept. A symbol given for a preset throws that error too, where
   it threw the engine's `TypeError`. In Python, a list or a tuple of one
-  name (`preset=["iso-843-type-2"]`) is refused in the same way.
+  name (`preset=["iso-843-type-2"]`) is refused in the same way (#360).
 
 ## [1.0.0-rc.20] - 2026-12-10
 
