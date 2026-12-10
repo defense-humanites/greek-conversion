@@ -20,6 +20,16 @@ change.
   koppa, and sampi outside a numeral; digamma in Modern Greek; all six
   additional letters for `perseus`) are kept in Greek, while the preset
   named alone writes the engine's spellings.
+- **The characters named by `repertoire` and `exclude` are typed.** In
+  TypeScript, they are `Letter | (string & {})`, where they were `string`:
+  an editor offers the letters, and an identifier of a custom character is
+  still a string. In Python, they are `Letter | CharacterId`, where they
+  were `str`: an editor offers the letters, and a type checker reports a
+  letter misspelled (`"digama"`) and a string given for the list
+  (`exclude="yot"`, which a `str`, a sequence of `str`, passed), as it
+  reports a string given for the spellings of an alias. A custom character
+  is named `CharacterId("san")`, a `NewType` of `str` now exported; a list
+  typed `list[str]` takes a `cast`. Nothing changes when the code runs.
 
 ## [1.0.0-rc.20] - 2026-12-10
 

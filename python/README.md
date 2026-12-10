@@ -69,7 +69,8 @@ and value is known to editors and type checkers, which complete and check
 them (`ConversionOptions`, `Preset`, `Format`), and so are the resolved
 options, the results, the preset metadata, and the engine
 (`ResolvedConversionOptions`, `ConversionLossCode`, `PresetMetadata`,
-`Engine`).
+`Engine`). The characters that `repertoire` and `exclude` name are letters
+(`Letter`), or custom characters written `CharacterId("san")`.
 
 ## Main functions
 

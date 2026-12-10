@@ -186,6 +186,14 @@ Its ownership, validation, and option boundaries are documented in
 
 ## From a 1.0 prerelease
 
+### Updating from `1.0.0-rc.20`
+
+Nothing changes when the code runs. In Python, a type checker now reports
+an identifier of a custom character written as a plain string in
+`characters.repertoire` or `characters.exclude`: write
+`CharacterId("san")`, or `cast` a list typed `list[str]` (`from typing
+import cast`; `cast(list[Letter | CharacterId], names)`).
+
 ### Updating from `1.0.0-rc.19`
 
 `ala-lc-modern` is split in two, by the orthography of the text:

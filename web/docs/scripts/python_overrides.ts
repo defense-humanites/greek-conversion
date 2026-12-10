@@ -67,6 +67,12 @@ and refuses options prepared with it.`,
       `// In characters of the input.`,
     ],
     [
+      `custom characters. \`exclude\` is applied afterwards and always wins:`,
+      `custom characters. \`exclude\` is applied afterwards and always wins. A
+custom character is named with \`CharacterId\`, so that a type checker tells
+it from a letter misspelled (\`"digama"\`), which it reports:`,
+    ],
+    [
       `(\`THSHA\`): the \`toUpperCase()\` of the declared uppercase form, with the Greek
 locale for Greek forms,`,
       `(\`THSHA\`): the capitals of the declared uppercase form, in the Greek locale
@@ -450,6 +456,36 @@ result.spans[0]
 # → ConversionSpan(input_start=0, input_end=1, output_start=0, output_end=1)
 result.spans[1]
 # → ConversionSpan(input_start=1, input_end=2, output_start=1, output_end=2)
+\`\`\``,
+  },
+  // A custom character in the repertoire, named with `CharacterId`.
+  "docs/character-extensions.md#3": {
+    source: "1b1f32655496",
+    markdown: `\`\`\`python
+from greek_conversion import CharacterId, convert
+
+san = {
+    "id": "san",
+    "forms": {
+        "greek": {"lowercase": "ϻ"},
+        "beta-code": {"lowercase": "#9"},
+        "transliteration": {"lowercase": "š"},
+    },
+    "override": True,
+}
+
+# Gamma is outside the allow-list, and san is excluded from it.
+convert(
+    "αβγϻ",
+    "greek",
+    "transliteration",
+    characters={
+        "custom": [san],
+        "repertoire": ["alpha", "beta", CharacterId("san")],
+        "exclude": [CharacterId("san")],
+    },
+)
+# → abγϻ
 \`\`\``,
   },
   // An exception caught.

@@ -153,9 +153,10 @@ export interface CharacterOptions {
    * The only characters converted, by identifier: built-in letters and
    * custom characters. Without it, every character is.
    */
-  repertoire?: readonly string[];
+  // `string & {}`: any identifier, the letters offered by an editor.
+  repertoire?: readonly (Letter | (string & {}))[];
   /** Characters left out, after `repertoire`. */
-  exclude?: readonly string[];
+  exclude?: readonly (Letter | (string & {}))[];
   /** Additional spellings of built-in letters. */
   aliases?: readonly CharacterAlias[];
   /** Opaque characters converted only through their declared forms. */

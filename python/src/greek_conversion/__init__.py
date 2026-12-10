@@ -39,6 +39,7 @@ try:
     from ._options import (
         BetaCodeOptions,
         CharacterAlias,
+        CharacterId,
         CharacterOptions,
         CharacterScopeDiagnosticCode,
         ConversionLossCode,
@@ -84,6 +85,7 @@ __all__ = [
     "FORMATS",
     "BetaCodeOptions",
     "CharacterAlias",
+    "CharacterId",
     "CharacterOptions",
     "CharacterScopeDiagnostic",
     "CharacterScopeDiagnosticCode",
