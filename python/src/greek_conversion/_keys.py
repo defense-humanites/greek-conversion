@@ -20,6 +20,7 @@ import functools
 import math
 import re
 import reprlib
+from collections import UserString
 from collections.abc import Mapping, Sequence
 from typing import Any
 
@@ -166,9 +167,10 @@ def to_js(value: Any, path: str = "") -> Any:
             converted[name] = to_js(item, where)
         return converted
     # Any sequence, as the types of the options say (a list, a tuple, a
-    # `UserList`), but text and bytes, which are sequences of their own.
+    # `UserList`), but text and bytes, which are sequences of their own
+    # (a `UserString`'s items are `UserString`s: a list of it never ends).
     if isinstance(value, Sequence) and not isinstance(
-        value, (str, bytes, bytearray, memoryview)
+        value, (str, UserString, bytes, bytearray, memoryview)
     ):
         return [to_js(item, f"{path}[{index}]") for index, item in enumerate(value)]
     # JSON carries the others faithfully, for the library to check them: a

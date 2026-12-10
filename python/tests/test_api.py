@@ -545,12 +545,15 @@ def test_values_json_does_not_carry_are_refused_in_python_terms():
         gc.convert("φ", "greek", "transliteration", transliteration=None)
     with pytest.raises(TypeError, match=r"to be a list or a tuple, received str\.$"):
         gc.convert("φ", "greek", "greek", characters={"exclude": "digamma"})
+    with pytest.raises(gc.OptionError, match=r"phi: True; expected"):
+        gc.convert("φ", "greek", "transliteration", transliteration={"phi": True})
 
 
 def test_sequences_of_options():
-    """Any sequence is a list for the library, as the types say: not only a
-    list or a tuple, but text and bytes, which are sequences of their own."""
-    from collections import UserList, deque
+    """Any sequence is a list for the library, as the types say, not only a
+    list or a tuple; text and bytes, which are sequences of their own, are
+    not."""
+    from collections import UserList, UserString, deque
     from collections.abc import Sequence
 
     class Names(Sequence):
@@ -566,8 +569,8 @@ def test_sequences_of_options():
     assert gc.convert("ꞵα", "greek", "beta-code", characters={"aliases": [alias]}) == "ba"
     with pytest.raises(TypeError, match=r"received bytes"):
         gc.convert("ϝα", "greek", "greek", characters={"exclude": b"digamma"})
-    with pytest.raises(gc.OptionError, match=r"phi: True; expected"):
-        gc.convert("φ", "greek", "transliteration", transliteration={"phi": True})
+    with pytest.raises(TypeError, match=r"received UserString"):
+        gc.convert("ϝα", "greek", "greek", characters={"exclude": UserString("digamma")})
 
 
 def test_threads():
