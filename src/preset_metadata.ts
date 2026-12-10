@@ -13,9 +13,10 @@ import { registeredOptions } from "./presets.ts";
  * Implementation status of a preset relative to its cited references.
  * `"complete"` applies every rule of the reference that the text alone
  * determines; `"partial"` leaves out at least one, and the limitations say
- * which. See the preset reference for the full definition.
+ * which. See the preset reference for the full definition. A minor release
+ * may add a value: a `switch` over it needs a default case.
  */
-export type PresetCoverage = "complete" | "partial" | "adapted" | "planned";
+export type PresetCoverage = "complete" | "partial";
 
 /** One normative or explanatory source associated with a preset. */
 export interface PresetReference {

@@ -18,6 +18,7 @@ import {
   type PresetMetadata,
   type PresetReference,
 } from "../../src/mod.ts";
+import { ALPHABET } from "../../src/alphabet.ts";
 
 // The members of the library's unions, which have no table of their own: a
 // record keyed by the union fails the type check when the union gains or
@@ -72,8 +73,6 @@ const DIAGNOSTIC_CODES: Record<CharacterScopeDiagnosticCode, true> = {
 const COVERAGES: Record<PresetCoverage, true> = {
   complete: true,
   partial: true,
-  adapted: true,
-  planned: true,
 };
 
 // The Python types of the fields of the metadata, keyed as the interfaces:
@@ -154,9 +153,10 @@ export function optionTypes(): string {
     "from __future__ import annotations",
     "",
     "from collections.abc import Sequence",
-    "from typing import Literal, TypedDict",
+    "from typing import Literal, Required, TypedDict",
     "",
     `Format = ${literal(FORMATS)}`,
+    `Letter = ${literal(Object.keys(ALPHABET))}`,
     `Preset = ${literal(presets)}`,
     `ConversionLossCode = ${literal(Object.keys(LOSS_CODES))}`,
     `Diacritic = ${literal(Object.keys(DIACRITICS))}`,
@@ -207,15 +207,17 @@ export function optionTypes(): string {
     "class CharacterAlias(TypedDict, total=False):",
     `    ${quote("One more spelling of a built-in letter.")}`,
     "",
-    "    letter: str",
-    "    format: Format",
-    "    spellings: Sequence[str]",
+    "    letter: Required[Letter]",
+    "    format: Required[Format]",
+    "    spellings: Required[Sequence[str]]",
     "    uppercase: bool",
     "    override: bool",
     "",
     "",
     "class CustomCharacterForms(TypedDict, total=False):",
-    "    lowercase: str",
+    `    ${quote("The spellings of a custom character in one format.")}`,
+    "",
+    "    lowercase: Required[str]",
     "    uppercase: str",
     "",
     "",
@@ -229,8 +231,8 @@ export function optionTypes(): string {
       quote("A character added to the library's, with its form in each format.")
     }`,
     "",
-    "    id: str",
-    "    forms: CustomCharacterFormsByFormat",
+    "    id: Required[str]",
+    "    forms: Required[CustomCharacterFormsByFormat]",
     "    override: bool",
     "",
     "",

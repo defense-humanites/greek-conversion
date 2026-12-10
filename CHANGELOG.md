@@ -156,8 +156,38 @@ change.
   standard has examples to each format it can be chosen for, and the
   standards that had the fewest gain six to nine each.
 
+- **Surface before `1.0.0`.** What `1.0.0` would freeze, after an audit of
+  the public surface:
+  - An unusable character definition of the right type throws an
+    `OptionError` whose `path` names the value, as an unknown value there
+    does, where it threw a `TypeError` without a path: an alias without
+    spellings (`characters.aliases[0].spellings`), an empty, duplicate, or
+    built-in identifier (`characters.custom[0].id`), an empty or ambiguous
+    spelling, a spelling that already has a meaning without `override`
+    (`characters.custom[0].forms.greek.uppercase`). In Python, it is an
+    `OptionError`, a `ValueError`, where it was a `TypeError`.
+  - The validation codes `invalid-case` and `invalid-diacritics` are now
+    `invalid-uppercase` (a grapheme whose `uppercase` is not a boolean) and
+    `invalid-diacritic-set` (whose `diacritics` is not a `Set`), which no
+    longer read as `invalid-diacritic`.
+  - `orthography.modernDigraphs` names the three keys that replace it in
+    its message, and has no `replacement`, which is always one path.
+  - The stability policy declares open the unions of presets, option
+    values, and coverage labels, and names what it covers of preset
+    metadata (not its texts) and of `replacement`.
+  - Python: `PreparedOptions` is made only by `prepare_options()`, which
+    checks the options (its constructor throws a `TypeError`); `dir()` of
+    the module lists the names of `__all__`; `Letter` and
+    `CustomCharacterForms` are exported, and the required fields of
+    `CharacterAlias`, `CustomCharacter`, and `CustomCharacterForms` are
+    marked `Required`, the letter of an alias typed as a `Letter`; a key
+    written in camelCase lists the keys of its group in `accepted`.
+
 ### Removed
 
+- **`PresetCoverage` loses `"adapted"` and `"planned"`,** which no preset
+  used, and the second of which overlapped `"partial"`. A minor release may
+  add a value.
 - **`betaCode.yot` and the type `BetaCodeYot`.** Beta Code writes yot
   `#401` under every option. The option, and its rc.5 key
   `orthography.betaCodeYot`, throw an `OptionError` with no `replacement`.

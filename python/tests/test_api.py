@@ -563,3 +563,34 @@ def test_threads():
     for thread in threads:
         thread.join()
     assert all(result == expected for result in results)
+
+
+def test_prepared_options_come_from_prepare_options():
+    # The constructor would skip the checks of prepare_options().
+    with pytest.raises(TypeError, match="prepare_options"):
+        gc.PreparedOptions({"preset": "tlg-core"})  # type: ignore
+    import pickle
+
+    prepared = gc.prepare_options(preset="sbl-general")
+    restored = pickle.loads(pickle.dumps(prepared))
+    assert gc.convert("ὁ", "greek", "transliteration", restored) == "ho"
+
+
+def test_the_public_names_are_those_of_all():
+    assert dir(gc) == sorted(gc.__all__)
+    assert "to_js" not in dir(gc)
+
+
+def test_an_unusable_character_definition_is_an_option_error():
+    definition = {
+        "id": "ja",
+        "forms": {
+            "greek": {"lowercase": "ꙗ"},
+            "beta-code": {"lowercase": "~9"},
+            "transliteration": {"lowercase": "ꙗ"},
+        },
+    }
+    with pytest.raises(gc.OptionError) as caught:
+        gc.prepare_options(characters={"custom": [definition, definition]})
+    assert isinstance(caught.value, ValueError)
+    assert caught.value.path == "characters.custom[1].id"

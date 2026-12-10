@@ -180,10 +180,11 @@ export type { PresetOptions } from "./presets.ts";
  * private-use characters that custom characters reserve; if an option group
  * has the wrong type, or prepared options are spread or given as `source`,
  * a group, or `characters`; if a definition of `characters` has the wrong
- * type, or is invalid.
+ * type.
  * @throws {RangeError} If a format is unknown; an {@link OptionError} (a
  * `RangeError`) if a preset, an option key, an option value, or a character
- * identifier is.
+ * identifier is, or a definition of `characters` cannot be used (a
+ * duplicate identifier, an empty or ambiguous spelling).
  * @throws {CharacterScopeError} If the character options reject a
  * character outside their scope (`outOfScope: "reject"`).
  */
@@ -268,10 +269,11 @@ export function reencode(
  * private-use characters that custom characters reserve; if an option group
  * has the wrong type, or prepared options are spread or given as `source`,
  * a group, or `characters`; if a definition of `characters` has the wrong
- * type, or is invalid.
+ * type.
  * @throws {RangeError} If a format is unknown; an {@link OptionError} (a
  * `RangeError`) if a preset, an option key, an option value, or a character
- * identifier is.
+ * identifier is, or a definition of `characters` cannot be used (a
+ * duplicate identifier, an empty or ambiguous spelling).
  * @throws {CharacterScopeError} If the character options reject a
  * character outside their scope (`outOfScope: "reject"`).
  */
@@ -370,10 +372,11 @@ export function convertDetailed(
  * private-use characters that custom characters reserve; if an option group
  * has the wrong type, or prepared options are spread or given as `source`,
  * a group, or `characters`; if a definition of `characters` has the wrong
- * type, or is invalid.
+ * type.
  * @throws {RangeError} If the format is unknown; an {@link OptionError} (a
  * `RangeError`) if a preset, an option key, an option value, or a character
- * identifier is.
+ * identifier is, or a definition of `characters` cannot be used (a
+ * duplicate identifier, an empty or ambiguous spelling).
  * @throws {CharacterScopeError} If the character options reject a
  * character outside their scope (`outOfScope: "reject"`).
  */
@@ -416,10 +419,11 @@ export function convertGreekPassages(
  * private-use characters that custom characters reserve; if an option group
  * has the wrong type, or prepared options are spread or given as `source`,
  * a group, or `characters`; if a definition of `characters` has the wrong
- * type, or is invalid.
+ * type.
  * @throws {RangeError} If the format is unknown; an {@link OptionError} (a
  * `RangeError`) if a preset, an option key, an option value, or a character
- * identifier is.
+ * identifier is, or a definition of `characters` cannot be used (a
+ * duplicate identifier, an empty or ambiguous spelling).
  * @throws {CharacterScopeError} If the character options reject a
  * character outside their scope (`outOfScope: "reject"`).
  */
@@ -564,11 +568,11 @@ function givenCharacters(options: unknown): unknown {
  * ```
  *
  * @throws {OptionError} If a preset, an option key, an option value, or a
- * character identifier is unknown, or two values are incompatible. An
- * `OptionError` is a `RangeError`.
+ * character identifier is unknown, two values are incompatible, or a
+ * definition of `characters` cannot be used (a duplicate identifier, an
+ * empty or ambiguous spelling). An `OptionError` is a `RangeError`.
  * @throws {TypeError} If `options`, `source`, an option group, or a
- * definition of `characters` has the wrong type, or such a definition is
- * invalid.
+ * definition of `characters` has the wrong type.
  */
 export function prepareOptions(
   options: ConversionOptions | PreparedOptions = {},

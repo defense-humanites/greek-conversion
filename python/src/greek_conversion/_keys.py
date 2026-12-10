@@ -83,6 +83,40 @@ def _tables() -> tuple[dict[str, str], frozenset[str]]:
     return {snake(key): key for key in camel_keys}, camel_keys
 
 
+def _accepted(path: str) -> tuple[str, ...]:
+    """The keys, in snake_case, of the options at ``path``, as the library
+    lists them for an unknown key there: the top level, ``source``, an
+    option group, or a place in the character options."""
+    values = constants()["conversionOptionValues"]
+    groups = tuple(snake(group) for group in values)
+    if path == "":
+        return ("preset", *groups, "source")
+    if path == "source":
+        return ("preset", *groups)
+    to_camel, _ = _tables()
+    group = re.fullmatch(r"(?:source\.)?(\w+)", path)
+    if group is not None and to_camel.get(group[1], group[1]) in values:
+        return tuple(snake(key) for key in values[to_camel.get(group[1], group[1])])
+    for pattern, keys in _CHARACTER_KEYS:
+        if re.fullmatch(pattern, path):
+            return keys
+    return ()
+
+
+# The keys of the places of the character options, as the library lists them.
+_CHARACTER_KEYS: tuple[tuple[str, tuple[str, ...]], ...] = (
+    (r"characters",
+     ("scope", "out_of_scope", "repertoire", "exclude", "aliases", "custom")),
+    (r"characters\.aliases\[\d+\]",
+     ("letter", "format", "spellings", "uppercase", "override")),
+    (r"characters\.custom\[\d+\]", ("id", "forms", "override")),
+    (r"characters\.custom\[\d+\]\.forms",
+     ("greek", "beta-code", "transliteration")),
+    (r"characters\.custom\[\d+\]\.forms\.(?:greek|beta-code|transliteration)",
+     ("lowercase", "uppercase")),
+)
+
+
 def to_js(value: Any, path: str = "") -> Any:
     """Options as the library reads them: its keys in camelCase.
 
@@ -113,16 +147,19 @@ def to_js(value: Any, path: str = "") -> Any:
                 )
             # At the top level, a character option is misplaced before it is
             # misspelled: the library gives its path in `characters`.
+            # The groups of rc.5 are the library's to name with their
+            # successors (`orthography.longVowels` is now
+            # `transliteration.long_vowels`).
             if isinstance(key, str) and key in camel_keys and not (
                 path == "" and key == "outOfScope"
-            ):
+            ) and path.split(".")[0] not in ("orthography", "unicode"):
                 written = f"{path}.{snake(key)}" if path else snake(key)
                 raise OptionError(
                     f"Unknown option: {where}; options are written in "
                     f"snake_case: {written}",
                     path=where,
                     received=None,
-                    accepted=(),
+                    accepted=_accepted(path),
                     replacement=written,
                 )
             name = to_camel.get(key, key) if isinstance(key, str) else key

@@ -1648,16 +1648,59 @@ test("a custom character named as a built-in letter points to the aliases", () =
       transliteration: { lowercase: "ꙗ" },
     },
   });
-  assertThrows(
+  const builtIn = assertThrows(
     () => converterFor({ characters: [definition("yot")] }),
-    TypeError,
+    OptionError,
     "Custom character identifier yot names a built-in letter: give its " +
       "spellings in characters.aliases, or name the character otherwise.",
   );
-  assertThrows(
+  assertEquals(
+    [builtIn.path, builtIn.received, builtIn.accepted],
+    ["characters.custom[0].id", "yot", []],
+  );
+  const duplicate = assertThrows(
     () => converterFor({ characters: [definition("ja"), definition("ja")] }),
-    TypeError,
+    OptionError,
     "Duplicate character identifier: ja.",
+  );
+  assertEquals(duplicate.path, "characters.custom[1].id");
+});
+
+test("an unusable character definition names its place", () => {
+  // A value of the right type that cannot be used is an OptionError, whose
+  // path names it, as an unknown value at the same place is.
+  const failure = (definitions: object) =>
+    assertThrows(() => converterFor(definitions), OptionError);
+  const forms = (greek: string, upper?: string) => ({
+    greek: { lowercase: greek, uppercase: upper },
+    "beta-code": { lowercase: "~9" },
+    transliteration: { lowercase: "ꙗ" },
+  });
+  assertEquals(
+    failure({ aliases: [{ letter: "alpha", format: "greek", spellings: [] }] })
+      .path,
+    "characters.aliases[0].spellings",
+  );
+  assertEquals(
+    failure({ characters: [{ id: "ja", forms: forms("") }] }).path,
+    "characters.custom[0].forms.greek.lowercase",
+  );
+  assertEquals(
+    failure({ characters: [{ id: "", forms: forms("ꙗ") }] }).path,
+    "characters.custom[0].id",
+  );
+  const ambiguous = failure({
+    aliases: [{ letter: "alpha", format: "greek", spellings: ["ꙗ"] }],
+    characters: [{ id: "ja", forms: forms("ꙗ") }],
+  });
+  assertEquals(
+    [ambiguous.path, ambiguous.received],
+    ["characters.custom[0].forms.greek.lowercase", "ꙗ"],
+  );
+  const taken = failure({ characters: [{ id: "ja", forms: forms("ꙗ", "Α") }] });
+  assertEquals(
+    [taken.path, taken.received],
+    ["characters.custom[0].forms.greek.uppercase", "Α"],
   );
 });
 

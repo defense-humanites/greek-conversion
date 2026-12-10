@@ -54,9 +54,12 @@ REFUSED = [
     'set_engine("v9")',
     'get_preset_metadata("tlg-core")["coverge"]',
     'resolve_conversion_options()["transliteration"]["longVowels"]',
+    "PreparedOptions()",
+    'PreparedOptions({"preset": "tlg-core"})',
 ]
 
 REFUSED_HEADER = (
+    "from greek_conversion import PreparedOptions\n"
     "from greek_conversion import convert, get_preset_metadata\n"
     "from greek_conversion import resolve_conversion_options, set_engine\n"
 )

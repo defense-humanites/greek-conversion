@@ -1246,10 +1246,10 @@ export class Converter {
  * depth, an alias of no built-in letter, a value of `scope` or `outOfScope`
  * that is not accepted, or an identifier of `repertoire` or `exclude` that
  * names no character, throws an {@link OptionError} whose `path` names it
- * (`"characters.exclude[0]"`). A list, a definition, or a field of the
- * wrong type, or an invalid definition (an empty or ambiguous spelling, a
- * duplicate identifier, a spelling that already has a meaning without
- * `override`), throws a `TypeError`.
+ * (`"characters.exclude[0]"`), as does a definition that cannot be used (an
+ * empty or ambiguous spelling, a duplicate identifier, a spelling that
+ * already has a meaning without `override`). A list, a definition, or a
+ * field of the wrong type throws a `TypeError`.
  */
 export function converterOf(
   group: unknown,
@@ -1474,13 +1474,28 @@ function typeName(value: unknown): string {
     : typeof value;
 }
 
+/**
+ * An `OptionError` for a value of a character definition that has the right
+ * type but cannot be used: its `path` names the value, and no value is
+ * listed as accepted, since the list is the caller's.
+ */
+function definitionError(
+  message: string,
+  path: string,
+  received: unknown,
+): OptionError {
+  return new OptionError(message, { path, received, accepted: [] });
+}
+
 function normalizeAliases(
   definitions: readonly CharacterAlias[],
 ): readonly CharacterAlias[] {
-  return definitions.map((definition) => {
+  return definitions.map((definition, index) => {
     if (definition.spellings.length === 0) {
-      throw new TypeError(
+      throw definitionError(
         "A character alias must contain at least one spelling.",
+        `characters.aliases[${index}].spellings`,
+        [],
       );
     }
     return {
@@ -1496,18 +1511,29 @@ function normalizeCharacters(
   const ids = new Set<string>();
 
   return definitions.map((definition, index) => {
+    const path = `characters.custom[${index}]`;
     if (definition.id.length === 0) {
-      throw new TypeError("A custom character identifier cannot be empty.");
+      throw definitionError(
+        "A custom character identifier cannot be empty.",
+        `${path}.id`,
+        definition.id,
+      );
     }
     if (BUILTIN_LETTERS.has(definition.id)) {
-      throw new TypeError(
+      throw definitionError(
         `Custom character identifier ${definition.id} names a built-in ` +
           "letter: give its spellings in characters.aliases, or name the " +
           "character otherwise.",
+        `${path}.id`,
+        definition.id,
       );
     }
     if (ids.has(definition.id)) {
-      throw new TypeError(`Duplicate character identifier: ${definition.id}.`);
+      throw definitionError(
+        `Duplicate character identifier: ${definition.id}.`,
+        `${path}.id`,
+        definition.id,
+      );
     }
     ids.add(definition.id);
 
@@ -1515,8 +1541,10 @@ function normalizeCharacters(
       (["greek", "beta-code", "transliteration"] as const).map((format) => {
         const supplied = definition.forms[format];
         if (supplied.lowercase.length === 0) {
-          throw new TypeError(
+          throw definitionError(
             `Custom character ${definition.id} has an empty ${format} form.`,
+            `${path}.forms.${format}.lowercase`,
+            supplied.lowercase,
           );
         }
         return [
@@ -1543,13 +1571,14 @@ function normalizeCharacters(
 function buildEntries(
   aliases: readonly CharacterAlias[],
   characters: readonly NormalizedCustomCharacter[],
-): readonly (InputEntry & { override?: boolean })[] {
-  const entries: Array<InputEntry & { override?: boolean }> = [];
+): readonly DefinedEntry[] {
+  const entries: DefinedEntry[] = [];
 
-  for (const alias of aliases) {
-    for (const spelling of alias.spellings) {
+  for (const [index, alias] of aliases.entries()) {
+    for (const [at, spelling] of alias.spellings.entries()) {
       const normalized = normalizeSpelling(spelling, alias.format);
       entries.push({
+        path: `characters.aliases[${index}].spellings[${at}]`,
         kind: "alias",
         format: alias.format,
         spelling,
@@ -1561,10 +1590,12 @@ function buildEntries(
     }
   }
 
-  for (const character of characters) {
+  for (const [index, character] of characters.entries()) {
     for (const format of ["greek", "beta-code", "transliteration"] as const) {
       const forms = character.forms[format];
+      const path = `characters.custom[${index}].forms.${format}`;
       entries.push({
+        path: `${path}.lowercase`,
         kind: "custom",
         format,
         spelling: forms.lowercase,
@@ -1576,6 +1607,7 @@ function buildEntries(
       });
       if (forms.uppercase !== forms.lowercase) {
         entries.push({
+          path: `${path}.uppercase`,
           kind: "custom",
           format,
           spelling: forms.uppercase,
@@ -1592,20 +1624,27 @@ function buildEntries(
   return entries;
 }
 
-function validateEntries(
-  entries: readonly (InputEntry & { override?: boolean })[],
-): void {
+/** An entry with what it may override, and the path of its spelling. */
+type DefinedEntry = InputEntry & { override?: boolean; path: string };
+
+function validateEntries(entries: readonly DefinedEntry[]): void {
   const seen = new Map<string, InputEntry>();
 
   for (const entry of entries) {
     if (entry.normalized.length === 0) {
-      throw new TypeError("A character spelling cannot be empty.");
+      throw definitionError(
+        "A character spelling cannot be empty.",
+        entry.path,
+        entry.spelling,
+      );
     }
     const key = `${entry.format}\0${entry.normalized.join("")}`;
     const previous = seen.get(key);
     if (previous !== undefined) {
-      throw new TypeError(
+      throw definitionError(
         `Ambiguous ${entry.format} character spelling: ${entry.spelling}.`,
+        entry.path,
+        entry.spelling,
       );
     }
     seen.set(key, entry);
@@ -1621,8 +1660,10 @@ function validateEntries(
         token.kind !== "literal" || token.value !== rawLiterals[index]
       );
     if (shadowsMeaning && entry.override !== true) {
-      throw new TypeError(
+      throw definitionError(
         `${entry.format} spelling ${entry.spelling} already has a meaning; set override to true to replace it.`,
+        entry.path,
+        entry.spelling,
       );
     }
   }

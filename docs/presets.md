@@ -46,10 +46,9 @@ references. `complete` applies every rule of the reference that the text alone
 determines; what needs a dictionary, the document itself, or the cataloguing
 context is stated among the limitations, as is a departure that concerns only
 forms outside the domain of the reference. `partial` leaves out at least one
-rule that the text alone determines, and its limitations say which. `adapted`
-intentionally defines a library profile from the reference, and `planned`
-identifies a profile whose implementation is not complete. None of these
-labels is an independent certification of conformity. In particular,
+rule that the text alone determines, and its limitations say which. A minor
+release may add a label. Neither label is an independent certification of
+conformity. In particular,
 accepting characters beyond a reference's repertoire does not make an
 otherwise complete preset partial.
 

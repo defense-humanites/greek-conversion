@@ -7,8 +7,8 @@
 
 /**
  * Error raised for an option that cannot be resolved: an unknown key or
- * preset, a value outside the accepted ones, or two values that cannot be
- * combined. A `RangeError`, with the option named by `path` and what was
+ * preset, a value outside the accepted ones, two values that cannot be
+ * combined, or a definition of character options that cannot be used. A `RangeError`, with the option named by `path` and what was
  * received, what is accepted, and the replacement of a key or value that a
  * release candidate of `1.0.0` knew, or of a character option given outside
  * `characters`, when there is one. The message is for
@@ -26,7 +26,8 @@ export class OptionError extends RangeError {
   /**
    * The accepted values of the option, or the accepted keys of its group.
    * For two values that cannot be combined, the values accepted next to the
-   * other one.
+   * other one. Empty for a definition of character options that cannot be
+   * used, whose value is the caller's to choose.
    */
   readonly accepted: readonly string[];
   /**
