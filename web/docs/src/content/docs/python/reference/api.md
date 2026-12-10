@@ -426,8 +426,8 @@ for those about a letter form.
 | `offset` | `int` |
 | `length` | `int` |
 | `message` | `str` |
-| `diacritic` | `Diacritic | None` |
-| `glyph_variant` | `GlyphVariant | None` |
+| `diacritic` | `Diacritic \| None` |
+| `glyph_variant` | `GlyphVariant \| None` |
 
 ### `ConversionSpan`
 
@@ -454,7 +454,8 @@ class CharacterScopeDiagnostic
 One recognized character outside the scope of the character options:
 excluded, out of their repertoire, or lacking a mapping in the preset
 whose scope they hold the text to. `offset` and `length` are in code
-points of the input, as Python indexes strings.
+points of the input, as Python indexes strings. `character` names it as
+`repertoire` and `exclude` do: a letter, or a custom character.
 
 | Field | Type |
 | --- | --- |
@@ -462,7 +463,7 @@ points of the input, as Python indexes strings.
 | `index` | `int` |
 | `offset` | `int` |
 | `length` | `int` |
-| `character` | `str` |
+| `character` | `Letter \| CharacterId` |
 | `message` | `str` |
 
 ## Errors
@@ -554,4 +555,4 @@ True
 
 ## Types
 
-To annotate code and let a type checker check options and results: `Format`, `Preset`, `Engine`, `ConversionOptions`, `StyleOptions`, `SourceOptions`, `TransliterationOptions`, `GreekOptions`, `BetaCodeOptions`, `TextOptions`, `DiacriticsOptions`, `CharacterOptions`, `CharacterAlias`, `CustomCharacter`, `ResolvedConversionOptions`, `ResolvedTransliterationOptions`, `ResolvedGreekOptions`, `ResolvedBetaCodeOptions`, `ResolvedTextOptions`, `ResolvedDiacriticsOptions`, `PresetMetadata`, `PresetReference`, `PresetCoverage`, `ConversionLossCode`, `Diacritic`, `GlyphVariant`, `CharacterScopeDiagnosticCode`. `Engine` names what `set_engine()` takes; the others are generated from the library's options, values, and types. `ConversionOptions` and its groups, `CharacterAlias`, `CustomCharacter`, `ResolvedConversionOptions` and its groups, `PresetMetadata`, and `PresetReference` are `TypedDict`s (the resolved ones have every key, and can be given back as options); the others are `Literal`s: `Format`, `Preset`, and `Engine` type arguments, `PresetCoverage` the metadata, and the others the codes and names of the results (`ConversionLoss.code`, `ConversionLoss.diacritic`).
+To annotate code and let a type checker check options and results: `Format`, `Preset`, `Engine`, `ConversionOptions`, `StyleOptions`, `SourceOptions`, `TransliterationOptions`, `GreekOptions`, `BetaCodeOptions`, `TextOptions`, `DiacriticsOptions`, `CharacterOptions`, `Letter`, `CharacterId`, `CharacterAlias`, `CustomCharacter`, `CustomCharacterForms`, `ResolvedConversionOptions`, `ResolvedTransliterationOptions`, `ResolvedGreekOptions`, `ResolvedBetaCodeOptions`, `ResolvedTextOptions`, `ResolvedDiacriticsOptions`, `PresetMetadata`, `PresetReference`, `PresetCoverage`, `ConversionLossCode`, `Diacritic`, `GlyphVariant`, `CharacterScopeDiagnosticCode`. `Engine` names what `set_engine()` takes; the others are generated from the library's options, values, and types. `ConversionOptions` and its groups, `CharacterAlias`, `CustomCharacter`, `CustomCharacterForms`, `ResolvedConversionOptions` and its groups, `PresetMetadata`, and `PresetReference` are `TypedDict`s (the resolved ones have every key, and can be given back as options). `CharacterId` is a `NewType` of `str`, which names a custom character in `repertoire` and `exclude`, beside the letters (`Letter`): `CharacterId("san")`. The others are `Literal`s: `Format`, `Preset`, and `Engine` type arguments, `Letter` the characters, `PresetCoverage` the metadata, and the others the codes and names of the results (`ConversionLoss.code`, `ConversionLoss.diacritic`).

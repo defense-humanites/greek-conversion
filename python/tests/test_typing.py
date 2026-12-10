@@ -24,6 +24,25 @@ convert("λόγος", "greek", "beta-code", style)
 characters: CharacterOptions = {"out_of_scope": "reject", "exclude": ["digamma"]}
 convert("λόγος", "greek", "beta-code", characters=characters)
 convert("λόγος", "greek", "beta-code", preset="tlg-core", characters={"scope": "preset"})
+from collections.abc import Sequence
+
+from greek_conversion import CharacterAlias, CharacterId, Letter
+
+
+def alias(letter: Letter, spellings: Sequence[str]) -> CharacterAlias:
+    return {"letter": letter, "format": "greek", "spellings": spellings}
+
+
+heta = CharacterId("heta")
+convert("λόγος", "greek", "greek", characters={"repertoire": ("alpha", heta), "exclude": []})
+names: list[Letter | CharacterId] = ["digamma", heta]
+convert("λόγος", "greek", "greek", characters={"exclude": names})
+convert(
+    "λόγος",
+    "greek",
+    "transliteration",
+    characters={"aliases": [{"letter": "beta", "format": "transliteration", "spellings": ["β"]}]},
+)
 
 from greek_conversion import DEFAULT_CONVERSION_OPTIONS, ResolvedConversionOptions
 
@@ -42,6 +61,8 @@ engine: Engine = engine_name()
 coverage: PresetCoverage = get_preset_metadata("tlg-core")["coverage"]
 domains: list[str] = get_preset_metadata("tlg-core")["domains"]
 code: ConversionLossCode = convert_detailed("ϐ", "greek", "beta-code").losses[0].code
+scoped = convert_detailed("ϝ", "greek", "beta-code", preset="perseus", characters={"scope": "preset"})
+convert("ϝ", "greek", "beta-code", characters={"exclude": [item.character for item in scoped.diagnostics]})
 """
 
 REFUSED = [
@@ -50,6 +71,11 @@ REFUSED = [
     'convert("λόγος", "greek", "transliteration", transliteration={"long_vowels": "x"})',
     'convert("λόγος", "greek", "transliteration", transliteration={"longVowels": "omit"})',
     'convert("λόγος", "greek", "greek", characters={"out_of_scope": "ignore"})',
+    'convert("λόγος", "greek", "greek", characters={"exclude": "yot"})',
+    'convert("λόγος", "greek", "greek", characters={"repertoire": "alpha"})',
+    'convert("λόγος", "greek", "greek", characters={"exclude": ["digama"]})',
+    'convert("λόγος", "greek", "greek", characters={"exclude": ["heta"]})',
+    'convert("λόγος", "greek", "greek", characters={"aliases": [{"letter": "beta", "format": "greek", "spellings": "ϐ"}]})',
     "resolve_conversion_options(characters={})",
     'set_engine("v9")',
     'get_preset_metadata("tlg-core")["coverge"]',
@@ -93,7 +119,9 @@ def pyright(source, tmp_path):
         [command, "--outputjson", "--pythonpath", sys.executable, str(path)],
         cwd=tmp_path,
         capture_output=True,
-        text=True,
+        # Pyright writes UTF-8, which a Windows locale (cp1252) cannot decode:
+        # its messages quote the Greek of the source.
+        encoding="utf-8",
         check=False,
     )
     report = json.loads(result.stdout)

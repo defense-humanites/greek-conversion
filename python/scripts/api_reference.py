@@ -97,8 +97,11 @@ TYPES = [
     "TextOptions",
     "DiacriticsOptions",
     "CharacterOptions",
+    "Letter",
+    "CharacterId",
     "CharacterAlias",
     "CustomCharacter",
+    "CustomCharacterForms",
     "ResolvedConversionOptions",
     "ResolvedTransliterationOptions",
     "ResolvedGreekOptions",
@@ -221,7 +224,9 @@ def entry(name: str) -> list[str]:
         if dataclasses.is_dataclass(obj):
             out += ["| Field | Type |", "| --- | --- |"]
             for field in dataclasses.fields(obj):
-                out.append(f"| `{field.name}` | `{annotation(field.type)}` |")
+                # A union's bar would end the cell: escaped, as GFM reads it.
+                cell = annotation(field.type).replace("|", "\\|")
+                out.append(f"| `{field.name}` | `{cell}` |")
             out.append("")
         for method_name, method in vars(obj).items():
             if method_name.startswith("_") or not callable(method):
@@ -286,13 +291,16 @@ def page() -> str:
         + ". `Engine` names what `set_engine()` takes; the others are "
         "generated from the library's options, values, and types. "
         "`ConversionOptions` and its groups, `CharacterAlias`, "
-        "`CustomCharacter`, `ResolvedConversionOptions` and its groups, "
-        "`PresetMetadata`, and `PresetReference` are `TypedDict`s (the "
-        "resolved ones have every key, and can be given back as options); "
-        "the others are `Literal`s: `Format`, `Preset`, and "
-        "`Engine` type arguments, `PresetCoverage` the metadata, and the "
-        "others the codes and names of the results (`ConversionLoss.code`, "
-        "`ConversionLoss.diacritic`).",
+        "`CustomCharacter`, `CustomCharacterForms`, "
+        "`ResolvedConversionOptions` and its groups, `PresetMetadata`, and "
+        "`PresetReference` are `TypedDict`s (the resolved ones have every "
+        "key, and can be given back as options). `CharacterId` is a "
+        "`NewType` of `str`, which names a custom character in "
+        "`repertoire` and `exclude`, beside the letters (`Letter`): "
+        "`CharacterId(\"san\")`. The others are `Literal`s: `Format`, "
+        "`Preset`, and `Engine` type arguments, `Letter` the characters, "
+        "`PresetCoverage` the metadata, and the others the codes and names "
+        "of the results (`ConversionLoss.code`, `ConversionLoss.diacritic`).",
         "",
     ]
     return "\n".join(out)

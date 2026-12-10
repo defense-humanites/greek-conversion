@@ -186,6 +186,21 @@ Its ownership, validation, and option boundaries are documented in
 
 ## From a 1.0 prerelease
 
+### Updating from `1.0.0-rc.20`
+
+Nothing changes when the code runs. In Python, a type checker now checks
+the names of `characters.repertoire` and `characters.exclude`, which are
+letters (`Letter`) or custom characters (`CharacterId`). It reports an
+identifier of a custom character written as a plain string (write
+`CharacterId("san")`), and a list built apart whose type is `list[str]`,
+as a list of letters left without an annotation is
+(`names = ["digamma"]`): annotate it (`names: list[Letter] = [...]`), or
+`cast` it (`cast(list[Letter | CharacterId], names)`). It also reports a
+string given for a list, there or for the spellings of an alias. The
+character of a diagnostic (`CharacterScopeDiagnostic.character`) has the
+type of these names: a diagnostic built by hand, in a test for example,
+names it as `exclude` does (`CharacterId("san")`).
+
 ### Updating from `1.0.0-rc.19`
 
 `ala-lc-modern` is split in two, by the orthography of the text:

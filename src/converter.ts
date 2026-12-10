@@ -153,9 +153,10 @@ export interface CharacterOptions {
    * The only characters converted, by identifier: built-in letters and
    * custom characters. Without it, every character is.
    */
-  repertoire?: readonly string[];
+  // `string & {}`: any identifier, the letters offered by an editor.
+  repertoire?: readonly (Letter | (string & {}))[];
   /** Characters left out, after `repertoire`. */
-  exclude?: readonly string[];
+  exclude?: readonly (Letter | (string & {}))[];
   /** Additional spellings of built-in letters. */
   aliases?: readonly CharacterAlias[];
   /** Opaque characters converted only through their declared forms. */
@@ -224,8 +225,11 @@ export interface CharacterScopeDiagnostic {
   offset: number;
   /** Length of that spelling in the input, in UTF-16 code units. */
   length: number;
-  /** Built-in letter name or user-defined character identifier. */
-  character: string;
+  /**
+   * Built-in letter name or user-defined character identifier, as
+   * `repertoire` and `exclude` name it.
+   */
+  character: Letter | (string & {});
   /** Human-readable English explanation. */
   message: string;
 }
