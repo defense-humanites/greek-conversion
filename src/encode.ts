@@ -1046,17 +1046,43 @@ export function encodeTransliteration(
 
   // Whether the rho at `index` takes the h that Greek orthography always
   // gives it, whether the source marks the breathing or not (`rho:
-  // "contextual"`): on the second rho of a pair, and on one that starts a
-  // word and is no numeral, unless the next letter is a rho, which takes it
-  // (`ΡΡ` → `RRH`), or a smooth breathing written in place says otherwise
-  // (`r̓`). Uses `wordStart`, as the tokens are written in order.
+  // "contextual"`): on the second rho of a pair, and on a capital rho that
+  // starts a word, since capitals leave out the breathings (`ΡΟΔΟΣ` →
+  // `RHODOS`). The case is that of the output, which `text.letterCase` has
+  // set: the output reads back so. Not on a lowercase rho without a
+  // breathing, even one that the options removed: in a text that writes the
+  // breathings, it is part of a word (`[ρᾰ]`, `-ρεύσομαι`), and in a
+  // monotonic one it has no h. Nor on a capital that is a numeral (`Ρʹ`, an
+  // overline that the output keeps), that a rho follows, which takes the h
+  // (`ΡΡ` → `RRH`), that a smooth breathing written in place marks (`R̓`;
+  // one that the output leaves out would read back as no breathing, which
+  // takes the h), or that continues a word cut by a hyphen (`ΠΑ-` and
+  // `ΡΑ`), where it takes the h only as the second of a pair (`ΠΥΡ-` and
+  // `ΡΟΣ`). The cut is read on the text written so far, as the output reads
+  // back (cutWord). Uses `wordStart` and `pieces`, as the tokens are written
+  // in order.
   const suppliesRhoH = (index: number): boolean => {
     if (markedRho || systematicRho) return false;
     const before = doc[index - 1];
     if (before?.kind === "grapheme" && before.letter === "rho") return true;
     const token = rendered[index];
+    const cut = cutWord(pieces, index);
+    if (cut >= 0) {
+      // The rho may end before marks written apart, as a keraia written as
+      // an acute (`ŕ` under `keraia: "acute-comma"`).
+      let first = cut;
+      while (first > 0 && /^\p{M}*$/u.test(pieces[first])) first--;
+      return /[rR][hH]?\p{M}*$/u.test(
+        pieces.slice(first, cut + 1).join("").normalize("NFD"),
+      ) &&
+        !(smoothInPlace && token.kind === "grapheme" &&
+          token.diacritics.has("smooth"));
+    }
+    const source = doc[index];
     const after = doc[index + 1];
     return wordStart === index && token.kind === "grapheme" &&
+      source.kind === "grapheme" && source.uppercase &&
+      !token.diacritics.has("overline") &&
       !(after?.kind === "grapheme" && after.letter === "rho") &&
       !(smoothInPlace && token.diacritics.has("smooth")) &&
       !isGreekNumeralContext(rendered, index, context);
@@ -1095,7 +1121,8 @@ export function encodeTransliteration(
   const apostropheMarks = smoothApostrophe || coronisApostrophe;
   let apostrophes: number[] | undefined;
 
-  const pieces = rendered.map((token, index) => {
+  const pieces: string[] = [];
+  const writeToken = (token: Token, index: number): string => {
     if (token.kind === "literal") {
       // A space, the most frequent literal, ends a word and is written as
       // itself.
@@ -1332,7 +1359,10 @@ export function encodeTransliteration(
         vowelUpsilonVF && token.letter === "upsilon" &&
           writesUpsilonAsVF(rendered, doc, index - 1, options, context),
       );
-  });
+  };
+  for (let index = 0; index < rendered.length; index++) {
+    pieces.push(writeToken(rendered[index], index));
+  }
   if (apostrophes !== undefined) {
     writeApostrophes(pieces, rendered, apostrophes, options);
   }
@@ -2659,4 +2689,42 @@ function writesSeparationDiaeresis(
                 ))))
   ) return false;
   return true;
+}
+
+/** The hyphens that may cut a word at the end of a line. */
+const HYPHENS: ReadonlySet<string> = new Set([
+  "-",
+  "\u2010",
+  "\u00AD",
+  "\u2E17",
+  "\u00AC",
+]);
+
+/**
+ * The index of the letter whose word the text written so far cuts, or -1:
+ * the text ends with a letter, a hyphen, and white space, a word cut at the
+ * end of a line (OCR, copied pages, a text that keeps the lines of its
+ * edition), whose line break `whitespace: "collapse"` or a copy may have
+ * made a space; or with a letter and a soft hyphen, which cuts a word with
+ * no space. A hyphen between two letters joins the parts of a compound,
+ * whose second starts a word (`ΑΓΓΛΟ-ΡΩΜΑΪΚΟΣ`). Read on the output, which
+ * reads back so, and not on the document: a mark written as punctuation
+ * (`’`, `ʹ`) is no letter there.
+ */
+function cutWord(pieces: readonly string[], end: number): number {
+  let at = end - 1;
+  let space = false;
+  for (; at >= 0; at--) {
+    if (pieces[at] === "") continue;
+    if (!/^\s+$/u.test(pieces[at])) break;
+    space = true;
+  }
+  if (at < 1) return -1;
+  const hyphen = pieces[at];
+  if (!HYPHENS.has(hyphen) || !space && hyphen !== "\u00AD") return -1;
+  for (at--; at >= 0 && pieces[at] === ""; at--);
+  return at >= 0 && /[\p{L}\p{M}]$/u.test(pieces[at]) &&
+      !/[\u02B9\u0374\u0375]$/u.test(pieces[at])
+    ? at
+    : -1;
 }

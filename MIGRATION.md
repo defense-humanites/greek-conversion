@@ -193,18 +193,20 @@ Its ownership, validation, and option boundaries are documented in
 and the prepared preset `alaLcModern` is gone. `ala-lc-modern-monotonic`
 (`alaLcModernMonotonic`) writes what `ala-lc-modern` wrote in rc.19, and
 reads what it wrote. `ala-lc-modern-polytonic` (`alaLcModernPolytonic`)
-writes the `h` of a rho that starts a word or follows another, where the
-text does not write the breathing (`ΡΟΔΟΣ` → `RHODOS`, `Πύρρος` →
-`Pyrrhos`), as the table does for polytonic text.
+writes the `h` of a rho that follows another, and of a capital rho that
+starts a word, where the text does not write the breathing (`ΡΟΔΟΣ` →
+`RHODOS`, `Πύρρος` → `Pyrrhos`), as the table does for polytonic text.
 
 Under `transliteration.rho: "contextual"`, the default, which `sbl-general`
-and `ala-lc-ancient` keep, transliteration writes the `h` of a rho that
-starts a word whether the source marks the breathing or not (`ΡΩΜΗ` →
-`RHŌMĒ`, where it wrote `RŌMĒ`). A text that writes the breathing (`Ῥώμη`)
-gives what it gave, but under `diacritics.roughBreathing: "remove"`, which
-now keeps that `h` (`ῥόδον` → `rhódon`). No option writes the former
-spelling of an unmarked initial rho with the `rrh` of a double rho;
-`rho: "marked"` writes neither `h` without a written breathing.
+and `ala-lc-ancient` keep, transliteration writes the `h` of a capital rho
+that starts a word, which capitals leave unmarked (`ΡΩΜΗ` → `RHŌMĒ`, where
+it wrote `RŌMĒ`), and that of the second rho of a pair that a word cut
+at the end of a line separates (`Πύρ-` and `ρος` give `Pýr-` and `rhos`),
+which `convertDetailed()` reports as an inferred rough breathing.
+Other lowercase text gives what it gave, unless `text.letterCase`
+writes it in capitals. No option writes the
+former spelling of an unmarked initial capital rho with the `rrh` of a
+double rho; `rho: "marked"` writes neither `h` without a written breathing.
 
 Beta Code writes yot `#401`, its TLG code, where it wrote `j` by default:
 `betaCode.yot` is removed, and with it the type `BetaCodeYot`. Remove the
@@ -832,8 +834,8 @@ so its recipe depends on the format, and it removed every class whatever
 `options.diacritics` said, the `h` too when `roughBreathing` was `"remove"`; the
 sigma policies it forced yield to the ones in `options.greek`, hence the spread
 after them. In transliteration, the equivalent reads and writes in two steps,
-as the helper did; it differs only by the `h` of a rho that starts a word, which
-`rho: "contextual"` now writes (`ródon` → `rhodon`, see
+as the helper did; it differs only by the `h` of a capital rho that starts a
+word, which `rho: "contextual"` now writes (`Ródon` → `Rhodon`, see
 [Updating from `1.0.0-rc.19`](#updating-from-100-rc19)):
 
 ```ts

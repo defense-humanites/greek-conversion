@@ -323,10 +323,17 @@ export type NuTauTransliteration = "nt" | "d-initial" | "d-underline-initial";
 /**
  * Selects how rho is written. `"contextual"` writes the `h` of a rough
  * breathing, and that of a rho which Greek orthography always aspirates,
- * whether Greek marks it or not, as the SBL Handbook (§5.3.2, note 3) and
- * the ALA-LC tables do: a rho that starts a word, unless a smooth breathing
- * written in place says otherwise (`ρόδον` → `rhódon`), and the second rho of
- * a pair (`Πύρρος` → `Pýrrhos`); `"marked"` writes it only where Greek writes
+ * as the SBL Handbook (§5.3.2, note 3) and the ALA-LC tables do: the second
+ * rho of a pair, whether Greek marks it or not (`Πύρρος` → `Pýrrhos`), and a
+ * capital rho that starts a word, which capitals leave unmarked (`ΡΟΔΟΣ` →
+ * `RHODOS`), unless a smooth breathing written in place says otherwise, it
+ * is a numeral whose keraia or overline the output writes, or it continues
+ * a word cut by a hyphen and a line break or a space, or by a soft hyphen;
+ * the second rho of a pair keeps its `h` across such a cut, unless a smooth
+ * breathing written in place says otherwise. The case is that of the
+ * output (`text.letterCase`). A lowercase rho without a breathing keeps `r` (`ρόδον` → `ródon`): in a text that
+ * writes the breathings it is part of a word (a syllable, an ending), and in
+ * a monotonic one it has none. `"marked"` writes it only where Greek writes
  * a rough breathing, as ISO 843 and the BnF do (`Πύρρος` → `Pýrros`,
  * `ῥήτωρ` → `rhḗtōr`), and reads every `rh` as a rho with a rough breathing;
  * `"systematic"` writes one final `h` per contiguous rho group.
@@ -424,10 +431,10 @@ export interface DiacriticClassOptions {
  * transliteration the rough breathing is a letter, `h`: it goes with its
  * class (`{ all: "remove", roughBreathing: "preserve" }` keeps it), but for
  * the `h` that `transliteration.rho` writes on a rho without a written
- * breathing (under `"contextual"`, one that starts a word or follows another
- * rho; under `"systematic"`, every one), which stays when the class is
- * removed (`ῥόδον` → `rhódon`). The
- * letters stay as they are spelled: in transliteration, eta and omega keep
+ * breathing (under `"contextual"`, a capital that starts a word or one that
+ * follows another rho, even across a cut word; under `"systematic"`, every
+ * one), which stays when the class is removed (`ΡΥΘΜΟΣ` → `RHYTHMOS`, but
+ * `ῥυθμός` → `rythmos`). The letters stay as they are spelled: in transliteration, eta and omega keep
  * the length mark that `longVowels` selects (`η` → `ē`, `ω` → `ō` by
  * default), which spells the letter and is not a diacritic.
  */

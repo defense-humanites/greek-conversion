@@ -30,7 +30,7 @@ export const BYZANTINE = [
 /**
  * Rough diphthongs after a rho that starts a word: transliteration writes the
  * h of the diphthong before its first vowel and reports its breathing on the
- * second, and the rho writes an h of its own.
+ * second, and a capital rho writes an h of its own.
  */
 const RHO_FORMS = ["ροἱ ΡΑἹ ῥεὑ"];
 
