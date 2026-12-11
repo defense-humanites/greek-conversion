@@ -1,3 +1,4 @@
+import collections
 import threading
 import time
 import typing
@@ -302,6 +303,32 @@ def test_argument_errors_in_python_terms():
     with pytest.raises(ValueError):
         gc.convert("λόγος", "greek", " (" * 50_000)
     assert time.perf_counter() - started < 2
+    # And a key that the message copies, whose quotes are not JSON strings.
+    started = time.perf_counter()
+    with pytest.raises(gc.OptionError):
+        gc.convert("λόγος", "greek", "transliteration", transliteration={'"\\' * 50_000: 1})
+    assert time.perf_counter() - started < 2
+    # A quote of a key leaves the JSON strings after it as they are.
+    with pytest.raises(gc.OptionError) as caught:
+        gc.convert("λόγος", "greek", "transliteration", transliteration={'a"longVowels': 1})
+    assert str(caught.value).startswith('Unknown conversion option: transliteration.a"long_vowels')
+    # A value that is not a string is shown with its type, when its repr does
+    # not say it, and by its type alone when its repr is long, which may hold
+    # what an application would not log.
+    for value, shown in (
+        (collections.UserString("greek"), "UserString 'greek'"),
+        (b"greek", "bytes b'greek'"),
+        ({"k": "v"}, "dict {'k': 'v'}"),
+        ({"secret": "s" * 300}, "dict"),
+        (10**5000, "int"),
+        (3.5, "3.5"),
+        (False, "False"),
+    ):
+        with pytest.raises(ValueError) as caught:
+            gc.convert("λόγος", "greek", value)
+        assert str(caught.value).startswith(
+            f"Unknown format: {shown}, which is not a string; expected one of"
+        ), caught.value
     # A near miss of a name is the engine's, which suggests one.
     with pytest.raises(ValueError, match='did you mean "beta-code"'):
         gc.convert("λόγος", "greek", "betacode")
@@ -386,6 +413,31 @@ def test_a_mapping_is_never_a_handle():
     with pytest.raises(gc.OptionError) as caught:
         gc.convert("λόγος", "greek", "transliteration", {"__handle": 1})
     assert caught.value.path == "__handle"
+
+
+def test_preset_functions_check_their_preset_as_convert_does():
+    # Rather than the error of JSON (`Object of type bytes is not JSON
+    # serializable`).
+    for function in (gc.get_preset_metadata, gc.get_preset_options):
+        for value, message in (
+            (b"x", r"^Expected preset to be a string, .* received bytes b'x'\.$"),
+            (
+                collections.UserString("sbl-general"),
+                r"received UserString 'sbl-general'\.$",
+            ),
+            (
+                gc.prepare_options(preset="sbl-general"),
+                (
+                    r"^Expected the name of a preset, received prepared options: "
+                    rf'name the preset, as in {function.__name__}\("sbl-general"\)\.$'
+                ),
+            ),
+        ):
+            with pytest.raises(TypeError, match=message):
+                function(value)  # type: ignore[arg-type]
+        with pytest.raises(gc.OptionError, match="which is not a string"):
+            function(["sbl-general"])  # type: ignore[arg-type]
+    assert gc.get_preset_options("tlg-core") == {"beta_code": {"case": "uppercase"}}
 
 
 def test_errors():

@@ -194,6 +194,9 @@ def _call(operation: str, *args: Any, options: Any, keywords: Mapping[str, Any])
 
 
 _FORMATS = ("greek", "beta-code", "transliteration")
+# The longest repr that a message shows, as the library bounds the JSON of
+# a value: a longer one may hold what an application would not log.
+_LONGEST = 200
 
 
 def _received(value: object) -> str:
@@ -212,6 +215,23 @@ def _text(value: object) -> str:
     return value
 
 
+def _shown(value: object) -> str:
+    """A value given for a name, as its message shows it: its repr, after its
+    type unless it is a constant or a number (``UserString 'greek'``, whose
+    repr reads as a string's), or its type alone when the repr is longer
+    than a message should be (``os.environ``) or cannot be made."""
+    kind = type(value).__name__
+    try:
+        shown = repr(value)
+    except Exception:  # noqa: BLE001 - an integer of too many digits, a repr that fails.
+        return kind
+    if len(shown) > _LONGEST:
+        return kind
+    if value is None or isinstance(value, (bool, int, float)):
+        return shown
+    return f"{kind} {shown}"
+
+
 def _format(value: object) -> str:
     """A format, checked here when it is not a string; the engine checks the
     names, and suggests one for a near miss. A ValueError, as for an unknown
@@ -219,10 +239,22 @@ def _format(value: object) -> str:
     if not isinstance(value, str):
         expected = ", ".join(f'"{name}"' for name in _FORMATS)
         raise ValueError(  # noqa: TRY004
-            f"Unknown format: {value!r}, which is not a string; expected one "
-            f"of {expected}."
+            f"Unknown format: {_shown(value)}, which is not a string; expected "
+            f"one of {expected}."
         )
     return value
+
+
+def _preset(value: object, function: str) -> Any:
+    """A preset given to a function of presets, as ``convert()`` takes one:
+    a value that JSON does not carry is refused in Python's terms, rather
+    than by the error of JSON; other values are the library's to check."""
+    if isinstance(value, Handle):
+        raise TypeError(
+            "Expected the name of a preset, received prepared options: name "
+            f'the preset, as in {function}("sbl-general").'
+        )
+    return to_js(value, "preset")
 
 
 # --- Results -----------------------------------------------------------------
@@ -667,7 +699,9 @@ def get_preset_options(preset: Preset) -> ConversionOptions:
     >>> get_preset_options("tlg-core")
     {'beta_code': {'case': 'uppercase'}}
     """
-    return from_js(_engine.call("getPresetOptions", preset))
+    return from_js(
+        _engine.call("getPresetOptions", _preset(preset, "get_preset_options"))
+    )
 
 
 def get_preset_metadata(preset: Preset) -> PresetMetadata:
@@ -676,7 +710,9 @@ def get_preset_metadata(preset: Preset) -> PresetMetadata:
     >>> get_preset_metadata("iso-843-type-2")["name"]
     'ISO 843:1997 — Type 2 (transcription)'
     """
-    return from_js(_engine.call("getPresetMetadata", preset))
+    return from_js(
+        _engine.call("getPresetMetadata", _preset(preset, "get_preset_metadata"))
+    )
 
 
 def list_preset_metadata() -> list[PresetMetadata]:

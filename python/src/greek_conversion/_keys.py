@@ -30,7 +30,11 @@ from ._errors import OptionError
 # An identifier in a message or a path, which may be a key of the library.
 _IDENTIFIER = re.compile(r"\b[a-z][a-z0-9]*(?:[A-Z][a-z0-9]*)+\b")
 # A JSON string in a message: a value received or accepted, left as it is.
-_QUOTED = re.compile(r'"(?:[^"\\]|\\.)*"')
+# A quote that no other ends (in a key, which the message shows as given)
+# is taken to the end of its escapes in one step: no JSON string starts
+# within it, and searching again from each of its quotes would take a time
+# that grows as the square of its length.
+_QUOTED = re.compile(r'"(?:[^"\\]|\\.)*(")?')
 # The message of an unknown preset or format, which shows the name given
 # without quotes: that name is left as it was written, a word of JSON
 # (`"null"`) or a key of the library (`"betaCode"`) as any other. The name
@@ -276,6 +280,8 @@ def _outside_quotes(part: str, words: bool) -> str:
     parts = []
     last = 0
     for quoted in _QUOTED.finditer(part):
+        if quoted.group(1) is None:
+            continue
         parts.append(_rewrite(part[last : quoted.start()], words))
         parts.append(quoted.group())
         last = quoted.end()

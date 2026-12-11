@@ -203,6 +203,18 @@ change.
   missing, where the message said `received undefined`
   (`characters.custom[0].forms.transliteration`), or showed `undefined` for
   the letter or the format of an alias (#359).
+- **Python: a message built from a caller's value takes no long time, and
+  does not carry it whole.** An unknown key holding a run of `"\` made the
+  message take a time that grows as its square, with the interpreter held:
+  40,000 characters took 14 s, 0.01 s now (#377). A format that is not a
+  string was shown by its whole `repr` (`os.environ` put the environment
+  into the error); a value whose `repr` is longer than 200 characters is
+  now shown by its type alone, and the others with their type where the
+  `repr` does not say it (`UserString 'greek'`, `bytes b'greek'`).
+  `get_preset_metadata()` and `get_preset_options()` refuse a value that
+  JSON does not carry as `convert()` refuses it, where they raised the
+  error of JSON (`Object of type bytes is not JSON serializable`), and
+  prepared options with a message that says to name the preset (#378).
 - **Python: an empty list is checked as any other.** `convert_many()`,
   `reencode_many()`, and `convert_detailed_many()` given an empty list
   returned an empty list without checking the formats or the options: an
