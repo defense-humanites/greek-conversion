@@ -173,8 +173,7 @@ change.
   string`). A key of a character option that is not given is said to be
   missing, where the message said `received undefined`
   (`characters.custom[0].forms.transliteration`), or showed `undefined` for
-  the letter or the format of an alias (#359). A long name no longer takes a
-  time that grows as its square.
+  the letter or the format of an alias (#359).
 - **Python: an empty list is checked as any other.** `convert_many()`,
   `reencode_many()`, and `convert_detailed_many()` given an empty list
   returned an empty list without checking the formats or the options: an

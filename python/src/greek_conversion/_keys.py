@@ -34,10 +34,10 @@ _QUOTED = re.compile(r'"(?:[^"\\]|\\.)*"')
 # The message of an unknown preset or format, which shows the name given
 # without quotes: that name is left as it was written, a word of JSON
 # (`"null"`) or a key of the library (`"betaCode"`) as any other. The name
-# is found by what it is, not by what follows it, which a name may hold
-# (`"; did you mean "`, a newline): the string received for a preset; for a
-# format, which Python gives as a string, what comes before the end of the
-# message, which names the formats. A preset that is not a string is shown
+# is found by what it is, not by searching for what follows it, which a
+# name may hold (`"; did you mean "`, a newline): the string received for a
+# preset; for a format, which Python gives as a string, what comes before
+# the exact end of the message, which names the formats. A preset that is not a string is shown
 # as JSON, followed by "which is not a string", and read as the other values.
 _NAMED = re.compile(r"Unknown (?:conversion preset(?: for [\w.]*preset)?|format): ")
 
