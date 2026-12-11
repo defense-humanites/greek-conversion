@@ -709,9 +709,14 @@ def test_a_container_that_holds_itself_is_refused_in_python_terms():
         match=r"^Expected characters\.exclude\[0\] .* a list that holds itself\.$",
     ):
         gc.convert("α", "greek", "greek", characters={"exclude": looped})
-    # A value given twice is not one within itself.
+    # A value given twice is not one within itself: a list, a mapping, or a
+    # preset, each of which leaves the path on its own way back.
     shared = ["beta"]
     assert gc.convert("α", "greek", "greek", characters={"exclude": shared, "repertoire": shared}) == "α"
+    group = {"long_vowels": "macron"}
+    assert gc.convert("η", "greek", "transliteration", transliteration=group, source={"transliteration": group}) == "ē"
+    with pytest.raises(gc.OptionError, match=r"^Unknown conversion preset: \[\{"):
+        gc.get_preset_metadata([{"x": 1}] * 2)
 
 
 def test_values_json_does_not_carry_are_refused_in_python_terms():

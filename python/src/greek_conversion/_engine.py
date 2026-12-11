@@ -62,9 +62,10 @@ _LONGEST = 200
 
 def shown(value: object) -> str:
     """A value given for a name, as its message shows it: its repr, after its
-    type unless it is a constant or a number (``UserString 'greek'``, whose
-    repr reads as a string's), or its type alone when the repr is longer
-    than a message should be (``os.environ``) or cannot be made."""
+    type unless it is None, a bool, an int, or a float (``UserString
+    'greek'``, whose repr reads as a string's), or its type alone when the
+    repr is longer than a message should be (``os.environ``) or cannot be
+    made."""
     kind = type(value).__name__
     try:
         text = repr(value)
