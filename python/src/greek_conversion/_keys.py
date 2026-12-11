@@ -159,16 +159,29 @@ _CHARACTER_KEYS: tuple[tuple[str, tuple[str, ...]], ...] = (
 _PRESET = re.compile(r"(?:source\.)?preset(?=[.\[]|$)")
 
 
-def to_js(value: Any, path: str = "", within: frozenset[int] = frozenset()) -> Any:
+def _expected(path: str) -> str:
+    """What a value at ``path`` is expected to be, as its message says."""
+    if _PRESET.fullmatch(path):
+        return "a string"
+    return "a string, a boolean, a list, or a mapping"
+
+
+def to_js(value: Any, path: str = "", within: set[int] | None = None) -> Any:
     """Options as the library reads them: its keys in camelCase.
+
+    ``within`` holds the ids of the containers converted on the path to
+    ``value``: each is added on the way down and removed on the way back,
+    so that a container given twice is not one within itself, and the cost
+    does not grow with the depth. An error leaves ids in it, but ends the
+    conversion that made it.
 
     :raises OptionError: for a key of the library written in camelCase.
     """
-    expected = (
-        "a string"
-        if _PRESET.fullmatch(path)
-        else "a string, a boolean, a list, or a mapping"
-    )
+    if isinstance(value, str):
+        # Most values: a string, which JSON carries as it is.
+        return value
+    if within is None:
+        within = set()
     if isinstance(value, _engine.Handle):
         # Prepared options stand for all the options of a call, and cannot
         # be sent within others.
@@ -183,14 +196,16 @@ def to_js(value: Any, path: str = "", within: frozenset[int] = frozenset()) -> A
         # A container within itself, which JSON could not write either.
         if id(value) in within:
             raise TypeError(
-                f"Expected {path or 'the options'} to be {expected}, received "
-                f"a {type(value).__name__} that holds itself."
+                f"Expected {path or 'the options'} to be {_expected(path)}, "
+                f"received a {type(value).__name__} that holds itself."
             )
-        within |= {id(value)}
+        within.add(id(value))
     if isinstance(value, Mapping) and _PRESET.match(path):
-        return {
+        given = {
             key: to_js(item, f"{path}.{key}", within) for key, item in value.items()
         }
+        within.discard(id(value))
+        return given
     if isinstance(value, Mapping):
         to_camel, camel_keys = _tables()
         converted = {}
@@ -225,6 +240,7 @@ def to_js(value: Any, path: str = "", within: frozenset[int] = frozenset()) -> A
                 )
             name = to_camel.get(key, key) if isinstance(key, str) else key
             converted[name] = to_js(item, where, within)
+        within.discard(id(value))
         return converted
     # Any sequence, as the types of the options say (a list, a tuple, a
     # `UserList`), but text and bytes, which are sequences of their own
@@ -232,9 +248,11 @@ def to_js(value: Any, path: str = "", within: frozenset[int] = frozenset()) -> A
     if isinstance(value, Sequence) and not isinstance(
         value, (str, UserString, bytes, bytearray, memoryview)
     ):
-        return [
+        items = [
             to_js(item, f"{path}[{index}]", within) for index, item in enumerate(value)
         ]
+        within.discard(id(value))
+        return items
     # JSON carries the others faithfully, for the library to check them: a
     # number that it would turn into another, or a value it cannot write,
     # is refused here, in Python's terms.
@@ -248,7 +266,7 @@ def to_js(value: Any, path: str = "", within: frozenset[int] = frozenset()) -> A
     ):
         return value
     raise TypeError(
-        f"Expected {path or 'the options'} to be {expected}, received "
+        f"Expected {path or 'the options'} to be {_expected(path)}, received "
         f"{type(value).__name__} {reprlib.repr(value)}."
     )
 

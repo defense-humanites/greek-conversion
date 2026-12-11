@@ -317,7 +317,7 @@ def test_argument_errors_in_python_terms():
         gc.convert("λόγος", "greek", "transliteration", transliteration={'a"longVowels': 1})
     assert str(caught.value).startswith('Unknown conversion option: transliteration.a"long_vowels')
     # A value that is not a string is shown after its type, unless it is
-    # None, a bool, or a number, and by its type alone when its repr is long,
+    # None, a bool, an int, or a float, and by its type alone when its repr is long,
     # which may hold what an application would not log.
     for value, shown in (
         (collections.UserString("greek"), "UserString 'greek'"),
@@ -711,7 +711,7 @@ def test_a_container_that_holds_itself_is_refused_in_python_terms():
         gc.convert("α", "greek", "greek", characters={"exclude": looped})
     # A value given twice is not one within itself.
     shared = ["beta"]
-    assert gc.convert("α", "greek", "greek", characters={"exclude": shared, "repertoire": shared + ["alpha"]}) == "α"
+    assert gc.convert("α", "greek", "greek", characters={"exclude": shared, "repertoire": shared}) == "α"
 
 
 def test_values_json_does_not_carry_are_refused_in_python_terms():
