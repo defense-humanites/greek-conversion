@@ -694,20 +694,25 @@ def test_quickjs_converts_long_calls_in_its_thread(monkeypatch):
 
 @pytest.mark.skipif(not hasattr(os, "fork"), reason="needs fork")
 def test_quickjs_thread_after_a_fork():
-    # The thread of the long calls is ended before a fork, which Python
-    # warns against in a process of several threads, and started again by
-    # the next long call, in the parent as in the child, which converts in
-    # an engine of its own; the size of the stacks of new threads is as it
-    # was.
+    # The thread of the long calls, idle, is ended before a fork, which
+    # Python warns against in a process of several threads, and started
+    # again by the next long call, in the parent as in the child, which
+    # converts in an engine of its own; the size of the stacks of new
+    # threads is as it was.
     script = textwrap.dedent(
         PRELUDE.format(mode="quickjs")
         + """
 import os
+import warnings
 
 expected = gc.convert(long, "greek", "transliteration")
-assert _engine._backends["quickjs"]._thread.is_alive()
+worker = _engine._backends["quickjs"]._thread
+assert worker.is_alive()
 read, write = os.pipe()
-pid = os.fork()
+# Recorded: turned into an error, the warning of a fork is dropped.
+with warnings.catch_warnings(record=True) as caught:
+    warnings.simplefilter("always")
+    pid = os.fork()
 if pid == 0:
     os.close(read)
     same = gc.convert(long, "greek", "transliteration") == expected
@@ -715,8 +720,11 @@ if pid == 0:
     os._exit(0)
 os.close(write)
 os.waitpid(pid, 0)
+ended = not worker.is_alive()
 print(
     os.read(read, 32).decode(),
+    [str(warning.message) for warning in caught],
+    ended,
     gc.convert(long, "greek", "transliteration") == expected,
     _engine._backends["quickjs"]._thread.is_alive(),
     threading.stack_size(),
@@ -724,14 +732,100 @@ print(
 """
     )
     completed = subprocess.run(
-        [sys.executable, "-W", "error::DeprecationWarning", "-c", script],
+        [sys.executable, "-c", script],
         check=False,
         capture_output=True,
         text=True,
         timeout=60,
     )
     assert (completed.returncode, completed.stderr) == (0, "")
-    assert completed.stdout.split() == ["True", "0", "True", "True", "0"]
+    assert completed.stdout.split() == ["True", "0", "[]", "True", "True", "True", "0"]
+
+
+@pytest.mark.skipif(not hasattr(os, "fork"), reason="needs fork")
+def test_a_fork_while_quickjs_thread_starts():
+    # Another thread holds the lock that guards the size of the stacks, as
+    # it does while the engine's thread starts: the fork does not wait for
+    # it without end, and the child, where that thread does not exist,
+    # converts all the same.
+    output = run(
+        PRELUDE.format(mode="quickjs")
+        + """
+import os
+import signal
+import time
+
+expected = gc.convert(long, "greek", "transliteration")
+held, forked = threading.Event(), threading.Event()
+
+def hold():
+    with _engine._stack_size_lock:
+        held.set()
+        forked.wait(30)
+
+threading.Thread(target=hold).start()
+held.wait()
+start = time.perf_counter()
+pid = os.fork()
+if pid == 0:
+    signal.alarm(10)
+    os._exit(0 if gc.convert(long, "greek", "transliteration") == expected else 1)
+waited = time.perf_counter() - start
+forked.set()
+_, status = os.waitpid(pid, 0)
+print(waited < 5, status)
+"""
+    )
+    assert output == "True 0"
+
+
+@pytest.mark.skipif(not hasattr(os, "fork"), reason="needs fork")
+def test_a_child_forked_from_another_thread_exits():
+    # A child forked from a thread that is not the main one, after a long
+    # call, and that ends by sys.exit(): the engine's thread that its own
+    # long call started does not keep the process from ending.
+    output = run(
+        PRELUDE.format(mode="quickjs")
+        + """
+import os
+import signal
+import sys
+
+expected = gc.convert(long, "greek", "transliteration")
+statuses = []
+
+def fork():
+    pid = os.fork()
+    if pid == 0:
+        signal.alarm(20)
+        sys.exit(0 if gc.convert(long, "greek", "transliteration") == expected else 1)
+    statuses.append(os.waitpid(pid, 0)[1])
+
+thread = threading.Thread(target=fork)
+thread.start()
+thread.join()
+print(statuses)
+"""
+    )
+    assert output == "[0]"
+
+
+def test_an_interruption_while_quickjs_thread_starts(monkeypatch):
+    # Interrupted while the thread of the long calls starts: the engine is
+    # left for a new one, rather than kept with a thread half started.
+    gc.set_engine("quickjs")
+    gc.convert(WORD, "greek", "transliteration")
+    backend = _engine._backends["quickjs"]
+
+    def interrupted() -> threading.Thread:
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(backend, "_start", interrupted)
+    with pytest.raises(KeyboardInterrupt):
+        gc.convert(LONG, "greek", "transliteration")
+    assert backend.interrupted
+    assert gc.convert(LONG, "greek", "transliteration")
+    assert _engine._backends["quickjs"] is not backend
 
 
 def test_v8_interrupted_starts_again_after_a_release():

@@ -148,9 +148,10 @@ a corpus of millions of words in batches of some thousands of strings.
   QuickJS runs a short call in the calling thread: an empty string costs
   it about 20 µs, and the rest of a call is the conversion itself. A call
   of some hundreds of characters or more runs in a thread of the engine's
-  own, so that it can be [interrupted](#interrupting-a-conversion): some
-  10 µs more, and more beside a Python thread that computes, which the two
-  then take turns with.
+  own, so that it can be [interrupted](#interrupting-a-conversion): from
+  some 10 µs to 200 µs more, by the machine and its load, a fifth of the
+  shortest of these calls at most, and more beside a Python thread that
+  computes, which the two then take turns with.
 - **The text and the result.** They cross as JSON, each way: a cost that
   grows with their length, and that `convert_detailed()` pays the most,
   with a span for every token and its losses. On a text, it costs 4 to 5

@@ -51,10 +51,12 @@ change.
   calls that follow take a new engine, started in some 30 ms, as V8 starts
   again after an interrupted call; options prepared before are made again
   there. The exit of the process does not wait for it. That thread is
-  ended before a fork, and started again by the next such call. A shorter
+  ended before a fork, in a process that has no other thread, and started
+  again by the next such call. A shorter
   call runs where it is called, as before, and takes a fraction of a
-  second at most. A call run in the thread takes some 10 µs more, and
-  more beside a Python thread that computes.
+  second at most. A call run in the thread takes from some 10 µs to
+  200 µs more, by the machine and its load, and more beside a Python
+  thread that computes.
 - **Python: an empty list is checked as any other.** `convert_many()`,
   `reencode_many()`, and `convert_detailed_many()` given an empty list
   returned an empty list without checking the formats or the options: an
