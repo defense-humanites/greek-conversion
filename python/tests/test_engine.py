@@ -781,9 +781,10 @@ print(waited < 5, status)
 
 @pytest.mark.skipif(not hasattr(os, "fork"), reason="needs fork")
 def test_a_child_forked_from_another_thread_exits():
-    # A child forked from a thread that is not the main one, after a long
-    # call, and that ends by sys.exit(): the engine's thread that its own
-    # long call started does not keep the process from ending.
+    # A child forked from a thread that is not the main one, and that ends
+    # by sys.exit(), as a child forked from it does: Python does not end
+    # such a process when its thread ends, and a thread of the engine's own
+    # would keep it for ever. Their long calls run where they are called.
     output = run(
         PRELUDE.format(mode="quickjs")
         + """
@@ -794,20 +795,70 @@ import sys
 expected = gc.convert(long, "greek", "transliteration")
 statuses = []
 
+def well():
+    same = gc.convert(long, "greek", "transliteration") == expected
+    return same and _engine._backends["quickjs"]._thread is None
+
 def fork():
     pid = os.fork()
     if pid == 0:
         signal.alarm(20)
-        sys.exit(0 if gc.convert(long, "greek", "transliteration") == expected else 1)
+        child = well()
+        pid = os.fork()
+        if pid == 0:
+            sys.exit(0 if well() else 1)
+        grandchild = os.waitpid(pid, 0)[1] == 0
+        sys.exit(0 if child and grandchild else 1)
     statuses.append(os.waitpid(pid, 0)[1])
 
 thread = threading.Thread(target=fork)
 thread.start()
 thread.join()
-print(statuses)
+# In the parent, and in a child forked from its main thread, they run in
+# the engine's thread.
+pid = os.fork()
+if pid == 0:
+    gc.convert(long, "greek", "transliteration")
+    os._exit(0 if _engine._backends["quickjs"]._thread is not None else 1)
+statuses.append(os.waitpid(pid, 0)[1])
+gc.convert(long, "greek", "transliteration")
+print(statuses, _engine._backends["quickjs"]._thread is not None)
 """
     )
-    assert output == "[0]"
+    assert output == "[0, 0] True"
+
+
+def test_a_thread_converts_after_the_main_thread_ended():
+    # The main thread has ended, and a thread that is not a daemon goes on
+    # converting long texts, a second apart: the engine's thread serves
+    # them until the process ends.
+    output = run(
+        PRELUDE.format(mode="quickjs")
+        + """
+import os
+import time
+
+expected = gc.convert(long, "greek", "transliteration")
+last = [time.monotonic()]
+
+def watch():
+    while time.monotonic() - last[0] < 8:
+        time.sleep(0.2)
+    os._exit(3)
+
+def work():
+    for _ in range(4):
+        time.sleep(1)
+        assert gc.convert(long, "greek", "transliteration") == expected
+        last[0] = time.monotonic()
+    print("converted")
+
+threading.Thread(target=watch, daemon=True).start()
+threading.Thread(target=work).start()
+""",
+        runs=1,
+    )
+    assert output == "converted"
 
 
 def test_an_interruption_while_quickjs_thread_starts(monkeypatch):

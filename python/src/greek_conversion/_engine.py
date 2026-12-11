@@ -271,6 +271,11 @@ _QUICKJS_APART_FROM = 300
 # where the default of a thread is not (128 kB under musl).
 _QUICKJS_STACK = 8 * 1024 * 1024
 _stack_size_lock = threading.Lock()
+# In a process forked from a thread that is not the main one, every call of
+# QuickJS runs where it is called, as a short one does: when that thread
+# ends, Python does not end the process as it does after a main thread, and
+# the thread of the engine, waiting for a call, would keep it for ever.
+_quickjs_in_place = False
 
 
 class _Job:
@@ -312,7 +317,7 @@ class _QuickJSBackend:
         return self._interrupted
 
     def call(self, operation: str, args_json: str) -> str:
-        if len(args_json) < _QUICKJS_APART_FROM:
+        if len(args_json) < _QUICKJS_APART_FROM or _quickjs_in_place:
             return self._call(operation, args_json)
         # QuickJS runs a call to its end, and Python handles no signal
         # meanwhile: Ctrl+C would wait for the conversion, of minutes for
@@ -392,14 +397,7 @@ class _QuickJSBackend:
 
     def _run(self, jobs: queue.SimpleQueue[_Job | None]) -> None:
         while True:
-            try:
-                job = jobs.get(timeout=1)
-            except queue.Empty:
-                if threading.main_thread().is_alive():
-                    continue
-                # A child forked from a thread that has ended since: nothing
-                # else would end the process.
-                return
+            job = jobs.get()
             if job is None:
                 return
             try:
@@ -716,7 +714,7 @@ def _should_start_v8(saving: float) -> bool:
     return _savings >= _V8_START
 
 
-# Whether the thread forking took the lock.
+# Whether the thread forking took the lock, and whether it is a main thread.
 _fork_state = threading.local()
 
 
@@ -728,6 +726,10 @@ def _before_fork() -> None:
     against a fork in a process of several threads, and the child would not
     have it."""
     _fork_state.locked = False
+    # Asked here: in the child, the thread that forked is the main one.
+    _fork_state.off_main = (
+        threading.current_thread() is not threading.main_thread()
+    )
     # Only where it leaves one thread: with others, Python warns all the
     # same, and the thread would wait for them to end.
     if threading.active_count() == 2 and _lock.acquire(blocking=False):
@@ -769,8 +771,12 @@ def _after_fork_in_parent() -> None:
 def _after_fork_in_child() -> None:
     # The lock may have been held by another thread of the parent, and V8's
     # thread does not exist in the child: start afresh.
-    global _lock, _savings, _stack_size_lock, _v8_failed, _v8_forked_unsafely
+    global _lock, _quickjs_in_place, _savings, _stack_size_lock
+    global _v8_failed, _v8_forked_unsafely
     _lock = threading.RLock()
+    if getattr(_fork_state, "off_main", False):
+        # And in the processes forked from this one.
+        _quickjs_in_place = True
     if getattr(_fork_state, "stack_locked", False):
         # Held by this thread since before the fork.
         _fork_state.stack_locked = False

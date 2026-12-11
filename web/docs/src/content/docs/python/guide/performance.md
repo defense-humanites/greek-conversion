@@ -204,6 +204,8 @@ second, and starts again at the next call, QuickJS in some 30 ms. The
 process does not wait for a conversion left behind to exit. A call of less
 than some hundreds of characters runs in the calling thread, where it
 cannot be interrupted, and takes QuickJS a fraction of a second at most.
+In a process forked from a thread that is not the main one, every call
+of QuickJS runs in the calling thread.
 
 ## Long texts and memory
 
