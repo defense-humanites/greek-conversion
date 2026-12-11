@@ -7,13 +7,13 @@ The functions of the main entry point take the names of formats and options
 as values, which they read when they are called. A bundler cannot tell which
 of them an application will use: a bundle that imports `convert()` keeps
 every format, every preset, the validation of options, and the character
-options (`characters`), about 135 kB minified (44 kB with gzip). On a server, this costs nothing that matters,
+options (`characters`), about 136 kB minified (44 kB with gzip). On a server, this costs nothing that matters,
 and the main entry point is the one to use.
 
 For a web page, the `core` entry point converts with the same functions,
 given readers, writers, and options that the application imports. A bundle
 then keeps only those: a page that writes Greek in transliteration with one
-preset weighs 51 kB (17 kB with gzip).
+preset weighs 52 kB (17 kB with gzip).
 
 Speed is no reason to choose either: given the same options, prepared once,
 both convert at the same speed. What counts is preparing them. The main entry
@@ -98,7 +98,7 @@ convert("χάος", greekReader, transliterationWriter, options); // → khaos
 `prepareOptions()` brings the validation of options, the table of the presets,
 and the code of the options that no preset takes (the accent of καί,
 monotonic accentuation, the stigma read as `στ`, the letter case of the whole
-text, and collapsed whitespace) into the bundle, about 19.9 kB (6.0 kB with
+text, and collapsed whitespace) into the bundle, about 20.3 kB (6.1 kB with
 gzip): an application that uses one preset as it is should import it
 instead. Prepared options cannot be changed; prepare them once, outside a
 loop, and use them for every call. The functions of `core` take no other
@@ -127,16 +127,16 @@ try {
 Bundles of the conversions below, made with esbuild for this release,
 minified, then with gzip. The percentage compares the size with gzip to that
 of the same conversion imported from the main entry point: `convert()`
-(134.7 kB, 43.9 kB with gzip), or `convertDetailed()` (135.2 kB, 44.0 kB).
+(136.0 kB, 44.2 kB with gzip), or `convertDetailed()` (136.5 kB, 44.3 kB).
 
 | Conversions                                   | With a preset or the defaults | With `prepareOptions()`        |
 | --------------------------------------------- | ----------------------------- | ------------------------------ |
-| Greek to Beta Code                            | 37.0 kB, 13.1 kB gzip (−70 %) | 56.6 kB, 18.9 kB gzip (−57 %)  |
-| Beta Code to Greek                            | 40.6 kB, 14.0 kB gzip (−68 %) | 58.4 kB, 19.4 kB gzip (−56 %)  |
-| Greek to transliteration                      | 51.4 kB, 17.1 kB gzip (−61 %) | 71.4 kB, 23.1 kB gzip (−47 %)  |
-| Greek and transliteration both ways           | 73.0 kB, 23.8 kB gzip (−46 %) | 90.8 kB, 29.4 kB gzip (−33 %)  |
-| Every format both ways                        | 81.9 kB, 26.9 kB gzip (−39 %) | 99.7 kB, 32.4 kB gzip (−26 %)  |
-| `convertDetailed()`, Greek to transliteration | 83.9 kB, 27.4 kB gzip (−38 %) | 101.7 kB, 32.9 kB gzip (−25 %) |
+| Greek to Beta Code                            | 37.0 kB, 13.1 kB gzip (−70 %) | 57.0 kB, 19.0 kB gzip (−57 %)  |
+| Beta Code to Greek                            | 40.6 kB, 14.0 kB gzip (−68 %) | 58.7 kB, 19.5 kB gzip (−56 %)  |
+| Greek to transliteration                      | 52.1 kB, 17.3 kB gzip (−61 %) | 72.4 kB, 23.4 kB gzip (−47 %)  |
+| Greek and transliteration both ways           | 74.0 kB, 24.0 kB gzip (−46 %) | 92.1 kB, 29.7 kB gzip (−33 %)  |
+| Every format both ways                        | 82.8 kB, 27.1 kB gzip (−39 %) | 101.0 kB, 32.8 kB gzip (−26 %) |
+| `convertDetailed()`, Greek to transliteration | 84.9 kB, 27.6 kB gzip (−38 %) | 103.0 kB, 33.3 kB gzip (−25 %) |
 
 The `core` entry point is worth it in every case above: it leaves out the
 character options, about 11 kB with gzip, which a bundle of the main entry
@@ -149,7 +149,7 @@ characters, or holds a text to the characters of a preset, needs the main
 entry point.
 
 An application whose users choose among the presets imports those it
-offers. If it imports them all, which adds 1.9 kB (0.4 kB with gzip) to a
+offers. If it imports them all, which adds 2.0 kB (0.4 kB with gzip) to a
 bundle with one preset, it still gains nearly as much. A record of its own
 gives them the identifiers of the main entry point:
 
@@ -173,7 +173,7 @@ convert("Θεσσαλονίκη", greekReader, transliterationWriter, offered[ch
 
 A bundler keeps only the presets that the record reads. The application
 writes the names that it shows: `listPresetMetadata()`, from the main entry
-point, would bring the metadata of every preset, about 16 kB.
+point, would bring the metadata of every preset, about 18 kB.
 
 ## Keeping the gain
 
@@ -181,7 +181,7 @@ point, would bring the metadata of every preset, about 16 kB.
   the main entry point, or of the functions of the `document` entry point, in the
   application or in one of its dependencies, brings every format back into
   the bundle. `listPresetMetadata()` brings the metadata of the presets, about
-  16 kB. A library that converts Greek in the browser should import from
+  18 kB. A library that converts Greek in the browser should import from
   `core` too.
 - **Character options stay in the main entry point.** The functions and
   `prepareOptions()` of `core` refuse `characters`, and options prepared with
