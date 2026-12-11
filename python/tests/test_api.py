@@ -51,6 +51,18 @@ def test_engine_type():
                                        "__hash__": str.__hash__})
         with pytest.raises(ValueError, match=r"^Unknown engine: 'zzz';"):
             gc.set_engine(typing.cast(gc.Engine, lying("zzz")))
+        # A proxy, whose __class__ is that of the string it stands for.
+        class Proxy:
+            def __init__(self, wrapped):
+                self.wrapped = wrapped
+            __class__ = property(lambda self: type(self.wrapped))  # type: ignore[assignment]
+            def __str__(self):
+                return str(self.wrapped)
+        gc.set_engine(typing.cast(gc.Engine, Proxy("quickjs")))
+        assert type(gc._engine._requested) is str
+        assert gc.convert("α", "greek", "transliteration") == "a"
+        with pytest.raises(ValueError, match=r"^Unknown engine: 'zzz';"):
+            gc.set_engine(typing.cast(gc.Engine, Proxy("zzz")))
     finally:
         gc.set_engine(None)
 

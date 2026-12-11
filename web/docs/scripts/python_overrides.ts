@@ -165,8 +165,9 @@ metadata or options.`,
   instead.
 `,
       `  unknown format raises a plain \`ValueError\`, an option
-  group of the wrong type or an input that is not a string a \`TypeError\`. The
-  functions take prepared options (\`prepare_options()\`) in place of options.
+  group or a key of the wrong type or an input that is not a string a
+  \`TypeError\`. The functions take prepared options (\`prepare_options()\`) in
+  place of options.
 `,
     ],
     [
@@ -240,6 +241,12 @@ metadata or options.`,
     [
       "such as `transliteration.longVowels` for\n`transliteration.long_vowels`.",
       "such as `transliteration.long_vowels` for `transliteration.long-vowels`.\nA key written in camelCase, as the TypeScript library spells it, is\nrefused with its snake_case spelling.",
+    ],
+    // A dictionary may have keys that are not strings, which JavaScript's
+    // objects cannot.
+    [
+      "and an option group of the wrong type a `TypeError`.",
+      "and an option group or a key of the wrong type a `TypeError`.",
     ],
     // A dictionary cannot hold prepared options, and keywords cannot be
     // added to them.

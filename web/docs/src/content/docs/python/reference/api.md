@@ -65,7 +65,7 @@ text rejected.
 'ho ϝanax'
 ```
 
-- **Raises** `TypeError`: if `text` is not a string.
+- **Raises** `TypeError`: if `text` is not a string, or an option group or key is of the wrong type.
 - **Raises** `ValueError`: if a format is unknown; `OptionError` if a preset, an option key, or an option value is.
 - **Raises** `CharacterScopeError`: if the character options reject a character outside their scope (`out_of_scope="reject"`).
 
