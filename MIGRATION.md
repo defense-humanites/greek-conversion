@@ -214,9 +214,16 @@ is made a string converted under that preset: an array of one name
 a `String` object, an object with a `toString()`. It now throws the
 `OptionError` of an unknown preset: give the name itself.
 
-Nothing else changes when the code runs. In Python, a type checker now checks
-the names of `characters.repertoire` and `characters.exclude`, which are
-letters (`Letter`) or custom characters (`CharacterId`). It reports an
+No other conversion changes. The metadata of seven presets do: the
+limitations of the three ALA-LC presets, of `iso-843-type-1` and
+`iso-843-type-2`, of `perseus`, and of `sbl-general`
+(`getPresetMetadata()`, in Python `get_preset_metadata()`) say more of what
+the presets leave out, or say it otherwise. Code that shows them needs no
+change; a test that holds their text word for word is to be updated.
+
+In Python, a type checker now checks the names of
+`characters.repertoire` and `characters.exclude`, which are letters
+(`Letter`) or custom characters (`CharacterId`). It reports an
 identifier of a custom character written as a plain string (write
 `CharacterId("san")`), and a list built apart whose type is `list[str]`,
 as a list of letters left without an annotation is
@@ -230,7 +237,18 @@ names it as `exclude` does (`CharacterId("san")`).
 In Python, `convert_many()`, `reencode_many()`, and `convert_detailed_many()`
 check their formats and options when the list is empty too: a call with an
 unknown format, option, or preset, which returned an empty list, now raises
-the error that it raises for a list that holds a string.
+the error that it raises for a list that holds a string. An option that
+takes a list takes any sequence, text and bytes excepted: a `deque` or a
+`UserList`, which raised a `TypeError`, is read as a list.
+
+In Python, under QuickJS, the engine of a default installation, the
+conversion of a text of some 260 characters or more runs in a thread of
+the engine's own, so that Ctrl+C interrupts it at once, where it waited
+for the conversion to end. Nothing is to be changed, but in one case: a
+process forked from a thread that `threading` did not start (a thread of C
+code, or of `_thread.start_new_thread()`), before the package is imported,
+ends by `os._exit()` after such a conversion, and no longer by the end of
+its thread.
 
 ### Updating from `1.0.0-rc.19`
 
