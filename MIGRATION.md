@@ -188,6 +188,26 @@ Its ownership, validation, and option boundaries are documented in
 
 ### Updating from `1.0.0-rc.20`
 
+`sbl-general` writes `ωυ` as `ōy`, where it wrote `ōu`: the SBL Handbook
+lists five diphthongs whose upsilon is `u` (*au*, *eu*, *ēu*, *ou*, *ui*),
+and `ωυ` is not one. `Μωυσῆς` gives `Mōysēs` (was `Mōusēs`), and `ἑωυτοῦ`
+gives `heōytou` (was `heōutou`). The preset takes a new value of
+`transliteration.upsilon`, `"y-with-diphthong-u-except-omega"`; the
+defaults and the ALA-LC presets keep `"y-with-diphthong-u"`, which writes
+the `u` of `ωυ` too, as the ALA-LC table does. The preset reads as it
+writes: in a transliteration read with it, converted back to Greek or
+given as `source`, `ōy` is the diphthong `ωυ`, where the `y` was read as an
+upsilon apart (`hōytos` is read `ωὑτος`, was `ὡυτος`). To keep the former
+spelling:
+
+```ts
+convert("Μωυσῆς", "greek", "transliteration", {
+  preset: "sbl-general",
+  transliteration: { upsilon: "y-with-diphthong-u" },
+});
+// → Mōusēs
+```
+
 A preset is named by a string. A value that gives a preset's name when it
 is made a string converted under that preset: an array of one name
 (`{ preset: ["iso-843-type-2"] }`, in Python `preset=["iso-843-type-2"]`),

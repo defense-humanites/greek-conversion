@@ -7,8 +7,35 @@ change.
 
 ## [Unreleased]
 
+### Added
+
+- **`transliteration.upsilon: "y-with-diphthong-u-except-omega"`.** The
+  value writes `u` in the five diphthongs that the SBL Handbook lists (§5.3.2,
+  note 4: *au*, *eu*, *ēu*, *ou*, *ui*) and `y` elsewhere, `ωυ` included:
+  `Μωυσῆς` is `Mōysē̃s`, where the default, `"y-with-diphthong-u"`, which
+  writes the six diphthongs of the ALA-LC table, gives `Mōusē̃s`. Its `ōy`
+  reads back as `ωυ`, without loss; a diaeresis written there (`Μωϋσῆς`) is
+  written on the `y` where diaereses are kept. After an omega, the upsilon
+  is `y` before an iota too (`ωυι` is `ōyi`). Where omega is written `o`
+  (`longVowels: "omit"`), `ωυ` is written as `ου` is, as under the default.
+
 ### Changed
 
+- **`sbl-general` writes `ωυ` as `ōy`.** The preset takes the new value of
+  `transliteration.upsilon`, and so writes `u` in the five diphthongs of the
+  Handbook only: `Μωυσῆς` gives `Mōysēs` and `ἑωυτοῦ` gives `heōytou`, where
+  they gave `Mōusēs` and `heōutou`. The preset wrote the `u` of `ωυ` as
+  ALA-LC does, and its metadata said that the pair does not occur in the
+  Greek of the Bible, for which the Handbook writes: the Septuagint writes
+  the name of Moses so. The limitation now states the rule; the coverage
+  stays `complete`. The preset reads as it writes: its `ōy` is the
+  diphthong `ωυ`, where the `y` was read as an upsilon apart. `hōytos` is
+  read `ωὑτος` (was `ὡυτος`), and `Mōysēs`, read with the preset as
+  `source` and written with the defaults, gives `Mōusēs` (was `Mōÿsēs`).
+  The defaults and the ALA-LC presets
+  do not change: `transliteration: { upsilon: "y-with-diphthong-u" }` with
+  the preset gives the former spelling. Found by the audit of the presets
+  after rc.20.
 - **The scope of a preset, in the playground's code and the metadata.** The
   playground converts in the scope of the preset chosen
   (`characters: { scope: "preset" }`), and its *Code* tab now names that

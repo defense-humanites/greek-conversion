@@ -165,7 +165,7 @@ const PRESET_OPTIONS = {
       roughBreathing: "preserve",
     },
     transliteration: {
-      upsilon: "y-with-diphthong-u",
+      upsilon: "y-with-diphthong-u-except-omega",
     },
   },
   "tlg-core": {

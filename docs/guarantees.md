@@ -122,7 +122,12 @@ protects these behaviors.
   - two vowels at the start of a word that each carry a smooth breathing,
     under `diacritics.smoothBreathing: "remove"`: the breathing of the first
     goes, and the second, which then belongs to a diphthong, goes at the
-    next conversion (`ἀἰ` gives `αἰ`, then `αι`).
+    next conversion (`ἀἰ` gives `αἰ`, then `αι`);
+  - a vowel after a left keraia, then an upsilon with a rough breathing,
+    then an iota, a form that no numeral has: the `h` is written before the
+    upsilon, as in a numeral, and read on the iota, before which it is
+    then written (under `iso-843-type-1`, `͵ηὑι` gives `͵īhyi`, then
+    `͵īyhi`; under `sbl-general`, `͵ωὑι` gives `͵ōhyi`, then `͵ōyhi`).
 - **A lossless conversion is reversible.** When `convertDetailed()` reports
   `lossy: false`, converting the output back with the same options gives the
   same canonical text, a letter that character options keep out of their
@@ -140,8 +145,10 @@ protects these behaviors.
 - **The default transliteration is the library's own.** It uses the letters
   of the SBL Handbook of Style (§5.3), which the `sbl-general` preset writes,
   and keeps the accents, iota subscript, diaeresis, and quantity marks that
-  the Handbook leaves out. No preset names it, since no published convention
-  defines it.
+  the Handbook leaves out. It differs from the preset by one pair of
+  letters: `ωυ`, which it writes `ōu`, as the ALA-LC table does, where the
+  Handbook's rule gives `ōy`. No preset names it, since no published
+  convention defines it.
 - **Options are checked.** A misspelled option never falls back to a default.
   An unknown option key, value, or preset, or two values that cannot be
   combined, throws an `OptionError`. It is a `RangeError` that names the option

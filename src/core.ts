@@ -84,7 +84,8 @@ export type { PreparedOptions } from "./prepared.ts";
  *
  * Without options, the defaults apply: the library's own transliteration,
  * the letters of the SBL Handbook of Style with the accents, iota subscript,
- * diaeresis, and quantity marks that the Handbook leaves out.
+ * diaeresis, and quantity marks that the Handbook leaves out, and `ωυ`
+ * written `ōu`, as the ALA-LC table writes it.
  *
  * @example
  * ```ts

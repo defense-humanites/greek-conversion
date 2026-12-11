@@ -214,7 +214,7 @@ unknown keys and values rejected at runtime. Adding a key or a value is a minor 
 default behavior of an existing call never changes in a minor release. The
 default transliteration is the library's own: the letters of the SBL Handbook
 of Style, which `sbl-general` writes, with the marks that the Handbook leaves
-out.
+out, and `ωυ` written `ōu`, as the ALA-LC table writes it.
 
 `ResolvedConversionOptions` is an **output** type describing the effective
 configuration returned by `resolveConversionOptions()`. New fields appear in
