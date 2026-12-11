@@ -39,6 +39,12 @@ change.
 
 ### Fixed
 
+- **Python: any sequence in the options.** The types of the options say
+  `Sequence`, but the bridge took only a list or a tuple: a `UserList`, a
+  `deque`, or a sequence of one's own passed the type checker, then raised
+  a `TypeError`. Any sequence is now a list for the library, text and bytes
+  excepted, and the message for a value given where a list is expected says
+  "a list or a tuple" (#356).
 - **Python: a conversion can be interrupted under QuickJS.** QuickJS, the
   engine of a default installation, runs a call to its end, and Python
   handled no signal meanwhile: Ctrl+C, or the *Interrupt* of a notebook,
