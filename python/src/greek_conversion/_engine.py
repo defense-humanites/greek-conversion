@@ -16,7 +16,9 @@ QuickJS starts at its first use, and V8 once the time it would have saved
 pays for its start; V8 runs in a thread of its own (:class:`_V8Backend`),
 closed before a fork that would crash it (:func:`_before_fork`); QuickJS
 runs its short calls where they are made, and the others in a thread of
-its own, where they can be interrupted (:class:`_QuickJSBackend`).
+its own, where they can be interrupted (:class:`_QuickJSBackend`), but in
+a process forked from a thread that is not the main one, where every call
+runs where it is made.
 :func:`set_engine`, or the environment variable ``GREEK_CONVERSION_ENGINE``,
 chooses one engine, or the mode; without V8, QuickJS serves alone. Calls
 are serialized by a lock, since neither binding allows concurrent calls
@@ -275,7 +277,14 @@ _stack_size_lock = threading.Lock()
 # QuickJS runs where it is called, as a short one does: when that thread
 # ends, Python does not end the process as it does after a main thread, and
 # the thread of the engine, waiting for a call, would keep it for ever.
-_quickjs_in_place = False
+# Asked of the process too, where the package is imported: forked before,
+# the child has no word of the fork, but its main thread is the thread that
+# forked, which threading keeps as it was made, where the main thread of a
+# process that was not forked so is of a class of its own. A name that
+# threading does not publish: without it, the fork alone tells.
+_quickjs_in_place = not isinstance(
+    threading.main_thread(), getattr(threading, "_MainThread", object)
+)
 
 
 class _Job:

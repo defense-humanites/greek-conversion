@@ -606,12 +606,14 @@ try:
     print("not interrupted")
 except KeyboardInterrupt:
     waited = time.perf_counter() - start
+    # The conversion left behind ends, and its thread with it, before any
+    # other call: the next one closes the engine, which ends it too.
+    worker.join(timeout=20)
+    ended = not worker.is_alive()
     start = time.perf_counter()
     word = gc.convert("Θεσσαλονίκη", "greek", "transliteration", prepared)
     text = gc.convert(long, "greek", "transliteration")
     elapsed = time.perf_counter() - start
-    # The conversion left behind ends, and its thread with it.
-    worker.join(timeout=20)
     print(
         waited,
         elapsed,
@@ -620,7 +622,7 @@ except KeyboardInterrupt:
         first.interrupted,
         word,
         len(text),
-        worker.is_alive(),
+        not ended,
     )
 """
     )
@@ -739,7 +741,13 @@ print(
         timeout=60,
     )
     assert (completed.returncode, completed.stderr) == (0, "")
-    assert completed.stdout.split() == ["True", "0", "[]", "True", "True", "True", "0"]
+    same, child_stack, warned, *parent = completed.stdout.split()
+    assert (same, child_stack) == ("True", "0")
+    assert parent == ["True", "True", "True", "0"]
+    if sys.version_info[:2] != (3, 12):
+        # Python 3.12 counts the threads of the system, where one that
+        # Python has seen end may linger for an instant.
+        assert warned == "[]"
 
 
 @pytest.mark.skipif(not hasattr(os, "fork"), reason="needs fork")
@@ -777,6 +785,81 @@ print(waited < 5, status)
 """
     )
     assert output == "True 0"
+
+
+@pytest.mark.skipif(not hasattr(os, "fork"), reason="needs fork")
+def test_a_fork_waits_for_quickjs_thread_to_start():
+    # Another thread has changed the size of the stacks under its lock, as
+    # the start of the engine's thread does, for a moment: the fork waits
+    # for the lock, and the child is born with the size as it was.
+    output = run(
+        PRELUDE.format(mode="quickjs")
+        + """
+import os
+import time
+
+held = threading.Event()
+
+def start():
+    with _engine._stack_size_lock:
+        former = threading.stack_size(_engine._QUICKJS_STACK)
+        held.set()
+        time.sleep(0.3)
+        threading.stack_size(former)
+
+thread = threading.Thread(target=start)
+thread.start()
+held.wait()
+pid = os.fork()
+if pid == 0:
+    os._exit(0 if threading.stack_size() == 0 else 1)
+_, status = os.waitpid(pid, 0)
+thread.join()
+print(status, threading.stack_size())
+"""
+    )
+    assert output == "0 0"
+
+
+@pytest.mark.skipif(not hasattr(os, "fork"), reason="needs fork")
+def test_a_child_that_imports_the_package_exits():
+    # A child forked from a thread that is not the main one, before the
+    # package is imported: nothing told the package of the fork, and its
+    # long calls run where they are called all the same, so that the child
+    # ends by sys.exit().
+    script = """
+import os
+import signal
+import sys
+import threading
+
+statuses = []
+
+def fork():
+    pid = os.fork()
+    if pid == 0:
+        signal.alarm(20)
+        import greek_conversion as gc
+        from greek_conversion import _engine
+
+        gc.set_engine("quickjs")
+        text = "Θουκυδίδης Ἀθηναῖος ξυνέγραψε τὸν πόλεμον. " * 60
+        converted = gc.convert(text, "greek", "transliteration")
+        apart = _engine._backends["quickjs"]._thread is not None
+        sys.exit(0 if converted and not apart else 1)
+    statuses.append(os.waitpid(pid, 0)[1])
+
+thread = threading.Thread(target=fork)
+thread.start()
+thread.join()
+import greek_conversion as gc
+from greek_conversion import _engine
+
+# Imported in a thread of a process that was not forked so, the package
+# runs its long calls in the engine's thread.
+print(statuses, _engine._quickjs_in_place)
+"""
+    assert run(script) == "[0] False"
 
 
 @pytest.mark.skipif(not hasattr(os, "fork"), reason="needs fork")
@@ -830,35 +913,29 @@ print(statuses, _engine._backends["quickjs"]._thread is not None)
 
 def test_a_thread_converts_after_the_main_thread_ended():
     # The main thread has ended, and a thread that is not a daemon goes on
-    # converting long texts, a second apart: the engine's thread serves
-    # them until the process ends.
+    # converting long texts: the engine's thread waits for them, however
+    # long, until the process ends.
     output = run(
         PRELUDE.format(mode="quickjs")
         + """
-import os
 import time
 
 expected = gc.convert(long, "greek", "transliteration")
-last = [time.monotonic()]
-
-def watch():
-    while time.monotonic() - last[0] < 8:
-        time.sleep(0.2)
-    os._exit(3)
+worker = _engine._backends["quickjs"]._thread
+main = threading.main_thread()
 
 def work():
-    for _ in range(4):
-        time.sleep(1)
-        assert gc.convert(long, "greek", "transliteration") == expected
-        last[0] = time.monotonic()
-    print("converted")
+    main.join()
+    time.sleep(1.5)
+    alive = worker.is_alive()
+    same = gc.convert(long, "greek", "transliteration") == expected
+    print(alive, same, _engine._backends["quickjs"]._thread is worker)
 
-threading.Thread(target=watch, daemon=True).start()
 threading.Thread(target=work).start()
 """,
         runs=1,
     )
-    assert output == "converted"
+    assert output == "True True True"
 
 
 def test_an_interruption_while_quickjs_thread_starts(monkeypatch):
