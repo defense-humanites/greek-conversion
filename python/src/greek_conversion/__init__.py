@@ -219,7 +219,8 @@ def _format(value: object) -> str:
     if not isinstance(value, str):
         expected = ", ".join(f'"{name}"' for name in _FORMATS)
         raise ValueError(  # noqa: TRY004
-            f"Unknown format: {value!r}; expected one of {expected}."
+            f"Unknown format: {value!r}, which is not a string; expected one "
+            f"of {expected}."
         )
     return value
 

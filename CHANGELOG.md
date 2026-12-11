@@ -170,6 +170,17 @@ change.
   package cannot tell. A call run in the thread takes from some
   10 µs to 200 µs more, by the machine and its load, and more beside a
   Python thread that computes.
+- **Python: the messages show what was given.** The name of an unknown
+  preset or format is shown as it was written: `preset="null"` showed
+  `None`, Python's word for JSON's `null`, `"true"` and `"false"` showed
+  `True` and `False`, and a name spelled as a key of the library showed that key
+  in snake_case (`preset="longVowels"` showed `long_vowels`, a format
+  `"betaCode"` showed `beta_code`) (#369). A format that is not a string is
+  said not to be one, as a preset is (`Unknown format: None, which is not a
+  string`). A key of a character option that is not given is said to be
+  missing, where the message said `received undefined`
+  (`characters.custom[0].forms.transliteration`), or showed `undefined` for
+  the letter or the format of an alias (#359).
 - **Python: an empty list is checked as any other.** `convert_many()`,
   `reencode_many()`, and `convert_detailed_many()` given an empty list
   returned an empty list without checking the formats or the options: an
