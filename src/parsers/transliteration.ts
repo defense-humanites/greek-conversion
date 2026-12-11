@@ -10,6 +10,7 @@ import {
   isAuEuOuAt,
   isBoundaryTransparent,
   isDiphthongAt,
+  isDiphthongExceptOmegaAt,
   isGreekNumeralContext,
   isVowel,
   isVowelUpsilonAt,
@@ -221,6 +222,9 @@ function readTransliteration(
   // An omega written like an omicron, before the upsilon ISO 843 Type 2
   // writes `y` after it.
   const omegaAsO = omitLength && upsilon === "y-with-ou-v-f";
+  // The rules that write `u` in the diphthongs, `υι` included.
+  const diphthongU = upsilon === "y-with-diphthong-u" ||
+    upsilon === "y-with-diphthong-u-except-omega";
   const nasalGamma = transliteration?.nasalGamma;
   // Where gamma stays `g` before kappa but is `n` before chi, `kh` after `g`
   // is kappa followed by a rough breathing (`γκἡ` → `gkhē`), not chi.
@@ -539,7 +543,7 @@ function readTransliteration(
 
     if (
       letter === "upsilon" &&
-      (upsilon === "y-with-diphthong-u" || upsilon === "y-with-au-eu-ou" ||
+      (diphthongU || upsilon === "y-with-au-eu-ou" ||
         upsilon === "y-with-ou-v-f") &&
       sourceLower === "y"
     ) {
@@ -552,6 +556,8 @@ function readTransliteration(
       // with y (u, or v and f under ISO 843 Type 2).
       const wouldRenderU = upsilon === "y-with-diphthong-u"
         ? isDiphthongAt(pair, 0)
+        : upsilon === "y-with-diphthong-u-except-omega"
+        ? isDiphthongExceptOmegaAt(pair, 0)
         : isAuEuOuAt(pair, 0) ||
           upsilon === "y-with-ou-v-f" && isVowelUpsilonAt(pair, 0);
       // A diaeresis and a breathing never share a vowel (`hy` is ὑ).
@@ -575,7 +581,7 @@ function readTransliteration(
 
     if (
       letter === "iota" &&
-      upsilon === "y-with-diphthong-u" &&
+      diphthongU &&
       contextualY.has(out.length - 1) &&
       !splitByCoronis.has(out.length - 1) &&
       // A diaeresis and a breathing never share a vowel (`yhi` is υἱ).
@@ -593,10 +599,25 @@ function readTransliteration(
 
     if (
       letter === "upsilon" &&
-      upsilon === "y-with-diphthong-u" &&
+      diphthongU &&
       sourceLower === "y"
     ) {
-      contextualY.add(out.length);
+      // After an omega, `y` is the upsilon of `ωυ`, which says nothing of
+      // the iota after it.
+      let at = out.length - 1;
+      if (bnfKeraia) {
+        for (
+          let token = out[at];
+          token?.kind === "literal" && token.value === DEXIA_KERAIA;
+          token = out[--at]
+        );
+      }
+      const previous = out[at];
+      if (
+        !(upsilon === "y-with-diphthong-u-except-omega" && !omitLength &&
+          previous?.kind === "grapheme" && previous.letter === "omega" &&
+          !splitByCoronis.has(out.length - 1))
+      ) contextualY.add(out.length);
     }
 
     const keraia = bnfKeraia && (marks & ACUTE) !== 0 && !isVowel(letter);

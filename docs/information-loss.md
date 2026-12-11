@@ -132,7 +132,12 @@ Default transliteration has these intrinsic ambiguities:
   and `ὀυ` takes the diaeresis. Where the breathing would not read back on the first vowel (inside a
   word, or in a numeral, which takes no breathing), the `y` carries a
   diaeresis, which reads back too: `ἀἑυ` → `aheÿ` → `ἀἑϋ`, and
-  `convertDetailed()` reports `added-diacritic`;
+  `convertDetailed()` reports `added-diacritic`. A pair that the rule writes
+  with `y` as a diphthong, as `ωυ` under
+  `"y-with-diphthong-u-except-omega"` (`ἑωυτοῦ` → `heōytoũ`), reads back as
+  that diphthong: there the `y` says nothing of a hiatus, and a breathing
+  written on the first vowel reads back on the second, which
+  `convertDetailed()` reports;
 - with the default `nasalGamma: "nasal"`, Greek gamma and nu before a velar can
   both be read as nasal gamma after transliteration;
 - the `h` of a rough breathing precedes its vowel or diphthong inside a word as

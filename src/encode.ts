@@ -20,6 +20,7 @@ import {
   isAuEuOuAt,
   isBoundaryTransparent,
   isDiphthongAt,
+  isDiphthongExceptOmegaAt,
   isGreekNumeralContext,
   isKeptLetter,
   isNasalGamma,
@@ -1634,8 +1635,18 @@ function transliterationBase(
           ? "u"
           : "y";
       case "y-with-diphthong-u":
+      case "y-with-diphthong-u-except-omega":
+        // The upsilon that ends a diphthong, or that starts `υι`. Without
+        // `ωυ`, the pair is tested as it reads back: an omega written `o`
+        // (`longVowels: "omit"`) is an omicron there, and its `ωυ` is
+        // written as `ου` is.
         return isDiphthongAt(document, index - 1) &&
-              readsBack(document, index - 1, options, isDiphthongAt) &&
+              readsBack(
+                document,
+                index - 1,
+                options,
+                diphthongWithU(options.transliteration.upsilon),
+              ) &&
               !roughInNumeral(
                 rendered,
                 index - 1,
@@ -1645,7 +1656,8 @@ function transliterationBase(
               ) ||
             isDiphthongAt(document, index) &&
               readsBack(document, index, options, isDiphthongAt) &&
-              !roughInNumeral(rendered, index, options, document, context)
+              !roughInNumeral(rendered, index, options, document, context) &&
+              !followsOmegaWrittenY(document, index, options)
           ? "u"
           : "y";
       default:
@@ -2572,10 +2584,17 @@ function separatesIotaAfterY(
     first?.kind !== "grapheme" || first.letter !== "upsilon" ||
     splitByCoronis(first, options)
   ) return false;
+  // After an omega, the upsilon is written y and starts no `υι`.
+  if (followsOmegaWrittenY(document, index - 1, options)) return false;
   // An upsilon that ends a diphthong is written u.
   if (
     isDiphthongAt(document, index - 2) &&
-    readsBack(document, index - 2, options, isDiphthongAt)
+    readsBack(
+      document,
+      index - 2,
+      options,
+      diphthongWithU(options.transliteration?.upsilon),
+    )
   ) return false;
   const written = (mark: Diacritic) =>
     first.diacritics.has(mark) &&
@@ -2605,7 +2624,57 @@ function separatesUnder(
   upsilon: TransliterationOptions["upsilon"] | undefined,
 ): boolean {
   return upsilon === "y-with-au-eu-ou" || upsilon === "y-with-diphthong-u" ||
+    upsilon === "y-with-diphthong-u-except-omega" ||
     upsilon === "y-with-ou-v-f";
+}
+
+/**
+ * Whether the upsilon at `index` follows an omega under
+ * `"y-with-diphthong-u-except-omega"`: it is written `y` there, before an
+ * iota too, whatever marks the three vowels carry.
+ */
+function followsOmegaWrittenY(
+  document: Document,
+  index: number,
+  options: ConversionOptions,
+): boolean {
+  if (
+    options.transliteration?.upsilon !== "y-with-diphthong-u-except-omega"
+  ) return false;
+  // A keraia written as an acute reads back as the accent of its letter.
+  let at = index - 1;
+  if (options.transliteration.keraia === "acute-comma") {
+    for (
+      let token = document[at];
+      token?.kind === "literal" && token.value === DEXIA_KERAIA;
+      token = document[--at]
+    );
+  }
+  const previous = document[at];
+  // An omega written `o` reads back as an omicron, whose `ου` is written u.
+  return previous?.kind === "grapheme" && previous.letter === "omega" &&
+    options.transliteration.longVowels !== "omit" &&
+    !splitByCoronis(previous, options);
+}
+
+/** Whether a rule for upsilon writes `u` in the diphthongs, `υι` included. */
+function writesDiphthongU(
+  upsilon: TransliterationOptions["upsilon"] | undefined,
+): boolean {
+  return upsilon === "y-with-diphthong-u" ||
+    upsilon === "y-with-diphthong-u-except-omega";
+}
+
+/**
+ * The pairs that end with an upsilon written `u` under such a rule: every
+ * diphthong, or every one but `ωυ`.
+ */
+function diphthongWithU(
+  upsilon: TransliterationOptions["upsilon"] | undefined,
+): (document: Document, start: number) => boolean {
+  return upsilon === "y-with-diphthong-u-except-omega"
+    ? isDiphthongExceptOmegaAt
+    : isDiphthongAt;
 }
 
 /** Whether a letter can take a separation diaeresis: iota or upsilon. */
@@ -2632,7 +2701,7 @@ function writesSeparationDiaeresis(
     token.letter === "upsilon" && writtenAsEta(first, options);
   if (!etaLike && !hasHiatusMark(first)) return false;
   if (token.letter === "iota") {
-    return upsilon === "y-with-diphthong-u" &&
+    return writesDiphthongU(upsilon) &&
       separatesIotaAfterY(document, index, options);
   }
   if (token.letter !== "upsilon") return false;
@@ -2647,8 +2716,8 @@ function writesSeparationDiaeresis(
     },
     token,
   ];
-  const wouldBeDiphthong = upsilon === "y-with-diphthong-u"
-    ? isDiphthongAt(unmarked, 0)
+  const wouldBeDiphthong = writesDiphthongU(upsilon)
+    ? diphthongWithU(upsilon)(unmarked, 0)
     : isAuEuOuAt(unmarked, 0) ||
       upsilon === "y-with-ou-v-f" && isVowelUpsilonAt(unmarked, 0);
   if (!wouldBeDiphthong) return false;

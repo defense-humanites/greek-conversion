@@ -493,6 +493,20 @@ export function isDiphthongAt(document: Document, start: number): boolean {
     !second.diacritics.has("diaeresis");
 }
 
+/**
+ * The diphthongs whose upsilon the SBL Handbook writes `u` (§5.3.2, note 4:
+ * au, eu, ēu, ou, ui): every diphthong but `ωυ`, which the note does not
+ * list.
+ */
+export function isDiphthongExceptOmegaAt(
+  document: Document,
+  start: number,
+): boolean {
+  if (!isDiphthongAt(document, start)) return false;
+  const first = document[start];
+  return first?.kind === "grapheme" && first.letter !== "omega";
+}
+
 /** The three upsilon pairs transliterated with u by ISO 843 and BnF. */
 export function isAuEuOuAt(document: Document, start: number): boolean {
   if (!isDiphthongAt(document, start)) return false;
