@@ -223,6 +223,15 @@ change.
   as it was given, its keys neither converted nor checked as options; a
   container that holds itself, anywhere in the options, is refused in
   Python's terms, where it raised `RecursionError`.
+- **Python: `set_engine()` takes a name, and the options take string
+  keys.** `set_engine(UserString("v8"))` was taken, since it compares equal
+  to `"v8"`; the engines were then keyed by it, and every later call to
+  `set_engine()` raised a `TypeError` until the process ended. A value
+  that is not a string is now refused as an unknown engine, and a subclass
+  of `str` is kept as a plain string. A key of the options that is not a
+  string raised the error of JSON (a tuple), or was made a string by it and
+  refused as an unknown option (`1`, `None`, `True`): each now raises a
+  `TypeError` that names where it was (#380).
 - **Python: an empty list is checked as any other.** `convert_many()`,
   `reencode_many()`, and `convert_detailed_many()` given an empty list
   returned an empty list without checking the formats or the options: an

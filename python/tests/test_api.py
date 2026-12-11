@@ -27,6 +27,19 @@ def test_engine_type():
     # A value that is not a string is shown as a format is (#378).
     with pytest.raises(ValueError, match=r"^Unknown engine: dict; expected one of"):
         gc.set_engine(typing.cast(gc.Engine, {"secret": "s" * 300}))
+    # A value that only compares equal to a mode is not one: it keyed the
+    # engines, and every later call to set_engine() raised a TypeError.
+    with pytest.raises(ValueError, match=r"^Unknown engine: UserString 'quickjs';"):
+        gc.set_engine(typing.cast(gc.Engine, collections.UserString("quickjs")))
+    try:
+        gc.set_engine("quickjs")
+        assert gc.convert("α", "greek", "transliteration") == "a"
+        # A subclass of str is a string, kept as a plain one.
+        gc.set_engine(typing.cast(gc.Engine, type("Name", (str,), {})("quickjs")))
+        assert type(gc._engine._requested) is str
+        assert gc.convert("α", "greek", "transliteration") == "a"
+    finally:
+        gc.set_engine(None)
 
 
 def test_resolved_options_have_their_types_keys():
@@ -717,6 +730,24 @@ def test_a_container_that_holds_itself_is_refused_in_python_terms():
     assert gc.convert("η", "greek", "transliteration", transliteration=group, source={"transliteration": group}) == "ē"
     with pytest.raises(gc.OptionError, match=r"^Unknown conversion preset: \[\{"):
         gc.get_preset_metadata([{"x": 1}] * 2)
+
+
+def test_keys_that_are_not_strings_are_refused_in_python_terms():
+    # Rather than the error of JSON (a tuple), or a key that JSON makes of a
+    # number, a boolean, or None, which the library then knew as no option.
+    for options, path, shown in (
+        ({("a", "b"): 1}, "the options", "tuple ('a', 'b')"),
+        ({"transliteration": {1: "x"}}, "transliteration", "int 1"),
+        ({"characters": {None: 1}}, "characters", "NoneType None"),
+        ({"preset": {("a",): 1}}, "preset", "tuple ('a',)"),
+    ):
+        with pytest.raises(TypeError) as caught:
+            gc.convert("α", "greek", "transliteration", options)  # type: ignore[arg-type]
+        assert str(caught.value) == (
+            f"Expected the keys of {path} to be strings, received {shown}."
+        )
+    with pytest.raises(TypeError, match=r"^Expected the keys of preset to be strings"):
+        gc.get_preset_metadata({("a",): 1})  # type: ignore[arg-type]
 
 
 def test_values_json_does_not_carry_are_refused_in_python_terms():

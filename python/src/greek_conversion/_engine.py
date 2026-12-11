@@ -525,9 +525,14 @@ def set_engine(name: Engine | None) -> None:
     >>> set_engine(None)
     """
     global _requested, _mode
-    if name is not None and name not in MODES:
+    # A string, of which a mode is one: a value that only compares equal to
+    # one (a `UserString`) would key the engines, which name them as strings.
+    if name is not None and (not isinstance(name, str) or name not in MODES):
         given = repr(name) if isinstance(name, str) else shown(name)
         raise ValueError(f"Unknown engine: {given}; expected one of {MODES}.")
+    if name is not None:
+        # A subclass of `str`, as plain as the others.
+        name = cast("Engine", str(name))
     with _lock:
         if _backends:
             _log.debug("Closed by set_engine(): %s.", ", ".join(sorted(_backends)))

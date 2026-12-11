@@ -200,6 +200,15 @@ def to_js(value: Any, path: str = "", within: set[int] | None = None) -> Any:
                 f"received a {type(value).__name__} that holds itself."
             )
         within.add(id(value))
+    if isinstance(value, Mapping):
+        # Keys are names, as JSON writes them: another key, which JSON would
+        # refuse (a tuple) or turn into one (a number), is not an option.
+        for key in value:
+            if not isinstance(key, str):
+                raise TypeError(
+                    f"Expected the keys of {path or 'the options'} to be "
+                    f"strings, received {type(key).__name__} {reprlib.repr(key)}."
+                )
     if isinstance(value, Mapping) and _PRESET.match(path):
         given = {
             key: to_js(item, f"{path}.{key}", within) for key, item in value.items()
