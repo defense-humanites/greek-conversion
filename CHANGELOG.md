@@ -176,14 +176,15 @@ change.
   engine's `TypeError` where an unknown format throws a `RangeError`; a
   format that is not a string is now shown as a preset is, followed by
   what it is not (`Unknown format: null, which is not a string`), and an
-  array is no longer sent to the readers and writers of `./core`. In the
-  document API, `validateDocument()` took a letter or a glyph variant that
-  is not a string for the name it gives as one (`letter: ["alpha"]`, an
-  object whose `toString()` answers `"alpha"`), and threw the engine's
-  `TypeError` for one without a prototype: it reports `invalid-letter` or
-  `invalid-glyph-variant`. An object or an array whose JSON is longer than
-  200 characters is shown as `an object`, so that a message does not carry
-  it whole (#363, #364).
+  array is no longer sent to the readers and writers of `./core`. In every
+  message, a value other than a string whose JSON is longer than 200
+  characters is shown as what it is (`an object`), so that the message
+  does not carry it whole. In the document API, `validateDocument()` took
+  a letter or a glyph variant that is not a string for the name it gives
+  as one (`letter: ["alpha"]`, an object whose `toString()` answers
+  `"alpha"`), and threw the engine's `TypeError` for one without a
+  prototype: it reports `invalid-letter` or `invalid-glyph-variant` (#363,
+  #364).
 - **Python: an empty list is checked as any other.** `convert_many()`,
   `reencode_many()`, and `convert_detailed_many()` given an empty list
   returned an empty list without checking the formats or the options: an

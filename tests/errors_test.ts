@@ -704,6 +704,11 @@ test("a value that JSON does not write is refused as any other", () => {
     [NaN, "NaN"],
     [Infinity, "Infinity"],
     [{ long: "x".repeat(300) }, "an object"],
+    // At the bound, and past it, which a string has not.
+    [["x".repeat(196)], `["${"x".repeat(196)}"]`],
+    [["x".repeat(197)], "an object"],
+    ["x".repeat(300), `"${"x".repeat(300)}"`],
+    [Object.assign(() => "e", { toJSON: () => "x".repeat(300) }), "a function"],
     [undefined, ""],
   ] as const;
   for (const [value, shown] of values) {
