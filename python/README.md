@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <b>A library that converts Ancient, Byzantine, and Modern Greek
+  <b>A Python package that converts Ancient, Byzantine, and Modern Greek
   between Greek script, Beta Code, and Latin script, with atomic options
   composed into standards-based presets, and information-loss
   diagnostics.</b>
@@ -50,8 +50,10 @@ tables, and `iso-843-type-2` against every example of the BGN/PCGN table. When a
 library says what was lost instead of quietly guessing. It converts whole
 corpora in one call.
 
-The package is the Python distribution of the TypeScript library of the same
-name, and runs it: see [How the package works](#how-the-package-works).
+The package is the Python distribution of
+[the TypeScript library](https://greek-conversion.humanites.fr/) of the same
+name, `@humanities/greek-conversion` on npm and JSR, and runs it: see
+[How the package works](#how-the-package-works).
 
 **Not a developer?** The
 [playground](https://greek-conversion.humanites.fr/playground/?docs=python)
@@ -78,10 +80,10 @@ options, the results, the preset metadata, and the engine
 | ------------------------------------------------------------------------ | -------------------------------------------- |
 | Convert a string                                                         | `convert(text, source, target, options)`     |
 | Convert many strings at once: the lines of a corpus, a column            | `convert_many(texts, source, target, options)` |
-| Normalize or restyle a string without changing its format                | `reencode(text, format, options)`            |
-| …for many strings at once                                                | `reencode_many(texts, format, options)`      |
 | Know whether the conversion loses information, and where each token went | `convert_detailed(text, source, target, options)` |
 | …for many strings at once                                                | `convert_detailed_many(texts, source, target, options)` |
+| Normalize or restyle a string without changing its format                | `reencode(text, format, options)`            |
+| …for many strings at once                                                | `reencode_many(texts, format, options)`      |
 | Convert only the Greek of a text in another language                     | `convert_greek_passages(text, target, options)` |
 | Add characters, or restrict them to a list or to a preset's              | `characters=` of the functions above         |
 

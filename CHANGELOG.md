@@ -118,6 +118,13 @@ change.
   as heavy; the differential corpus is in `tests/differential.ts`. The
   table of the functions has `convertGreekPassages()`.
 
+- **The Python package presented as such.** Its README and the home page of
+  its documentation call it "A Python package that converts…", and its
+  README links the TypeScript library it distributes. The links of both home
+  pages under the buttons take the style of the site's links, and the table
+  of the main functions in both READMEs follows the order of their examples:
+  `convert()`, `convertDetailed()`, `reencode()`.
+
 ### Fixed
 
 - **Python: any sequence in the options.** The types of the options say

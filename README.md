@@ -88,8 +88,8 @@ shows how to move from it.
 | You want to…                                                             | Use                                                                   |
 | ------------------------------------------------------------------------ | --------------------------------------------------------------------- |
 | Convert a string                                                         | `convert(input, from, to, options?)`                                  |
-| Normalize or restyle a string without changing its format                | `reencode(input, format, options?)`                                   |
 | Know whether the conversion loses information, and where each token went | `convertDetailed(input, from, to, options?)`                          |
+| Normalize or restyle a string without changing its format                | `reencode(input, format, options?)`                                   |
 | Convert only the Greek of a text in another language                     | `convertGreekPassages(input, to, options?)`                           |
 | Add characters, or restrict them to a list or to a preset's              | the `characters` option of the functions above                        |
 | Inspect or edit the parsed text itself                                   | `parse()` and `encode()` from `@humanities/greek-conversion/document` |
