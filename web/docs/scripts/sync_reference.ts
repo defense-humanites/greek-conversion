@@ -11,7 +11,8 @@
  * The project's marks (`docs/assets/`) are copied too, into `public/`: the
  * symbol of the header and the vertical logo of the home page, light and
  * dark, the favicon, and the social cards that pages give as their sharing
- * image (`social.png`, and `social-python.png` under `/python/`).
+ * image (`social.png`, `social-python.png` under `/python/`, and
+ * `social-repository.png` for the playground).
  *
  * Run with `npm run sync`, which `npm run dev` and `npm run build` do first.
  */
@@ -69,11 +70,12 @@ for (
 }
 
 // The sharing images (Open Graph), the design system's social cards: the
-// TypeScript library's, and the Python package's for the pages under
-// /python/.
+// TypeScript library's, the Python package's for the pages under /python/,
+// and the repository's, for both, which the playground gives.
 for (const [name, copy] of [
   ["social-clair", "social"],
   ["social-python-clair", "social-python"],
+  ["social-repository-clair", "social-repository"],
 ]) {
   await cp(
     new URL(`assets/greek-conversion-${name}.png`, DOCS),
