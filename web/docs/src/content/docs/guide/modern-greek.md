@@ -129,8 +129,7 @@ convert("Ē Athḗna eínai ē prōteúousa", "transliteration", "greek", {
 // → Η Αθήνα είναι η πρωτεύουσα
 ```
 
-`iso-843-type-2` and `ala-lc-modern-monotonic` need no option: they infer no
-breathing.
+The presets need no option: none infers a breathing.
 Greek output is written with the tonos, as monotonic Greek is typed, so that
 a text converts back to itself code point for code point.
 
@@ -249,7 +248,9 @@ A preset applies its rules to the text it is given, and some rules need more:
 - **Punctuation and numerals.** The Greek question mark `;` is written `?`
   in Latin script, and a `?` typed in Greek text is read as one. A numeral
   is read with a keraia, or with the tonos that the Greek keyboard types for
-  it (`Β΄ Παγκόσμιος` gives `2 Pankosmios`), which Greek output keeps. The
+  it, which Greek output keeps: the ALA-LC presets write it as a number
+  (`Β΄ Παγκόσμιος` gives `2 Pankosmios`), and `iso-843-type-2` as its
+  letters, with a keraia (`Vʹ Pagkósmios`). The
   same sign typed for an apostrophe after a consonant alone stays one
   (`σ΄ αγαπώ`), and so does a numeral of one such letter before a word with
   a vowel (`Θ΄ αιώνας`), which the keraia `ʹ` writes. See

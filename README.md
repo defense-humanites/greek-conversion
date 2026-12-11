@@ -55,6 +55,11 @@ table. When a conversion cannot be reversed, the library says what was lost
 instead of quietly guessing. It has no dependencies and uses no
 runtime-specific API.
 
+**Using Python?** The same library is the
+[`greek-conversion`](https://pypi.org/project/greek-conversion/) package
+(`pip install greek-conversion`), with
+[its own documentation](https://greek-conversion.humanites.fr/python/).
+
 **Not a developer?** The
 [playground](https://greek-conversion.humanites.fr/playground/?docs=typescript)
 converts in the browser, with every preset and option, and shows what each

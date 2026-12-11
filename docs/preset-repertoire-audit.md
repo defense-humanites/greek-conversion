@@ -151,7 +151,7 @@ target or the source is transliteration, the scope of an ISO preset preserves an
 koppa, and sampi as `undefined-preset-mapping`, because Table 4 assigns them
 no letter mapping for either type. It reports `archaic-koppa` separately as
 `unresolved-preset-mapping`: the standard's single koppa does not resolve the
-engine's two Unicode forms. Strict mode rejects these occurrences with their
+engine's two Unicode forms. `outOfScope: "reject"` rejects these occurrences with their
 distinct codes. Digamma and yot use the defined Latin mappings; marked Greek
 numerals can use the standard's separate decimal correspondence if the caller
 explicitly sets `text.numerals: "decimal"`. This rule applies only when

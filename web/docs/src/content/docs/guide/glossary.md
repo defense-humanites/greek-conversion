@@ -37,6 +37,38 @@ such as `ala-lc-ancient` or `iso-843-type-2`. With
 of its standard. See [Choosing a preset](/guide/presets/) and
 [A preset's style, and its scope](/guide/options/#a-presets-style-and-its-scope).
 
+## The standards
+
+The conventions that the presets follow, by the names this documentation
+gives them. [Choosing a preset](/guide/presets/) compares them, and the
+[preset reference](/reference/presets/) gives their documents.
+
+**ALA-LC.** The romanization tables of the American Library Association and
+the Library of Congress, which library catalogues follow: one for Ancient
+and Medieval Greek, one for Modern Greek.
+
+**BnF.** The transliteration of the Bibliothèque nationale de France for its
+catalogue, which follows ISO 843 with variants for Ancient Greek.
+
+**ISO 843.** The standard of the International Organization for
+Standardization for Greek in Latin script, of 1997: Type 1 is a
+transliteration, letter by letter and reversible; Type 2 a transcription,
+by the sound of Modern Greek. **ELOT 743** is the Greek standard that it is
+based on.
+
+**BGN/PCGN and UN.** The romanization of Greek place names that the United
+Nations approved in 1987, and that the United States Board on Geographic
+Names and the Permanent Committee on Geographical Names for British
+Official Use adopted in 1996: the transcription of ELOT 743, as ISO 843
+Type 2.
+
+**SBL.** The *SBL Handbook of Style* of the Society of Biblical Literature,
+whose general-purpose style writes Greek for readers of biblical studies.
+
+**TLG and Perseus.** The Thesaurus Linguae Graecae, for which Beta Code was
+devised, writes it in capitals; the Perseus Digital Library writes it in
+lowercase.
+
 ## Greek writing and its marks
 
 **Polytonic.** The orthography of Ancient and Byzantine Greek, and of
@@ -95,6 +127,15 @@ mark is written `;`. See
 and their marks, independent of any spelling. Every format is read into it
 and written from it. See [The canonical document](/guide/document/).
 
+**Coverage.** How a preset stands to its reference: `complete` when it
+applies every rule of the reference that the text alone determines,
+`partial` when it leaves out at least one, which its limitations name. See
+[Choosing a preset](/guide/presets/#the-presets).
+
+**Format.** One of the three writings that the library reads and writes:
+Greek script (`"greek"`), Beta Code (`"beta-code"`), and Latin script
+(`"transliteration"`). See [How it works](/guide/how-it-works/).
+
 **Letter form.** One of several shapes of a letter, which the library reads
 as that letter and remembers: the lunate sigma `ϲ`, the final and medial
 sigma, and symbol forms such as `ϐ` and `ϑ`. See
@@ -108,11 +149,21 @@ converting back does not give the same text. A conversion without loss is
 reversible under the same options. See
 [Knowing what a conversion loses](/guide/losses/).
 
+**Option.** A setting of one thing, with a default, such as how eta is
+written (`transliteration.eta`) or whether accents are kept
+(`diacritics.accents`): the options are atomic, each acting alone, and a
+preset is a set of them. See [Conversion options](/reference/options/).
+
 **Repertoire.** The characters a conversion converts. Character options
 (`characters`) can restrict them, or hold them to those of the preset's
 standard: the others are copied as they are and reported, or the text
 rejected. See
 [A preset's style, and its scope](/guide/options/#a-presets-style-and-its-scope).
+
+**Scope.** Of a preset: the characters that its reference covers. With
+`characters: { scope: "preset" }`, a conversion keeps the others as they are
+written, or rejects the text. See
+[A preset's style, and its scope](/guide/presets/#a-presets-style-and-its-scope).
 
 **Restyle.** To rewrite a text in its own format after another convention, such
 as a transliteration from the SBL style to ALA-LC; `source` names the convention
