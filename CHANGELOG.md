@@ -228,10 +228,12 @@ change.
   to `"v8"`; the engines were then keyed by it, and every later call to
   `set_engine()` raised a `TypeError` until the process ended. A value
   that is not a string is now refused as an unknown engine, and a subclass
-  of `str` is kept as a plain string. A key of the options that is not a
+  of `str` is read by its text, as a plain string (a `(str, Enum)` member
+  by its value, not by its `str()`). A key of the options that is not a
   string raised the error of JSON (a tuple), or was made a string by it and
   refused as an unknown option (`1`, `None`, `True`): each now raises a
-  `TypeError` that names where it was (#380).
+  `TypeError` that names where it was; in a preset given as a mapping, a
+  `TypeError` that says that a preset is a string (#380).
 - **Python: an empty list is checked as any other.** `convert_many()`,
   `reencode_many()`, and `convert_detailed_many()` given an empty list
   returned an empty list without checking the formats or the options: an

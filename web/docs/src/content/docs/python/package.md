@@ -95,7 +95,7 @@ text[loss.offset : loss.offset + loss.length]  # → ϐ
 `CharacterScopeError`;
 both are `ValueError`s, and keep their details (`path`, `received`,
 `accepted`, `replacement`; `diagnostics`). An unknown format raises a plain
-`ValueError`, and a value of the wrong type a `TypeError`. The
+`ValueError`, and a value or a key of the wrong type a `TypeError`. The
 [API reference](/python/reference/api/) gives every function and class.
 
 ## Engines and speed

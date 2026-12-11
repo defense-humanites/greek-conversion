@@ -1,4 +1,5 @@
 import collections
+import enum
 import threading
 import time
 import typing
@@ -38,6 +39,18 @@ def test_engine_type():
         gc.set_engine(typing.cast(gc.Engine, type("Name", (str,), {})("quickjs")))
         assert type(gc._engine._requested) is str
         assert gc.convert("α", "greek", "transliteration") == "a"
+        # By its text, whatever its str() says: a `(str, Enum)` member of a
+        # configuration, whose str() is "Choice.QUICKJS".
+        choice = enum.Enum("Choice", {"QUICKJS": "quickjs"}, type=str)
+        gc.set_engine(typing.cast(gc.Engine, choice.QUICKJS))
+        assert gc._engine._requested == "quickjs"
+        assert type(gc._engine._requested) is str
+        assert gc.convert("α", "greek", "transliteration") == "a"
+        # Nor whatever its __eq__ says.
+        lying = type("Lying", (str,), {"__eq__": lambda self, other: True,
+                                       "__hash__": str.__hash__})
+        with pytest.raises(ValueError, match=r"^Unknown engine: 'zzz';"):
+            gc.set_engine(typing.cast(gc.Engine, lying("zzz")))
     finally:
         gc.set_engine(None)
 
@@ -739,15 +752,23 @@ def test_keys_that_are_not_strings_are_refused_in_python_terms():
         ({("a", "b"): 1}, "the options", "tuple ('a', 'b')"),
         ({"transliteration": {1: "x"}}, "transliteration", "int 1"),
         ({"characters": {None: 1}}, "characters", "NoneType None"),
-        ({"preset": {("a",): 1}}, "preset", "tuple ('a',)"),
+        ({"transliteration": {10**5000: "x"}}, "transliteration", "int"),
     ):
         with pytest.raises(TypeError) as caught:
             gc.convert("α", "greek", "transliteration", options)  # type: ignore[arg-type]
-        assert str(caught.value) == (
-            f"Expected the keys of {path} to be strings, received {shown}."
-        )
-    with pytest.raises(TypeError, match=r"^Expected the keys of preset to be strings"):
-        gc.get_preset_metadata({("a",): 1})  # type: ignore[arg-type]
+        # An int of too many digits has no repr under Python 3.11 and 3.12,
+        # and a short one, of its size, under later ones.
+        assert str(caught.value).startswith(
+            f"Expected the keys of {path} to be strings, received {shown}"
+        ), caught.value
+    # A preset is a name, which a mapping is not, whatever its keys.
+    for call in (
+        lambda: gc.convert("α", "greek", "transliteration", preset={("a",): 1}),
+        lambda: gc.convert("a", "transliteration", "greek", source={"preset": {("a",): 1}}),
+        lambda: gc.get_preset_metadata({("a",): 1}),  # type: ignore[arg-type]
+    ):
+        with pytest.raises(TypeError, match=r"^Expected (source\.)?preset to be a string, received dict"):
+            call()
 
 
 def test_values_json_does_not_carry_are_refused_in_python_terms():
