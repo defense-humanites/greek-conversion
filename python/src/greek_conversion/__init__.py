@@ -32,6 +32,7 @@ from typing import TYPE_CHECKING, Any, Never
 
 from . import _engine
 from ._engine import Engine, Handle, JavaScriptError, engine_name, set_engine
+from ._engine import shown as _shown
 from ._errors import CharacterScopeDiagnostic, CharacterScopeError, OptionError
 from ._keys import constants, from_js, to_js
 
@@ -194,9 +195,6 @@ def _call(operation: str, *args: Any, options: Any, keywords: Mapping[str, Any])
 
 
 _FORMATS = ("greek", "beta-code", "transliteration")
-# The longest repr that a message shows, as the library bounds the JSON of
-# a value: a longer one may hold what an application would not log.
-_LONGEST = 200
 
 
 def _received(value: object) -> str:
@@ -213,23 +211,6 @@ def _text(value: object) -> str:
     if not isinstance(value, str):
         raise TypeError(f"Expected a string to convert, received {_received(value)}.")
     return value
-
-
-def _shown(value: object) -> str:
-    """A value given for a name, as its message shows it: its repr, after its
-    type unless it is a constant or a number (``UserString 'greek'``, whose
-    repr reads as a string's), or its type alone when the repr is longer
-    than a message should be (``os.environ``) or cannot be made."""
-    kind = type(value).__name__
-    try:
-        shown = repr(value)
-    except Exception:  # noqa: BLE001 - an integer of too many digits, a repr that fails.
-        return kind
-    if len(shown) > _LONGEST:
-        return kind
-    if value is None or isinstance(value, (bool, int, float)):
-        return shown
-    return f"{kind} {shown}"
 
 
 def _format(value: object) -> str:

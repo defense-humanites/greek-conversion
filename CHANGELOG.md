@@ -207,14 +207,19 @@ change.
   does not carry it whole.** An unknown key holding a run of `"\` made the
   message take a time that grows as its square, with the interpreter held:
   40,000 characters took 14 s, 0.01 s now (#377). A format that is not a
-  string was shown by its whole `repr` (`os.environ` put the environment
-  into the error); a value whose `repr` is longer than 200 characters is
-  now shown by its type alone, and the others with their type where the
-  `repr` does not say it (`UserString 'greek'`, `bytes b'greek'`).
+  string, or an engine given to `set_engine()`, was shown by its whole
+  `repr` (`os.environ` put the environment into the error); a value whose
+  `repr` is longer than 200 characters is now shown by its type alone, and
+  the others after their type, unless they are `None`, a bool, or a number
+  (`UserString 'greek'`, `bytes b'greek'`).
   `get_preset_metadata()` and `get_preset_options()` refuse a value that
   JSON does not carry as `convert()` refuses it, where they raised the
   error of JSON (`Object of type bytes is not JSON serializable`), and
-  prepared options with a message that says to name the preset (#378).
+  prepared options with a message that says to name the preset (#378). A
+  preset is expected to be a string, and a mapping given for one is shown
+  as it was given, its keys neither converted nor checked as options; a
+  container that holds itself, anywhere in the options, is refused in
+  Python's terms, where it raised `RecursionError`.
 - **Python: an empty list is checked as any other.** `convert_many()`,
   `reencode_many()`, and `convert_detailed_many()` given an empty list
   returned an empty list without checking the formats or the options: an
