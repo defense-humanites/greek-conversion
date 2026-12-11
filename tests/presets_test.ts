@@ -37,7 +37,7 @@ test("exposes descriptive metadata for every preset", () => {
       url: "https://www.loc.gov/catdir/cpso/romanization/greeka.pdf",
     }],
     limitations: [
-      "The table supplies a missing rough breathing. The preset supplies that of a rho that follows another, and of a capital rho that starts a word, which capitals leave out (ΑΙΤΙΑ ΡΩΜΑΙΚΑ, AITIA RHŌMAIKA; ΠΥΡΡΟΣ, PYRRHOS), as the text alone determines them; the others need a dictionary, that of an initial upsilon included, for its few exceptions (ὔμμες).",
+      "The table supplies a missing rough breathing. The preset supplies that of a rho that follows another, and of a capital rho that starts a word, which capitals leave out (ΑΙΤΙΑ ΡΩΜΑΙΚΑ, AITIA RHŌMAIKA; ΠΥΡΡΟΣ, PYRRHOS), as the text alone determines them. A lowercase rho written without a breathing takes none: it may be a part of a word (a syllable, an ending) as well as its start. The breathing of a vowel needs a dictionary, that of an initial upsilon included, for its few exceptions (ὔμμες).",
       "An iota adscript, written on the line after its vowel (Ἅιδῃ, τῶι, ΘΕΩΙ), is kept as a letter rather than omitted as the table prescribes (ΑΓΝΩΣΤΩΙ ΘΕΩΙ, Agnōstō theō): it cannot be told mechanically from an iota of its own (ΠΡΩΙ).",
       "Omitted diaeresis is recoverable only in the deterministic contextual y/u cases implemented by the parser.",
       "Stigma, modern koppa, and sampi are documented only as marked numerals: outside a numeral, in the scope of the preset (characters.scope: preset), they are kept in Greek, while the preset named alone writes the engine's spellings.",
