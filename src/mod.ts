@@ -160,7 +160,8 @@ export type { PresetOptions } from "./presets.ts";
  *
  * Without a preset, transliteration is the library's own: the letters of the
  * SBL Handbook of Style, with the accents, iota subscript, diaeresis, and
- * quantity marks that the Handbook leaves out.
+ * quantity marks that the Handbook leaves out, and `ωυ` written `ōu`, as
+ * the ALA-LC table writes it.
  *
  * The defaults and each preset are checked and resolved once; other options,
  * at each call, unless they are prepared once with {@link prepareOptions}.

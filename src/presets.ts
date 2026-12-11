@@ -165,7 +165,7 @@ const PRESET_OPTIONS = {
       roughBreathing: "preserve",
     },
     transliteration: {
-      upsilon: "y-with-diphthong-u",
+      upsilon: "y-with-diphthong-u-except-omega",
     },
   },
   "tlg-core": {
@@ -999,18 +999,27 @@ export function presetMappingIssue(
  * The options of a bundled preset, or an `OptionError` that says what to do
  * instead if it was removed, and names its new name if it was renamed.
  *
+ * A preset is named by a string. Any other value is refused, whatever it
+ * would give as a string: an array of one name (`["sbl-general"]`, as a
+ * query string written `preset[]=sbl-general` gives), a `String` object, or
+ * an object whose `toString()` answers a name is not that name, which the
+ * tables below, read by their keys, would take it for.
+ *
  * Internal: not exported by the package entry points.
  */
 export function registeredOptions(
   preset: Preset,
   prefix = "",
 ): PresetOptions {
-  if (!Object.hasOwn(PRESET_OPTIONS, preset)) {
-    const removed = Object.hasOwn(REMOVED_PRESETS, preset)
-      ? REMOVED_PRESETS[preset]
+  const name: unknown = preset;
+  if (typeof name !== "string" || !Object.hasOwn(PRESET_OPTIONS, name)) {
+    const removed = typeof name === "string" &&
+        Object.hasOwn(REMOVED_PRESETS, name)
+      ? REMOVED_PRESETS[name]
       : undefined;
-    const renamed = Object.hasOwn(RENAMED_PRESETS, preset)
-      ? RENAMED_PRESETS[preset]
+    const renamed = typeof name === "string" &&
+        Object.hasOwn(RENAMED_PRESETS, name)
+      ? RENAMED_PRESETS[name]
       : undefined;
     // A preset imported from `./presets`, given for its name.
     const named = typeof preset === "object" && preset !== null &&
@@ -1022,14 +1031,14 @@ export function registeredOptions(
         prefix === "" ? "" : ` for ${prefix}preset`
       }: ${
         named === undefined
-          ? preset
+          ? shownPreset(name)
           : `prepared options, which are not its name${
             typeof named === "string"
               ? `: name it instead, as in { preset: ${JSON.stringify(named)} }`
               : ""
           }`
       }${removed === undefined ? "" : ` (removed: ${removed})`}${
-        renamed === undefined ? "" : ` (${preset} is now ${renamed})`
+        renamed === undefined ? "" : ` (${String(name)} is now ${renamed})`
       }${
         named !== undefined || removed !== undefined || renamed !== undefined
           ? ""
@@ -1044,6 +1053,33 @@ export function registeredOptions(
     );
   }
   return PRESET_OPTIONS[preset];
+}
+
+/**
+ * A value given for a preset, as the message of its error shows it: a
+ * string as it is, as the names are written; any other value as JSON, as
+ * the value of an option is shown, followed by what it is not. A number is
+ * shown as it is written, since JSON has no `NaN`; a value that JSON does
+ * not write (a symbol, a function, a `bigint`, an object that refers to
+ * itself) is shown as what it is.
+ */
+function shownPreset(preset: unknown): string {
+  if (typeof preset === "string") return preset;
+  let shown: string | undefined;
+  if (typeof preset === "number") {
+    shown = String(preset);
+  } else {
+    try {
+      shown = JSON.stringify(preset);
+    } catch {
+      // A `bigint`, a cycle, or a `toJSON()` that throws.
+    }
+  }
+  const kind = typeof preset;
+  shown ??= kind === "undefined"
+    ? kind
+    : `${kind === "object" ? "an" : "a"} ${kind}`;
+  return `${shown}, which is not a string`;
 }
 
 /**

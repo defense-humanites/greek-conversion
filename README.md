@@ -46,7 +46,7 @@ between scripts:
 
 Each convention is a preset: a set of the library's 51 atomic options, which
 states its references and how far it follows them. The options also combine
-beyond the presets, among 121 values: `chi: "kh"` and `upsilon: "u"` write
+beyond the presets, among 122 values: `chi: "kh"` and `upsilon: "u"` write
 `ψυχή` as `psukhḗ`, `iotaSubscript: "adscript"` writes `τῷ` as `τῶι`, and
 `kaiAccent: "grave"` gives the καί symbol the grave of the manuscripts.
 The ALA-LC, BnF, and ISO 843 presets are tested against examples from their

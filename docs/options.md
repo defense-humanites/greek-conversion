@@ -117,9 +117,11 @@ Selects `ch` or `kh` for chi in transliteration.
 
 ### `transliteration.upsilon`
 
-Upsilon transliteration. Defaults to `"y-with-diphthong-u"`: `u` in the diphthongs of the SBL Handbook (`αυ`, `ευ`, `ηυ`, `ου`, `υι`) and in `ωυ`, which ALA-LC adds; `"y-with-au-eu-ou"` uses `u` only in `αυ`, `ευ`, and `ου`.
+Upsilon transliteration. Defaults to `"y-with-diphthong-u"`: `u` in the diphthongs of the SBL Handbook (`αυ`, `ευ`, `ηυ`, `ου`, `υι`) and in `ωυ`, which ALA-LC adds; `"y-with-diphthong-u-except-omega"` writes `u` in the five of the Handbook only, and `ωυ` as `ōy`; `"y-with-au-eu-ou"` uses `u` only in `αυ`, `ευ`, and `ου`.
 
 Selects the transliterated spelling of upsilon.
+
+`"y-with-diphthong-u"` writes `y`, but `u` in a diphthong: `αυ`, `ευ`, `ηυ`, `ου`, `υι`, and `ωυ`, the six of the ALA-LC table. `"y-with-diphthong-u-except-omega"` leaves `ωυ` out, as the SBL Handbook does, whose note lists the five others only (*au*, *eu*, *ēu*, *ou*, *ui*): `Μωυσῆς` is `Mōysē̃s`, where the first writes `Mōusē̃s`. Its `ōy` reads back as `ωυ`; a diaeresis that the Greek writes there (`Μωϋσῆς`) is written on the `y` where diaereses are kept (`Mōÿsē̃s`). The upsilon that follows an omega is `y` before an iota too (`ωυι` is `ōyi`), where the `υι` that follows another vowel is `ui`. Where omega is written `o` (`longVowels: "omit"`), `ωυ` is written as `ου` is, under both values.
 
 `"y-with-ou-v-f"` follows ISO 843 Type 2: `y`, but `u` in the diphthong `ου`, and in the diphthongs `αυ`, `ευ`, `ηυ` a `v` before a voiced consonant (β, γ, δ, ζ, λ, μ, ν, ρ) or a vowel and an `f` before a voiceless consonant (θ, κ, ξ, π, σ, τ, φ, χ, ψ) or at the end of a word; an accent on that upsilon moves to the preceding vowel (`Εύβοια` is `Évvoia` under `iso-843-type-2`, whose beta is `v`), and a macron or breve on it is left out, which the conversion reports. The `v` and `f` are read back as beta and phi under `beta: "v"` and `phi: "f"`, as in the `iso-843-type-2` preset, where the spelling is not reversible, but after an `e` with a circumflex under `longVowels: "omit"`, which gives that circumflex back to the upsilon (`êf` → `εῦ`). Otherwise they read back as that upsilon, with its accent and its quantity.
 
@@ -127,7 +129,8 @@ Selects the transliterated spelling of upsilon.
 | --- | --- | --- |
 | `"u"` | <span class="conversion"><span lang="el">ὑπὲρ</span> <span class="to">→</span> hupèr</span> |  |
 | `"y"` | <span class="conversion"><span lang="el">εὐθύς</span> <span class="to">→</span> eythýs</span> |  |
-| `"y-with-diphthong-u"` (default) | <span class="conversion"><span lang="el">ὑπὲρ</span> <span class="to">→</span> hypèr</span><br><span class="conversion"><span lang="el">εὐθύς</span> <span class="to">→</span> euthýs</span><br><span class="conversion"><span lang="el">ηὑρέθη</span> <span class="to">→</span> hēuréthē</span> | `ala-lc-ancient`, `ala-lc-modern-monotonic`, `ala-lc-modern-polytonic`, `sbl-general` |
+| `"y-with-diphthong-u"` (default) | <span class="conversion"><span lang="el">ὑπὲρ</span> <span class="to">→</span> hypèr</span><br><span class="conversion"><span lang="el">εὐθύς</span> <span class="to">→</span> euthýs</span><br><span class="conversion"><span lang="el">ἑωυτοῦ</span> <span class="to">→</span> heōutoũ</span><br><span class="conversion"><span lang="el">ηὑρέθη</span> <span class="to">→</span> hēuréthē</span> | `ala-lc-ancient`, `ala-lc-modern-monotonic`, `ala-lc-modern-polytonic` |
+| `"y-with-diphthong-u-except-omega"` | <span class="conversion"><span lang="el">ἑωυτοῦ</span> <span class="to">→</span> heōytoũ</span> | `sbl-general` |
 | `"y-with-au-eu-ou"` | <span class="conversion"><span lang="el">ηὑρέθη</span> <span class="to">→</span> hēyréthē</span> | `bnf-ancient`, `iso-843-type-1` |
 | `"y-with-ou-v-f"` | <span class="conversion"><span lang="el">εὐθύς</span> <span class="to">→</span> efthýs</span> | `iso-843-type-2` |
 
