@@ -71,6 +71,22 @@ test("rejects an unknown format with a RangeError", () => {
       );
     }
   }
+  // An object whose JSON would fill the message, which may hold what the
+  // caller would not log (`process`, with its environment), and a revoked
+  // proxy, which no question about it answers.
+  const big = Object.fromEntries(
+    Array.from({ length: 50 }, (_, index) => [`key${index}`, "secret"]),
+  );
+  const { proxy, revoke } = Proxy.revocable({}, {});
+  revoke();
+  for (const format of [big, proxy, [JSON.stringify(big)]]) {
+    const error = assertThrows(
+      () => convert("ἄνθρωπος", "greek", format as never),
+      RangeError,
+    );
+    assertEquals(error.message.startsWith("Unknown format: an object, "), true);
+    assertEquals(error.message.includes("secret"), false);
+  }
   // An object, a reader perhaps, even without a prototype.
   assertEquals(
     assertThrows(
@@ -687,6 +703,7 @@ test("a value that JSON does not write is refused as any other", () => {
     ],
     [NaN, "NaN"],
     [Infinity, "Infinity"],
+    [{ long: "x".repeat(300) }, "an object"],
     [undefined, ""],
   ] as const;
   for (const [value, shown] of values) {
