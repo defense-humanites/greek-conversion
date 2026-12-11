@@ -25,6 +25,7 @@ import {
   refusePreparedCharacters,
 } from "./prepared.ts";
 import { sealProfile } from "./profile_cache.ts";
+import { shownName, shownValue } from "./shown.ts";
 import { linkSteps, type Steps } from "./steps.ts";
 
 /** Partial option fields contributed by one registered preset. */
@@ -742,13 +743,13 @@ function validateConversionOptions(options: unknown, prefix: string): void {
           : undefined;
         throw new OptionError(
           `Invalid value for ${prefix}${group}.${key}: ${
-            JSON.stringify(choice)
+            shownValue(choice)
           }; expected one of ${
             accepted.map((v) => JSON.stringify(v)).join(", ")
           }.${
             renamed === undefined
               ? ""
-              : ` ${JSON.stringify(choice)} is now ${JSON.stringify(renamed)}.`
+              : ` ${shownValue(choice)} is now ${JSON.stringify(renamed)}.`
           }`,
           {
             path: `${prefix}${group}.${key}`,
@@ -1031,7 +1032,7 @@ export function registeredOptions(
         prefix === "" ? "" : ` for ${prefix}preset`
       }: ${
         named === undefined
-          ? shownPreset(name)
+          ? shownName(name)
           : `prepared options, which are not its name${
             typeof named === "string"
               ? `: name it instead, as in { preset: ${JSON.stringify(named)} }`
@@ -1053,33 +1054,6 @@ export function registeredOptions(
     );
   }
   return PRESET_OPTIONS[preset];
-}
-
-/**
- * A value given for a preset, as the message of its error shows it: a
- * string as it is, as the names are written; any other value as JSON, as
- * the value of an option is shown, followed by what it is not. A number is
- * shown as it is written, since JSON has no `NaN`; a value that JSON does
- * not write (a symbol, a function, a `bigint`, an object that refers to
- * itself) is shown as what it is.
- */
-function shownPreset(preset: unknown): string {
-  if (typeof preset === "string") return preset;
-  let shown: string | undefined;
-  if (typeof preset === "number") {
-    shown = String(preset);
-  } else {
-    try {
-      shown = JSON.stringify(preset);
-    } catch {
-      // A `bigint`, a cycle, or a `toJSON()` that throws.
-    }
-  }
-  const kind = typeof preset;
-  shown ??= kind === "undefined"
-    ? kind
-    : `${kind === "object" ? "an" : "a"} ${kind}`;
-  return `${shown}, which is not a string`;
 }
 
 /**

@@ -156,6 +156,33 @@ test("validation catches invalid manually modified document values", () => {
   );
 });
 
+test("validation takes a letter or a variant by its name only", () => {
+  // Looked up as keys, any other value would be read as the name that it
+  // gives as a string.
+  const named = { toString: () => "alpha" };
+  const document = [
+    { ...grapheme("alpha"), letter: ["alpha"] },
+    { ...grapheme("alpha"), letter: named },
+    { ...grapheme("alpha"), letter: Object.create(null) },
+    { ...grapheme("alpha"), letter: 1 },
+    { ...grapheme("sigma"), glyphVariant: ["lunate-sigma"] },
+    { ...grapheme("sigma"), glyphVariant: { toString: () => "lunate-sigma" } },
+    grapheme("alpha"),
+    grapheme("sigma", false, [], "lunate-sigma"),
+  ] as unknown as Document;
+  assertEquals(
+    validateDocument(document).map(({ code, index }) => [code, index]),
+    [
+      ["invalid-letter", 0],
+      ["invalid-letter", 1],
+      ["invalid-letter", 2],
+      ["invalid-letter", 3],
+      ["invalid-glyph-variant", 4],
+      ["invalid-glyph-variant", 5],
+    ],
+  );
+});
+
 test("sigma source variants survive case transformations", () => {
   const source = parse("σ ς ϲ", "greek");
   for (const letterCase of ["uppercase", "title"] as const) {

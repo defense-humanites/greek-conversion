@@ -118,7 +118,11 @@ export function validateDocument(
       );
       continue;
     }
-    if (!Object.hasOwn(ALPHABET, token.letter)) {
+    // A name, looked up as a key, which any other value would be made into
+    // (`["alpha"]`, an object whose `toString()` answers `"alpha"`).
+    if (
+      typeof token.letter !== "string" || !Object.hasOwn(ALPHABET, token.letter)
+    ) {
       add(diagnostics, "invalid-letter", index, "Unknown Greek letter.");
       continue;
     }
@@ -129,7 +133,8 @@ export function validateDocument(
     }
     const variant = token.glyphVariant === undefined
       ? undefined
-      : Object.hasOwn(GLYPH_VARIANTS, token.glyphVariant)
+      : typeof token.glyphVariant === "string" &&
+          Object.hasOwn(GLYPH_VARIANTS, token.glyphVariant)
       ? GLYPH_VARIANTS[token.glyphVariant]
       : null;
     if (

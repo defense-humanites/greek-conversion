@@ -340,7 +340,7 @@ test("the main entry point refuses readers and writers, and takes prepared optio
     () =>
       main.convert("λόγος", greek.greekReader as unknown as Format, "greek"),
     RangeError,
-    'Unknown format: [object Object]; readers and writers go to "@humanities/greek-conversion/core"',
+    'Unknown format: {}, which is not a string; readers and writers go to "@humanities/greek-conversion/core"',
   );
   // Prepared options stand for all the options of a conversion: not for its
   // source, nor for its character options.

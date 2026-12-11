@@ -1,3 +1,5 @@
+import { shownName } from "./shown.ts";
+
 /**
  * Text representations understood by the conversion engine: Greek script
  * (`"greek"`), Beta Code (`"beta-code"`), and Greek in Latin script
@@ -31,8 +33,8 @@ export function assertFormat(format: unknown): asserts format is Format {
       )
       : undefined;
     throw new RangeError(
-      `Unknown format: ${String(format)}` +
-        (typeof format === "object" && format !== null
+      `Unknown format: ${shownName(format)}` +
+        (typeof format === "object" && format !== null && !isArray(format)
           ? '; readers and writers go to "@humanities/greek-conversion/core"'
           : spelled !== undefined
           ? `; did you mean "${spelled}"?`
@@ -40,6 +42,15 @@ export function assertFormat(format: unknown): asserts format is Format {
             FORMATS.map((name) => `"${name}"`).join(", ")
           }.`),
     );
+  }
+}
+
+/** `Array.isArray()`, which throws for a revoked `Proxy`: not an array. */
+function isArray(value: unknown): boolean {
+  try {
+    return Array.isArray(value);
+  } catch {
+    return false;
   }
 }
 

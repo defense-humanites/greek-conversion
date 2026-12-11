@@ -170,6 +170,28 @@ change.
   package cannot tell. A call run in the thread takes from some
   10 µs to 200 µs more, by the machine and its load, and more beside a
   Python thread that computes.
+- **A value that is not what it should be is refused as the guarantees
+  say.** A value given for an option that JSON does not write threw the
+  engine's `TypeError` (`{ transliteration: { eta: 10n } }`: "Do not know
+  how to serialize a BigInt"; an array that holds itself: "Converting
+  circular structure to JSON"), where the guarantees promise the
+  `OptionError` of an invalid value; a symbol or a function was shown as
+  `undefined`, and `NaN` as `null`. Each now throws that `OptionError`,
+  which shows the value as what it is (`a bigint`, `a symbol`, `an object`,
+  `NaN`), in the conversion options, `source`, and the character options
+  alike. A format without a prototype (`Object.create(null)`) threw the
+  engine's `TypeError` where an unknown format throws a `RangeError`; a
+  format that is not a string is now shown as a preset is, followed by
+  what it is not (`Unknown format: null, which is not a string`), and an
+  array is no longer sent to the readers and writers of `./core`. In every
+  message, a value other than a string whose JSON is longer than 200
+  characters is shown as what it is (`an object`), so that the message
+  does not carry it whole. In the document API, `validateDocument()` took
+  a letter or a glyph variant that is not a string for the name it gives
+  as one (`letter: ["alpha"]`, an object whose `toString()` answers
+  `"alpha"`), and threw the engine's `TypeError` for one without a
+  prototype: it reports `invalid-letter` or `invalid-glyph-variant` (#363,
+  #364).
 - **Python: the messages show what was given.** The name of an unknown
   preset or format is shown as it was written: `preset="null"` showed
   `None`, Python's word for JSON's `null`, `"true"` and `"false"` showed

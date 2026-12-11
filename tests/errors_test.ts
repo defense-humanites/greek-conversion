@@ -42,6 +42,59 @@ test("rejects an unknown format with a RangeError", () => {
     );
   }
   assertEquals([...FORMATS], ["greek", "beta-code", "transliteration"]);
+  // A value that is not a string is shown as such, whatever it would give
+  // as a string, and a value that JSON does not write as what it is: never
+  // the engine's TypeError.
+  const cycle: unknown[] = [];
+  cycle.push(cycle);
+  for (
+    const [format, shown] of [
+      [null, "null"],
+      [3, "3"],
+      [NaN, "NaN"],
+      [["greek"], '["greek"]'],
+      [10n, "a bigint"],
+      [Symbol("greek"), "a symbol"],
+      [cycle, "an object"],
+    ] as const
+  ) {
+    for (
+      const run of [
+        () => convert("ἄνθρωπος", "greek", format as never),
+        () => reencode("ἄνθρωπος", format as never),
+        () => encode([], format as never),
+      ]
+    ) {
+      assertEquals(
+        assertThrows(run, RangeError).message,
+        `Unknown format: ${shown}, which is not a string; expected one of "greek", "beta-code", "transliteration".`,
+      );
+    }
+  }
+  // An object whose JSON would fill the message, which may hold what the
+  // caller would not log (`process`, with its environment), and a revoked
+  // proxy, which no question about it answers.
+  const big = Object.fromEntries(
+    Array.from({ length: 50 }, (_, index) => [`key${index}`, "secret"]),
+  );
+  const { proxy, revoke } = Proxy.revocable({}, {});
+  revoke();
+  for (const format of [big, proxy, [JSON.stringify(big)]]) {
+    const error = assertThrows(
+      () => convert("ἄνθρωπος", "greek", format as never),
+      RangeError,
+    );
+    assertEquals(error.message.startsWith("Unknown format: an object, "), true);
+    assertEquals(error.message.includes("secret"), false);
+  }
+  // An object, a reader perhaps, even without a prototype.
+  assertEquals(
+    assertThrows(
+      () => convert("ἄνθρωπος", Object.create(null), "greek"),
+      RangeError,
+    ).message,
+    'Unknown format: {}, which is not a string; readers and writers go to "@humanities/greek-conversion/core"',
+  );
 });
 
 test("rejects non-string input with a TypeError", () => {
@@ -631,6 +684,108 @@ test("rejects invalid option values instead of applying defaults", () => {
   );
 });
 
+test("a value that JSON does not write is refused as any other", () => {
+  const cycle: unknown[] = [];
+  cycle.push(cycle);
+  const values = [
+    [10n, "a bigint"],
+    [Symbol("e"), "a symbol"],
+    [() => "e", "a function"],
+    [cycle, "an object"],
+    [{ toJSON: () => undefined }, "an object"],
+    [
+      {
+        toJSON() {
+          throw new Error("no");
+        },
+      },
+      "an object",
+    ],
+    [NaN, "NaN"],
+    [Infinity, "Infinity"],
+    [{ long: "x".repeat(300) }, "an object"],
+    // At the bound, and past it, which a string has not.
+    [["x".repeat(196)], `["${"x".repeat(196)}"]`],
+    [["x".repeat(197)], "an object"],
+    ["x".repeat(300), `"${"x".repeat(300)}"`],
+    [Object.assign(() => "e", { toJSON: () => "x".repeat(300) }), "a function"],
+    [undefined, ""],
+  ] as const;
+  for (const [value, shown] of values) {
+    if (value === undefined) continue; // An option set to undefined is absent.
+    for (
+      const [run, path] of [
+        [
+          () =>
+            convert("η", "greek", "transliteration", {
+              transliteration: { eta: value },
+            } as never),
+          "transliteration.eta",
+        ],
+        [
+          () =>
+            convert("e", "transliteration", "greek", {
+              source: { transliteration: { eta: value } },
+            } as never),
+          "source.transliteration.eta",
+        ],
+        [
+          () => prepareOptions({ transliteration: { eta: value } } as never),
+          "transliteration.eta",
+        ],
+        [
+          () =>
+            resolveConversionOptions(
+              { transliteration: { eta: value } } as never,
+            ),
+          "transliteration.eta",
+        ],
+      ] as const
+    ) {
+      const error = assertThrows(run, OptionError);
+      assertEquals(
+        error.message,
+        `Invalid value for ${path}: ${shown}; expected one of "e", "i".`,
+      );
+      assertEquals(error.path, path);
+      assertEquals(error.received, value);
+    }
+  }
+  // The character options.
+  for (
+    const [characters, message] of [
+      [
+        { scope: 10n },
+        'Invalid value for characters.scope: a bigint; expected one of "library", "preset".',
+      ],
+      [
+        { outOfScope: Symbol("x") },
+        'Invalid value for characters.outOfScope: a symbol; expected one of "preserve", "reject".',
+      ],
+      [
+        { aliases: [{ letter: "eta", format: 10n, spellings: ["h"] }] },
+        "Unknown format in characters.aliases[0].format: a bigint.",
+      ],
+      [
+        { aliases: [{ letter: cycle, format: "greek", spellings: ["h"] }] },
+        "Unknown letter in characters.aliases[0].letter: an object.",
+      ],
+      [
+        { exclude: [10n] },
+        "Unknown character identifier in characters.exclude[0]: a bigint.",
+      ],
+    ] as const
+  ) {
+    assertEquals(
+      assertThrows(
+        () => convert("η", "greek", "transliteration", { characters } as never),
+        OptionError,
+      ).message,
+      message,
+    );
+  }
+});
+
 test("rejects options of the wrong type with a TypeError", () => {
   assertThrows(() => resolveConversionOptions([] as never), TypeError);
   assertThrows(() => resolveConversionOptions(null as never), TypeError);
@@ -857,4 +1012,30 @@ test("a value refused for a preset is not kept", async () => {
     references.map((reference) => reference.deref() === undefined),
     references.map(() => true),
   );
+});
+
+test("a bigint that JSON writes is bounded as any value other than a string", () => {
+  const prototype = BigInt.prototype as { toJSON?: () => string };
+  prototype.toJSON = function (this: bigint) {
+    return String(this);
+  };
+  try {
+    for (
+      const [value, shown] of [
+        [10n ** 197n, `"1${"0".repeat(197)}"`],
+        [10n ** 198n, "a bigint"],
+      ] as const
+    ) {
+      const error = assertThrows(
+        () => prepareOptions({ transliteration: { eta: value } } as never),
+        OptionError,
+      );
+      assertEquals(
+        error.message,
+        `Invalid value for transliteration.eta: ${shown}; expected one of "e", "i".`,
+      );
+    }
+  } finally {
+    delete prototype.toJSON;
+  }
 });

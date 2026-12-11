@@ -78,6 +78,7 @@ import {
   type ReadPassages,
 } from "./passages.ts";
 import { parsePunctuation } from "./punctuation.ts";
+import { shownValue } from "./shown.ts";
 
 /**
  * What a conversion does with a recognized character outside its scope:
@@ -1306,7 +1307,7 @@ function characterConfiguration(
       continue;
     }
     throw new OptionError(
-      `Invalid value for characters.${name}: ${JSON.stringify(value)}; ` +
+      `Invalid value for characters.${name}: ${shownValue(value)}; ` +
         `expected one of ${
           accepted.map((item) => JSON.stringify(item)).join(", ")
         }.`,
@@ -1345,13 +1346,13 @@ function characterConfiguration(
     >;
     if (!(FORMATS as readonly unknown[]).includes(format)) {
       throw new OptionError(
-        `Unknown format in ${path}.format: ${JSON.stringify(format)}.`,
+        `Unknown format in ${path}.format: ${shownValue(format)}.`,
         { path: `${path}.format`, received: format, accepted: FORMATS },
       );
     }
     if (typeof letter !== "string" || !BUILTIN_LETTERS.has(letter)) {
       throw new OptionError(
-        `Unknown letter in ${path}.letter: ${JSON.stringify(letter)}.`,
+        `Unknown letter in ${path}.letter: ${shownValue(letter)}.`,
         {
           path: `${path}.letter`,
           received: letter,
@@ -1695,7 +1696,7 @@ function validateCharacterIds(
     if (!known.has(value)) {
       const path = `characters.${name}[${index}]`;
       throw new OptionError(
-        `Unknown character identifier in ${path}: ${JSON.stringify(value)}.`,
+        `Unknown character identifier in ${path}: ${shownValue(value)}.`,
         { path, received: value, accepted: [...known] },
       );
     }
