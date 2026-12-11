@@ -64,6 +64,30 @@ change.
   its character so too. The TypeScript reference writes `string & {}`,
   where it wrote `string & object`. Nothing changes when the code runs.
 
+### Fixed
+
+- **Python: any sequence in the options.** The types of the options say
+  `Sequence`, but the bridge took only a list or a tuple: a `UserList`, a
+  `deque`, or a sequence of one's own passed the type checker, then raised
+  a `TypeError`. Any sequence is now a list for the library, text and bytes
+  excepted, and the message for a value given where a list is expected says
+  "a list or a tuple" (#356).
+- **A preset is named by a string.** A value that is not a string was read
+  as the name that it gives when it is made one: an array of one name
+  (`{ preset: ["iso-843-type-2"] }`, as a query string written
+  `preset[]=iso-843-type-2` gives), a `String` object, or an object whose
+  `toString()` answers a name converted under that preset, where the
+  [guarantees](docs/guarantees.md) say that an unknown preset throws. Each
+  such conversion also kept its value, and the options expanded for it,
+  for as long as the process ran. Such a value now throws the `OptionError`
+  of an unknown preset, whose message shows it and says that it is not a
+  string, in `source` too, and from `getPresetOptions()` and
+  `getPresetMetadata()`; nothing is kept. A symbol given for a preset
+  throws that error too, where it threw the engine's `TypeError`. In
+  Python, a list or a tuple of one name (`preset=["iso-843-type-2"]`) is
+  refused in the same way, and the message shows `None`, `True`, or
+  `False` given for a preset as Python writes them (#360).
+
 ## [1.0.0-rc.20] - 2026-12-10
 
 Twentieth release candidate for `1.0.0`. It settles what rc.19 left open

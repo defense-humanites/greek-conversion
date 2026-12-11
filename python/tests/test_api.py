@@ -336,6 +336,31 @@ def test_errors():
     assert caught.value.path == "preset"
     assert caught.value.received == "nope"
     assert "sbl-general" in caught.value.accepted
+    # A preset is named by a string: a list or a tuple of one name, which
+    # JavaScript would make that name, is not it.
+    calls = (
+        lambda preset: gc.convert("βῆτα", "greek", "transliteration", preset=preset),
+        lambda preset: gc.convert_many(["βῆτα"], "greek", "beta-code", {"preset": preset}),
+        lambda preset: gc.convert("vita", "transliteration", "greek", source={"preset": preset}),
+        lambda preset: gc.prepare_options(preset=preset),
+        lambda preset: gc.resolve_conversion_options(preset=preset),
+        lambda preset: gc.get_preset_options(preset),
+        lambda preset: gc.get_preset_metadata(preset),
+    )
+    for preset in (["iso-843-type-2"], ("iso-843-type-2",), 3, True):
+        for call in calls:
+            with pytest.raises(gc.OptionError, match="which is not a string") as caught:
+                call(preset)
+            assert caught.value.path in ("preset", "source.preset")
+            assert caught.value.received == (list(preset) if isinstance(preset, tuple) else preset)
+    # The value is shown in Python's terms.
+    for preset, shown in ((None, "None"), (True, "True"), (False, "False"), (3, "3")):
+        with pytest.raises(gc.OptionError) as caught:
+            gc.get_preset_options(preset)  # type: ignore[arg-type]
+        assert str(caught.value).startswith(
+            f"Unknown conversion preset: {shown}, which is not a string; expected one of"
+        )
+    assert gc.convert("βῆτα", "greek", "transliteration", preset="iso-843-type-2") == "vîta"
     with pytest.raises(gc.OptionError) as caught:
         gc.convert("λόγος", "greek", "transliteration", transliteration={"eta": "x"})
     assert caught.value.path == "transliteration.eta"
@@ -543,10 +568,34 @@ def test_values_json_does_not_carry_are_refused_in_python_terms():
         ), caught.value
     with pytest.raises(TypeError, match=r"to be a mapping, received None\.$"):
         gc.convert("φ", "greek", "transliteration", transliteration=None)
-    with pytest.raises(TypeError, match=r"to be a list, received str\.$"):
+    with pytest.raises(TypeError, match=r"to be a list or a tuple, received str\.$"):
         gc.convert("φ", "greek", "greek", characters={"exclude": "digamma"})
     with pytest.raises(gc.OptionError, match=r"phi: True; expected"):
         gc.convert("φ", "greek", "transliteration", transliteration={"phi": True})
+
+
+def test_sequences_of_options():
+    """Any sequence is a list for the library, as the types say, not only a
+    list or a tuple; text and bytes, which are sequences of their own, are
+    not."""
+    from collections import UserList, UserString, deque
+    from collections.abc import Sequence
+
+    class Names(Sequence):
+        def __getitem__(self, index):
+            return ["digamma"][index]
+
+        def __len__(self):
+            return 1
+
+    for names in (["digamma"], ("digamma",), UserList(["digamma"]), deque(["digamma"]), Names()):
+        assert gc.convert("ϝα", "greek", "transliteration", characters={"exclude": names}) == "ϝa"
+    alias = {"letter": "beta", "format": "greek", "spellings": UserList(["ꞵ"])}
+    assert gc.convert("ꞵα", "greek", "beta-code", characters={"aliases": [alias]}) == "ba"
+    with pytest.raises(TypeError, match=r"received bytes"):
+        gc.convert("ϝα", "greek", "greek", characters={"exclude": b"digamma"})
+    with pytest.raises(TypeError, match=r"received UserString"):
+        gc.convert("ϝα", "greek", "greek", characters={"exclude": UserString("digamma")})
 
 
 def test_threads():

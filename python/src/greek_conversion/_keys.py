@@ -20,7 +20,8 @@ import functools
 import math
 import re
 import reprlib
-from collections.abc import Mapping
+from collections import UserString
+from collections.abc import Mapping, Sequence
 from typing import Any
 
 from . import _engine
@@ -35,7 +36,7 @@ _QUOTED = re.compile(r'"(?:[^"\\]|\\.)*"')
 # values that it quotes.
 _PYTHON_WORDS = (
     (re.compile(r"\bto be an object\b"), "to be a mapping"),
-    (re.compile(r"\bto be an array\b"), "to be a list"),
+    (re.compile(r"\bto be an array\b"), "to be a list or a tuple"),
     (
         re.compile(r"\breceived (string|boolean|number|array|object)\b"),
         lambda match: "received "
@@ -52,7 +53,7 @@ _PYTHON_WORDS = (
     (
         re.compile(
             r"(?<=received )(null|true|false)\b"
-            r"|(?<=: )(null|true|false)(?=;|\.(?: |$))"
+            r"|(?<=: )(null|true|false)(?=;|, which is not a string|\.(?: |$))"
             r"|(?<=\bto )(true|false)\b"
         ),
         lambda match: {"null": "None", "true": "True", "false": "False"}[
@@ -165,7 +166,12 @@ def to_js(value: Any, path: str = "") -> Any:
             name = to_camel.get(key, key) if isinstance(key, str) else key
             converted[name] = to_js(item, where)
         return converted
-    if isinstance(value, (list, tuple)):
+    # Any sequence, as the types of the options say (a list, a tuple, a
+    # `UserList`), but text and bytes, which are sequences of their own
+    # (a `UserString`'s items are `UserString`s: a list of it never ends).
+    if isinstance(value, Sequence) and not isinstance(
+        value, (str, UserString, bytes, bytearray, memoryview)
+    ):
         return [to_js(item, f"{path}[{index}]") for index, item in enumerate(value)]
     # JSON carries the others faithfully, for the library to check them: a
     # number that it would turn into another, or a value it cannot write,
