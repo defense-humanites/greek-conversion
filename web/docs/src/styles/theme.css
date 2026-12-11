@@ -97,9 +97,18 @@ html {
 }
 
 /* A link that stands alone, as those of the header, has no underline at
-   rest, which would weigh on a row of links: `text-link quiet`. */
+   rest, which would weigh on a row of links, and darkens to the text's
+   colour on hover, with its underline: `text-link quiet`. */
+.text-link.quiet {
+  transition:
+    color 0.15s ease,
+    text-decoration-color 0.15s ease;
+}
 .text-link.quiet:not(:hover) {
   text-decoration-color: transparent;
+}
+.text-link.quiet:hover {
+  color: var(--ink);
 }
 
 /* Icons: Lucide's (`web/shared/icons.ts`, `scripts/generate_icons.ts`), as
