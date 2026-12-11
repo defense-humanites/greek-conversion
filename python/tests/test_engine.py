@@ -741,13 +741,17 @@ print(
         timeout=60,
     )
     assert (completed.returncode, completed.stderr) == (0, "")
-    same, child_stack, warned, *parent = completed.stdout.split()
+    # The message of a warning holds spaces: the words around it are counted
+    # from each end.
+    same, child_stack, *warned, ended, converted, alive, stack = (
+        completed.stdout.split()
+    )
     assert (same, child_stack) == ("True", "0")
-    assert parent == ["True", "True", "True", "0"]
+    assert (ended, converted, alive, stack) == ("True", "True", "True", "0")
     if sys.version_info[:2] != (3, 12):
         # Python 3.12 counts the threads of the system, where one that
         # Python has seen end may linger for an instant.
-        assert warned == "[]"
+        assert warned == ["[]"]
 
 
 @pytest.mark.skipif(not hasattr(os, "fork"), reason="needs fork")
@@ -822,6 +826,29 @@ print(status, threading.stack_size())
 
 
 @pytest.mark.skipif(not hasattr(os, "fork"), reason="needs fork")
+def test_fork_hooks_are_registered_once():
+    # The module loaded again registers no second set of hooks, which
+    # would wait for the lock that the first holds, and leave it held.
+    output = run(
+        PRELUDE.format(mode="quickjs")
+        + """
+import importlib
+import os
+import time
+
+importlib.reload(_engine)
+start = time.perf_counter()
+pid = os.fork()
+if pid == 0:
+    os._exit(0)
+_, status = os.waitpid(pid, 0)
+print(status, time.perf_counter() - start < 0.5, _engine._stack_size_lock.locked())
+"""
+    )
+    assert output == "0 True False"
+
+
+@pytest.mark.skipif(not hasattr(os, "fork"), reason="needs fork")
 def test_a_child_that_imports_the_package_exits():
     # A child forked from a thread that is not the main one, before the
     # package is imported: nothing told the package of the fork, and its
@@ -855,8 +882,8 @@ thread.join()
 import greek_conversion as gc
 from greek_conversion import _engine
 
-# Imported in a thread of a process that was not forked so, the package
-# runs its long calls in the engine's thread.
+# Imported in the parent, which was not forked so, the package runs its
+# long calls in the engine's thread.
 print(statuses, _engine._quickjs_in_place)
 """
     assert run(script) == "[0] False"

@@ -77,7 +77,9 @@ change.
   call runs where it is called, as before, and takes a fraction of a
   second at most. In a process forked from a thread that is not the main
   one, every call runs where it is called: the engine's thread would keep
-  such a process from ending. A call run in the thread takes from some
+  such a process from ending, as it does one forked from a thread that
+  `threading` did not start before the package is imported, which the
+  package cannot tell. A call run in the thread takes from some
   10 µs to 200 µs more, by the machine and its load, and more beside a
   Python thread that computes.
 - **Python: an empty list is checked as any other.** `convert_many()`,

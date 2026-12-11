@@ -281,7 +281,12 @@ _stack_size_lock = threading.Lock()
 # the child has no word of the fork, but its main thread is the thread that
 # forked, which threading keeps as it was made, where the main thread of a
 # process that was not forked so is of a class of its own. A name that
-# threading does not publish: without it, the fork alone tells.
+# threading does not publish: without it, the fork alone tells. The process
+# does not tell of a thread that threading did not start (one of C code, or
+# of ``_thread.start_new_thread``): threading takes it for a main thread
+# once it has forked. A child forked from one before the package is
+# imported runs its long calls in the engine's thread: after the first of
+# them, it ends by ``os._exit()`` alone.
 _quickjs_in_place = not isinstance(
     threading.main_thread(), getattr(threading, "_MainThread", object)
 )
@@ -807,7 +812,12 @@ def _after_fork_in_child() -> None:
     _pending.clear()
 
 
-if hasattr(os, "register_at_fork"):
+# Once: a module loaded again (importlib.reload) keeps its globals, and the
+# hooks registered the first time, which act on them. Registered twice, the
+# second would wait for the lock of the stack sizes that the first holds,
+# and leave it held after the fork.
+if hasattr(os, "register_at_fork") and "_fork_hooks" not in globals():
+    _fork_hooks = True
     os.register_at_fork(
         before=_before_fork,
         after_in_parent=_after_fork_in_parent,

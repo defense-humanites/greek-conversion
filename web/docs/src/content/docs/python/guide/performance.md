@@ -204,9 +204,14 @@ process does not wait for a conversion left behind to exit. A call of less
 than some hundreds of characters runs in the calling thread, where it
 cannot be interrupted, and takes QuickJS a fraction of a second at most.
 In a process forked from a thread that is not the main one, every call
-of QuickJS runs in the calling thread: so do the workers that a
-`multiprocessing.Pool` replaces, and those of a pool made outside the
-main thread, where processes are forked.
+of QuickJS runs in the calling thread. With the `fork` start method, such
+are the workers that a `multiprocessing.Pool` replaces, those of a
+`multiprocessing.Pool` made outside the main thread, and those of a
+`ProcessPoolExecutor` first used outside it. One case escapes: a process
+forked from a thread that `threading` did not start (a thread of C code,
+or of `_thread.start_new_thread()`) before the package is imported runs
+its long calls in the engine's thread, and then ends by `os._exit()`
+alone, not by the end of its thread.
 
 ## Long texts and memory
 
