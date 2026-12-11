@@ -131,11 +131,12 @@ const wordmark = drawing("name", name);
     </div>
     <p class="paths">
       <span class="line"
-        >Applying a standard? <a href={presets}>Choose a preset</a>.</span
+        >Applying a standard? <a class="text-link" href={presets}>Choose a preset</a
+        >.</span
       >{" "}
       <span class="line"
         >{python ? "Using TypeScript?" : "Using Python?"}{" "}
-        <a href={other}
+        <a class="text-link" href={other}
           >{python ? "The TypeScript library" : "The Python package"}</a
         >.</span
       >
@@ -350,19 +351,6 @@ const wordmark = drawing("name", name);
     font-size: 0.9375rem;
     line-height: 1.5;
     color: var(--muted);
-  }
-  /* As the links of the text (theme.css): blue, a faint 2px underline that
-     takes the link's colour on hover. */
-  .paths a {
-    color: var(--link);
-    text-decoration-line: underline;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.2em;
-    text-decoration-color: color-mix(in oklab, currentColor 35%, transparent);
-    transition: text-decoration-color 0.15s ease;
-  }
-  .paths a:hover {
-    text-decoration-color: currentColor;
   }
   @media (max-width: 30rem) {
     .paths .line {

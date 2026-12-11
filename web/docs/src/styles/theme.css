@@ -77,8 +77,11 @@ html {
 }
 
 /* Links in the text keep their blue, hovered or not. The 2px underline is
-   faint at rest and takes the link's own colour on hover. */
-.sl-markdown-content a:not(:where(.not-content *, .sl-anchor-link)) {
+   faint at rest and takes the link's own colour on hover. A link in a
+   sentence outside the text of a page (`.not-content`), as under the home
+   page's buttons, takes the class `text-link`. */
+.sl-markdown-content a:not(:where(.not-content *, .sl-anchor-link)),
+.text-link {
   color: var(--link);
   text-decoration-line: underline;
   text-decoration-thickness: 2px;
@@ -87,7 +90,8 @@ html {
   transition: text-decoration-color 0.15s ease;
 }
 
-.sl-markdown-content a:hover:not(:where(.not-content *, .sl-anchor-link)) {
+.sl-markdown-content a:hover:not(:where(.not-content *, .sl-anchor-link)),
+.text-link:hover {
   color: var(--link);
   text-decoration-color: currentColor;
 }
