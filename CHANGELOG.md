@@ -39,6 +39,12 @@ change.
 
 ### Fixed
 
+- **Python: any sequence in the options.** The types of the options say
+  `Sequence`, but the bridge took only a list or a tuple: a `UserList`, a
+  `deque`, or a sequence of one's own passed the type checker, then raised
+  a `TypeError`. Any sequence is now a list for the library, text and bytes
+  excepted, and the message for a value given where a list is expected says
+  "a list or a tuple" (#356).
 - **A preset is named by a string.** A value that is not a string was read
   as the name that it gives when it is made one: an array of one name
   (`{ preset: ["iso-843-type-2"] }`, as a query string written
