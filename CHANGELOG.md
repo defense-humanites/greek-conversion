@@ -37,6 +37,15 @@ change.
   its character so too. The TypeScript reference writes `string & {}`,
   where it wrote `string & object`. Nothing changes when the code runs.
 
+### Fixed
+
+- **Python: any sequence in the options.** The types of the options say
+  `Sequence`, but the bridge took only a list or a tuple: a `UserList`, a
+  `deque`, or a sequence of one's own passed the type checker, then raised
+  a `TypeError`. Any sequence is now a list for the library, text and bytes
+  excepted, and the message for a value given where a list is expected says
+  "a list or a tuple" (#356).
+
 ## [1.0.0-rc.20] - 2026-12-10
 
 Twentieth release candidate for `1.0.0`. It settles what rc.19 left open
