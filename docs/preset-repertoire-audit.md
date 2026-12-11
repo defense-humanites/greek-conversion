@@ -128,8 +128,11 @@ Lunate sigma is not an independent `Letter`; the parser records it as
 - BnF deliberately distinguishes it as `c`; `bnf-ancient` selects that behavior.
 - The Perseids mapping and TLG quick reference both encode it as `S3` (subject
   to the selected ASCII letter case).
-- The ALA-LC and SBL boundaries remain governed by their ordinary sigma rules;
-  their cited tables do not establish a distinct lunate-sigma conversion.
+- The ALA-LC table for Ancient and Medieval Greek lists the lunate sigma
+  with the two others ("Σ, C: S"; "σ, ϲ, ς (final): s") and writes it in two of
+  its examples (`ἄλαϲτα`, `Ϝιανθεμίϲ`): it is a sigma there, not a letter
+  with a conversion of its own. The table for Modern Greek and the SBL
+  Handbook do not name it; their presets write it as the sigma it is.
 
 ## Consequence for automatic enforcement
 

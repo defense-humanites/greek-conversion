@@ -47,6 +47,26 @@ change.
   koppa, and sampi outside a numeral; digamma in Modern Greek; all six
   additional letters for `perseus`) are kept in Greek, while the preset
   named alone writes the engine's spellings.
+- **What the presets declare, after the audit of rc.20.** The limitations of
+  `iso-843-type-1` and `iso-843-type-2` now say three things that they left
+  out: the presets keep a Greek numeral as its letters, where Table 5 and
+  note 13 of ISO 843 ask for decimal numbers in the numbering of laws,
+  decrees, and other documents, which the text does not tell from other
+  numerals (`text.numerals: "decimal"` writes them all, up to 9,999); an
+  iota adscript written on the line stays a letter, where Table 3 writes
+  it as a cedilla (`τῶι`); and Type 1 does not read the macron written
+  after the letter (`I¯`), which Table 1 allows. The ALA-LC limitations say
+  why a lowercase rho without a breathing takes no `h`: it may be a part
+  of a word, which is not a matter of dictionary, as they said. Where the
+  metadata and two comments cited note 8 of ISO 843 for `ωυ`, they now say
+  that the note is about the combinations that Table 2 gives in
+  parentheses, which the preset follows for a pair that the table does not
+  list. The reference also says that the `h` of a rho that starts a
+  word is that of a capital; that the ALA-LC table for Ancient Greek does
+  list the lunate sigma; and the guide to Modern Greek, that the UN's
+  reversible system also marks the `n` of `γγ`, `γξ`, `γχ`, that the
+  ALA-LC table says nothing of the `h` in monotonic text, and which marks
+  share a spelling under ISO 843 Type 1. No conversion changes.
 - **The characters named by `repertoire` and `exclude` are typed.** In
   TypeScript, they are `Letter | (string & {})`, where they were `string`:
   an editor offers the letters, and an identifier of a custom character is

@@ -1614,8 +1614,9 @@ function transliterationBase(
         ) {
           return precedesVoicedSound(document, index) ? "v" : "f";
         }
-        // Table 2 lists `ου` but not `ωυ`, which note 8 converts letter by
-        // letter: `oy`, read back as omega and upsilon. A numeral is written
+        // Table 2 lists `ου` but not `ωυ`, written letter by letter here, as
+        // note 8 has the combinations that the table gives in parentheses
+        // converted: `oy`, read back as omega and upsilon. A numeral is written
         // as it reads back (`ωυʹ` like `ουʹ`), since its letters are digits.
         const previous = document[index - 1];
         return previous?.kind === "grapheme" &&
