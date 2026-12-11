@@ -1,4 +1,5 @@
 import threading
+import time
 import typing
 
 import pytest
@@ -288,10 +289,19 @@ def test_argument_errors_in_python_terms():
         gc.convert_many(["λόγος"], "greek", 3)
     # A name is shown as it was written: a word of JSON or a key of the
     # library as any other, where the value that is not a string is Python's.
-    for name in ("null", "true", "false", "betaCode", "longVowels"):
+    for name in (
+        "null", "true", "false", "betaCode", "longVowels",
+        # A name that holds what ends one, or a newline.
+        "null, which is not a string", "x; did you mean longVowels", "betaCode\nnull",
+    ):
         with pytest.raises(ValueError) as caught:
             gc.convert("λόγος", "greek", name)
         assert str(caught.value).startswith(f"Unknown format: {name};"), caught.value
+    # Found in a time that grows as the name does, not as its square.
+    started = time.perf_counter()
+    with pytest.raises(ValueError):
+        gc.convert("λόγος", "greek", " (" * 50_000)
+    assert time.perf_counter() - started < 2
     # A near miss of a name is the engine's, which suggests one.
     with pytest.raises(ValueError, match='did you mean "beta-code"'):
         gc.convert("λόγος", "greek", "betacode")
@@ -419,7 +429,10 @@ def test_errors():
         assert str(caught.value).startswith(
             f"Unknown conversion preset: {shown}, which is not a string; expected one of"
         )
-    for preset in ("null", "true", "false", "longVowels", "beta_code"):
+    for preset in (
+        "null", "true", "false", "longVowels", "beta_code",
+        "null, which is not a string", "x (removed: longVowels", "kaiAccent\ntrue",
+    ):
         for call, before in (
             (calls[0], "Unknown conversion preset: "),
             (calls[2], "Unknown conversion preset for source.preset: "),
@@ -660,11 +673,11 @@ def test_values_json_does_not_carry_are_refused_in_python_terms():
         ),
         (
             {"aliases": [{"format": "greek", "spellings": ["a"]}]},
-            "No letter in characters.aliases[0].letter: the key is missing.",
+            "Expected characters.aliases[0].letter to be a letter; the key is missing.",
         ),
         (
             {"aliases": [{"letter": "alpha", "spellings": ["a"]}]},
-            "No format in characters.aliases[0].format: the key is missing.",
+            "Expected characters.aliases[0].format to be a format; the key is missing.",
         ),
     ):
         with pytest.raises((TypeError, gc.OptionError)) as caught:

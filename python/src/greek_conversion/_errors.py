@@ -101,13 +101,22 @@ def from_javascript(error: dict[str, Any]) -> Exception:
     from ._keys import text
 
     name = error.get("name")
-    message = text(error.get("message", ""))
+    received = error.get("received")
+    # The name of an unknown preset, which its message shows as it is.
+    given = (
+        received
+        if name == "OptionError"
+        and isinstance(received, str)
+        and str(error.get("path", "")).endswith("preset")
+        else None
+    )
+    message = text(error.get("message", ""), name=given)
     if name == "OptionError":
         replacement = error.get("replacement")
         return OptionError(
             message,
             path=text(error.get("path", ""), words=False),
-            received=error.get("received"),
+            received=received,
             # Keys or values: the values have no camelCase to convert.
             accepted=tuple(
                 text(item, words=False) for item in error.get("accepted") or ()

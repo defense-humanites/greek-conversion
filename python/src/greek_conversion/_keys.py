@@ -31,17 +31,31 @@ from ._errors import OptionError
 _IDENTIFIER = re.compile(r"\b[a-z][a-z0-9]*(?:[A-Z][a-z0-9]*)+\b")
 # A JSON string in a message: a value received or accepted, left as it is.
 _QUOTED = re.compile(r'"(?:[^"\\]|\\.)*"')
-# The name given for a preset or a format, which the message of an unknown
-# one shows as it was written, without quotes: left as it is too, a word of
-# JSON (`"null"`) or a key of the library (`"betaCode"`) as any other. A
-# value that is not a string is shown as JSON instead, followed by what it is
-# not, and read as the other values (a preset; Python checks formats).
-_NAME = re.compile(
-    r"\bUnknown (?:conversion preset(?: for [\w.]*preset)?|format): "
-    r"(?P<name>.*?)"
-    r"(?P<end>, which is not a string| \(removed: | \(.*? is now "
-    r"|; did you mean |; expected one of |; readers and writers |\.?$)"
-)
+# The message of an unknown preset or format, which shows the name given
+# without quotes: that name is left as it was written, a word of JSON
+# (`"null"`) or a key of the library (`"betaCode"`) as any other. The name
+# is found by what it is, not by what follows it, which a name may hold
+# (`"; did you mean "`, a newline): the string received for a preset; for a
+# format, which Python gives as a string, what comes before the end of the
+# message, which names the formats. A preset that is not a string is shown
+# as JSON, followed by "which is not a string", and read as the other values.
+_NAMED = re.compile(r"Unknown (?:conversion preset(?: for [\w.]*preset)?|format): ")
+
+
+def _format_name(message: str) -> int | None:
+    """The end of the name in the message of an unknown format, if it ends
+    as the library ends it."""
+    formats = constants()["formats"]
+    endings = [
+        "; expected one of " + ", ".join(f'"{name}"' for name in formats) + ".",
+        *(f'; did you mean "{name}"?' for name in formats),
+    ]
+    for ending in endings:
+        if message.endswith(ending):
+            return len(message) - len(ending)
+    return None
+
+
 # The JavaScript words of a message outside its JSON strings, and their
 # Python counterparts: the types that it expects or received, and the JSON
 # values that it quotes.
@@ -76,7 +90,7 @@ _PYTHON_WORDS = (
     (re.compile(r", received undefined\b"), "; the key is missing"),
     (
         re.compile(r"\bUnknown (\w+) in (\S+): undefined\b"),
-        r"No \1 in \2: the key is missing",
+        r"Expected \2 to be a \1; the key is missing",
     ),
 )
 # The largest integer that a JavaScript number holds exactly.
@@ -234,19 +248,27 @@ def _rewrite(part: str, words: bool) -> str:
     return part
 
 
-def text(message: str, words: bool = True) -> str:
+def text(message: str, words: bool = True, name: str | None = None) -> str:
     """The library's keys in a message or a path, in snake_case, and its
     JavaScript words in Python's (``None``, ``a mapping``), unless ``words`` is
     false, as for a path, outside the JSON strings that quote values and the
-    name of an unknown preset or format, as it was written."""
-    name = _NAME.search(message)
-    if name is not None and name["end"] != ", which is not a string":
-        start, end = name.span("name")
-        return (
-            _outside_quotes(message[:start], words)
-            + message[start:end]
-            + _outside_quotes(message[end:], words)
-        )
+    name of an unknown preset (``name``, the string received) or format, as
+    it was written."""
+    named = _NAMED.match(message)
+    if named is not None:
+        start = named.end()
+        if name is not None and message.startswith(name, start):
+            end: int | None = start + len(name)
+        elif name is None and message.startswith("Unknown format: "):
+            end = _format_name(message)
+        else:
+            end = None
+        if end is not None and end >= start:
+            return (
+                _outside_quotes(message[:start], words)
+                + message[start:end]
+                + _outside_quotes(message[end:], words)
+            )
     return _outside_quotes(message, words)
 
 
