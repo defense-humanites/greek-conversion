@@ -1013,3 +1013,29 @@ test("a value refused for a preset is not kept", async () => {
     references.map(() => true),
   );
 });
+
+test("a bigint that JSON writes is bounded as any value other than a string", () => {
+  const prototype = BigInt.prototype as { toJSON?: () => string };
+  prototype.toJSON = function (this: bigint) {
+    return String(this);
+  };
+  try {
+    for (
+      const [value, shown] of [
+        [10n ** 197n, `"1${"0".repeat(197)}"`],
+        [10n ** 198n, "a bigint"],
+      ] as const
+    ) {
+      const error = assertThrows(
+        () => prepareOptions({ transliteration: { eta: value } } as never),
+        OptionError,
+      );
+      assertEquals(
+        error.message,
+        `Invalid value for transliteration.eta: ${shown}; expected one of "e", "i".`,
+      );
+    }
+  } finally {
+    delete prototype.toJSON;
+  }
+});

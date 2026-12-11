@@ -13,8 +13,9 @@ const LONGEST = 200;
  * `NaN` and the infinities as `null`; and a value that JSON does not write
  * (a symbol, a function, a `bigint`, an object that refers to itself, a
  * `toJSON()` that throws or answers nothing), or a value other than a
- * string whose JSON is longer than a message should be, as what it is: `a symbol`, `a function`,
- * `a bigint`, `an object`; `undefined` as itself. It never throws.
+ * string whose JSON is longer than a message should be, as what it is:
+ * `a symbol`, `a function`, `a bigint`, `an object`; `undefined` as itself.
+ * It never throws.
  */
 export function shownValue(value: unknown): string {
   if (typeof value === "number") return String(value);
