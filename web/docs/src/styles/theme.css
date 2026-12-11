@@ -96,6 +96,12 @@ html {
   text-decoration-color: currentColor;
 }
 
+/* A link that stands alone, as those of the header, has no underline at
+   rest, which would weigh on a row of links: `text-link quiet`. */
+.text-link.quiet:not(:hover) {
+  text-decoration-color: transparent;
+}
+
 /* Icons: Lucide's (`web/shared/icons.ts`, `scripts/generate_icons.ts`), as
    in the playground: a 2-unit round stroke on a 24-unit grid, no fill, in
    the text's colour. */

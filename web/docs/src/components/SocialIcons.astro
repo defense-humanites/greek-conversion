@@ -33,7 +33,12 @@ const links = [
 <nav class="links" aria-label="Project">
   {
     links.map(({ label, href, lead }) => (
-      <a {href} class:list={{ lead }} target="_blank" rel="noopener">
+      <a
+        {href}
+        class:list={["text-link", "quiet", { lead }]}
+        target="_blank"
+        rel="noopener"
+      >
         <span class="external-tail">
           {label}
           <span class="external-mark" aria-hidden="true" />
@@ -53,25 +58,15 @@ const links = [
     font-size: 15px;
     font-weight: 500;
   }
-  /* The underline is there, transparent, so that it comes in with the ink
-     on hover rather than at once, as the other links of the site do. */
+  /* The style of the links of the text (`text-link quiet`, theme.css): blue,
+     the underline coming in on hover. */
   a {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    color: var(--link);
-    text-decoration: underline 2px transparent;
-    text-underline-offset: 0.15em;
-    transition:
-      color 0.15s ease,
-      text-decoration-color 0.15s ease;
   }
 
   .lead {
     font-weight: 700;
-  }
-  a:hover {
-    color: var(--ink);
-    text-decoration-color: currentColor;
   }
 </style>
