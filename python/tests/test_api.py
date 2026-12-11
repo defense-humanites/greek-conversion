@@ -1,4 +1,5 @@
 import threading
+import time
 import typing
 
 import pytest
@@ -280,10 +281,27 @@ def test_argument_errors_in_python_terms():
         gc.convert_many(["λόγος", None], "greek", "greek")
     with pytest.raises(TypeError, match="received bytes; decode"):
         gc.reencode_many(b"abc", "greek")
-    with pytest.raises(ValueError, match="Unknown format: None; expected one of"):
+    with pytest.raises(
+        ValueError, match="Unknown format: None, which is not a string; expected one of"
+    ):
         gc.convert("λόγος", None, "greek")
-    with pytest.raises(ValueError, match="Unknown format: 3;"):
+    with pytest.raises(ValueError, match="Unknown format: 3, which is not a string;"):
         gc.convert_many(["λόγος"], "greek", 3)
+    # A name is shown as it was written: a word of JSON or a key of the
+    # library as any other, where the value that is not a string is Python's.
+    for name in (
+        "null", "true", "false", "betaCode", "longVowels",
+        # A name that holds what ends one, or a newline.
+        "null, which is not a string", "x; did you mean longVowels", "betaCode\nnull",
+    ):
+        with pytest.raises(ValueError) as caught:
+            gc.convert("λόγος", "greek", name)
+        assert str(caught.value).startswith(f"Unknown format: {name};"), caught.value
+    # Found in a time that grows as the name does, not as its square.
+    started = time.perf_counter()
+    with pytest.raises(ValueError):
+        gc.convert("λόγος", "greek", " (" * 50_000)
+    assert time.perf_counter() - started < 2
     # A near miss of a name is the engine's, which suggests one.
     with pytest.raises(ValueError, match='did you mean "beta-code"'):
         gc.convert("λόγος", "greek", "betacode")
@@ -411,6 +429,19 @@ def test_errors():
         assert str(caught.value).startswith(
             f"Unknown conversion preset: {shown}, which is not a string; expected one of"
         )
+    for preset in (
+        "null", "true", "false", "longVowels", "beta_code",
+        "null, which is not a string", "x (removed: longVowels", "kaiAccent\ntrue",
+    ):
+        for call, before in (
+            (calls[0], "Unknown conversion preset: "),
+            (calls[2], "Unknown conversion preset for source.preset: "),
+            (calls[5], "Unknown conversion preset: "),
+        ):
+            with pytest.raises(gc.OptionError) as caught:
+                call(preset)
+            assert str(caught.value).startswith(f"{before}{preset}; "), caught.value
+            assert caught.value.received == preset
     assert gc.convert("βῆτα", "greek", "transliteration", preset="iso-843-type-2") == "vîta"
     with pytest.raises(gc.OptionError) as caught:
         gc.convert("λόγος", "greek", "transliteration", transliteration={"eta": "x"})
@@ -619,6 +650,45 @@ def test_values_json_does_not_carry_are_refused_in_python_terms():
         ), caught.value
     with pytest.raises(TypeError, match=r"to be a mapping, received None\.$"):
         gc.convert("φ", "greek", "transliteration", transliteration=None)
+    # A key that is not given: missing, where JavaScript reads it undefined.
+    forms = {"greek": {"lowercase": "ϻ"}, "beta-code": {"lowercase": "#9"}}
+    for characters, message in (
+        (
+            {"custom": [{"id": "san", "forms": forms}]},
+            (
+                "Expected characters.custom[0].forms.transliteration to be a "
+                "mapping; the key is missing."
+            ),
+        ),
+        (
+            {"custom": [{"forms": {**forms, "transliteration": {"lowercase": "s"}}}]},
+            "Expected characters.custom[0].id to be a string; the key is missing.",
+        ),
+        (
+            {"aliases": [{"letter": "alpha", "format": "greek"}]},
+            (
+                "Expected characters.aliases[0].spellings to be a list or a "
+                "tuple; the key is missing."
+            ),
+        ),
+        (
+            {"aliases": [{"format": "greek", "spellings": ["a"]}]},
+            "Expected characters.aliases[0].letter to be a letter; the key is missing.",
+        ),
+        (
+            {"aliases": [{"letter": "alpha", "spellings": ["a"]}]},
+            "Expected characters.aliases[0].format to be a format; the key is missing.",
+        ),
+    ):
+        with pytest.raises((TypeError, gc.OptionError)) as caught:
+            gc.convert("α", "greek", "greek", characters=characters)
+        assert str(caught.value) == message
+        assert "undefined" not in str(caught.value)
+    with pytest.raises(gc.OptionError, match=r"format: None\.$"):
+        gc.convert(
+            "α", "greek", "greek",
+            characters={"aliases": [{"letter": "alpha", "format": None, "spellings": ["a"]}]},
+        )
     with pytest.raises(TypeError, match=r"to be a list or a tuple, received str\.$"):
         gc.convert("φ", "greek", "greek", characters={"exclude": "digamma"})
     with pytest.raises(gc.OptionError, match=r"phi: True; expected"):

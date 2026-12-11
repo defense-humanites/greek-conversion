@@ -118,6 +118,13 @@ change.
   as heavy; the differential corpus is in `tests/differential.ts`. The
   table of the functions has `convertGreekPassages()`.
 
+- **The Python package presented as such.** Its README and the home page of
+  its documentation call it "A Python package that converts…", and its
+  README links the TypeScript library it distributes. The links of both home
+  pages under the buttons take the style of the site's links, and the table
+  of the main functions in both READMEs follows the order of their examples:
+  `convert()`, `convertDetailed()`, `reencode()`.
+
 ### Fixed
 
 - **Python: any sequence in the options.** The types of the options say
@@ -185,6 +192,17 @@ change.
   `"alpha"`), and threw the engine's `TypeError` for one without a
   prototype: it reports `invalid-letter` or `invalid-glyph-variant` (#363,
   #364).
+- **Python: the messages show what was given.** The name of an unknown
+  preset or format is shown as it was written: `preset="null"` showed
+  `None`, Python's word for JSON's `null`, `"true"` and `"false"` showed
+  `True` and `False`, and a name spelled as a key of the library showed that key
+  in snake_case (`preset="longVowels"` showed `long_vowels`, a format
+  `"betaCode"` showed `beta_code`) (#369). A format that is not a string is
+  said not to be one, as a preset is (`Unknown format: None, which is not a
+  string`). A key of a character option that is not given is said to be
+  missing, where the message said `received undefined`
+  (`characters.custom[0].forms.transliteration`), or showed `undefined` for
+  the letter or the format of an alias (#359).
 - **Python: an empty list is checked as any other.** `convert_many()`,
   `reencode_many()`, and `convert_detailed_many()` given an empty list
   returned an empty list without checking the formats or the options: an

@@ -31,6 +31,31 @@ from ._errors import OptionError
 _IDENTIFIER = re.compile(r"\b[a-z][a-z0-9]*(?:[A-Z][a-z0-9]*)+\b")
 # A JSON string in a message: a value received or accepted, left as it is.
 _QUOTED = re.compile(r'"(?:[^"\\]|\\.)*"')
+# The message of an unknown preset or format, which shows the name given
+# without quotes: that name is left as it was written, a word of JSON
+# (`"null"`) or a key of the library (`"betaCode"`) as any other. The name
+# is found by what it is, not by searching for what follows it, which a
+# name may hold (`"; did you mean "`, a newline): the string received for a
+# preset; for a format, which Python gives as a string, what comes before
+# the exact end of the message, which names the formats. A preset that is not a string is shown
+# as JSON, followed by "which is not a string", and read as the other values.
+_NAMED = re.compile(r"Unknown (?:conversion preset(?: for [\w.]*preset)?|format): ")
+
+
+def _format_name(message: str) -> int | None:
+    """The end of the name in the message of an unknown format, if it ends
+    as the library ends it."""
+    formats = constants()["formats"]
+    endings = [
+        "; expected one of " + ", ".join(f'"{name}"' for name in formats) + ".",
+        *(f'; did you mean "{name}"?' for name in formats),
+    ]
+    for ending in endings:
+        if message.endswith(ending):
+            return len(message) - len(ending)
+    return None
+
+
 # The JavaScript words of a message outside its JSON strings, and their
 # Python counterparts: the types that it expects or received, and the JSON
 # values that it quotes.
@@ -59,6 +84,13 @@ _PYTHON_WORDS = (
         lambda match: {"null": "None", "true": "True", "false": "False"}[
             match.group()
         ],
+    ),
+    # A key of a character option that is not given: JSON has no undefined,
+    # and a value that Python gives is never one.
+    (re.compile(r", received undefined\b"), "; the key is missing"),
+    (
+        re.compile(r"\bUnknown (\w+) in (\S+): undefined\b"),
+        r"Expected \2 to be a \1; the key is missing",
     ),
 )
 # The largest integer that a JavaScript number holds exactly.
@@ -216,15 +248,36 @@ def _rewrite(part: str, words: bool) -> str:
     return part
 
 
-def text(message: str, words: bool = True) -> str:
+def text(message: str, words: bool = True, name: str | None = None) -> str:
     """The library's keys in a message or a path, in snake_case, and its
     JavaScript words in Python's (``None``, ``a mapping``), unless ``words`` is
-    false, as for a path, outside the JSON strings that quote values."""
+    false, as for a path, outside the JSON strings that quote values and the
+    name of an unknown preset (``name``, the string received) or format, as
+    it was written."""
+    named = _NAMED.match(message)
+    if named is not None:
+        start = named.end()
+        if name is not None and message.startswith(name, start):
+            end: int | None = start + len(name)
+        elif name is None and message.startswith("Unknown format: "):
+            end = _format_name(message)
+        else:
+            end = None
+        if end is not None and end >= start:
+            return (
+                _outside_quotes(message[:start], words)
+                + message[start:end]
+                + _outside_quotes(message[end:], words)
+            )
+    return _outside_quotes(message, words)
+
+
+def _outside_quotes(part: str, words: bool) -> str:
     parts = []
     last = 0
-    for quoted in _QUOTED.finditer(message):
-        parts.append(_rewrite(message[last : quoted.start()], words))
+    for quoted in _QUOTED.finditer(part):
+        parts.append(_rewrite(part[last : quoted.start()], words))
         parts.append(quoted.group())
         last = quoted.end()
-    parts.append(_rewrite(message[last:], words))
+    parts.append(_rewrite(part[last:], words))
     return "".join(parts)

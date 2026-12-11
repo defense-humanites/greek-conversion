@@ -10,14 +10,17 @@
  * alone, repeat it after "A TypeScript library that converts". The social
  * card, which must hold its text on three lines, gives a shorter form of it
  * and says in its foot that the package is a TypeScript library; its text
- * alternative, in the site and the playground, reads the card in order. The
+ * alternative, in the site, reads the card in order. The playground, which
+ * serves both languages, gives the repository's card, whose foot says "A
+ * library for TypeScript & Python, on npm, JSR & PyPI", and its address,
+ * its canonical one, and its images agree. The
  * card itself, an image, is checked by eye. `context7.json`, which tells
  * Context7 what to index for coding agents, starts with the sentence too, and
  * its fields stay within the lengths that Context7 accepts.
  * The Python package (`python/`) repeats it as the description of its
  * `pyproject.toml` and in the documentation of its module, and its README's
- * tagline and its home page, under the logo "for Python", after "A library
- * that converts".
+ * tagline and its home page, under the logo "for Python", after "A Python
+ * package that converts".
  *
  * It checks, last, that the site has one address, the `homepage` of
  * `package.json`: the one it is built for, and the one every file that
@@ -68,7 +71,8 @@ expect("the JSR entry points", jsr.exports, {
  */
 const plain = (text: string | undefined) =>
   text?.replace(/<[^>]*>|\{" "\}/g, " ").replace(/&nbsp;|\u00a0/g, " ")
-    .replace(/\u2011/g, "-").replace(/\s+/g, " ").trim();
+    .replace(/&amp;/g, "&").replace(/\u2011/g, "-").replace(/\s+/g, " ")
+    .trim();
 const sentence: string = npm.description;
 const library = sentence.replace(
   /^Convert /,
@@ -93,11 +97,12 @@ expect(
   plain(heroDescription?.replace(subject, "$2")),
   library,
 );
-// The Python home says "for Python" under its logo, and "A library" after.
+// The Python home says "for Python" under its logo, and "A Python package"
+// after.
 expect(
   "the description of the Python home page",
   plain(heroDescription?.replace(subject, "$1")),
-  sentence.replace(/^Convert /, "A library that converts "),
+  sentence.replace(/^Convert /, "A Python package that converts "),
 );
 expect(
   "the documentation of src/mod.ts",
@@ -125,6 +130,11 @@ const card = "greek conversion: " + CARD[0].toLowerCase() + CARD.slice(1) +
  * Python package's card, which has the same description: the logo's "For
  * Python", and the command that installs it. */
 const PYTHON_FOOT = "For Python: pip install greek-conversion.";
+/** The foot of `docs/assets/greek-conversion-social-repository-clair.png`,
+ * the repository's card, which the playground gives: one library, for both
+ * languages, and where each is. */
+const REPOSITORY_FOOT =
+  "A library for TypeScript & Python, on npm, JSR & PyPI.";
 const playground = await read("web/playground/index.html");
 expect(
   "the text alternative of the site's social card",
@@ -136,7 +146,7 @@ expect(
   plain(
     playground.match(/property="og:image:alt"\s+content="([^"]*)"/)?.[1],
   ),
-  card,
+  card.replace(FOOT, REPOSITORY_FOOT),
 );
 const context7 = JSON.parse(await read("context7.json"));
 expect(
@@ -188,7 +198,7 @@ expect(
 expect(
   "the tagline of the Python package's README",
   plain((await read("python/README.md")).match(/<b>([^<]*)<\/b>/)?.[1]),
-  sentence.replace(/^Convert /, "A library that converts "),
+  sentence.replace(/^Convert /, "A Python package that converts "),
 );
 expect(
   "the first sentence of the CITATION.cff abstract",
@@ -223,7 +233,17 @@ expect(
 expect(
   "the playground's og:image",
   playground.match(/property="og:image"\s+content="([^"]*)"/)?.[1],
-  `${address}social.png`,
+  `${address}social-repository.png`,
+);
+expect(
+  "the playground's twitter:image",
+  playground.match(/name="twitter:image"\s+content="([^"]*)"/)?.[1],
+  `${address}social-repository.png`,
+);
+expect(
+  "the playground's canonical address",
+  playground.match(/rel="canonical"\s+href="([^"]*)"/)?.[1],
+  `${address}playground/`,
 );
 const migration = await read("MIGRATION.md");
 /** The site under an earlier address, or any GitHub Pages address. */
