@@ -163,6 +163,24 @@ change.
   package cannot tell. A call run in the thread takes from some
   10 µs to 200 µs more, by the machine and its load, and more beside a
   Python thread that computes.
+- **A value that is not what it should be is refused as the guarantees
+  say.** A value given for an option that JSON does not write threw the
+  engine's `TypeError` (`{ transliteration: { eta: 10n } }`: "Do not know
+  how to serialize a BigInt"; an array that holds itself: "Converting
+  circular structure to JSON"), where the guarantees promise the
+  `OptionError` of an invalid value; a symbol or a function was shown as
+  `undefined`, and `NaN` as `null`. Each now throws that `OptionError`,
+  which shows the value as what it is (`a bigint`, `a symbol`, `an object`,
+  `NaN`), in the conversion options, `source`, and the character options
+  alike. A format without a prototype (`Object.create(null)`) threw the
+  engine's `TypeError` where an unknown format throws a `RangeError`; a
+  format that is not a string is now shown as a preset is, followed by
+  what it is not (`Unknown format: null, which is not a string`), and an
+  array is no longer sent to the readers and writers of `./core`. In the
+  document API, `validateDocument()` took a letter or a glyph variant that
+  is not a string for the name it gives as one (`letter: ["alpha"]`, an
+  object whose `toString()` answers `"alpha"`): it reports
+  `invalid-letter` or `invalid-glyph-variant` (#363, #364).
 - **Python: an empty list is checked as any other.** `convert_many()`,
   `reencode_many()`, and `convert_detailed_many()` given an empty list
   returned an empty list without checking the formats or the options: an

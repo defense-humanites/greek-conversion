@@ -42,6 +42,43 @@ test("rejects an unknown format with a RangeError", () => {
     );
   }
   assertEquals([...FORMATS], ["greek", "beta-code", "transliteration"]);
+  // A value that is not a string is shown as such, whatever it would give
+  // as a string, and a value that JSON does not write as what it is: never
+  // the engine's TypeError.
+  const cycle: unknown[] = [];
+  cycle.push(cycle);
+  for (
+    const [format, shown] of [
+      [null, "null"],
+      [3, "3"],
+      [NaN, "NaN"],
+      [["greek"], '["greek"]'],
+      [10n, "a bigint"],
+      [Symbol("greek"), "a symbol"],
+      [cycle, "an object"],
+    ] as const
+  ) {
+    for (
+      const run of [
+        () => convert("ἄνθρωπος", "greek", format as never),
+        () => reencode("ἄνθρωπος", format as never),
+        () => encode([], format as never),
+      ]
+    ) {
+      assertEquals(
+        assertThrows(run, RangeError).message,
+        `Unknown format: ${shown}, which is not a string; expected one of "greek", "beta-code", "transliteration".`,
+      );
+    }
+  }
+  // An object, a reader perhaps, even without a prototype.
+  assertEquals(
+    assertThrows(
+      () => convert("ἄνθρωπος", Object.create(null), "greek"),
+      RangeError,
+    ).message,
+    'Unknown format: {}, which is not a string; readers and writers go to "@humanities/greek-conversion/core"',
+  );
 });
 
 test("rejects non-string input with a TypeError", () => {
@@ -629,6 +666,102 @@ test("rejects invalid option values instead of applying defaults", () => {
       ),
     RangeError,
   );
+});
+
+test("a value that JSON does not write is refused as any other", () => {
+  const cycle: unknown[] = [];
+  cycle.push(cycle);
+  const values = [
+    [10n, "a bigint"],
+    [Symbol("e"), "a symbol"],
+    [() => "e", "a function"],
+    [cycle, "an object"],
+    [{ toJSON: () => undefined }, "an object"],
+    [
+      {
+        toJSON() {
+          throw new Error("no");
+        },
+      },
+      "an object",
+    ],
+    [NaN, "NaN"],
+    [Infinity, "Infinity"],
+    [undefined, ""],
+  ] as const;
+  for (const [value, shown] of values) {
+    if (value === undefined) continue; // An option set to undefined is absent.
+    for (
+      const [run, path] of [
+        [
+          () =>
+            convert("η", "greek", "transliteration", {
+              transliteration: { eta: value },
+            } as never),
+          "transliteration.eta",
+        ],
+        [
+          () =>
+            convert("e", "transliteration", "greek", {
+              source: { transliteration: { eta: value } },
+            } as never),
+          "source.transliteration.eta",
+        ],
+        [
+          () => prepareOptions({ transliteration: { eta: value } } as never),
+          "transliteration.eta",
+        ],
+        [
+          () =>
+            resolveConversionOptions(
+              { transliteration: { eta: value } } as never,
+            ),
+          "transliteration.eta",
+        ],
+      ] as const
+    ) {
+      const error = assertThrows(run, OptionError);
+      assertEquals(
+        error.message,
+        `Invalid value for ${path}: ${shown}; expected one of "e", "i".`,
+      );
+      assertEquals(error.path, path);
+      assertEquals(error.received, value);
+    }
+  }
+  // The character options.
+  for (
+    const [characters, message] of [
+      [
+        { scope: 10n },
+        'Invalid value for characters.scope: a bigint; expected one of "library", "preset".',
+      ],
+      [
+        { outOfScope: Symbol("x") },
+        'Invalid value for characters.outOfScope: a symbol; expected one of "preserve", "reject".',
+      ],
+      [
+        { aliases: [{ letter: "eta", format: 10n, spellings: ["h"] }] },
+        "Unknown format in characters.aliases[0].format: a bigint.",
+      ],
+      [
+        { aliases: [{ letter: cycle, format: "greek", spellings: ["h"] }] },
+        "Unknown letter in characters.aliases[0].letter: an object.",
+      ],
+      [
+        { exclude: [10n] },
+        "Unknown character identifier in characters.exclude[0]: a bigint.",
+      ],
+    ] as const
+  ) {
+    assertEquals(
+      assertThrows(
+        () => convert("η", "greek", "transliteration", { characters } as never),
+        OptionError,
+      ).message,
+      message,
+    );
+  }
 });
 
 test("rejects options of the wrong type with a TypeError", () => {
