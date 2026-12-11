@@ -141,6 +141,33 @@ change.
   Python, a list or a tuple of one name (`preset=["iso-843-type-2"]`) is
   refused in the same way, and the message shows `None`, `True`, or
   `False` given for a preset as Python writes them (#360).
+- **Python: a conversion can be interrupted under QuickJS.** QuickJS, the
+  engine of a default installation, runs a call to its end, and Python
+  handled no signal meanwhile: Ctrl+C, or the *Interrupt* of a notebook,
+  waited for the conversion, of half a minute for a letter with thousands
+  of combining marks, and the conversions of the other threads waited with
+  it, where V8 stops at once. A call whose arguments, as JSON, are 300
+  characters or more (a text of some 260) now runs in a thread of the
+  engine's own, where the caller waits and is interrupted at once. The
+  conversion left behind is stopped within a fraction of a second, and the
+  calls that follow take a new engine, started in some 30 ms, as V8 starts
+  again after an interrupted call; options prepared before are made again
+  there. The exit of the process does not wait for it. That thread is
+  ended before a fork, in a process that has no other thread, and started
+  again by the next such call. A shorter
+  call runs where it is called, as before, and takes a fraction of a
+  second at most. In a process forked from a thread that is not the main
+  one, every call runs where it is called: the engine's thread would keep
+  such a process from ending, as it does one forked from a thread that
+  `threading` did not start before the package is imported, which the
+  package cannot tell. A call run in the thread takes from some
+  10 µs to 200 µs more, by the machine and its load, and more beside a
+  Python thread that computes.
+- **Python: an empty list is checked as any other.** `convert_many()`,
+  `reencode_many()`, and `convert_detailed_many()` given an empty list
+  returned an empty list without checking the formats or the options: an
+  unknown format, option, or preset passed until the first list that held
+  a string. They are checked whatever the list holds.
 
 ## [1.0.0-rc.20] - 2026-12-10
 

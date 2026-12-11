@@ -115,8 +115,8 @@ QuickJS started in 25 ms (auto mode).
 V8 started in 79 ms (auto mode), after 80 ms lost to QuickJS.
 ```
 
-It also logs V8 started again after an interrupted call, V8 closed before a
-fork, and the engines that `set_engine()` closes. Which engine converts
+It also logs an engine started again after an interrupted call, V8 closed
+before a fork, and the engines that `set_engine()` closes. Which engine converts
 each call is neither logged nor given by the API: the choice may change
 from one release to another, as the costs that decide it are measured
 again.
@@ -145,8 +145,12 @@ a corpus of millions of words in batches of some thousands of strings.
 
 - **The call.** Each call waits for V8: some 0.1 to 0.5 ms, whatever it
   converts, an empty string included.
-  QuickJS runs in the calling thread: an empty string costs it about
-  20 µs, and the rest of a call is the conversion itself.
+  QuickJS runs a short call in the calling thread: an empty string costs
+  it about 20 µs, and the rest of a call is the conversion itself. A call
+  of some hundreds of characters or more runs in a thread of the engine's
+  own, so that it can be [interrupted](#interrupting-a-conversion): from
+  some 10 µs to 200 µs more, by the machine and its load, and more beside
+  a Python thread that computes, which the two then take turns with.
 - **The text and the result.** They cross as JSON, each way: a cost that
   grows with their length, and that `convert_detailed()` pays the most,
   with a span for every token and its losses. On a text, it costs 4 to 5
@@ -189,6 +193,25 @@ for one another, and gain nothing. To convert a corpus on several cores,
 use processes, with `multiprocessing` or `concurrent.futures`: each has an
 engine of its own, which it starts once, and converts its share in batches
 with the functions that take many strings.
+
+## Interrupting a conversion
+
+A conversion can be interrupted, with Ctrl+C or the *Interrupt* of a
+notebook: the call raises `KeyboardInterrupt` at once, and the next call
+converts at once. Either engine stops converting, within a fraction of a
+second, and starts again at the next call, QuickJS in some 30 ms. The
+process does not wait for a conversion left behind to exit. A call of less
+than some hundreds of characters runs in the calling thread, where it
+cannot be interrupted, and takes QuickJS a fraction of a second at most.
+In a process forked from a thread that is not the main one, every call
+of QuickJS runs in the calling thread. With the `fork` start method, such
+are the workers that a `multiprocessing.Pool` replaces, those of a
+`multiprocessing.Pool` made outside the main thread, and those of a
+`ProcessPoolExecutor` first used outside it. One case escapes: a process
+forked from a thread that `threading` did not start (a thread of C code,
+or of `_thread.start_new_thread()`) before the package is imported runs
+its long calls in the engine's thread, and then ends by `os._exit()`
+alone, not by the end of its thread.
 
 ## Long texts and memory
 

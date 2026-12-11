@@ -14,7 +14,11 @@ conversion goes to the engine that it should take the least time in, by its
 operation, its formats, and the length of its text (:func:`_choose`).
 QuickJS starts at its first use, and V8 once the time it would have saved
 pays for its start; V8 runs in a thread of its own (:class:`_V8Backend`),
-closed before a fork that would crash it (:func:`_before_fork`).
+closed before a fork that would crash it (:func:`_before_fork`); QuickJS
+runs its short calls where they are made, and the others in a thread of
+its own, where they can be interrupted (:class:`_QuickJSBackend`), but in
+a process forked from a thread that is not the main one, where every call
+runs where it is made.
 :func:`set_engine`, or the environment variable ``GREEK_CONVERSION_ENGINE``,
 chooses one engine, or the mode; without V8, QuickJS serves alone. Calls
 are serialized by a lock, since neither binding allows concurrent calls
@@ -31,6 +35,7 @@ import itertools
 import json
 import logging
 import os
+import queue
 import re
 import threading
 import time
@@ -258,6 +263,48 @@ class _V8Backend:
             _v8_unclosed.append(self)
 
 
+# A call of QuickJS whose arguments are at least this long, in characters of
+# JSON, runs in a thread of the engine's own, where the caller waits for it
+# and can be interrupted. A shorter one runs where it is called: it takes
+# QuickJS a fraction of a second at most, even on the slowest input, and the
+# thread would cost it more than it takes.
+_QUICKJS_APART_FROM = 300
+# The stack of that thread: QuickJS's own limit is below it everywhere,
+# where the default of a thread is not (128 kB under musl).
+_QUICKJS_STACK = 8 * 1024 * 1024
+_stack_size_lock = threading.Lock()
+# In a process forked from a thread that is not the main one, every call of
+# QuickJS runs where it is called, as a short one does: when that thread
+# ends, Python does not end the process as it does after a main thread, and
+# the thread of the engine, waiting for a call, would keep it for ever.
+# Asked of the process too, where the package is imported: forked before,
+# the child has no word of the fork, but its main thread is the thread that
+# forked, which threading keeps as it was made, where the main thread of a
+# process that was not forked so is of a class of its own. A name that
+# threading does not publish: without it, the fork alone tells. The process
+# does not tell of a thread that threading did not start (one of C code, or
+# of ``_thread.start_new_thread``): threading takes it for a main thread
+# once it has forked. A child forked from one before the package is
+# imported runs its long calls in the engine's thread: after the first of
+# them, it ends by ``os._exit()`` alone.
+_quickjs_in_place = not isinstance(
+    threading.main_thread(), getattr(threading, "_MainThread", object)
+)
+
+
+class _Job:
+    """A call given to QuickJS's thread, and what came of it."""
+
+    __slots__ = ("args_json", "done", "error", "operation", "result")
+
+    def __init__(self, operation: str, args_json: str) -> None:
+        self.operation = operation
+        self.args_json = args_json
+        self.done = threading.Event()
+        self.result: str | None = None
+        self.error: BaseException | None = None
+
+
 class _QuickJSBackend:
     name = "quickjs"
     serial: int
@@ -271,12 +318,122 @@ class _QuickJSBackend:
         self._call: Callable[[str, str], str] = self._context.eval(
             "__greekConversion.call"
         )
+        # The thread of the long calls, started with the first of them.
+        self._jobs: queue.SimpleQueue[_Job | None] = queue.SimpleQueue()
+        self._thread: threading.Thread | None = None
+        self._interrupted = False
+
+    @property
+    def interrupted(self) -> bool:
+        """Whether QuickJS must start again: a call was interrupted, and its
+        conversion stopped, in a context that no call can use again, or its
+        thread was half started."""
+        return self._interrupted
 
     def call(self, operation: str, args_json: str) -> str:
-        return self._call(operation, args_json)
+        if len(args_json) < _QUICKJS_APART_FROM or _quickjs_in_place:
+            return self._call(operation, args_json)
+        # QuickJS runs a call to its end, and Python handles no signal
+        # meanwhile: Ctrl+C would wait for the conversion, of minutes for
+        # the slowest inputs. Run in a thread apart, it leaves the caller
+        # waiting in Python, where it can be interrupted.
+        job = _Job(operation, args_json)
+        # Until the call ends: an interruption leaves QuickJS stopped in
+        # its conversion, or its thread half started.
+        self._interrupted = True
+        thread = self._thread
+        if thread is None or not thread.is_alive():
+            # None yet, or ended before a fork.
+            thread = self._thread = self._start()
+        try:
+            self._jobs.put(job)
+            # Waited for a while at a time: a wait without end cannot be
+            # interrupted on Windows before Python 3.14.
+            while not job.done.wait(0.1):
+                pass
+        except BaseException:
+            # Interrupted: the calls that follow take a new engine rather
+            # than wait for this one.
+            if job.done.is_set():
+                # Ended meanwhile: QuickJS is as it was.
+                self._interrupted = False
+            else:
+                # QuickJS has no call that stops a conversion from another
+                # thread: its time limit is read when a call starts. The
+                # limit of its stack is read wherever it checks its stack:
+                # with one byte, the next check fails, and the conversion
+                # ends in a fraction of a second with the error of a stack
+                # that overflows, which nothing waits for, rather than run
+                # to its end with a core and the memory of its text. Not
+                # the limit of its memory, which stops it too: an
+                # allocation that fails where quickjs-ng holds that none
+                # can (the properties of a new array) crashes the process.
+                # The limit is written here while the other thread reads
+                # it, which the binding does not provide for: two words, in
+                # an engine that no call uses again. Written while a call
+                # starts, it is lost, and the conversion runs to its end.
+                self._context.set_max_stack_size(1)
+                # Its thread ends with the conversion.
+                self._jobs.put(None)
+            raise
+        self._interrupted = False
+        error, result = job.error, job.result
+        del job
+        if error is not None:
+            try:
+                raise error
+            finally:
+                del error
+        return cast("str", result)
+
+    def _start(self) -> threading.Thread:
+        self._jobs = queue.SimpleQueue()
+        thread = threading.Thread(
+            target=self._run,
+            args=(self._jobs,),
+            name="greek-conversion-quickjs",
+            daemon=True,
+        )
+        # The size of a thread's stack is set for the threads started after
+        # it, by any thread: set for this one alone, as far as can be.
+        with _stack_size_lock:
+            try:
+                former = threading.stack_size(_QUICKJS_STACK)
+            except (ValueError, RuntimeError):
+                # Not a size that the platform takes: its default.
+                thread.start()
+                return thread
+            try:
+                thread.start()
+            finally:
+                threading.stack_size(former)
+        return thread
+
+    def _run(self, jobs: queue.SimpleQueue[_Job | None]) -> None:
+        while True:
+            job = jobs.get()
+            if job is None:
+                return
+            try:
+                job.result = self._call(job.operation, job.args_json)
+            except BaseException as error:  # noqa: BLE001 - raised in the caller.
+                job.error = error
+            job.done.set()
+            # Not kept until the next call: its text and its result.
+            del job
 
     def close(self) -> None:
-        pass
+        # Its thread ends after the call under way, if any.
+        self._jobs.put(None)
+
+    def rest(self) -> None:
+        """Ends the thread, idle, before a fork: started again at the next
+        long call. Called with the lock held."""
+        thread = self._thread
+        if thread is not None and not self._interrupted:
+            self._thread = None
+            self._jobs.put(None)
+            thread.join(timeout=1)
 
 
 _FACTORIES: dict[str, Callable[[], _Backend]] = {
@@ -571,7 +728,7 @@ def _should_start_v8(saving: float) -> bool:
     return _savings >= _V8_START
 
 
-# Whether the thread forking took the lock.
+# Whether the thread forking took the lock, and whether it is a main thread.
 _fork_state = threading.local()
 
 
@@ -579,26 +736,48 @@ def _before_fork() -> None:
     """Closes V8 before a fork, if mini-racer was loaded outside a main
     thread: the child would crash making a context. The lock is held until
     the fork ends, so that no thread starts V8 meanwhile; not long, if
-    another holds it."""
+    another holds it. QuickJS's thread, idle, is ended first: Python warns
+    against a fork in a process of several threads, and the child would not
+    have it."""
     _fork_state.locked = False
-    if _v8_initialized_in_main is not False:
-        # Not loaded, or loaded in a main thread: the child is safe.
-        return
-    _fork_state.locked = _lock.acquire(timeout=1)
-    if _fork_state.locked and "v8" in _backends:
-        backend = cast("_V8Backend", _backends.pop("v8"))
-        backend.close()
-        _log.debug(
-            "V8 closed before a fork: mini-racer was loaded outside a main "
-            "thread, and the child would crash; it starts again at the next "
-            "call that it converts."
-        )
-    _v8_unclosed[:] = [
-        backend for backend in _v8_unclosed if backend._thread.is_alive()
-    ]
+    # Asked here: in the child, the thread that forked is the main one.
+    _fork_state.off_main = (
+        threading.current_thread() is not threading.main_thread()
+    )
+    # Only where it leaves one thread: with others, Python warns all the
+    # same, and the thread would wait for them to end.
+    if threading.active_count() == 2 and _lock.acquire(blocking=False):
+        try:
+            quickjs = _backends.get("quickjs")
+            if isinstance(quickjs, _QuickJSBackend):
+                quickjs.rest()
+        finally:
+            _lock.release()
+    if _v8_initialized_in_main is False:
+        # Loaded outside a main thread: the child would crash.
+        _fork_state.locked = _lock.acquire(timeout=1)
+        if _fork_state.locked and "v8" in _backends:
+            backend = cast("_V8Backend", _backends.pop("v8"))
+            backend.close()
+            _log.debug(
+                "V8 closed before a fork: mini-racer was loaded outside a main "
+                "thread, and the child would crash; it starts again at the next "
+                "call that it converts."
+            )
+        _v8_unclosed[:] = [
+            backend for backend in _v8_unclosed if backend._thread.is_alive()
+        ]
+    # Held across the fork: a thread that starts QuickJS's meanwhile would
+    # leave the child the lock held and the size of its stacks changed. Not
+    # waited for without end: another thread that forks holds it too. Taken
+    # last, as a call takes it: after the lock.
+    _fork_state.stack_locked = _stack_size_lock.acquire(timeout=1)
 
 
 def _after_fork_in_parent() -> None:
+    if getattr(_fork_state, "stack_locked", False):
+        _fork_state.stack_locked = False
+        _stack_size_lock.release()
     if getattr(_fork_state, "locked", False):
         _lock.release()
 
@@ -606,8 +785,19 @@ def _after_fork_in_parent() -> None:
 def _after_fork_in_child() -> None:
     # The lock may have been held by another thread of the parent, and V8's
     # thread does not exist in the child: start afresh.
-    global _lock, _savings, _v8_failed, _v8_forked_unsafely
+    global _lock, _quickjs_in_place, _savings, _stack_size_lock
+    global _v8_failed, _v8_forked_unsafely
     _lock = threading.RLock()
+    if getattr(_fork_state, "off_main", False):
+        # And in the processes forked from this one.
+        _quickjs_in_place = True
+    if getattr(_fork_state, "stack_locked", False):
+        # Held by this thread since before the fork.
+        _fork_state.stack_locked = False
+        _stack_size_lock.release()
+    else:
+        # Held, perhaps, by a thread of the parent that does not exist here.
+        _stack_size_lock = threading.Lock()
     _savings = 0.0
     _v8_failed = False
     if _v8_initialized_in_main is False and (
@@ -622,7 +812,12 @@ def _after_fork_in_child() -> None:
     _pending.clear()
 
 
-if hasattr(os, "register_at_fork"):
+# Once: a module loaded again (importlib.reload) keeps its globals, and the
+# hooks registered the first time, which act on them. Registered twice, the
+# second would wait for the lock of the stack sizes that the first holds,
+# and leave it held after the fork.
+if hasattr(os, "register_at_fork") and "_fork_hooks" not in globals():
+    _fork_hooks = True
     os.register_at_fork(
         before=_before_fork,
         after_in_parent=_after_fork_in_parent,

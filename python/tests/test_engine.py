@@ -3,9 +3,11 @@ least time in, and gives what either engine gives. V8 starts once the time
 it would have saved pays for its start: most tests start it at once."""
 
 import gc as collector
+import os
 import subprocess
 import sys
 import textwrap
+import threading
 import time
 
 import pytest
@@ -569,6 +571,416 @@ except KeyboardInterrupt:
     elapsed, engine = completed.stdout.split()
     # Some 0.05 s, rather than the seconds left of the conversion.
     assert (float(elapsed) < 0.75, engine) == (True, "v8"), elapsed
+
+
+def test_an_interrupted_call_leaves_quickjs():
+    # Ctrl+C during a long conversion, of a minute: QuickJS runs a call to
+    # its end, but in a thread of its own, so that the caller is interrupted
+    # at once. The conversion left behind is stopped, the next call converts
+    # at once in a new engine, with options prepared before, and the process
+    # ends without waiting.
+    script = textwrap.dedent(
+        PRELUDE.format(mode="quickjs")
+        + """
+import _thread
+import time
+
+huge = long * 6000
+prepared = gc.prepare_options(preset="iso-843-type-2")
+gc.convert(long, "greek", "transliteration")
+first = _engine._backends["quickjs"]
+worker = first._thread
+
+def interrupt():
+    # Once the engine has the call: the time before it, which serializes
+    # the text, depends on the machine.
+    while not first.interrupted:
+        time.sleep(0.01)
+    time.sleep(0.1)
+    _thread.interrupt_main()
+
+threading.Thread(target=interrupt, daemon=True).start()
+start = time.perf_counter()
+try:
+    gc.convert(huge, "greek", "transliteration")
+    print("not interrupted")
+except KeyboardInterrupt:
+    waited = time.perf_counter() - start
+    # The conversion left behind ends, and its thread with it, before any
+    # other call: the next one closes the engine, which ends it too.
+    worker.join(timeout=20)
+    ended = not worker.is_alive()
+    start = time.perf_counter()
+    word = gc.convert("Θεσσαλονίκη", "greek", "transliteration", prepared)
+    text = gc.convert(long, "greek", "transliteration")
+    elapsed = time.perf_counter() - start
+    print(
+        waited,
+        elapsed,
+        _engine._last,
+        _engine._backends["quickjs"] is first,
+        first.interrupted,
+        word,
+        len(text),
+        not ended,
+    )
+"""
+    )
+    start = time.perf_counter()
+    completed = subprocess.run(
+        [sys.executable, "-c", script],
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=180,
+    )
+    assert (completed.returncode, completed.stderr) == (0, "")
+    waited, elapsed, engine, same, interrupted, word, length, alive = (
+        completed.stdout.split()
+    )
+    # Interrupted once the huge text is given to the engine, rather than
+    # after its conversion, of a minute; then some 0.1 s for a new engine.
+    assert float(waited) < 30, waited
+    assert (float(elapsed) < 5, engine) == (True, "quickjs"), elapsed
+    assert (same, interrupted, word) == ("False", "True", "Thessaloníki")
+    assert int(length) > 2000
+    # Stopped, rather than left to convert for a minute.
+    assert alive == "False"
+    assert time.perf_counter() - start < 60
+
+
+def test_quickjs_converts_long_calls_in_its_thread(monkeypatch):
+    # A call under the threshold runs where it is called; a longer one, in
+    # the thread of the engine, with the same results and the same errors.
+    gc.set_engine("quickjs")
+    gc.convert(WORD, "greek", "transliteration")
+    backend = _engine._backends["quickjs"]
+    assert backend._thread is None
+    with monkeypatch.context() as patch:
+        patch.setattr(_engine, "_QUICKJS_APART_FROM", 10**9)
+        where_called = gc.convert_detailed(LONG, "greek", "transliteration")
+        assert backend._thread is None
+    assert gc.convert_detailed(LONG, "greek", "transliteration") == where_called
+    thread = backend._thread
+    assert thread is not None and thread.is_alive() and thread.daemon
+    with pytest.raises(gc.OptionError) as caught:
+        gc.convert(LONG, "greek", "transliteration", preset="nope")
+    assert caught.value.path == "preset"
+    with pytest.raises(gc.CharacterScopeError):
+        gc.convert(
+            LONG,
+            "greek",
+            "transliteration",
+            characters={"exclude": ["theta"], "out_of_scope": "reject"},
+        )
+    # The same thread serves the calls of every thread, one at a time.
+    results: list[str] = []
+    threads = [
+        threading.Thread(
+            target=lambda: results.append(gc.convert(LONG, "greek", "beta-code"))
+        )
+        for _ in range(8)
+    ]
+    for worker in threads:
+        worker.start()
+    for worker in threads:
+        worker.join()
+    assert results == [gc.convert(LONG, "greek", "beta-code")] * 8
+    assert backend._thread is thread
+    assert not backend.interrupted
+    # Closed, the engine ends its thread.
+    gc.set_engine("quickjs")
+    thread.join(timeout=5)
+    assert not thread.is_alive()
+
+
+@pytest.mark.skipif(not hasattr(os, "fork"), reason="needs fork")
+def test_quickjs_thread_after_a_fork():
+    # The thread of the long calls, idle, is ended before a fork, which
+    # Python warns against in a process of several threads, and started
+    # again by the next long call, in the parent as in the child, which
+    # converts in an engine of its own; the size of the stacks of new
+    # threads is as it was.
+    script = textwrap.dedent(
+        PRELUDE.format(mode="quickjs")
+        + """
+import os
+import warnings
+
+expected = gc.convert(long, "greek", "transliteration")
+worker = _engine._backends["quickjs"]._thread
+assert worker.is_alive()
+read, write = os.pipe()
+# Recorded: turned into an error, the warning of a fork is dropped.
+with warnings.catch_warnings(record=True) as caught:
+    warnings.simplefilter("always")
+    pid = os.fork()
+if pid == 0:
+    os.close(read)
+    same = gc.convert(long, "greek", "transliteration") == expected
+    os.write(write, f"{same} {threading.stack_size()}".encode())
+    os._exit(0)
+os.close(write)
+os.waitpid(pid, 0)
+ended = not worker.is_alive()
+print(
+    os.read(read, 32).decode(),
+    [str(warning.message) for warning in caught],
+    ended,
+    gc.convert(long, "greek", "transliteration") == expected,
+    _engine._backends["quickjs"]._thread.is_alive(),
+    threading.stack_size(),
+)
+"""
+    )
+    completed = subprocess.run(
+        [sys.executable, "-c", script],
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    assert (completed.returncode, completed.stderr) == (0, "")
+    # The message of a warning holds spaces: the words around it are counted
+    # from each end.
+    same, child_stack, *warned, ended, converted, alive, stack = (
+        completed.stdout.split()
+    )
+    assert (same, child_stack) == ("True", "0")
+    assert (ended, converted, alive, stack) == ("True", "True", "True", "0")
+    if sys.version_info[:2] != (3, 12):
+        # Python 3.12 counts the threads of the system, where one that
+        # Python has seen end may linger for an instant.
+        assert warned == ["[]"]
+
+
+@pytest.mark.skipif(not hasattr(os, "fork"), reason="needs fork")
+def test_a_fork_while_quickjs_thread_starts():
+    # Another thread holds the lock that guards the size of the stacks, as
+    # it does while the engine's thread starts: the fork does not wait for
+    # it without end, and the child, where that thread does not exist,
+    # converts all the same.
+    output = run(
+        PRELUDE.format(mode="quickjs")
+        + """
+import os
+import signal
+import time
+
+expected = gc.convert(long, "greek", "transliteration")
+held, forked = threading.Event(), threading.Event()
+
+def hold():
+    with _engine._stack_size_lock:
+        held.set()
+        forked.wait(30)
+
+threading.Thread(target=hold).start()
+held.wait()
+start = time.perf_counter()
+pid = os.fork()
+if pid == 0:
+    signal.alarm(10)
+    os._exit(0 if gc.convert(long, "greek", "transliteration") == expected else 1)
+waited = time.perf_counter() - start
+forked.set()
+_, status = os.waitpid(pid, 0)
+print(waited < 5, status)
+"""
+    )
+    assert output == "True 0"
+
+
+@pytest.mark.skipif(not hasattr(os, "fork"), reason="needs fork")
+def test_a_fork_waits_for_quickjs_thread_to_start():
+    # Another thread has changed the size of the stacks under its lock, as
+    # the start of the engine's thread does, for a moment: the fork waits
+    # for the lock, and the child is born with the size as it was.
+    output = run(
+        PRELUDE.format(mode="quickjs")
+        + """
+import os
+import time
+
+held = threading.Event()
+
+def start():
+    with _engine._stack_size_lock:
+        former = threading.stack_size(_engine._QUICKJS_STACK)
+        held.set()
+        time.sleep(0.3)
+        threading.stack_size(former)
+
+thread = threading.Thread(target=start)
+thread.start()
+held.wait()
+pid = os.fork()
+if pid == 0:
+    os._exit(0 if threading.stack_size() == 0 else 1)
+_, status = os.waitpid(pid, 0)
+thread.join()
+print(status, threading.stack_size())
+"""
+    )
+    assert output == "0 0"
+
+
+@pytest.mark.skipif(not hasattr(os, "fork"), reason="needs fork")
+def test_fork_hooks_are_registered_once():
+    # The module loaded again registers no second set of hooks, which
+    # would wait for the lock that the first holds, and leave it held.
+    output = run(
+        PRELUDE.format(mode="quickjs")
+        + """
+import importlib
+import os
+import time
+
+importlib.reload(_engine)
+start = time.perf_counter()
+pid = os.fork()
+if pid == 0:
+    os._exit(0)
+_, status = os.waitpid(pid, 0)
+print(status, time.perf_counter() - start < 0.5, _engine._stack_size_lock.locked())
+"""
+    )
+    assert output == "0 True False"
+
+
+@pytest.mark.skipif(not hasattr(os, "fork"), reason="needs fork")
+def test_a_child_that_imports_the_package_exits():
+    # A child forked from a thread that is not the main one, before the
+    # package is imported: nothing told the package of the fork, and its
+    # long calls run where they are called all the same, so that the child
+    # ends by sys.exit().
+    script = """
+import os
+import signal
+import sys
+import threading
+
+statuses = []
+
+def fork():
+    pid = os.fork()
+    if pid == 0:
+        signal.alarm(20)
+        import greek_conversion as gc
+        from greek_conversion import _engine
+
+        gc.set_engine("quickjs")
+        text = "Θουκυδίδης Ἀθηναῖος ξυνέγραψε τὸν πόλεμον. " * 60
+        converted = gc.convert(text, "greek", "transliteration")
+        apart = _engine._backends["quickjs"]._thread is not None
+        sys.exit(0 if converted and not apart else 1)
+    statuses.append(os.waitpid(pid, 0)[1])
+
+thread = threading.Thread(target=fork)
+thread.start()
+thread.join()
+import greek_conversion as gc
+from greek_conversion import _engine
+
+# Imported in the parent, which was not forked so, the package runs its
+# long calls in the engine's thread.
+print(statuses, _engine._quickjs_in_place)
+"""
+    assert run(script) == "[0] False"
+
+
+@pytest.mark.skipif(not hasattr(os, "fork"), reason="needs fork")
+def test_a_child_forked_from_another_thread_exits():
+    # A child forked from a thread that is not the main one, and that ends
+    # by sys.exit(), as a child forked from it does: Python does not end
+    # such a process when its thread ends, and a thread of the engine's own
+    # would keep it for ever. Their long calls run where they are called.
+    output = run(
+        PRELUDE.format(mode="quickjs")
+        + """
+import os
+import signal
+import sys
+
+expected = gc.convert(long, "greek", "transliteration")
+statuses = []
+
+def well():
+    same = gc.convert(long, "greek", "transliteration") == expected
+    return same and _engine._backends["quickjs"]._thread is None
+
+def fork():
+    pid = os.fork()
+    if pid == 0:
+        signal.alarm(20)
+        child = well()
+        pid = os.fork()
+        if pid == 0:
+            sys.exit(0 if well() else 1)
+        grandchild = os.waitpid(pid, 0)[1] == 0
+        sys.exit(0 if child and grandchild else 1)
+    statuses.append(os.waitpid(pid, 0)[1])
+
+thread = threading.Thread(target=fork)
+thread.start()
+thread.join()
+# In the parent, and in a child forked from its main thread, they run in
+# the engine's thread.
+pid = os.fork()
+if pid == 0:
+    gc.convert(long, "greek", "transliteration")
+    os._exit(0 if _engine._backends["quickjs"]._thread is not None else 1)
+statuses.append(os.waitpid(pid, 0)[1])
+gc.convert(long, "greek", "transliteration")
+print(statuses, _engine._backends["quickjs"]._thread is not None)
+"""
+    )
+    assert output == "[0, 0] True"
+
+
+def test_a_thread_converts_after_the_main_thread_ended():
+    # The main thread has ended, and a thread that is not a daemon goes on
+    # converting long texts: the engine's thread waits for them, however
+    # long, until the process ends.
+    output = run(
+        PRELUDE.format(mode="quickjs")
+        + """
+import time
+
+expected = gc.convert(long, "greek", "transliteration")
+worker = _engine._backends["quickjs"]._thread
+main = threading.main_thread()
+
+def work():
+    main.join()
+    time.sleep(1.5)
+    alive = worker.is_alive()
+    same = gc.convert(long, "greek", "transliteration") == expected
+    print(alive, same, _engine._backends["quickjs"]._thread is worker)
+
+threading.Thread(target=work).start()
+""",
+        runs=1,
+    )
+    assert output == "True True True"
+
+
+def test_an_interruption_while_quickjs_thread_starts(monkeypatch):
+    # Interrupted while the thread of the long calls starts: the engine is
+    # left for a new one, rather than kept with a thread half started.
+    gc.set_engine("quickjs")
+    gc.convert(WORD, "greek", "transliteration")
+    backend = _engine._backends["quickjs"]
+
+    def interrupted() -> threading.Thread:
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(backend, "_start", interrupted)
+    with pytest.raises(KeyboardInterrupt):
+        gc.convert(LONG, "greek", "transliteration")
+    assert backend.interrupted
+    assert gc.convert(LONG, "greek", "transliteration")
+    assert _engine._backends["quickjs"] is not backend
 
 
 def test_v8_interrupted_starts_again_after_a_release():
