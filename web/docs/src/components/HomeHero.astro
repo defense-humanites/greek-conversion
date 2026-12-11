@@ -100,7 +100,7 @@ const wordmark = drawing("name", name);
     </script>
     <p class="description">
       <span class="line"
-        >{python ? "A library" : "A TypeScript library"} that converts
+        >{python ? "A Python package" : "A TypeScript library"} that converts
         Ancient, Byzantine, and Modern&nbsp;Greek</span
       >{" "}
       <span class="line"
@@ -350,6 +350,19 @@ const wordmark = drawing("name", name);
     font-size: 0.9375rem;
     line-height: 1.5;
     color: var(--muted);
+  }
+  /* As the links of the text (theme.css): blue, a faint 2px underline that
+     takes the link's colour on hover. */
+  .paths a {
+    color: var(--link);
+    text-decoration-line: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+    text-decoration-color: color-mix(in oklab, currentColor 35%, transparent);
+    transition: text-decoration-color 0.15s ease;
+  }
+  .paths a:hover {
+    text-decoration-color: currentColor;
   }
   @media (max-width: 30rem) {
     .paths .line {
