@@ -80,7 +80,10 @@ change.
   list the lunate sigma; and the guide to Modern Greek, that the UN's
   reversible system also marks the `n` of `γγ`, `γξ`, `γχ`, that the
   ALA-LC table says nothing of the `h` in monotonic text, and which marks
-  share a spelling under ISO 843 Type 1. No conversion changes.
+  share a spelling under ISO 843 Type 1. The limitation of
+  `iso-843-type-2` on the transliteration of the UN system says that it is
+  a reversible version of the transcription (Annex B), not ISO 843 Type 1,
+  the standard's transliteration. No conversion changes.
 - **The characters named by `repertoire` and `exclude` are typed.** In
   TypeScript, they are `Letter | (string & {})`, where they were `string`:
   an editor offers the letters, and an identifier of a custom character is

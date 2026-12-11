@@ -192,7 +192,7 @@ const PRESET_METADATA = {
       "ISO 843 names stigma, koppa, and sampi in its Greek repertoire but does not assign them Type 2 conversions; in the scope of the preset (characters.scope: preset), a conversion to or from transliteration preserves or rejects them, while the preset named alone retains engine defaults.",
       "The standard's single named koppa cannot be identified unambiguously with the engine's separate archaic-koppa entry; transliteration in the scope of the preset reports this unresolved mapping.",
       "The preset follows ISO 843 where BGN/PCGN departs from it. BGN/PCGN marks the stress of every word of more than one syllable, in capitals too (ΑΘΗΝΑ, Athína), and no accent in an abbreviation (note 1); the preset writes the accents that the source writes. BGN/PCGN writes the grave and the circumflex as an acute and ignores the other marks (note 3), which Table 3 of ISO 843 keeps (καὶ, kaì; ἡ, hi).",
-      "The transliteration version of the UN system, which adds a macron below to some letters to make them reversible (ISO 843, Annex B), is not implemented.",
+      "The transliteration of the UN system, a reversible version of this transcription that adds a macron below to some letters (ISO 843, Annex B), is not implemented: it would make a preset of its own, for the UN system.",
     ],
   },
   "perseus": {
