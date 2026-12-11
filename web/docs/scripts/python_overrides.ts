@@ -164,8 +164,9 @@ metadata or options.`,
   character options, throw a \`TypeError\`, which names the preset to write
   instead.
 `,
-      `  unknown format raises a plain \`ValueError\`, an option
-  group or a key of the wrong type or an input that is not a string a
+      `  unknown format raises a plain \`ValueError\`; an option
+  group that is not a mapping, a key that is not a string, a value that JSON
+  does not carry (\`bytes\`, a \`set\`), or an input that is not a string a
   \`TypeError\`. The functions take prepared options (\`prepare_options()\`) in
   place of options.
 `,
@@ -246,7 +247,7 @@ metadata or options.`,
     // objects cannot.
     [
       "and an option group of the wrong type a `TypeError`.",
-      "and an option group or a key of the wrong type a `TypeError`.",
+      "and an option group that is not a mapping, a key that is not a string,\nor a value that JSON does not carry (`bytes`, a `set`) a `TypeError`.",
     ],
     // A dictionary cannot hold prepared options, and keywords cannot be
     // added to them.
