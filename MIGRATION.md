@@ -188,7 +188,13 @@ Its ownership, validation, and option boundaries are documented in
 
 ### Updating from `1.0.0-rc.20`
 
-Nothing changes when the code runs. In Python, a type checker now checks
+A preset is named by a string. A value that gives a preset's name when it
+is made a string converted under that preset: an array of one name
+(`{ preset: ["iso-843-type-2"] }`, in Python `preset=["iso-843-type-2"]`),
+a `String` object, an object with a `toString()`. It now throws the
+`OptionError` of an unknown preset: give the name itself.
+
+Nothing else changes when the code runs. In Python, a type checker now checks
 the names of `characters.repertoire` and `characters.exclude`, which are
 letters (`Letter`) or custom characters (`CharacterId`). It reports an
 identifier of a custom character written as a plain string (write

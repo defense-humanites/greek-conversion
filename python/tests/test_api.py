@@ -387,6 +387,31 @@ def test_errors():
     assert caught.value.path == "preset"
     assert caught.value.received == "nope"
     assert "sbl-general" in caught.value.accepted
+    # A preset is named by a string: a list or a tuple of one name, which
+    # JavaScript would make that name, is not it.
+    calls = (
+        lambda preset: gc.convert("βῆτα", "greek", "transliteration", preset=preset),
+        lambda preset: gc.convert_many(["βῆτα"], "greek", "beta-code", {"preset": preset}),
+        lambda preset: gc.convert("vita", "transliteration", "greek", source={"preset": preset}),
+        lambda preset: gc.prepare_options(preset=preset),
+        lambda preset: gc.resolve_conversion_options(preset=preset),
+        lambda preset: gc.get_preset_options(preset),
+        lambda preset: gc.get_preset_metadata(preset),
+    )
+    for preset in (["iso-843-type-2"], ("iso-843-type-2",), 3, True):
+        for call in calls:
+            with pytest.raises(gc.OptionError, match="which is not a string") as caught:
+                call(preset)
+            assert caught.value.path in ("preset", "source.preset")
+            assert caught.value.received == (list(preset) if isinstance(preset, tuple) else preset)
+    # The value is shown in Python's terms.
+    for preset, shown in ((None, "None"), (True, "True"), (False, "False"), (3, "3")):
+        with pytest.raises(gc.OptionError) as caught:
+            gc.get_preset_options(preset)  # type: ignore[arg-type]
+        assert str(caught.value).startswith(
+            f"Unknown conversion preset: {shown}, which is not a string; expected one of"
+        )
+    assert gc.convert("βῆτα", "greek", "transliteration", preset="iso-843-type-2") == "vîta"
     with pytest.raises(gc.OptionError) as caught:
         gc.convert("λόγος", "greek", "transliteration", transliteration={"eta": "x"})
     assert caught.value.path == "transliteration.eta"
