@@ -35,7 +35,7 @@ const links = [
     links.map(({ label, href, lead }) => (
       <a
         {href}
-        class:list={["text-link", "quiet", { lead }]}
+        class:list={["nav-link", { lead }]}
         target="_blank"
         rel="noopener"
       >
@@ -58,8 +58,7 @@ const links = [
     font-size: 15px;
     font-weight: 500;
   }
-  /* The style of the links of the text (`text-link quiet`, theme.css): blue,
-     the underline coming in on hover. */
+  /* The style of the site's links of navigation (`nav-link`, theme.css). */
   a {
     display: inline-flex;
     align-items: center;

@@ -76,18 +76,29 @@ html {
   outline-offset: 2px;
 }
 
-/* Links in the text keep their blue, hovered or not. The 2px underline is
-   faint at rest and takes the link's own colour on hover. A link in a
-   sentence outside the text of a page (`.not-content`), as under the home
-   page's buttons, takes the class `text-link`. */
+/* Two kinds of links share a blue, a 2px underline 0.2em under the text,
+   and a 0.15s transition. Links in a sentence (the Markdown of a page, or
+   `text-link` outside it, as under the home page's buttons) keep their
+   blue, hovered or not, with an underline faint at rest that takes their
+   colour on hover. Links in a row of navigation (`nav-link`: the header,
+   the foot of the menu's drawer) have no underline at rest, which would
+   weigh on the row, and darken to the text's colour on hover, with their
+   underline, as the menus' items do. */
 .sl-markdown-content a:not(:where(.not-content *, .sl-anchor-link)),
-.text-link {
+.text-link,
+.nav-link {
   color: var(--link);
   text-decoration-line: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 0.2em;
+  transition:
+    color 0.15s ease,
+    text-decoration-color 0.15s ease;
+}
+
+.sl-markdown-content a:not(:where(.not-content *, .sl-anchor-link)),
+.text-link {
   text-decoration-color: color-mix(in oklab, currentColor 35%, transparent);
-  transition: text-decoration-color 0.15s ease;
 }
 
 .sl-markdown-content a:hover:not(:where(.not-content *, .sl-anchor-link)),
@@ -96,19 +107,13 @@ html {
   text-decoration-color: currentColor;
 }
 
-/* A link that stands alone, as those of the header, has no underline at
-   rest, which would weigh on a row of links, and darkens to the text's
-   colour on hover, with its underline: `text-link quiet`. */
-.text-link.quiet {
-  transition:
-    color 0.15s ease,
-    text-decoration-color 0.15s ease;
-}
-.text-link.quiet:not(:hover) {
+.nav-link {
   text-decoration-color: transparent;
 }
-.text-link.quiet:hover {
+
+.nav-link:hover {
   color: var(--ink);
+  text-decoration-color: currentColor;
 }
 
 /* Icons: Lucide's (`web/shared/icons.ts`, `scripts/generate_icons.ts`), as
