@@ -30,7 +30,11 @@ from ._errors import OptionError
 # An identifier in a message or a path, which may be a key of the library.
 _IDENTIFIER = re.compile(r"\b[a-z][a-z0-9]*(?:[A-Z][a-z0-9]*)+\b")
 # A JSON string in a message: a value received or accepted, left as it is.
-_QUOTED = re.compile(r'"(?:[^"\\]|\\.)*"')
+# A quote that no other ends (in a key, which the message shows as given)
+# is taken to the end of its escapes in one step: no JSON string starts
+# within it, and searching again from each of its quotes would take a time
+# that grows as the square of its length.
+_QUOTED = re.compile(r'"(?:[^"\\]|\\.)*(")?')
 # The message of an unknown preset or format, which shows the name given
 # without quotes: that name is left as it was written, a word of JSON
 # (`"null"`) or a key of the library (`"betaCode"`) as any other. The name
@@ -150,11 +154,34 @@ _CHARACTER_KEYS: tuple[tuple[str, tuple[str, ...]], ...] = (
 )
 
 
-def to_js(value: Any, path: str = "") -> Any:
+# A preset, or a value within one: not options, whose keys are neither
+# converted nor checked, for the library to refuse it as it was given.
+_PRESET = re.compile(r"(?:source\.)?preset(?=[.\[]|$)")
+
+
+def _expected(path: str) -> str:
+    """What a value at ``path`` is expected to be, as its message says."""
+    if _PRESET.fullmatch(path):
+        return "a string"
+    return "a string, a boolean, a list, or a mapping"
+
+
+def to_js(value: Any, path: str = "", within: set[int] | None = None) -> Any:
     """Options as the library reads them: its keys in camelCase.
+
+    ``within`` holds the ids of the containers converted on the path to
+    ``value``: each is added on the way down and removed on the way back,
+    so that a container given twice is not one within itself, and the cost
+    does not grow with the depth. An error leaves ids in it, but ends the
+    conversion that made it.
 
     :raises OptionError: for a key of the library written in camelCase.
     """
+    if isinstance(value, str):
+        # Most values: a string, which JSON carries as it is.
+        return value
+    if within is None:
+        within = set()
     if isinstance(value, _engine.Handle):
         # Prepared options stand for all the options of a call, and cannot
         # be sent within others.
@@ -163,6 +190,22 @@ def to_js(value: Any, path: str = "") -> Any:
             "options of a call; give them alone, or the options they were "
             "prepared from."
         )
+    if isinstance(value, (Mapping, Sequence)) and not isinstance(
+        value, (str, UserString, bytes, bytearray, memoryview)
+    ):
+        # A container within itself, which JSON could not write either.
+        if id(value) in within:
+            raise TypeError(
+                f"Expected {path or 'the options'} to be {_expected(path)}, "
+                f"received a {type(value).__name__} that holds itself."
+            )
+        within.add(id(value))
+    if isinstance(value, Mapping) and _PRESET.match(path):
+        given = {
+            key: to_js(item, f"{path}.{key}", within) for key, item in value.items()
+        }
+        within.discard(id(value))
+        return given
     if isinstance(value, Mapping):
         to_camel, camel_keys = _tables()
         converted = {}
@@ -196,7 +239,8 @@ def to_js(value: Any, path: str = "") -> Any:
                     replacement=written,
                 )
             name = to_camel.get(key, key) if isinstance(key, str) else key
-            converted[name] = to_js(item, where)
+            converted[name] = to_js(item, where, within)
+        within.discard(id(value))
         return converted
     # Any sequence, as the types of the options say (a list, a tuple, a
     # `UserList`), but text and bytes, which are sequences of their own
@@ -204,7 +248,11 @@ def to_js(value: Any, path: str = "") -> Any:
     if isinstance(value, Sequence) and not isinstance(
         value, (str, UserString, bytes, bytearray, memoryview)
     ):
-        return [to_js(item, f"{path}[{index}]") for index, item in enumerate(value)]
+        items = [
+            to_js(item, f"{path}[{index}]", within) for index, item in enumerate(value)
+        ]
+        within.discard(id(value))
+        return items
     # JSON carries the others faithfully, for the library to check them: a
     # number that it would turn into another, or a value it cannot write,
     # is refused here, in Python's terms.
@@ -218,8 +266,8 @@ def to_js(value: Any, path: str = "") -> Any:
     ):
         return value
     raise TypeError(
-        f"Expected {path or 'the options'} to be a string, a boolean, a list, or "
-        f"a mapping, received {type(value).__name__} {reprlib.repr(value)}."
+        f"Expected {path or 'the options'} to be {_expected(path)}, received "
+        f"{type(value).__name__} {reprlib.repr(value)}."
     )
 
 
@@ -276,6 +324,8 @@ def _outside_quotes(part: str, words: bool) -> str:
     parts = []
     last = 0
     for quoted in _QUOTED.finditer(part):
+        if quoted.group(1) is None:
+            continue
         parts.append(_rewrite(part[last : quoted.start()], words))
         parts.append(quoted.group())
         last = quoted.end()

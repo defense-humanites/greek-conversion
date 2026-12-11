@@ -55,6 +55,27 @@ ENGINES = ("v8", "quickjs")
 # that chooses between them.
 Engine = Literal["auto", "v8", "quickjs"]
 MODES: tuple[Engine, ...] = get_args(Engine)
+# The longest repr that a message shows, as the library bounds the JSON of
+# a value: a longer one may hold what an application would not log.
+_LONGEST = 200
+
+
+def shown(value: object) -> str:
+    """A value given for a name, as its message shows it: its repr, after its
+    type unless it is None, a bool, an int, or a float (``UserString
+    'greek'``, whose repr reads as a string's), or its type alone when the
+    repr is longer than a message should be (``os.environ``) or cannot be
+    made."""
+    kind = type(value).__name__
+    try:
+        text = repr(value)
+    except Exception:  # noqa: BLE001 - an integer of too many digits, a repr that fails.
+        return kind
+    if len(text) > _LONGEST:
+        return kind
+    if value is None or isinstance(value, (bool, int, float)):
+        return text
+    return f"{kind} {text}"
 
 
 class _Backend(Protocol):
@@ -505,7 +526,8 @@ def set_engine(name: Engine | None) -> None:
     """
     global _requested, _mode
     if name is not None and name not in MODES:
-        raise ValueError(f"Unknown engine: {name!r}; expected one of {MODES}.")
+        given = repr(name) if isinstance(name, str) else shown(name)
+        raise ValueError(f"Unknown engine: {given}; expected one of {MODES}.")
     with _lock:
         if _backends:
             _log.debug("Closed by set_engine(): %s.", ", ".join(sorted(_backends)))

@@ -32,6 +32,7 @@ from typing import TYPE_CHECKING, Any, Never
 
 from . import _engine
 from ._engine import Engine, Handle, JavaScriptError, engine_name, set_engine
+from ._engine import shown as _shown
 from ._errors import CharacterScopeDiagnostic, CharacterScopeError, OptionError
 from ._keys import constants, from_js, to_js
 
@@ -219,10 +220,22 @@ def _format(value: object) -> str:
     if not isinstance(value, str):
         expected = ", ".join(f'"{name}"' for name in _FORMATS)
         raise ValueError(  # noqa: TRY004
-            f"Unknown format: {value!r}, which is not a string; expected one "
-            f"of {expected}."
+            f"Unknown format: {_shown(value)}, which is not a string; expected "
+            f"one of {expected}."
         )
     return value
+
+
+def _preset(value: object, function: str) -> Any:
+    """A preset given to a function of presets, as ``convert()`` takes one:
+    a value that JSON does not carry is refused in Python's terms, rather
+    than by the error of JSON; other values are the library's to check."""
+    if isinstance(value, Handle):
+        raise TypeError(
+            "Expected the name of a preset, received prepared options: name "
+            f'the preset, as in {function}("sbl-general").'
+        )
+    return to_js(value, "preset")
 
 
 # --- Results -----------------------------------------------------------------
@@ -667,7 +680,9 @@ def get_preset_options(preset: Preset) -> ConversionOptions:
     >>> get_preset_options("tlg-core")
     {'beta_code': {'case': 'uppercase'}}
     """
-    return from_js(_engine.call("getPresetOptions", preset))
+    return from_js(
+        _engine.call("getPresetOptions", _preset(preset, "get_preset_options"))
+    )
 
 
 def get_preset_metadata(preset: Preset) -> PresetMetadata:
@@ -676,7 +691,9 @@ def get_preset_metadata(preset: Preset) -> PresetMetadata:
     >>> get_preset_metadata("iso-843-type-2")["name"]
     'ISO 843:1997 — Type 2 (transcription)'
     """
-    return from_js(_engine.call("getPresetMetadata", preset))
+    return from_js(
+        _engine.call("getPresetMetadata", _preset(preset, "get_preset_metadata"))
+    )
 
 
 def list_preset_metadata() -> list[PresetMetadata]:
