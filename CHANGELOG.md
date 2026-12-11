@@ -7,8 +7,35 @@ change.
 
 ## [Unreleased]
 
+### Added
+
+- **`transliteration.upsilon: "y-with-diphthong-u-except-omega"`.** The
+  value writes `u` in the five diphthongs that the SBL Handbook lists (§5.3.2,
+  note 4: *au*, *eu*, *ēu*, *ou*, *ui*) and `y` elsewhere, `ωυ` included:
+  `Μωυσῆς` is `Mōysē̃s`, where the default, `"y-with-diphthong-u"`, which
+  writes the six diphthongs of the ALA-LC table, gives `Mōusē̃s`. Its `ōy`
+  reads back as `ωυ`, without loss; a diaeresis written there (`Μωϋσῆς`) is
+  written on the `y` where diaereses are kept. After an omega, the upsilon
+  is `y` before an iota too (`ωυι` is `ōyi`). Where omega is written `o`
+  (`longVowels: "omit"`), `ωυ` is written as `ου` is, as under the default.
+
 ### Changed
 
+- **`sbl-general` writes `ωυ` as `ōy`.** The preset takes the new value of
+  `transliteration.upsilon`, and so writes `u` in the five diphthongs of the
+  Handbook only: `Μωυσῆς` gives `Mōysēs` and `ἑωυτοῦ` gives `heōytou`, where
+  they gave `Mōusēs` and `heōutou`. The preset wrote the `u` of `ωυ` as
+  ALA-LC does, and its metadata said that the pair does not occur in the
+  Greek of the Bible, for which the Handbook writes: the Septuagint writes
+  the name of Moses so. The limitation now states the rule; the coverage
+  stays `complete`. The preset reads as it writes: its `ōy` is the
+  diphthong `ωυ`, where the `y` was read as an upsilon apart. `hōytos` is
+  read `ωὑτος` (was `ὡυτος`), and `Mōysēs`, read with the preset as
+  `source` and written with the defaults, gives `Mōusēs` (was `Mōÿsēs`).
+  The defaults and the ALA-LC presets
+  do not change: `transliteration: { upsilon: "y-with-diphthong-u" }` with
+  the preset gives the former spelling. Found by the audit of the presets
+  after rc.20.
 - **The scope of a preset, in the playground's code and the metadata.** The
   playground converts in the scope of the preset chosen
   (`characters: { scope: "preset" }`), and its *Code* tab now names that
@@ -50,6 +77,30 @@ change.
   be given back to `exclude`; a diagnostic built by hand, in a test, names
   its character so too. The TypeScript reference writes `string & {}`,
   where it wrote `string & object`. Nothing changes when the code runs.
+
+### Fixed
+
+- **Python: any sequence in the options.** The types of the options say
+  `Sequence`, but the bridge took only a list or a tuple: a `UserList`, a
+  `deque`, or a sequence of one's own passed the type checker, then raised
+  a `TypeError`. Any sequence is now a list for the library, text and bytes
+  excepted, and the message for a value given where a list is expected says
+  "a list or a tuple" (#356).
+- **A preset is named by a string.** A value that is not a string was read
+  as the name that it gives when it is made one: an array of one name
+  (`{ preset: ["iso-843-type-2"] }`, as a query string written
+  `preset[]=iso-843-type-2` gives), a `String` object, or an object whose
+  `toString()` answers a name converted under that preset, where the
+  [guarantees](docs/guarantees.md) say that an unknown preset throws. Each
+  such conversion also kept its value, and the options expanded for it,
+  for as long as the process ran. Such a value now throws the `OptionError`
+  of an unknown preset, whose message shows it and says that it is not a
+  string, in `source` too, and from `getPresetOptions()` and
+  `getPresetMetadata()`; nothing is kept. A symbol given for a preset
+  throws that error too, where it threw the engine's `TypeError`. In
+  Python, a list or a tuple of one name (`preset=["iso-843-type-2"]`) is
+  refused in the same way, and the message shows `None`, `True`, or
+  `False` given for a preset as Python writes them (#360).
 
 ## [1.0.0-rc.20] - 2026-12-10
 

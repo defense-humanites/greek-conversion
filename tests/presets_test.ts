@@ -434,7 +434,7 @@ test("convertDetailed reports losses introduced by presets", () => {
   ]);
 });
 
-test("the default transliteration is the SBL letters with every mark", () => {
+test("the default transliteration is the SBL letters with every mark, but for ωυ", () => {
   const texts = [
     "Θουκυδίδης Ἀθηναῖος ξυνέγραψε τὸν πόλεμον τῶν Πελοποννησίων καὶ Ἀθηναίων",
     "ψυχή ῥήτωρ αὐτός Ἅιδης ὑΐδιον εὕρηκα οὗτος ἄϋλος Μοῦσα",
@@ -458,8 +458,25 @@ test("the default transliteration is the SBL letters with every mark", () => {
     DEFAULT_CONVERSION_OPTIONS.transliteration.upsilon,
     "y-with-diphthong-u",
   );
+  // The preset differs from the default by ωυ alone, which the Handbook's
+  // note does not list among its diphthongs: the ALA-LC table does.
   assertEquals(
     resolveConversionOptions({ preset: "sbl-general" }).transliteration,
-    resolveConversionOptions().transliteration,
+    {
+      ...resolveConversionOptions().transliteration,
+      upsilon: "y-with-diphthong-u-except-omega",
+    },
+  );
+  assertEquals(
+    convert("Μωυσῆς ἑωυτοῦ", "greek", "transliteration", {
+      diacritics: { all: "remove", roughBreathing: "preserve" },
+    }),
+    "Mōusēs heōutou",
+  );
+  assertEquals(
+    convert("Μωυσῆς ἑωυτοῦ", "greek", "transliteration", {
+      preset: "sbl-general",
+    }),
+    "Mōysēs heōytou",
   );
 });

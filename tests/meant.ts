@@ -34,4 +34,17 @@ export interface MeantChange {
 }
 
 /** The changes of output that are meant. */
-export const MEANT: readonly MeantChange[] = [];
+export const MEANT: readonly MeantChange[] = [
+  {
+    // ωυ in the three formats, with the marks that either letter may carry
+    // (and the h of a breathing between the two in Latin script): the
+    // change touches no other input, and an error in the rule for the
+    // other diphthongs is not undone with it.
+    input:
+      /[ωώὠ-ὧὼᾠ-ᾧῲ-ῷ]\p{M}*[υϋύὐ-ὗὺΰῠ-ῧ]|w[^a-z\s]*u|(?:ō|[ōṓṑ])\p{M}*h?[uyúýüÿ]/iu,
+    label: /^(scope of )?sbl-general(, reject)?$/,
+    undoneBy: { transliteration: { upsilon: "y-with-diphthong-u" } },
+    reason:
+      "sbl-general writes u in the five diphthongs of the SBL Handbook only, and ωυ as ōy (y-with-diphthong-u-except-omega).",
+  },
+];

@@ -1,4 +1,6 @@
 import { test } from "node:test";
+import { setFlagsFromString } from "node:v8";
+import { runInNewContext } from "node:vm";
 import { assertEquals, assertThrows } from "./assertions.ts";
 import {
   CONVERSION_OPTION_VALUES,
@@ -6,7 +8,11 @@ import {
   convertDetailed,
   DEFAULT_CONVERSION_OPTIONS,
   FORMATS,
+  getPresetMetadata,
+  getPresetOptions,
   OptionError,
+  prepareOptions,
+  reencode,
   resolveConversionOptions,
 } from "../src/mod.ts";
 import { encode, parse } from "../src/document.ts";
@@ -741,5 +747,114 @@ test("an unknown name spelled otherwise is named as it is written", () => {
       RangeError,
     ).message,
     'Unknown format: beta_code; did you mean "beta-code"?',
+  );
+});
+
+test("a preset is named by a string, and nothing else is read as one", () => {
+  // Each of these gives the name of a preset when it is made a string, as
+  // the key of a table makes it: none is that preset.
+  const circular: unknown[] = [];
+  circular.push(circular);
+  for (
+    const [value, shown] of [
+      [["iso-843-type-2"], '["iso-843-type-2"]'],
+      [new String("tlg-core"), '"tlg-core"'],
+      [{ toString: () => "tlg-core" }, "{}"],
+      [() => "tlg-core", "a function"],
+      // A removed or renamed preset is named by a string too.
+      [["sbl-academic"], '["sbl-academic"]'],
+      [["bnf-core"], '["bnf-core"]'],
+      // Values that are no name at all, some of which no message could
+      // hold as they are.
+      [3, "3"],
+      [NaN, "NaN"],
+      [null, "null"],
+      [true, "true"],
+      [10n, "a bigint"],
+      [Symbol("sbl-general"), "a symbol"],
+      [circular, "an object"],
+    ] as const
+  ) {
+    const message =
+      `Unknown conversion preset: ${shown}, which is not a string; ${PRESETS}`;
+    const preset = value as never;
+    for (
+      const run of [
+        () => convert("βῆτα", "greek", "transliteration", { preset }),
+        () => convertDetailed("βῆτα", "greek", "transliteration", { preset }),
+        () => reencode("βῆτα", "greek", { preset }),
+        () => resolveConversionOptions({ preset }),
+        () => prepareOptions({ preset }),
+        () => prepareOptions({ preset, characters: { scope: "preset" } }),
+        () => getPresetOptions(preset),
+        () => getPresetMetadata(preset),
+        () => parse("βῆτα", "greek", { preset }),
+        () => converterFor({ preset }).convert("βῆτα", "greek", "beta-code"),
+      ]
+    ) {
+      const error = assertThrows(run, OptionError);
+      assertEquals(error.message, message);
+      assertEquals(error.path, "preset");
+      assertEquals(error.received, value);
+      assertEquals(error.replacement, undefined);
+    }
+    const source = assertThrows(
+      () => convert("vita", "transliteration", "greek", { source: { preset } }),
+      OptionError,
+    );
+    assertEquals(
+      source.message,
+      `Unknown conversion preset for source.preset: ${shown}, which is not a string; ${PRESETS}`,
+    );
+    assertEquals(source.path, "source.preset");
+  }
+  // The name itself still converts, after the values refused: none of them
+  // was kept in its place.
+  assertEquals(
+    convert("βῆτα", "greek", "transliteration", { preset: "iso-843-type-2" }),
+    "vîta",
+  );
+});
+
+test("a value refused for a preset is not kept", async () => {
+  // Each value was kept as a key of the presets expanded, with the options
+  // expanded for it, for as long as the process ran.
+  setFlagsFromString("--expose-gc");
+  const collect = runInNewContext("gc") as () => void;
+  const refused = (): WeakRef<object>[] => {
+    const references: WeakRef<object>[] = [];
+    for (
+      const make of [
+        () => ["iso-843-type-2"],
+        () => new String("tlg-core"),
+        () => ({ toString: () => "tlg-core" }),
+      ]
+    ) {
+      for (
+        const run of [
+          (preset: never) =>
+            convert("βῆτα", "greek", "transliteration", { preset }),
+          (preset: never) =>
+            convert("vita", "transliteration", "greek", {
+              source: { preset },
+            }),
+          (preset: never) => resolveConversionOptions({ preset }),
+          (preset: never) => getPresetOptions(preset),
+        ]
+      ) {
+        const value = make();
+        references.push(new WeakRef(value));
+        assertThrows(() => run(value as never), OptionError);
+      }
+    }
+    return references;
+  };
+  const references = refused();
+  // A reference is not cleared in the turn that made it.
+  await new Promise((done) => setTimeout(done, 0));
+  collect();
+  assertEquals(
+    references.map((reference) => reference.deref() === undefined),
+    references.map(() => true),
   );
 });

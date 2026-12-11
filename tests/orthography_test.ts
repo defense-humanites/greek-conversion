@@ -612,7 +612,8 @@ test("applies the beta symbol only to medial lowercase beta", () => {
 test("applies the requested upsilon transliteration", () => {
   const greek = "υ αυ ευ ηυ ου υι ωυ αϋ";
 
-  // The default is the spelling of the SBL Handbook, `y-with-diphthong-u`.
+  // The default, `y-with-diphthong-u`, writes u in the six diphthongs of
+  // the ALA-LC table.
   assertNfcEquals(
     convert(greek, "greek", "transliteration"),
     "y au eu ēu ou ui ōu aÿ",
@@ -634,6 +635,149 @@ test("applies the requested upsilon transliteration", () => {
       transliteration: { upsilon: "y-with-diphthong-u" },
     }),
     "y au eu ēu ou ui ōu aÿ",
+  );
+  // The SBL Handbook lists five diphthongs (§5.3.2, note 4): ωυ is not one.
+  const fiveDiphthongs = {
+    transliteration: { upsilon: "y-with-diphthong-u-except-omega" },
+  } as const;
+  assertNfcEquals(
+    convert(greek, "greek", "transliteration", fiveDiphthongs),
+    "y au eu ēu ou ui ōy aÿ",
+  );
+  assertNfcEquals(
+    convert(
+      "Υ ΑΥ ΕΥ ΗΥ ΟΥ ΥΙ ΩΥ ΑΫ",
+      "greek",
+      "transliteration",
+      fiveDiphthongs,
+    ),
+    "Y AU EU ĒU OU UI ŌY AŸ",
+  );
+  // Its ōy reads back as ωυ, where the y of the five others says that the
+  // pair is no diphthong; a diaeresis written there is kept on the y.
+  for (
+    const [word, latin] of [
+      ["Μωυσῆς", "Mōysē̃s"],
+      ["Μωϋσῆς", "Mōÿsē̃s"],
+      ["ἑωυτοῦ", "heōytoũ"],
+      ["θωυμάζω", "thōymázō"],
+      ["πρηΰς", "prēÿ́s"],
+      ["ηὑρέθη", "hēuréthē"],
+    ] as const
+  ) {
+    const written = convertDetailed(
+      word,
+      "greek",
+      "transliteration",
+      fiveDiphthongs,
+    );
+    assertNfcEquals(written.output, latin);
+    assertEquals(written.lossy, false, word);
+    assertNfcEquals(
+      convert(latin, "transliteration", "greek", fiveDiphthongs),
+      word,
+    );
+    assertNfcEquals(
+      convert(latin, "transliteration", "transliteration", fiveDiphthongs),
+      latin,
+    );
+  }
+  assertNfcEquals(
+    convert("kōy kay", "transliteration", "transliteration", fiveDiphthongs),
+    "kōy kaÿ",
+  );
+  // After an omega, the upsilon is y before an iota too, whatever marks
+  // the three vowels carry: written u there, as the start of υι, it read
+  // back with its marks moved, and was written y the second time.
+  assertNfcEquals(
+    convert("κωυι πρωυιδ", "greek", "transliteration", fiveDiphthongs),
+    "kōyi prōyid",
+  );
+  assertNfcEquals(
+    convert("kōyi", "transliteration", "greek", fiveDiphthongs),
+    "κωυι",
+  );
+  for (
+    const greek of [
+      "ωυι",
+      "ὡυι",
+      "ωὐἱ",
+      "κὡυι",
+      "ωυἱ",
+      "κωύἱ",
+      "Ὠυι",
+      "κωυϊ",
+      "κωϋι",
+    ]
+  ) {
+    for (
+      const options of [fiveDiphthongs, { preset: "sbl-general" } as const]
+    ) {
+      const written = convert(greek, "greek", "transliteration", options);
+      assertNfcEquals(
+        convert(written, "transliteration", "transliteration", options),
+        written,
+      );
+    }
+  }
+  // The υι that follows another vowel is written ui, as under the default.
+  assertNfcEquals(
+    convert("κηυι υἱός", "greek", "transliteration", fiveDiphthongs),
+    "kēui huiós",
+  );
+  // A breathing on the omega is no hiatus here, as it is under the default:
+  // it reads back on the upsilon, which the detailed conversion reports.
+  const crasis = convertDetailed(
+    "ὡυτός",
+    "greek",
+    "transliteration",
+    fiveDiphthongs,
+  );
+  assertNfcEquals(crasis.output, "hōytós");
+  assertEquals(
+    crasis.losses.map((loss) => [loss.code, loss.diacritic]),
+    [["displaced-diacritic", "rough"]],
+  );
+  assertEquals(
+    convertDetailed("ὡυτός", "greek", "transliteration").lossy,
+    false,
+  );
+  // In a numeral, the letters are written as they are.
+  assertNfcEquals(
+    convert("ωυʹ ͵ωυ", "greek", "transliteration", fiveDiphthongs),
+    "ōyʹ ͵ōy",
+  );
+  // The ōu that the default writes is read as ωυ, and written ōy.
+  assertNfcEquals(
+    convert("Mōusēs kōui", "transliteration", "greek", fiveDiphthongs),
+    "Μωυσης κωυι",
+  );
+  assertNfcEquals(
+    convert(
+      "Mōusēs kōui",
+      "transliteration",
+      "transliteration",
+      fiveDiphthongs,
+    ),
+    "Mōysēs kōyi",
+  );
+  // An omega written o is an omicron when it is read back, and its ωυ is
+  // written as ου is, under this value as under the default.
+  assertNfcEquals(
+    convert("ἑωυτοῦ", "greek", "transliteration", {
+      transliteration: {
+        upsilon: "y-with-diphthong-u-except-omega",
+        longVowels: "omit",
+      },
+    }),
+    "heoutoũ",
+  );
+  // The `sbl-general` preset takes it, and leaves out the marks.
+  assertNfcEquals(
+    convert("Μωυσῆς Μωϋσῆς", "greek", "transliteration", {
+      preset: "sbl-general",
+    }),
+    "Mōysēs Mōysēs",
   );
   assertNfcEquals(
     convert(greek, "greek", "transliteration", {

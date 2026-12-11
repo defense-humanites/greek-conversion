@@ -27,7 +27,9 @@ Nine presets cover the common library, scholarly, and interchange conventions:
 
 Without a preset, the transliteration is the library's own: the letters of the
 SBL Handbook, with the accents, iota subscript, diaeresis, and quantity marks
-that the Handbook leaves out. The Handbook gives Greek a single style, for
+that the Handbook leaves out, and one pair of letters written otherwise:
+`ωυ` is `ōu`, as in the ALA-LC table, where `sbl-general` writes `ōy`. The
+Handbook gives Greek a single style, for
 general readers, which `sbl-general` writes; for academic readers, it asks for
 Greek characters.
 

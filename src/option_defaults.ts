@@ -18,7 +18,8 @@ import type {
  * baseline configuration. The default transliteration is the library's own:
  * the letters of the SBL Handbook of Style (§5.3), which `sbl-general`
  * writes, with the accents, iota subscript, diaeresis, and quantity marks
- * that the Handbook leaves out.
+ * that the Handbook leaves out, and `ωυ` written `ōu`, as the ALA-LC table
+ * writes it, where the Handbook's rule gives `ōy`.
  */
 export const DEFAULT_CONVERSION_OPTIONS: DefaultConversionOptions = Object
   .freeze(
