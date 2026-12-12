@@ -1012,29 +1012,41 @@ def test_quickjs_converts_in_place_when_no_thread_starts(monkeypatch):
         # Python 3.11 and 3.12, each refused thread leaks memory.
         assert len(asked) == 1
         assert threading.stack_size() == stack_size
-        backend._refused_until = 0.0
-        with pytest.raises(gc.OptionError) as caught:
+        with pytest.raises(gc.OptionError):
             gc.convert(LONG, "greek", "transliteration", preset="nope")
+        # Asked for again after a second, then after twice as long each
+        # time, up to a minute.
+        assert backend._refused_for == 2.0
+        backend._refused_until = 0.0
+
+        def in_place(operation: str, args_json: str) -> str:
+            raise ValueError("in place")
+
+        patch.setattr(backend, "_call", in_place)
+        with pytest.raises(ValueError, match="in place") as caught:
+            gc.convert(LONG, "greek", "transliteration")
         assert len(asked) == 2
+        assert backend._refused_for == 4.0
         # Raised where the call runs, not while the refusal is handled: a
-        # traceback does not show the refusal.
-        context = caught.value.__context__
-        while context is not None:
-            assert not isinstance(context, RuntimeError), context
-            context = context.__context__
+        # traceback, or a Ctrl+C, does not show the refusal.
+        assert caught.value.__context__ is None
     # Allowed again, the thread starts at the next long call once the
     # second has passed.
     backend._refused_until = 0.0
     assert gc.convert_detailed(LONG, "greek", "transliteration") == expected
     assert backend._thread is not None and backend._thread.is_alive()
     assert _engine._backends["quickjs"] is backend
+    assert backend._refused_for == 1.0
 
 
-def test_quickjs_converts_in_place_while_python_ends():
+@pytest.mark.parametrize("first", ["long", '"λόγος"'])
+def test_quickjs_converts_in_place_while_python_ends(first):
     # A long call made while the interpreter ends (from a finalizer, after
-    # a handler of `atexit` has started QuickJS and its thread again) runs
-    # where it is called: the engine's thread, which the interpreter no
-    # longer runs, would never answer it, and the process hung.
+    # a handler of `atexit` has started QuickJS again, and its thread with a
+    # long call) runs where it is called: the engine's thread, which the
+    # interpreter no longer runs, would never answer it, and the process
+    # hung. Without that thread, Python 3.11 waited for ever for a new one
+    # to start.
     output = run(
         """
 import atexit
@@ -1044,7 +1056,7 @@ long = "Θουκυδίδης Ἀθηναῖος ξυνέγραψε τὸν πό�
 
 def after_the_package():
     # Run after the package has closed its engines.
-    print(gc.convert(long, "greek", "beta-code")[:5], flush=True)
+    print(gc.convert(FIRST, "greek", "beta-code")[:5], flush=True)
 
 
 atexit.register(after_the_package)
@@ -1060,9 +1072,46 @@ class Late:
 
 
 late = Late()
+""".replace("FIRST", first)
+    )
+    assert output == ("*qouk" if first == "long" else "lo/go") + "\n*qouk"
+
+
+def test_no_call_from_quickjs_thread():
+    # A finalizer that the garbage collector runs in the thread of
+    # QuickJS's long calls, and that converts, waited for ever for the lock
+    # that the caller holds, while the caller waited for that thread: it
+    # raises a `RuntimeError` instead. Called from there as a finalizer
+    # would be, deterministically.
+    output = run(
+        PRELUDE.format(mode="quickjs")
+        + """
+backend = _engine._get("quickjs")
+call = backend._call
+raised = []
+
+
+def finalizer_then_call(operation, args_json):
+    for attempt in (
+        lambda: gc.convert("λόγος", "greek", "beta-code"),
+        lambda: gc.prepare_options(preset="sbl-general"),
+        lambda: gc.set_engine("quickjs"),
+        gc.engine_name,
+    ):
+        try:
+            attempt()
+        except RuntimeError as error:
+            raised.append("cannot be called" in str(error))
+    return call(operation, args_json)
+
+
+backend._call = finalizer_then_call
+print(gc.convert(long, "greek", "beta-code")[:5], raised)
+backend._call = call
+print(gc.convert(long, "greek", "beta-code")[:5])
 """
     )
-    assert output == "*qouk\n*qouk"
+    assert output == "*qouk [True, True, True, True]\n*qouk"
 
 
 def test_v8_interrupted_starts_again_after_a_release():

@@ -169,8 +169,12 @@ change.
   second at most. Where the system refuses a thread (a limit on the
   processes or threads of a user or a container), a long call runs where it
   is called too, as before, and cannot be interrupted; the thread is asked
-  for again a second later. A long call made while the interpreter ends,
-  from a finalizer, runs where it is called as well. In a process forked
+  for again a second later, then twice as long after each refusal, up to a
+  minute. A long call made while the interpreter ends, from a finalizer,
+  runs where it is called as well. The garbage collector may run a
+  finalizer (`__del__`) in the engine's thread: one that converts there
+  raises a `RuntimeError`, where it would wait for ever for the call under
+  way. In a process forked
   from a thread that is not the main one, every call runs where it is
   called: the engine's thread would keep
   such a process from ending, as it does one forked from a thread that

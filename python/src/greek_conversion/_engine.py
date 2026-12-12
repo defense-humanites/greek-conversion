@@ -295,9 +295,25 @@ _QUICKJS_APART_FROM = 300
 # where the default of a thread is not (128 kB under musl).
 _QUICKJS_STACK = 8 * 1024 * 1024
 # After the system has refused that thread, the long calls run where they
-# are called for so long before it is asked for again: under Python 3.11
-# and 3.12, each refused thread leaks some hundreds of bytes.
+# are called for a second before it is asked for again, then twice as long
+# after each refusal, up to a minute: under Python 3.11 and 3.12, each
+# refused thread leaks some hundreds of bytes.
 _QUICKJS_REFUSED_FOR = 1.0
+_QUICKJS_REFUSED_AT_MOST = 60.0
+# True in that thread. A finalizer (``__del__``) that the garbage collector
+# runs there, and that converts, would wait for the lock that the caller
+# holds, while the caller waits for that thread: it raises instead.
+_in_quickjs_thread = threading.local()
+
+
+def _outside_quickjs_thread() -> None:
+    if getattr(_in_quickjs_thread, "active", False):
+        raise RuntimeError(
+            "greek_conversion cannot be called from the thread of QuickJS's "
+            "long calls, as a finalizer (__del__) that the garbage collector "
+            "runs there would call it: it would wait for ever for the call "
+            "under way."
+        )
 _stack_size_lock = threading.Lock()
 # In a process forked from a thread that is not the main one, every call of
 # QuickJS runs where it is called, as a short one does: when that thread
@@ -348,8 +364,10 @@ class _QuickJSBackend:
         self._jobs: queue.SimpleQueue[_Job | None] = queue.SimpleQueue()
         self._thread: threading.Thread | None = None
         self._interrupted = False
-        # When the thread can be asked for again, after a refusal.
+        # When the thread can be asked for again, after a refusal, and for
+        # how long after the next.
         self._refused_until = 0.0
+        self._refused_for = _QUICKJS_REFUSED_FOR
 
     @property
     def interrupted(self) -> bool:
@@ -384,14 +402,18 @@ class _QuickJSBackend:
                     thread = self._thread = self._start()
                 except RuntimeError:
                     refused = True
-                    self._refused_until = time.monotonic() + _QUICKJS_REFUSED_FOR
+                    self._refused_until = time.monotonic() + self._refused_for
+                    self._refused_for = min(
+                        2 * self._refused_for, _QUICKJS_REFUSED_AT_MOST
+                    )
+                else:
+                    self._refused_for = _QUICKJS_REFUSED_FOR
             if refused:
                 # The system refuses a thread (a limit on the processes or
                 # threads of a user, or of a container): the call runs
                 # where it is called, as a short one does, and as every
                 # call did before the thread; only its interruption is
-                # lost. A long call asks for the thread again a second
-                # later.
+                # lost. A long call asks for the thread again later.
                 self._interrupted = False
                 return self._call(operation, args_json)
         try:
@@ -459,6 +481,7 @@ class _QuickJSBackend:
         return thread
 
     def _run(self, jobs: queue.SimpleQueue[_Job | None]) -> None:
+        _in_quickjs_thread.active = True
         while True:
             job = jobs.get()
             if job is None:
@@ -566,6 +589,7 @@ def set_engine(name: Engine | None) -> None:
     if name is not None and (not isinstance(name, str) or name not in MODES):
         given = repr(name) if isinstance(name, str) else shown(name)
         raise ValueError(f"Unknown engine: {given}; expected one of {MODES}.")
+    _outside_quickjs_thread()
     with _lock:
         if _backends:
             _log.debug("Closed by set_engine(): %s.", ", ".join(sorted(_backends)))
@@ -581,6 +605,7 @@ def engine_name() -> Engine:
     >>> engine_name() in ("auto", "v8", "quickjs")
     True
     """
+    _outside_quickjs_thread()
     with _lock:
         mode = _resolve_mode()
         if mode != "auto":
@@ -1058,6 +1083,7 @@ def _raw(backend: _Backend, operation: str, args: tuple[Any, ...]) -> Any:
 def make(handle: Handle) -> None:
     """Makes a handle in an engine now, so that its errors are raised at
     once rather than at its first use."""
+    _outside_quickjs_thread()
     with _lock:
         if _pending:
             _drain()
@@ -1073,6 +1099,7 @@ def call(
     Python counterpart of the JavaScript error. The numbers of ``handles``
     (``None`` for none) follow the arguments."""
     global _last
+    _outside_quickjs_thread()
     with _lock:
         if _pending:
             _drain()
