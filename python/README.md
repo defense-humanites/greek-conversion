@@ -297,3 +297,11 @@ Copyright (C) 2021–2026 Antoine Boquet. Released under the
 The greek-conversion logos are not covered by this license: all rights are
 reserved, as recorded in
 [`LicenseRef-greek-conversion-marks`](https://github.com/defense-humanites/greek-conversion/blob/main/LICENSES/LicenseRef-greek-conversion-marks.txt).
+
+<br>
+
+<p align="center"><sub>A project of</sub></p>
+
+<p align="center">
+  <a href="https://humanites.fr/"><img src="https://humanites.fr/logos/logo-horizontal-light.svg" alt="Association pour la défense des humanités" width="184"></a>
+</p>

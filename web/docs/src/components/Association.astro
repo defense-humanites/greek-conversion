@@ -1,0 +1,60 @@
+---
+/*
+ * The label of the association that carries the project, under each page
+ * (Footer.astro): "A project of" and its logo, a link to its site. A label,
+ * not a credit: the copyright and the authorship stay the author's. The logo
+ * is the association's own file, on its site, shared by every project it
+ * carries; light or dark as the page (the site follows the system).
+ */
+interface Props {
+  home?: boolean;
+}
+const { home = false } = Astro.props;
+const LOGOS = "https://humanites.fr/logos/logo-horizontal";
+---
+
+<div class:list={["association", { home }]}>
+  <span>A project of</span>
+  <a href="https://humanites.fr/" lang="fr">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset={`${LOGOS}-dark.svg`} />
+      <img
+        src={`${LOGOS}-light.svg`}
+        alt="Association pour la défense des humanités"
+        width="166"
+        height="36"
+        loading="lazy"
+        decoding="async"
+      />
+    </picture>
+  </a>
+</div>
+
+<style>
+  .association {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+    font-size: 13px;
+    line-height: 1.2;
+    color: var(--muted);
+  }
+  /* On the home page, under the example, as wide as it and centred, as the
+     rest of the page is. */
+  .association.home {
+    justify-content: center;
+    max-width: 46rem;
+    margin-inline: auto;
+  }
+  a {
+    display: inline-flex;
+    line-height: 0;
+  }
+  img {
+    width: auto;
+    height: 36px;
+  }
+</style>
