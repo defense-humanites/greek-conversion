@@ -12,9 +12,14 @@
  * conversion for the whole table; the default writes the same words. An
  * option whose effect depends on the words around it shows them too.
  *
- * It also checks that the README, Getting started, and the guide give the
- * numbers of options, of values, of groups, and of presets, as the library
- * has them.
+ * It also checks that the numbers stated in the documentation are those of
+ * the library: the options, the values, the groups, the presets, and the
+ * options of `iso-843-type-1` (in the READMEs, `docs/options.md`, Getting
+ * started, and the guide pages on presets, losses, Modern Greek, and how it
+ * works), and the presets that a comment of `generate_preset_objects.ts`
+ * counts. The documentation writes the numbers of options and values in
+ * digits, and the others in digits or as English words; a statement may be
+ * wrapped across lines.
  *
  * Run with `npm run docs:options`; `--check` fails when the page is out of
  * date, as `npm run check` does.
@@ -96,9 +101,7 @@ const documentation = readDocumentation(await readFile(SOURCE, "utf8"));
 const page = await readFile(PAGE, "utf8");
 const expected = replaceGeneratedSection(page, render());
 
-// The READMEs, Getting started, and the guide give the numbers of options, of
-// values, of groups, and of presets, as digits or as words: they follow the
-// library.
+// The documentation states these numbers: they follow the library.
 const counts = Object.values(CONVERSION_OPTION_VALUES).flatMap((group) =>
   Object.values(group as Record<string, readonly unknown[]>)
 );
@@ -107,6 +110,9 @@ const valueCount = counts.reduce((sum, values) => sum + values.length, 0);
 const groupCount = Object.keys(CONVERSION_OPTION_VALUES).length;
 const presets = listPresetMetadata();
 const presetCount = presets.length;
+// The presets of Modern Greek are those whose domains name it, as the table of
+// the guide page on Modern Greek does: a preset of another domain that names
+// it too fails the check, and its statement is then reworded.
 const modernPresetCount =
   presets.filter((preset) =>
     preset.domains.some((domain) => domain.includes("Modern Greek"))
@@ -146,27 +152,32 @@ function readNumber(text: string): number {
 
 const GUIDE = "web/docs/src/content/docs/guide";
 const PYTHON_GUIDE = "web/docs/src/content/docs/python/guide";
-// Each pattern captures a number, in digits or as a word; every match of it
-// must give the count, and at least one must exist.
+// Each pattern captures a number: in digits for the options and values, which
+// the documentation writes so, and in digits or as a word for the rest. Every
+// match must give the count, and at least one must exist.
 const stated: readonly [string, RegExp, number][] = [
-  ["README.md", /\b(\d+) atomic options\b/g, optionCount],
-  ["README.md", /\bamong (\d+) values\b/g, valueCount],
-  ["python/README.md", /\b(\d+) atomic options\b/g, optionCount],
-  ["python/README.md", /\bamong (\d+) values\b/g, valueCount],
-  [`${GUIDE}/getting-started.md`, /\bThere are (\d+) of them\b/g, optionCount],
+  ["README.md", /\b(\d+)\s+atomic\s+options\b/g, optionCount],
+  ["README.md", /\bamong\s+(\d+)\s+values\b/g, valueCount],
+  ["python/README.md", /\b(\d+)\s+atomic\s+options\b/g, optionCount],
+  ["python/README.md", /\bamong\s+(\d+)\s+values\b/g, valueCount],
+  [
+    `${GUIDE}/getting-started.md`,
+    /\bThere\s+are\s+(\d+)\s+of\s+them\b/g,
+    optionCount,
+  ],
   [
     `${PYTHON_GUIDE}/getting-started.md`,
-    /\bThere are (\d+) of them\b/g,
+    /\bThere\s+are\s+(\d+)\s+of\s+them\b/g,
     optionCount,
   ],
   [
     `${GUIDE}/getting-started.md`,
-    /\bof them,\s+in\s+(\w+)\s+groups\b/g,
+    /\bof\s+them,\s+in\s+(\w+)\s+groups\b/g,
     groupCount,
   ],
   [
     `${PYTHON_GUIDE}/getting-started.md`,
-    /\bof them,\s+in\s+(\w+)\s+groups\b/g,
+    /\bof\s+them,\s+in\s+(\w+)\s+groups\b/g,
     groupCount,
   ],
   ["docs/options.md", /\bOptions\s+come\s+in\s+(\w+)\s+groups\b/g, groupCount],
@@ -177,19 +188,19 @@ const stated: readonly [string, RegExp, number][] = [
   ],
   [
     `${GUIDE}/getting-started.md`,
-    /\bsets (\w+) of\s+them\b/g,
+    /\bsets\s+(\w+)\s+of\s+them\b/g,
     iso843Type1Count,
   ],
   [
     `${PYTHON_GUIDE}/getting-started.md`,
-    /\bsets (\w+) of\s+them\b/g,
+    /\bsets\s+(\w+)\s+of\s+them\b/g,
     iso843Type1Count,
   ],
   [`${GUIDE}/presets.md`, /\blists\s+the\s+(\w+)\s+presets\b/g, presetCount],
   [`${GUIDE}/presets.md`, /^(\w+)\s+presets\s+cover\b/gim, presetCount],
   [
     `${GUIDE}/format-and-option-losses.md`,
-    /\bcompares the\s+(\w+) presets\b/g,
+    /\bcompares\s+the\s+(\w+)\s+presets\b/g,
     presetCount,
   ],
   [
