@@ -168,7 +168,9 @@ change.
   call runs where it is called, as before, and takes a fraction of a
   second at most. Where the system refuses a thread (a limit on the
   processes or threads of a user or a container), a long call runs where it
-  is called too, as before, and cannot be interrupted. In a process forked
+  is called too, as before, and cannot be interrupted; the thread is asked
+  for again a second later. A long call made while the interpreter ends,
+  from a finalizer, runs where it is called as well. In a process forked
   from a thread that is not the main one, every call runs where it is
   called: the engine's thread would keep
   such a process from ending, as it does one forked from a thread that

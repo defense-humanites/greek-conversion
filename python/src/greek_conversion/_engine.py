@@ -37,6 +37,7 @@ import logging
 import os
 import queue
 import re
+import sys
 import threading
 import time
 import warnings
@@ -293,6 +294,10 @@ _QUICKJS_APART_FROM = 300
 # The stack of that thread: QuickJS's own limit is below it everywhere,
 # where the default of a thread is not (128 kB under musl).
 _QUICKJS_STACK = 8 * 1024 * 1024
+# After the system has refused that thread, the long calls run where they
+# are called for so long before it is asked for again: under Python 3.11
+# and 3.12, each refused thread leaks some hundreds of bytes.
+_QUICKJS_REFUSED_FOR = 1.0
 _stack_size_lock = threading.Lock()
 # In a process forked from a thread that is not the main one, every call of
 # QuickJS runs where it is called, as a short one does: when that thread
@@ -343,6 +348,8 @@ class _QuickJSBackend:
         self._jobs: queue.SimpleQueue[_Job | None] = queue.SimpleQueue()
         self._thread: threading.Thread | None = None
         self._interrupted = False
+        # When the thread can be asked for again, after a refusal.
+        self._refused_until = 0.0
 
     @property
     def interrupted(self) -> bool:
@@ -352,7 +359,13 @@ class _QuickJSBackend:
         return self._interrupted
 
     def call(self, operation: str, args_json: str) -> str:
-        if len(args_json) < _QUICKJS_APART_FROM or _quickjs_in_place:
+        if (
+            len(args_json) < _QUICKJS_APART_FROM
+            or _quickjs_in_place
+            # The interpreter ends, and with it the threads: the engine's
+            # would never answer.
+            or sys.is_finalizing()
+        ):
             return self._call(operation, args_json)
         # QuickJS runs a call to its end, and Python handles no signal
         # meanwhile: Ctrl+C would wait for the conversion, of minutes for
@@ -365,14 +378,20 @@ class _QuickJSBackend:
         thread = self._thread
         if thread is None or not thread.is_alive():
             # None yet, or ended before a fork.
-            try:
-                thread = self._thread = self._start()
-            except RuntimeError:
+            refused = time.monotonic() < self._refused_until
+            if not refused:
+                try:
+                    thread = self._thread = self._start()
+                except RuntimeError:
+                    refused = True
+                    self._refused_until = time.monotonic() + _QUICKJS_REFUSED_FOR
+            if refused:
                 # The system refuses a thread (a limit on the processes or
                 # threads of a user, or of a container): the call runs
                 # where it is called, as a short one does, and as every
                 # call did before the thread; only its interruption is
-                # lost. The next long call asks for the thread again.
+                # lost. A long call asks for the thread again a second
+                # later.
                 self._interrupted = False
                 return self._call(operation, args_json)
         try:

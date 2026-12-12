@@ -994,9 +994,13 @@ def test_quickjs_converts_in_place_when_no_thread_starts(monkeypatch):
     gc.convert(WORD, "greek", "transliteration")
     backend = _engine._backends["quickjs"]
 
+    asked: list[threading.Thread] = []
+
     def refused(self: threading.Thread) -> None:
+        asked.append(self)
         raise RuntimeError("can't start new thread")
 
+    stack_size = threading.stack_size()
     with monkeypatch.context() as patch:
         patch.setattr(threading.Thread, "start", refused)
         for _ in range(2):
@@ -1004,12 +1008,61 @@ def test_quickjs_converts_in_place_when_no_thread_starts(monkeypatch):
             assert backend._thread is None
             assert not backend.interrupted
             assert _engine._backends["quickjs"] is backend
-        with pytest.raises(gc.OptionError):
+        # Asked for once, then not before a second has passed: under
+        # Python 3.11 and 3.12, each refused thread leaks memory.
+        assert len(asked) == 1
+        assert threading.stack_size() == stack_size
+        backend._refused_until = 0.0
+        with pytest.raises(gc.OptionError) as caught:
             gc.convert(LONG, "greek", "transliteration", preset="nope")
-    # Allowed again, the thread starts at the next long call.
+        assert len(asked) == 2
+        # Raised where the call runs, not while the refusal is handled: a
+        # traceback does not show the refusal.
+        context = caught.value.__context__
+        while context is not None:
+            assert not isinstance(context, RuntimeError), context
+            context = context.__context__
+    # Allowed again, the thread starts at the next long call once the
+    # second has passed.
+    backend._refused_until = 0.0
     assert gc.convert_detailed(LONG, "greek", "transliteration") == expected
     assert backend._thread is not None and backend._thread.is_alive()
     assert _engine._backends["quickjs"] is backend
+
+
+def test_quickjs_converts_in_place_while_python_ends():
+    # A long call made while the interpreter ends (from a finalizer, after
+    # a handler of `atexit` has started QuickJS and its thread again) runs
+    # where it is called: the engine's thread, which the interpreter no
+    # longer runs, would never answer it, and the process hung.
+    output = run(
+        """
+import atexit
+
+long = "Θουκυδίδης Ἀθηναῖος ξυνέγραψε τὸν πόλεμον. " * 60
+
+
+def after_the_package():
+    # Run after the package has closed its engines.
+    print(gc.convert(long, "greek", "beta-code")[:5], flush=True)
+
+
+atexit.register(after_the_package)
+import greek_conversion as gc
+
+gc.set_engine("quickjs")
+gc.convert("λόγος", "greek", "beta-code")
+
+
+class Late:
+    def __del__(self):
+        print(gc.convert(long, "greek", "beta-code")[:5], flush=True)
+
+
+late = Late()
+"""
+    )
+    assert output == "*qouk\n*qouk"
 
 
 def test_v8_interrupted_starts_again_after_a_release():
