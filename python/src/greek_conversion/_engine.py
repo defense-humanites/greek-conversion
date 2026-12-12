@@ -318,6 +318,15 @@ _quickjs_in_place = not isinstance(
 )
 
 
+def _green() -> bool:
+    """Whether gevent or eventlet has patched :mod:`threading`."""
+    monkey = sys.modules.get("gevent.monkey")
+    if monkey is not None and monkey.is_module_patched("threading"):
+        return True
+    patcher = sys.modules.get("eventlet.patcher")
+    return patcher is not None and bool(patcher.is_monkey_patched("thread"))
+
+
 class _Job:
     """A call given to QuickJS's thread, and what came of it."""
 
@@ -365,6 +374,10 @@ class _QuickJSBackend:
             # The interpreter ends, and with it the threads: the engine's
             # would never answer.
             or sys.is_finalizing()
+            # gevent's or eventlet's threads are greenlets of one thread:
+            # the caller, waiting, would let another in, under a lock made
+            # before the patch, while QuickJS converts.
+            or _green()
         ):
             return self._call(operation, args_json)
         # QuickJS runs a call to its end, and Python handles no signal

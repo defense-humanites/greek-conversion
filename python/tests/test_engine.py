@@ -1065,6 +1065,35 @@ late = Late()
     assert output == "*qouk\n*qouk"
 
 
+@pytest.mark.parametrize("patched", ["before", "after"])
+def test_quickjs_long_calls_in_place_under_gevent(patched):
+    # Under gevent, the long calls run where they are called, as before
+    # the engine's thread: the caller that waited for that thread let
+    # another greenlet in, under a lock made before a patch that came
+    # after the import, and the process hung.
+    pytest.importorskip("gevent")
+    patch = "from gevent import monkey\n\nmonkey.patch_all()\n"
+    output = run(
+        (patch if patched == "before" else "")
+        + PRELUDE.format(mode="quickjs")
+        + (patch if patched == "after" else "")
+        + """
+import gevent
+
+texts = [long + "λόγος " * i for i in range(6)]
+expected = [gc.convert(text, "greek", "beta-code") for text in texts]
+jobs = [
+    gevent.spawn(lambda text=text: [gc.convert(text, "greek", "beta-code") for _ in range(10)])
+    for text in texts
+]
+gevent.joinall(jobs, raise_error=True)
+print(all(job.value == [expected[i]] * 10 for i, job in enumerate(jobs)))
+print(_engine._backends["quickjs"]._thread)
+"""
+    )
+    assert output == "True\nNone"
+
+
 def test_v8_interrupted_starts_again_after_a_release():
     # Options prepared in V8 and collected after an interrupted call are
     # released at the next call: that release no longer marks V8 as sound,

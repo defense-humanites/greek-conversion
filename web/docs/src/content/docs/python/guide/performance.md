@@ -205,8 +205,10 @@ than some hundreds of characters runs in the calling thread, where it
 cannot be interrupted, and takes QuickJS a fraction of a second at most.
 Where the system refuses a thread (a limit on the processes or threads of
 a user or a container), a long call runs in the calling thread too, and
-cannot be interrupted either. In a process forked from a thread that is
-not the main one, every call of QuickJS runs in the calling thread. With the `fork` start method, such
+cannot be interrupted either, and so does every long call under gevent or
+eventlet, whose threads are greenlets of one thread. In a process forked
+from a thread that is not the main one, every call of QuickJS runs in the
+calling thread. With the `fork` start method, such
 are the workers that a `multiprocessing.Pool` replaces, those of a
 `multiprocessing.Pool` made outside the main thread, and those of a
 `ProcessPoolExecutor` first used outside it. One case escapes: a process
@@ -214,6 +216,11 @@ forked from a thread that `threading` did not start (a thread of C code,
 or of `_thread.start_new_thread()`) before the package is imported runs
 its long calls in the engine's thread, and then ends by `os._exit()`
 alone, not by the end of its thread.
+
+A finalizer (`__del__`) that converts may hang the process, under QuickJS,
+if the garbage collector runs it in the engine's thread or while that
+thread starts, during a long call: a known limit of this release, which
+V8 shares. Leave the conversion to a thread of the program's own.
 
 ## Long texts and memory
 
