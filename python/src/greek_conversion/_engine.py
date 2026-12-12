@@ -365,7 +365,16 @@ class _QuickJSBackend:
         thread = self._thread
         if thread is None or not thread.is_alive():
             # None yet, or ended before a fork.
-            thread = self._thread = self._start()
+            try:
+                thread = self._thread = self._start()
+            except RuntimeError:
+                # The system refuses a thread (a limit on the processes or
+                # threads of a user, or of a container): the call runs
+                # where it is called, as a short one does, and as every
+                # call did before the thread; only its interruption is
+                # lost. The next long call asks for the thread again.
+                self._interrupted = False
+                return self._call(operation, args_json)
         try:
             self._jobs.put(job)
             # Waited for a while at a time: a wait without end cannot be

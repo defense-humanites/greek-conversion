@@ -204,7 +204,9 @@ process does not wait for a conversion left behind to exit. A call of less
 than some hundreds of characters runs in the calling thread, where it
 cannot be interrupted, and takes QuickJS a fraction of a second at most.
 In a process forked from a thread that is not the main one, every call
-of QuickJS runs in the calling thread. With the `fork` start method, such
+of QuickJS runs in the calling thread, and so does a long call where the
+system refuses a thread (a limit on the processes or threads of a user or
+a container), in which case it cannot be interrupted either. With the `fork` start method, such
 are the workers that a `multiprocessing.Pool` replaces, those of a
 `multiprocessing.Pool` made outside the main thread, and those of a
 `ProcessPoolExecutor` first used outside it. One case escapes: a process

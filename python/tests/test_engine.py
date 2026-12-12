@@ -983,6 +983,35 @@ def test_an_interruption_while_quickjs_thread_starts(monkeypatch):
     assert _engine._backends["quickjs"] is not backend
 
 
+def test_quickjs_converts_in_place_when_no_thread_starts(monkeypatch):
+    # A system that refuses a thread (`ulimit -u`, the `pids.max` of a
+    # container) leaves a long call to run where it is called, as every
+    # call did before the engine's thread, rather than fail with
+    # `RuntimeError: can't start new thread`; the engine is kept.
+    gc.set_engine("quickjs")
+    expected = gc.convert_detailed(LONG, "greek", "transliteration")
+    gc.set_engine("quickjs")
+    gc.convert(WORD, "greek", "transliteration")
+    backend = _engine._backends["quickjs"]
+
+    def refused(self: threading.Thread) -> None:
+        raise RuntimeError("can't start new thread")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(threading.Thread, "start", refused)
+        for _ in range(2):
+            assert gc.convert_detailed(LONG, "greek", "transliteration") == expected
+            assert backend._thread is None
+            assert not backend.interrupted
+            assert _engine._backends["quickjs"] is backend
+        with pytest.raises(gc.OptionError):
+            gc.convert(LONG, "greek", "transliteration", preset="nope")
+    # Allowed again, the thread starts at the next long call.
+    assert gc.convert_detailed(LONG, "greek", "transliteration") == expected
+    assert backend._thread is not None and backend._thread.is_alive()
+    assert _engine._backends["quickjs"] is backend
+
+
 def test_v8_interrupted_starts_again_after_a_release():
     # Options prepared in V8 and collected after an interrupted call are
     # released at the next call: that release no longer marks V8 as sound,
