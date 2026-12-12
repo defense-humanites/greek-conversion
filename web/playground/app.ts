@@ -132,6 +132,8 @@ const FORMAT_NAMES: Readonly<Record<Format, string>> = {
  * on the line of the last word, and a phrase for screen readers. That is a
  * link to another site, or to the documentation, as the documentation
  * opens the playground; links within the playground are left as they are.
+ * A link that is an image (the association's logo) takes the phrase but
+ * not the icon, which would only hang at the image's corner.
  */
 const PLAYGROUND = new URL("./", location.href).pathname;
 
@@ -144,6 +146,14 @@ function markExternal(link: HTMLAnchorElement): void {
   link.target = "_blank";
   link.rel = "noopener";
   if (link.querySelector(".external-mark") !== null) return;
+
+  const phrase = document.createElement("span");
+  phrase.className = "visually-hidden";
+  phrase.textContent = " (opens in a new tab)";
+  if (link.textContent?.trim() === "") {
+    link.append(phrase);
+    return;
+  }
 
   const icon = document.createElement("span");
   icon.className = "external-mark";
@@ -160,9 +170,6 @@ function markExternal(link: HTMLAnchorElement): void {
   } else {
     link.append(icon);
   }
-  const phrase = document.createElement("span");
-  phrase.className = "visually-hidden";
-  phrase.textContent = " (opens in a new tab)";
   link.append(phrase);
 }
 

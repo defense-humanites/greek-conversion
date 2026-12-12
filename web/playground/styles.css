@@ -2097,12 +2097,6 @@ footer .association img {
   width: auto;
   height: 36px;
 }
-/* The logo is a link to another site, which opens in a new tab as the
-   others do, and says so to screen readers; the mark, beside an image,
-   would only hang at its corner. */
-footer .association .external-mark {
-  display: none;
-}
 
 /*
  * The header bar's forms, by the width it has, from the widest down (the
