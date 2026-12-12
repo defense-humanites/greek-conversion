@@ -62,17 +62,17 @@
     "site:build": "tsc -p web/playground && node scripts/build_site.ts"
   },
   "devDependencies": {
-    "@dprint/json": "0.26.0",
-    "@dprint/typescript": "0.101.0",
-    "@types/node": "24.19.4",
-    "dprint": "0.65.0",
+    "@dprint/json": "0.28.3",
+    "@dprint/typescript": "0.104.1",
+    "@types/node": "24.19.5",
+    "dprint": "0.66.3",
     "dprint-plugin-yaml": "0.6.0",
     "esbuild": "0.28.2",
     "greek-conversion-previous": "npm:@humanities/greek-conversion@1.0.0-rc.20",
     "jsr": "0.14.3",
     "lucide-static": "1.84.0",
     "mitata": "1.0.34",
-    "oxlint": "1.96.0",
+    "oxlint": "1.97.0",
     "typedoc": "0.28.20",
     "typescript": "6.0.3"
   },

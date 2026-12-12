@@ -35,8 +35,8 @@ import itertools
 import json
 import logging
 import os
-import queue
 import re
+import sys
 import threading
 import time
 import warnings
@@ -44,6 +44,15 @@ import weakref
 from collections.abc import Callable, Sequence
 from importlib import resources
 from typing import Any, ClassVar, Literal, Protocol, cast, get_args
+
+# The queue of C, which gevent and eventlet do not replace: their
+# `queue.SimpleQueue`, patched without `threading`, would end the engine's
+# thread, a real one, at its first wait. PyPy has none: its queue of
+# Python, which they do not replace either.
+try:
+    from _queue import SimpleQueue as _SimpleQueue
+except ImportError:  # pragma: no cover - PyPy.
+    from queue import _PySimpleQueue as _SimpleQueue  # type: ignore[attr-defined,no-redef]
 
 # What the engines do, for a program that looks into it: each engine started,
 # started again, or closed, at the DEBUG level. Events that happen once or
@@ -293,6 +302,10 @@ _QUICKJS_APART_FROM = 300
 # The stack of that thread: QuickJS's own limit is below it everywhere,
 # where the default of a thread is not (128 kB under musl).
 _QUICKJS_STACK = 8 * 1024 * 1024
+# After the system has refused that thread, the long calls run where they
+# are called for so long before it is asked for again: under Python 3.11
+# and 3.12, each refused thread leaks some hundreds of bytes.
+_QUICKJS_REFUSED_FOR = 1.0
 _stack_size_lock = threading.Lock()
 # In a process forked from a thread that is not the main one, every call of
 # QuickJS runs where it is called, as a short one does: when that thread
@@ -311,6 +324,15 @@ _stack_size_lock = threading.Lock()
 _quickjs_in_place = not isinstance(
     threading.main_thread(), getattr(threading, "_MainThread", object)
 )
+
+
+def _green() -> bool:
+    """Whether gevent or eventlet has patched :mod:`threading`."""
+    monkey = sys.modules.get("gevent.monkey")
+    if monkey is not None and monkey.is_module_patched("threading"):
+        return True
+    patcher = sys.modules.get("eventlet.patcher")
+    return patcher is not None and bool(patcher.is_monkey_patched("thread"))
 
 
 class _Job:
@@ -340,9 +362,11 @@ class _QuickJSBackend:
             "__greekConversion.call"
         )
         # The thread of the long calls, started with the first of them.
-        self._jobs: queue.SimpleQueue[_Job | None] = queue.SimpleQueue()
+        self._jobs: _SimpleQueue[_Job | None] = _SimpleQueue()
         self._thread: threading.Thread | None = None
         self._interrupted = False
+        # When the thread can be asked for again, after a refusal.
+        self._refused_until = 0.0
 
     @property
     def interrupted(self) -> bool:
@@ -352,7 +376,17 @@ class _QuickJSBackend:
         return self._interrupted
 
     def call(self, operation: str, args_json: str) -> str:
-        if len(args_json) < _QUICKJS_APART_FROM or _quickjs_in_place:
+        if (
+            len(args_json) < _QUICKJS_APART_FROM
+            or _quickjs_in_place
+            # The interpreter ends, and with it the threads: the engine's
+            # would never answer.
+            or sys.is_finalizing()
+            # gevent's or eventlet's threads are greenlets of one thread:
+            # the caller, waiting, would let another in, under a lock made
+            # before the patch, while QuickJS converts.
+            or _green()
+        ):
             return self._call(operation, args_json)
         # QuickJS runs a call to its end, and Python handles no signal
         # meanwhile: Ctrl+C would wait for the conversion, of minutes for
@@ -365,7 +399,22 @@ class _QuickJSBackend:
         thread = self._thread
         if thread is None or not thread.is_alive():
             # None yet, or ended before a fork.
-            thread = self._thread = self._start()
+            refused = time.monotonic() < self._refused_until
+            if not refused:
+                try:
+                    thread = self._thread = self._start()
+                except RuntimeError:
+                    refused = True
+                    self._refused_until = time.monotonic() + _QUICKJS_REFUSED_FOR
+            if refused:
+                # The system refuses a thread (a limit on the processes or
+                # threads of a user, or of a container): the call runs
+                # where it is called, as a short one does, and as every
+                # call did before the thread; only its interruption is
+                # lost. A long call asks for the thread again a second
+                # later.
+                self._interrupted = False
+                return self._call(operation, args_json)
         try:
             self._jobs.put(job)
             # Waited for a while at a time: a wait without end cannot be
@@ -408,7 +457,7 @@ class _QuickJSBackend:
         return cast("str", result)
 
     def _start(self) -> threading.Thread:
-        self._jobs = queue.SimpleQueue()
+        self._jobs = _SimpleQueue()
         thread = threading.Thread(
             target=self._run,
             args=(self._jobs,),
@@ -430,7 +479,7 @@ class _QuickJSBackend:
                 threading.stack_size(former)
         return thread
 
-    def _run(self, jobs: queue.SimpleQueue[_Job | None]) -> None:
+    def _run(self, jobs: _SimpleQueue[_Job | None]) -> None:
         while True:
             job = jobs.get()
             if job is None:

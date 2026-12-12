@@ -755,11 +755,12 @@ function caseNear(
             : endsThousands(document, next)))
         : isWordLetter(second)
     ) {
-      found = (second.kind === "literal"
-          ? literalCases(second, direction)[0]
-          : second.uppercase)
-        ? "capitals"
-        : "small";
+      found =
+        (second.kind === "literal"
+            ? literalCases(second, direction)[0]
+            : second.uppercase)
+          ? "capitals"
+          : "small";
       break;
     }
     if (first.kind === "grapheme" && writesAdscript(first)) {

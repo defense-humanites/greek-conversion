@@ -1,16 +1,19 @@
 ---
 /*
- * The home page has no footer: it has no edit link, no date, and no previous
- * or next page, and the empty footer only added a margin under the example.
- * Other pages keep Starlight's, and the script that holds a section chosen
+ * The home page has no Starlight footer: it has no edit link, no date, and
+ * no previous or next page, and the empty footer only added a margin under
+ * the example; it keeps the association's label alone. Other pages keep
+ * Starlight's, then the label, and the script that holds a section chosen
  * in "On this page" current (`src/scripts/toc-pin.ts`).
  */
 import Default from "@astrojs/starlight/components/Footer.astro";
+import Association from "./Association.astro";
 
 const isHome = Astro.locals.starlightRoute.entry.data.template === "splash";
 ---
 
 {!isHome && <Default><slot /></Default>}
+<Association home={isHome} />
 
 <script>
   import "../scripts/toc-pin.ts";

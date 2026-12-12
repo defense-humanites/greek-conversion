@@ -249,6 +249,10 @@ process forked from a thread that `threading` did not start (a thread of C
 code, or of `_thread.start_new_thread()`), before the package is imported,
 ends by `os._exit()` after such a conversion, and no longer by the end of
 its thread.
+Where the system refuses a thread, or gevent or eventlet has patched
+`threading`, such a conversion runs in place, as before. A finalizer
+(`__del__`) that converts may hang while that thread runs, a known limit of
+this release: leave such a conversion to a thread of the program's own.
 
 Some values that are not what they should be raise another error, as the
 guarantees say; code that caught the former one catches the new one:

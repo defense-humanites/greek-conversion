@@ -2075,6 +2075,28 @@ footer .package > span {
 footer strong {
   color: var(--ink);
 }
+/* The label of the association that carries the project: a line of its
+   own, under a rule, as under the documentation's pages. */
+footer .association {
+  display: flex;
+  flex-basis: 100%;
+  align-items: center;
+  gap: 14px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1.5px solid var(--line);
+  font-size: 13px;
+  line-height: 1.2;
+  color: var(--muted);
+}
+footer .association a {
+  display: inline-flex;
+  line-height: 0;
+}
+footer .association img {
+  width: auto;
+  height: 36px;
+}
 
 /*
  * The header bar's forms, by the width it has, from the widest down (the
