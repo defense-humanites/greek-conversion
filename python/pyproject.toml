@@ -68,6 +68,8 @@ test = [
     "mypy>=1.13",
     "pyright>=1.1.414,<1.2",
     "typing_extensions>=4.12",
+    # tests/test_engine.py runs QuickJS under gevent's patches.
+    "gevent>=24",
 ]
 
 [project.urls]

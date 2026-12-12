@@ -27,6 +27,10 @@ into one context.
 
 from __future__ import annotations
 
+# The queue of C, which gevent and eventlet do not replace: their
+# `queue.SimpleQueue`, patched without `threading`, would end the engine's
+# thread, a real one, at its first wait.
+import _queue
 import atexit
 import collections
 import concurrent.futures
@@ -35,7 +39,6 @@ import itertools
 import json
 import logging
 import os
-import queue
 import re
 import sys
 import threading
@@ -354,7 +357,7 @@ class _QuickJSBackend:
             "__greekConversion.call"
         )
         # The thread of the long calls, started with the first of them.
-        self._jobs: queue.SimpleQueue[_Job | None] = queue.SimpleQueue()
+        self._jobs: _queue.SimpleQueue[_Job | None] = _queue.SimpleQueue()
         self._thread: threading.Thread | None = None
         self._interrupted = False
         # When the thread can be asked for again, after a refusal.
@@ -449,7 +452,7 @@ class _QuickJSBackend:
         return cast("str", result)
 
     def _start(self) -> threading.Thread:
-        self._jobs = queue.SimpleQueue()
+        self._jobs = _queue.SimpleQueue()
         thread = threading.Thread(
             target=self._run,
             args=(self._jobs,),
@@ -471,7 +474,7 @@ class _QuickJSBackend:
                 threading.stack_size(former)
         return thread
 
-    def _run(self, jobs: queue.SimpleQueue[_Job | None]) -> None:
+    def _run(self, jobs: _queue.SimpleQueue[_Job | None]) -> None:
         while True:
             job = jobs.get()
             if job is None:

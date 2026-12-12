@@ -1065,16 +1065,20 @@ late = Late()
     assert output == "*qouk\n*qouk"
 
 
-@pytest.mark.parametrize("patched", ["before", "after"])
+@pytest.mark.parametrize("patched", ["before", "after", "without threading"])
 def test_quickjs_long_calls_in_place_under_gevent(patched):
     # Under gevent, the long calls run where they are called, as before
     # the engine's thread: the caller that waited for that thread let
     # another greenlet in, under a lock made before a patch that came
-    # after the import, and the process hung.
+    # after the import, and the process hung. Patched without `threading`,
+    # the thread serves them, a real one, which gevent's queue ended at its
+    # first wait.
     pytest.importorskip("gevent")
-    patch = "from gevent import monkey\n\nmonkey.patch_all()\n"
+    patch = "from gevent import monkey\n\nmonkey.patch_all({})\n".format(
+        "thread=False" if patched == "without threading" else ""
+    )
     output = run(
-        (patch if patched == "before" else "")
+        (patch if patched != "after" else "")
         + PRELUDE.format(mode="quickjs")
         + (patch if patched == "after" else "")
         + """
@@ -1088,10 +1092,10 @@ jobs = [
 ]
 gevent.joinall(jobs, raise_error=True)
 print(all(job.value == [expected[i]] * 10 for i, job in enumerate(jobs)))
-print(_engine._backends["quickjs"]._thread)
+print(_engine._backends["quickjs"]._thread is None)
 """
     )
-    assert output == "True\nNone"
+    assert output == "True\n" + str(patched != "without threading")
 
 
 def test_v8_interrupted_starts_again_after_a_release():
