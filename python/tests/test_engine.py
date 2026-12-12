@@ -983,6 +983,121 @@ def test_an_interruption_while_quickjs_thread_starts(monkeypatch):
     assert _engine._backends["quickjs"] is not backend
 
 
+def test_quickjs_converts_in_place_when_no_thread_starts(monkeypatch):
+    # A system that refuses a thread (`ulimit -u`, the `pids.max` of a
+    # container) leaves a long call to run where it is called, as every
+    # call did before the engine's thread, rather than fail with
+    # `RuntimeError: can't start new thread`; the engine is kept.
+    gc.set_engine("quickjs")
+    expected = gc.convert_detailed(LONG, "greek", "transliteration")
+    gc.set_engine("quickjs")
+    gc.convert(WORD, "greek", "transliteration")
+    backend = _engine._backends["quickjs"]
+
+    asked: list[threading.Thread] = []
+
+    def refused(self: threading.Thread) -> None:
+        asked.append(self)
+        raise RuntimeError("can't start new thread")
+
+    stack_size = threading.stack_size()
+    with monkeypatch.context() as patch:
+        patch.setattr(threading.Thread, "start", refused)
+        for _ in range(2):
+            assert gc.convert_detailed(LONG, "greek", "transliteration") == expected
+            assert backend._thread is None
+            assert not backend.interrupted
+            assert _engine._backends["quickjs"] is backend
+        # Asked for once, then not before a second has passed: under
+        # Python 3.11 and 3.12, each refused thread leaks memory.
+        assert len(asked) == 1
+        assert threading.stack_size() == stack_size
+        backend._refused_until = 0.0
+        with pytest.raises(gc.OptionError) as caught:
+            gc.convert(LONG, "greek", "transliteration", preset="nope")
+        assert len(asked) == 2
+        # Raised where the call runs, not while the refusal is handled: a
+        # traceback does not show the refusal.
+        context = caught.value.__context__
+        while context is not None:
+            assert not isinstance(context, RuntimeError), context
+            context = context.__context__
+    # Allowed again, the thread starts at the next long call once the
+    # second has passed.
+    backend._refused_until = 0.0
+    assert gc.convert_detailed(LONG, "greek", "transliteration") == expected
+    assert backend._thread is not None and backend._thread.is_alive()
+    assert _engine._backends["quickjs"] is backend
+
+
+def test_quickjs_converts_in_place_while_python_ends():
+    # A long call made while the interpreter ends (from a finalizer, after
+    # a handler of `atexit` has started QuickJS and its thread again) runs
+    # where it is called: the engine's thread, which the interpreter no
+    # longer runs, would never answer it, and the process hung.
+    output = run(
+        """
+import atexit
+
+long = "Θουκυδίδης Ἀθηναῖος ξυνέγραψε τὸν πόλεμον. " * 60
+
+
+def after_the_package():
+    # Run after the package has closed its engines.
+    print(gc.convert(long, "greek", "beta-code")[:5], flush=True)
+
+
+atexit.register(after_the_package)
+import greek_conversion as gc
+
+gc.set_engine("quickjs")
+gc.convert("λόγος", "greek", "beta-code")
+
+
+class Late:
+    def __del__(self):
+        print(gc.convert(long, "greek", "beta-code")[:5], flush=True)
+
+
+late = Late()
+"""
+    )
+    assert output == "*qouk\n*qouk"
+
+
+@pytest.mark.parametrize("patched", ["before", "after", "without threading"])
+def test_quickjs_long_calls_in_place_under_gevent(patched):
+    # Under gevent, the long calls run where they are called, as before
+    # the engine's thread: the caller that waited for that thread let
+    # another greenlet in, under a lock made before a patch that came
+    # after the import, and the process hung. Patched without `threading`,
+    # the thread serves them, a real one, which gevent's queue ended at its
+    # first wait.
+    pytest.importorskip("gevent")
+    patch = "from gevent import monkey\n\nmonkey.patch_all({})\n".format(
+        "thread=False" if patched == "without threading" else ""
+    )
+    output = run(
+        (patch if patched != "after" else "")
+        + PRELUDE.format(mode="quickjs")
+        + (patch if patched == "after" else "")
+        + """
+import gevent
+
+texts = [long + "λόγος " * i for i in range(6)]
+expected = [gc.convert(text, "greek", "beta-code") for text in texts]
+jobs = [
+    gevent.spawn(lambda text=text: [gc.convert(text, "greek", "beta-code") for _ in range(10)])
+    for text in texts
+]
+gevent.joinall(jobs, raise_error=True)
+print(all(job.value == [expected[i]] * 10 for i, job in enumerate(jobs)))
+print(_engine._backends["quickjs"]._thread is None)
+"""
+    )
+    assert output == "True\n" + str(patched != "without threading")
+
+
 def test_v8_interrupted_starts_again_after_a_release():
     # Options prepared in V8 and collected after an interrupted call are
     # released at the next call: that release no longer marks V8 as sound,
