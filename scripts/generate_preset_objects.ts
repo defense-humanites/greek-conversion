@@ -3,7 +3,7 @@
  * preset as prepared options, for the functions of the `./core` entry point.
  *
  * A preset is written as its changes to the defaults, which the module
- * applies when it is evaluated: the eight presets weigh less so than
+ * applies when it is evaluated: the nine presets weigh less so than
  * resolved in full, and each export is annotated so that a bundle keeps only
  * the presets it imports. The module is formatted as `dprint` leaves it, so
  * that `--check` and `dprint check` agree.

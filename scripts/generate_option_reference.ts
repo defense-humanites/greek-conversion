@@ -12,8 +12,14 @@
  * conversion for the whole table; the default writes the same words. An
  * option whose effect depends on the words around it shows them too.
  *
- * It also checks that the README and Getting started give the number of
- * options, and the README that of their values, as the library has them.
+ * It also checks that the numbers stated in the documentation are those of
+ * the library: the options, the values, the groups, the presets, and the
+ * options of `iso-843-type-1` (in the READMEs, `docs/options.md`, Getting
+ * started, and the guide pages on presets, losses, Modern Greek, and how it
+ * works), and the presets that a comment of `generate_preset_objects.ts`
+ * counts. The documentation writes the numbers of options and values in
+ * digits, and the others in digits or as English words; a statement may be
+ * wrapped across lines.
  *
  * Run with `npm run docs:options`; `--check` fails when the page is out of
  * date, as `npm run check` does.
@@ -95,39 +101,133 @@ const documentation = readDocumentation(await readFile(SOURCE, "utf8"));
 const page = await readFile(PAGE, "utf8");
 const expected = replaceGeneratedSection(page, render());
 
-// The READMEs and Getting started give the number of options, and the
-// READMEs that of their values: they follow the library.
+// The documentation states these numbers: they follow the library.
 const counts = Object.values(CONVERSION_OPTION_VALUES).flatMap((group) =>
   Object.values(group as Record<string, readonly unknown[]>)
 );
 const optionCount = counts.length;
 const valueCount = counts.reduce((sum, values) => sum + values.length, 0);
+const groupCount = Object.keys(CONVERSION_OPTION_VALUES).length;
+const presets = listPresetMetadata();
+const presetCount = presets.length;
+// The presets of Modern Greek are those whose domains name it, as the table of
+// the guide page on Modern Greek does: a preset of another domain that names
+// it too fails the check, and its statement is then reworded.
+const modernPresetCount =
+  presets.filter((preset) =>
+    preset.domains.some((domain) => domain.includes("Modern Greek"))
+  ).length;
+const iso843Type1Count = Object.values(getPresetOptions("iso-843-type-1"))
+  .reduce((sum, group) => sum + Object.keys(group as object).length, 0);
+
+const NUMBER_WORDS: readonly string[] = [
+  "zero",
+  "one",
+  "two",
+  "three",
+  "four",
+  "five",
+  "six",
+  "seven",
+  "eight",
+  "nine",
+  "ten",
+  "eleven",
+  "twelve",
+  "thirteen",
+  "fourteen",
+  "fifteen",
+  "sixteen",
+  "seventeen",
+  "eighteen",
+  "nineteen",
+  "twenty",
+];
+
+/** A number written in digits or as an English word, or `NaN`. */
+function readNumber(text: string): number {
+  const word = NUMBER_WORDS.indexOf(text.toLowerCase());
+  return word >= 0 ? word : Number(text);
+}
+
+const GUIDE = "web/docs/src/content/docs/guide";
+const PYTHON_GUIDE = "web/docs/src/content/docs/python/guide";
+// Each pattern captures a number: in digits for the options and values, which
+// the documentation writes so, and in digits or as a word for the rest. Every
+// match must give the count, and at least one must exist.
 const stated: readonly [string, RegExp, number][] = [
-  ["README.md", /\b(\d+) atomic options\b/, optionCount],
-  ["README.md", /\bamong (\d+) values\b/, valueCount],
-  ["python/README.md", /\b(\d+) atomic options\b/, optionCount],
-  ["python/README.md", /\bamong (\d+) values\b/, valueCount],
+  ["README.md", /\b(\d+)\s+atomic\s+options\b/g, optionCount],
+  ["README.md", /\bamong\s+(\d+)\s+values\b/g, valueCount],
+  ["python/README.md", /\b(\d+)\s+atomic\s+options\b/g, optionCount],
+  ["python/README.md", /\bamong\s+(\d+)\s+values\b/g, valueCount],
   [
-    "web/docs/src/content/docs/guide/getting-started.md",
-    /\bThere are (\d+) of them\b/,
+    `${GUIDE}/getting-started.md`,
+    /\bThere\s+are\s+(\d+)\s+of\s+them\b/g,
     optionCount,
   ],
   [
-    "web/docs/src/content/docs/python/guide/getting-started.md",
-    /\bThere are (\d+) of them\b/,
+    `${PYTHON_GUIDE}/getting-started.md`,
+    /\bThere\s+are\s+(\d+)\s+of\s+them\b/g,
     optionCount,
+  ],
+  [
+    `${GUIDE}/getting-started.md`,
+    /\bof\s+them,\s+in\s+(\w+)\s+groups\b/g,
+    groupCount,
+  ],
+  [
+    `${PYTHON_GUIDE}/getting-started.md`,
+    /\bof\s+them,\s+in\s+(\w+)\s+groups\b/g,
+    groupCount,
+  ],
+  ["docs/options.md", /\bOptions\s+come\s+in\s+(\w+)\s+groups\b/g, groupCount],
+  [
+    `${GUIDE}/how-it-works.md`,
+    /\bOptions\s+come\s+in\s+(\w+)\s+groups\b/g,
+    groupCount,
+  ],
+  [
+    `${GUIDE}/getting-started.md`,
+    /\bsets\s+(\w+)\s+of\s+them\b/g,
+    iso843Type1Count,
+  ],
+  [
+    `${PYTHON_GUIDE}/getting-started.md`,
+    /\bsets\s+(\w+)\s+of\s+them\b/g,
+    iso843Type1Count,
+  ],
+  [`${GUIDE}/presets.md`, /\blists\s+the\s+(\w+)\s+presets\b/g, presetCount],
+  [`${GUIDE}/presets.md`, /^(\w+)\s+presets\s+cover\b/gim, presetCount],
+  [
+    `${GUIDE}/format-and-option-losses.md`,
+    /\bcompares\s+the\s+(\w+)\s+presets\b/g,
+    presetCount,
+  ],
+  [
+    `${GUIDE}/modern-greek.md`,
+    /\b(\w+)\s+presets\s+romanize\s+Modern\s+Greek\b/g,
+    modernPresetCount,
+  ],
+  [
+    "scripts/generate_preset_objects.ts",
+    /\bthe\s+(\w+)\s+presets\s+weigh\b/g,
+    presetCount,
   ],
 ];
 for (const [path, pattern, count] of stated) {
   const text = await readFile(new URL(`../${path}`, import.meta.url), "utf8");
-  const found = text.match(pattern)?.[1];
-  if (Number(found) !== count) {
-    console.error(
-      `${path} gives ${
-        found ?? "no"
-      } where the library has ${count} (${pattern}).`,
-    );
+  const found = [...text.matchAll(pattern)].map((match) => match[1]);
+  if (found.length === 0) {
+    console.error(`${path} has no statement matching ${pattern}.`);
     process.exit(1);
+  }
+  for (const word of found) {
+    if (readNumber(word) !== count) {
+      console.error(
+        `${path} gives ${word} where the library has ${count} (${pattern}).`,
+      );
+      process.exit(1);
+    }
   }
 }
 
