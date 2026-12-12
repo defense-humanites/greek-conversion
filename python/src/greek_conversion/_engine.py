@@ -303,11 +303,15 @@ _QUICKJS_REFUSED_AT_MOST = 60.0
 # True in that thread. A finalizer (``__del__``) that the garbage collector
 # runs there, and that converts, would wait for the lock that the caller
 # holds, while the caller waits for that thread: it raises instead.
-_in_quickjs_thread = threading.local()
+# The threads of QuickJS's long calls, from before they start to the end of
+# their loop: identified by their number, which threading knows of them
+# before they are registered, and with gevent or eventlet as without.
+_quickjs_threads: set[threading.Thread] = set()
 
 
 def _outside_quickjs_thread() -> None:
-    if getattr(_in_quickjs_thread, "active", False):
+    ident = threading.get_ident()
+    if any(thread.ident == ident for thread in list(_quickjs_threads)):
         raise RuntimeError(
             "greek_conversion cannot be called from the thread of QuickJS's "
             "long calls, as a finalizer (__del__) that the garbage collector "
@@ -368,6 +372,7 @@ class _QuickJSBackend:
         # how long after the next.
         self._refused_until = 0.0
         self._refused_for = _QUICKJS_REFUSED_FOR
+        self._closed = False
 
     @property
     def interrupted(self) -> bool:
@@ -418,6 +423,8 @@ class _QuickJSBackend:
                 return self._call(operation, args_json)
         try:
             self._jobs.put(job)
+            if self._closed:
+                self._jobs.put(None)
             # Waited for a while at a time: a wait without end cannot be
             # interrupted on Windows before Python 3.14.
             while not job.done.wait(0.1):
@@ -458,13 +465,24 @@ class _QuickJSBackend:
         return cast("str", result)
 
     def _start(self) -> threading.Thread:
-        self._jobs = queue.SimpleQueue()
+        jobs: queue.SimpleQueue[_Job | None] = queue.SimpleQueue()
         thread = threading.Thread(
             target=self._run,
-            args=(self._jobs,),
+            args=(jobs,),
             name="greek-conversion-quickjs",
             daemon=True,
         )
+        _quickjs_threads.add(thread)
+        try:
+            return self._started(thread, jobs)
+        except BaseException:
+            if not thread.is_alive():
+                _quickjs_threads.discard(thread)
+            raise
+
+    def _started(
+        self, thread: threading.Thread, jobs: queue.SimpleQueue[_Job | None]
+    ) -> threading.Thread:
         # The size of a thread's stack is set for the threads started after
         # it, by any thread: set for this one alone, as far as can be.
         with _stack_size_lock:
@@ -473,29 +491,35 @@ class _QuickJSBackend:
             except (ValueError, RuntimeError):
                 # Not a size that the platform takes: its default.
                 thread.start()
+                self._jobs = jobs
                 return thread
             try:
                 thread.start()
             finally:
                 threading.stack_size(former)
+        self._jobs = jobs
         return thread
 
     def _run(self, jobs: queue.SimpleQueue[_Job | None]) -> None:
-        _in_quickjs_thread.active = True
-        while True:
-            job = jobs.get()
-            if job is None:
-                return
-            try:
-                job.result = self._call(job.operation, job.args_json)
-            except BaseException as error:  # noqa: BLE001 - raised in the caller.
-                job.error = error
-            job.done.set()
-            # Not kept until the next call: its text and its result.
-            del job
+        try:
+            while True:
+                job = jobs.get()
+                if job is None:
+                    return
+                try:
+                    job.result = self._call(job.operation, job.args_json)
+                except BaseException as error:  # noqa: BLE001 - raised in the caller.
+                    job.error = error
+                job.done.set()
+                # Not kept until the next call: its text and its result.
+                del job
+        finally:
+            # Its number may be given to another thread.
+            _quickjs_threads.discard(threading.current_thread())
 
     def close(self) -> None:
         # Its thread ends after the call under way, if any.
+        self._closed = True
         self._jobs.put(None)
 
     def rest(self) -> None:
@@ -873,6 +897,8 @@ def _after_fork_in_child() -> None:
     global _lock, _quickjs_in_place, _savings, _stack_size_lock
     global _v8_failed, _v8_forked_unsafely
     _lock = threading.RLock()
+    # Forked from QuickJS's thread, by a finalizer: none of them here.
+    _quickjs_threads.clear()
     if getattr(_fork_state, "off_main", False):
         # And in the processes forked from this one.
         _quickjs_in_place = True

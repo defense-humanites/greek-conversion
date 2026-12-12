@@ -1114,6 +1114,66 @@ print(gc.convert(long, "greek", "beta-code")[:5])
     assert output == "*qouk [True, True, True, True]\n*qouk"
 
 
+def test_no_call_from_quickjs_thread_as_it_starts():
+    # A finalizer run in the new thread before its loop, or in the caller
+    # while the thread starts, the first time: the one raises rather than
+    # wait for the lock that the caller holds; the other takes the engine
+    # for one interrupted, and closes it, which no longer ends the new
+    # thread before it serves the call under way. Both hung for ever.
+    output = run(
+        PRELUDE.format(mode="quickjs")
+        + """
+gc.convert("λόγος", "greek", "beta-code")
+backend = _engine._get("quickjs")
+run_loop = backend._run
+raised = []
+
+
+def finalizer_then_loop(jobs):
+    try:
+        gc.convert("λόγος", "greek", "beta-code")
+    except RuntimeError as error:
+        raised.append("cannot be called" in str(error))
+    run_loop(jobs)
+
+
+backend._run = finalizer_then_loop
+start = threading.Thread.start
+
+
+def start_then_finalizer(self):
+    start(self)
+    if self.name == "greek-conversion-quickjs":
+        raised.append(gc.convert("λόγος", "greek", "beta-code"))
+
+
+threading.Thread.start = start_then_finalizer
+print(gc.convert(long, "greek", "beta-code")[:5], raised)
+threading.Thread.start = start
+print(gc.convert(long, "greek", "beta-code")[:5], _engine._get("quickjs") is backend)
+"""
+    )
+    assert output == "*qouk [True, 'lo/gos']\n*qouk False"
+
+
+def test_quickjs_thread_under_gevent_patched_late():
+    # Monkey-patched by gevent after the package is imported, the thread of
+    # the long calls is a greenlet of the main thread: the calls that follow
+    # are not taken for calls from it.
+    pytest.importorskip("gevent")
+    output = run(
+        PRELUDE.format(mode="quickjs")
+        + """
+from gevent import monkey
+
+monkey.patch_all()
+print([gc.convert(long, "greek", "beta-code")[:5] for _ in range(3)])
+print(gc.convert("λόγος", "greek", "beta-code"))
+"""
+    )
+    assert output == "['*qouk', '*qouk', '*qouk']\nlo/gos"
+
+
 def test_v8_interrupted_starts_again_after_a_release():
     # Options prepared in V8 and collected after an interrupted call are
     # released at the next call: that release no longer marks V8 as sound,
