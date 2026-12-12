@@ -215,3 +215,16 @@ part of the published packages. The greek-conversion logos under
 `docs/assets/` are not covered by these licenses: all rights are reserved, as
 recorded in
 [`LicenseRef-greek-conversion-marks`](https://github.com/defense-humanites/greek-conversion/blob/main/LICENSES/LicenseRef-greek-conversion-marks.txt).
+
+<br>
+
+<p align="center"><sub>A project of</sub></p>
+
+<p align="center">
+  <a href="https://humanites.fr/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://humanites.fr/logos/logo-horizontal-dark.svg">
+      <img src="https://humanites.fr/logos/logo-horizontal-light.svg" alt="Association pour la défense des humanités" width="184">
+    </picture>
+  </a>
+</p>

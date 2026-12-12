@@ -18,6 +18,12 @@ change.
   written on the `y` where diaereses are kept. After an omega, the upsilon
   is `y` before an iota too (`ωυι` is `ōyi`). Where omega is written `o`
   (`longVowels: "omit"`), `ωυ` is written as `ου` is, as under the default.
+- **The label of the Association pour la défense des humanités.** The pages
+  of the documentation site, its home page, the playground, and the two
+  READMEs end with "A project of" and the logo of the association that
+  carries the project, a link to its site. The logos are loaded from
+  `humanites.fr`, which serves them for all the projects it carries. The
+  copyright and the authorship do not change.
 
 ### Changed
 
