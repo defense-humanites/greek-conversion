@@ -572,6 +572,9 @@ def set_engine(name: Engine | None) -> None:
     >>> engine_name()
     'quickjs'
     >>> set_engine(None)
+
+    :raises ValueError: if the name is not ``"auto"``, ``"v8"``,
+        ``"quickjs"``, or ``None``.
     """
     global _requested, _mode
     if isinstance(name, str):

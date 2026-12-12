@@ -127,14 +127,14 @@ try {
 Bundles of the conversions below, made with esbuild for this release,
 minified, then with gzip. The percentage compares the size with gzip to that
 of the same conversion imported from the main entry point: `convert()`
-(136.0 kB, 44.2 kB with gzip), or `convertDetailed()` (136.5 kB, 44.3 kB).
+(136.1 kB, 44.2 kB with gzip), or `convertDetailed()` (136.5 kB, 44.4 kB).
 
 | Conversions                                   | With a preset or the defaults | With `prepareOptions()`        |
 | --------------------------------------------- | ----------------------------- | ------------------------------ |
 | Greek to Beta Code                            | 37.0 kB, 13.1 kB gzip (−70 %) | 57.0 kB, 19.0 kB gzip (−57 %)  |
-| Beta Code to Greek                            | 40.6 kB, 14.0 kB gzip (−68 %) | 58.7 kB, 19.5 kB gzip (−56 %)  |
-| Greek to transliteration                      | 52.1 kB, 17.3 kB gzip (−61 %) | 72.4 kB, 23.4 kB gzip (−47 %)  |
-| Greek and transliteration both ways           | 74.0 kB, 24.0 kB gzip (−46 %) | 92.1 kB, 29.7 kB gzip (−33 %)  |
+| Beta Code to Greek                            | 40.6 kB, 14.0 kB gzip (−68 %) | 58.8 kB, 19.6 kB gzip (−56 %)  |
+| Greek to transliteration                      | 52.1 kB, 17.3 kB gzip (−61 %) | 72.5 kB, 23.4 kB gzip (−47 %)  |
+| Greek and transliteration both ways           | 74.0 kB, 24.0 kB gzip (−46 %) | 92.2 kB, 29.7 kB gzip (−33 %)  |
 | Every format both ways                        | 82.8 kB, 27.1 kB gzip (−39 %) | 101.0 kB, 32.8 kB gzip (−26 %) |
 | `convertDetailed()`, Greek to transliteration | 84.9 kB, 27.6 kB gzip (−38 %) | 103.0 kB, 33.3 kB gzip (−25 %) |
 

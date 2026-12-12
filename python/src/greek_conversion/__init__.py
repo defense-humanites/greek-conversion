@@ -619,9 +619,10 @@ def prepare_options(
     >>> convert("ὁ ϝάναξ", "greek", "transliteration", sbl)
     'ho ϝanax'
 
-    :raises OptionError: as :func:`convert` would, at once; or
-        :class:`TypeError`, for a definition of ``characters`` of the wrong
-        type.
+    :raises OptionError: as :func:`convert` would, at once.
+    :raises TypeError: as :func:`convert` would (an option group that is not
+        a mapping, a key that is not a string, a value that JSON does not
+        carry), or for a definition of ``characters`` of the wrong type.
     """
     mapping, prepared = _options(options, keywords)
     if prepared is not None:
@@ -681,6 +682,10 @@ def get_preset_options(preset: Preset) -> ConversionOptions:
 
     >>> get_preset_options("tlg-core")
     {'beta_code': {'case': 'uppercase'}}
+
+    :raises OptionError: if the preset is unknown, or not a string.
+    :raises TypeError: for a value that JSON does not carry (``bytes``), or
+        prepared options.
     """
     return from_js(
         _engine.call("getPresetOptions", _preset(preset, "get_preset_options"))
@@ -692,6 +697,10 @@ def get_preset_metadata(preset: Preset) -> PresetMetadata:
 
     >>> get_preset_metadata("iso-843-type-2")["name"]
     'ISO 843:1997 — Type 2 (transcription)'
+
+    :raises OptionError: if the preset is unknown, or not a string.
+    :raises TypeError: for a value that JSON does not carry (``bytes``), or
+        prepared options.
     """
     return from_js(
         _engine.call("getPresetMetadata", _preset(preset, "get_preset_metadata"))

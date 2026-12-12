@@ -5,7 +5,21 @@ project follows [Semantic Versioning](https://semver.org/); the
 [stability policy](docs/stability.md) states what each kind of release may
 change.
 
-## [Unreleased]
+## [1.0.0-rc.21] - 2026-12-12
+
+Twenty-first release candidate for `1.0.0`, which it is meant to become
+unchanged unless a problem is found. It follows three audits of rc.20, of
+the code, of the presets against their standards, and of the
+documentation. `sbl-general` writes `ωυ` as `ōy`, as the SBL Handbook
+does, through a new value of `transliteration.upsilon`. The presets
+declare more exactly what they leave out, and the guarantee of idempotence
+describes its exceptions by kind. Under QuickJS, the Python package lets
+Ctrl+C, or a notebook's *Interrupt*, stop a long conversion at once. A
+preset is named by a string, and values that are not what they should be
+are refused with the errors that the guarantees promise, in TypeScript and
+in Python, whose messages show what was given. The documentation, the
+playground, and the READMEs carry the label of the Association pour la
+défense des humanités.
 
 ### Added
 
@@ -63,8 +77,9 @@ change.
   not closed. It gains a pi or a kappa before a sigma written as psi or xi
   are (`λάμπΣα` gives `lámpSa`, then `lámpsa`). The limit on a letter with
   thousands of combining marks says where the time goes: in the pairing
-  that `convertDetailed()` makes of each mark with the output, between
-  most formats and not Beta Code alone, and, from tens of thousands of
+  that `convertDetailed()` makes of each mark with the output, into Greek
+  from Beta Code or transliteration and from Beta Code into
+  transliteration, not from Beta Code alone, and, from tens of thousands of
   marks, in the normalization that every conversion applies. No conversion
   changes.
 - **What the presets declare, after the audit of rc.20.** The limitations of
@@ -160,34 +175,32 @@ change.
 - **Python: a conversion can be interrupted under QuickJS.** QuickJS, the
   engine of a default installation, runs a call to its end, and Python
   handled no signal meanwhile: Ctrl+C, or the *Interrupt* of a notebook,
-  waited for the conversion, of half a minute for a letter with thousands
-  of combining marks, and the conversions of the other threads waited with
-  it, where V8 stops at once. A call whose arguments, as JSON, are 300
+  waited for the conversion, of half a minute for a letter with thousands of
+  combining marks, and the conversions of the other threads waited with it,
+  where V8 stops at once. A call whose arguments, as JSON, are 300
   characters or more (a text of some 260) now runs in a thread of the
   engine's own, where the caller waits and is interrupted at once. The
   conversion left behind is stopped within a fraction of a second, and the
   calls that follow take a new engine, started in some 30 ms, as V8 starts
   again after an interrupted call; options prepared before are made again
-  there. The exit of the process does not wait for it. That thread is
-  ended before a fork, in a process that has no other thread, and started
-  again by the next such call. A shorter
-  call runs where it is called, as before, and takes a fraction of a
-  second at most. Where the system refuses a thread (a limit on the
-  processes or threads of a user or a container), a long call runs where it
-  is called too, as before, and cannot be interrupted; the thread is asked
-  for again a second later. A long call made while the interpreter ends,
-  from a finalizer, runs where it is called as well, and so do the long
-  calls where gevent or eventlet has patched `threading`, whose threads
-  are then greenlets of one thread. A finalizer (`__del__`) that converts, run by the garbage
-  collector in the engine's thread or while it starts, may hang: a known
-  limit of this release. In a process forked
-  from a thread that is not the main one, every call runs where it is
-  called: the engine's thread would keep
-  such a process from ending, as it does one forked from a thread that
-  `threading` did not start before the package is imported, which the
-  package cannot tell. A call run in the thread takes from some
-  10 µs to 200 µs more, by the machine and its load, and more beside a
-  Python thread that computes.
+  there. The exit of the process does not wait for it. That thread is ended
+  before a fork, in a process that has no other thread, and started again by
+  the next such call. A shorter call runs where it is called, as before, and
+  takes a fraction of a second at most. Where the system refuses a thread (a
+  limit on the processes or threads of a user or a container), a long call
+  runs where it is called too, as before, and cannot be interrupted; the
+  thread is asked for again a second later. A long call made while the
+  interpreter ends, from a finalizer, runs where it is called as well, and
+  so do the long calls where gevent or eventlet has patched `threading`,
+  whose threads are then greenlets of one thread. A finalizer (`__del__`)
+  that converts, run by the garbage collector in the engine's thread or
+  while it starts, may hang: a known limit of this release. In a process
+  forked from a thread that is not the main one, every call runs where it is
+  called: the engine's thread would keep such a process from ending, as it
+  does one forked from a thread that `threading` did not start before the
+  package is imported, which the package cannot tell. A call run in the
+  thread takes from some 10 µs to 200 µs more, by the machine and its load,
+  and more beside a Python thread that computes.
 - **A value that is not what it should be is refused as the guarantees
   say.** A value given for an option that JSON does not write threw the
   engine's `TypeError` (`{ transliteration: { eta: 10n } }`: "Do not know
@@ -3285,7 +3298,7 @@ This prerelease is a complete rewrite of the `0.14.x` conversion engine.
   legacy API.
 - Parcel, Jest, and the legacy prebuilt distribution pipeline.
 
-[Unreleased]: https://github.com/defense-humanites/greek-conversion/compare/v1.0.0-rc.20...HEAD
+[1.0.0-rc.21]: https://github.com/defense-humanites/greek-conversion/compare/v1.0.0-rc.20...v1.0.0-rc.21
 [1.0.0-rc.20]: https://github.com/defense-humanites/greek-conversion/compare/v1.0.0-rc.19...v1.0.0-rc.20
 [1.0.0-rc.19]: https://github.com/defense-humanites/greek-conversion/compare/v1.0.0-rc.18...v1.0.0-rc.19
 [1.0.0-rc.18]: https://github.com/defense-humanites/greek-conversion/compare/v1.0.0-rc.17...v1.0.0-rc.18
