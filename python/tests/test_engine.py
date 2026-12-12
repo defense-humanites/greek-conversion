@@ -1012,41 +1012,29 @@ def test_quickjs_converts_in_place_when_no_thread_starts(monkeypatch):
         # Python 3.11 and 3.12, each refused thread leaks memory.
         assert len(asked) == 1
         assert threading.stack_size() == stack_size
-        with pytest.raises(gc.OptionError):
-            gc.convert(LONG, "greek", "transliteration", preset="nope")
-        # Asked for again after a second, then after twice as long each
-        # time, up to a minute.
-        assert backend._refused_for == 2.0
         backend._refused_until = 0.0
-
-        def in_place(operation: str, args_json: str) -> str:
-            raise ValueError("in place")
-
-        patch.setattr(backend, "_call", in_place)
-        with pytest.raises(ValueError, match="in place") as caught:
-            gc.convert(LONG, "greek", "transliteration")
+        with pytest.raises(gc.OptionError) as caught:
+            gc.convert(LONG, "greek", "transliteration", preset="nope")
         assert len(asked) == 2
-        assert backend._refused_for == 4.0
         # Raised where the call runs, not while the refusal is handled: a
-        # traceback, or a Ctrl+C, does not show the refusal.
-        assert caught.value.__context__ is None
+        # traceback does not show the refusal.
+        context = caught.value.__context__
+        while context is not None:
+            assert not isinstance(context, RuntimeError), context
+            context = context.__context__
     # Allowed again, the thread starts at the next long call once the
     # second has passed.
     backend._refused_until = 0.0
     assert gc.convert_detailed(LONG, "greek", "transliteration") == expected
     assert backend._thread is not None and backend._thread.is_alive()
     assert _engine._backends["quickjs"] is backend
-    assert backend._refused_for == 1.0
 
 
-@pytest.mark.parametrize("first", ["long", '"λόγος"'])
-def test_quickjs_converts_in_place_while_python_ends(first):
+def test_quickjs_converts_in_place_while_python_ends():
     # A long call made while the interpreter ends (from a finalizer, after
-    # a handler of `atexit` has started QuickJS again, and its thread with a
-    # long call) runs where it is called: the engine's thread, which the
-    # interpreter no longer runs, would never answer it, and the process
-    # hung. Without that thread, Python 3.11 waited for ever for a new one
-    # to start.
+    # a handler of `atexit` has started QuickJS and its thread again) runs
+    # where it is called: the engine's thread, which the interpreter no
+    # longer runs, would never answer it, and the process hung.
     output = run(
         """
 import atexit
@@ -1056,7 +1044,7 @@ long = "Θουκυδίδης Ἀθηναῖος ξυνέγραψε τὸν πό�
 
 def after_the_package():
     # Run after the package has closed its engines.
-    print(gc.convert(FIRST, "greek", "beta-code")[:5], flush=True)
+    print(gc.convert(long, "greek", "beta-code")[:5], flush=True)
 
 
 atexit.register(after_the_package)
@@ -1072,106 +1060,9 @@ class Late:
 
 
 late = Late()
-""".replace("FIRST", first)
-    )
-    assert output == ("*qouk" if first == "long" else "lo/go") + "\n*qouk"
-
-
-def test_no_call_from_quickjs_thread():
-    # A finalizer that the garbage collector runs in the thread of
-    # QuickJS's long calls, and that converts, waited for ever for the lock
-    # that the caller holds, while the caller waited for that thread: it
-    # raises a `RuntimeError` instead. Called from there as a finalizer
-    # would be, deterministically.
-    output = run(
-        PRELUDE.format(mode="quickjs")
-        + """
-backend = _engine._get("quickjs")
-call = backend._call
-raised = []
-
-
-def finalizer_then_call(operation, args_json):
-    for attempt in (
-        lambda: gc.convert("λόγος", "greek", "beta-code"),
-        lambda: gc.prepare_options(preset="sbl-general"),
-        lambda: gc.set_engine("quickjs"),
-        gc.engine_name,
-    ):
-        try:
-            attempt()
-        except RuntimeError as error:
-            raised.append("cannot be called" in str(error))
-    return call(operation, args_json)
-
-
-backend._call = finalizer_then_call
-print(gc.convert(long, "greek", "beta-code")[:5], raised)
-backend._call = call
-print(gc.convert(long, "greek", "beta-code")[:5])
 """
     )
-    assert output == "*qouk [True, True, True, True]\n*qouk"
-
-
-def test_no_call_from_quickjs_thread_as_it_starts():
-    # A finalizer run in the new thread before its loop, or in the caller
-    # while the thread starts, the first time: the one raises rather than
-    # wait for the lock that the caller holds; the other takes the engine
-    # for one interrupted, and closes it, which no longer ends the new
-    # thread before it serves the call under way. Both hung for ever.
-    output = run(
-        PRELUDE.format(mode="quickjs")
-        + """
-gc.convert("λόγος", "greek", "beta-code")
-backend = _engine._get("quickjs")
-run_loop = backend._run
-raised = []
-
-
-def finalizer_then_loop(jobs):
-    try:
-        gc.convert("λόγος", "greek", "beta-code")
-    except RuntimeError as error:
-        raised.append("cannot be called" in str(error))
-    run_loop(jobs)
-
-
-backend._run = finalizer_then_loop
-start = threading.Thread.start
-
-
-def start_then_finalizer(self):
-    start(self)
-    if self.name == "greek-conversion-quickjs":
-        raised.append(gc.convert("λόγος", "greek", "beta-code"))
-
-
-threading.Thread.start = start_then_finalizer
-print(gc.convert(long, "greek", "beta-code")[:5], raised)
-threading.Thread.start = start
-print(gc.convert(long, "greek", "beta-code")[:5], _engine._get("quickjs") is backend)
-"""
-    )
-    assert output == "*qouk [True, 'lo/gos']\n*qouk False"
-
-
-def test_quickjs_thread_under_gevent_patched_late():
-    # Monkey-patched by gevent after the package is imported, the thread of
-    # the long calls is a greenlet of the main thread: the calls that follow
-    # are not taken for calls from it.
-    pytest.importorskip("gevent")
-    output = run(
-        PRELUDE.format(mode="quickjs")
-        + """
-from gevent import monkey
-
-monkey.patch_all()
-print([gc.convert(long, "greek", "beta-code")[:5] for _ in range(3)])
-print(gc.convert("λόγος", "greek", "beta-code"))
-"""
-    )
-    assert output == "['*qouk', '*qouk', '*qouk']\nlo/gos"
+    assert output == "*qouk\n*qouk"
 
 
 def test_v8_interrupted_starts_again_after_a_release():

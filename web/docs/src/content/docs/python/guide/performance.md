@@ -205,10 +205,7 @@ than some hundreds of characters runs in the calling thread, where it
 cannot be interrupted, and takes QuickJS a fraction of a second at most.
 Where the system refuses a thread (a limit on the processes or threads of
 a user or a container), a long call runs in the calling thread too, and
-cannot be interrupted either. The garbage collector may run a finalizer
-(`__del__`) in the thread of QuickJS's long calls, where a conversion
-raises a `RuntimeError`: a finalizer that converts is to leave the
-conversion to another thread. In a process forked from a thread that is
+cannot be interrupted either. In a process forked from a thread that is
 not the main one, every call of QuickJS runs in the calling thread. With the `fork` start method, such
 are the workers that a `multiprocessing.Pool` replaces, those of a
 `multiprocessing.Pool` made outside the main thread, and those of a

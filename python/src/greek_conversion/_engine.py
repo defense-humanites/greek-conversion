@@ -295,29 +295,9 @@ _QUICKJS_APART_FROM = 300
 # where the default of a thread is not (128 kB under musl).
 _QUICKJS_STACK = 8 * 1024 * 1024
 # After the system has refused that thread, the long calls run where they
-# are called for a second before it is asked for again, then twice as long
-# after each refusal, up to a minute: under Python 3.11 and 3.12, each
-# refused thread leaks some hundreds of bytes.
+# are called for so long before it is asked for again: under Python 3.11
+# and 3.12, each refused thread leaks some hundreds of bytes.
 _QUICKJS_REFUSED_FOR = 1.0
-_QUICKJS_REFUSED_AT_MOST = 60.0
-# True in that thread. A finalizer (``__del__``) that the garbage collector
-# runs there, and that converts, would wait for the lock that the caller
-# holds, while the caller waits for that thread: it raises instead.
-# The threads of QuickJS's long calls, from before they start to the end of
-# their loop: identified by their number, which threading knows of them
-# before they are registered, and with gevent or eventlet as without.
-_quickjs_threads: set[threading.Thread] = set()
-
-
-def _outside_quickjs_thread() -> None:
-    ident = threading.get_ident()
-    if any(thread.ident == ident for thread in list(_quickjs_threads)):
-        raise RuntimeError(
-            "greek_conversion cannot be called from the thread of QuickJS's "
-            "long calls, as a finalizer (__del__) that the garbage collector "
-            "runs there would call it: it would wait for ever for the call "
-            "under way."
-        )
 _stack_size_lock = threading.Lock()
 # In a process forked from a thread that is not the main one, every call of
 # QuickJS runs where it is called, as a short one does: when that thread
@@ -368,11 +348,8 @@ class _QuickJSBackend:
         self._jobs: queue.SimpleQueue[_Job | None] = queue.SimpleQueue()
         self._thread: threading.Thread | None = None
         self._interrupted = False
-        # When the thread can be asked for again, after a refusal, and for
-        # how long after the next.
+        # When the thread can be asked for again, after a refusal.
         self._refused_until = 0.0
-        self._refused_for = _QUICKJS_REFUSED_FOR
-        self._closed = False
 
     @property
     def interrupted(self) -> bool:
@@ -407,24 +384,18 @@ class _QuickJSBackend:
                     thread = self._thread = self._start()
                 except RuntimeError:
                     refused = True
-                    self._refused_until = time.monotonic() + self._refused_for
-                    self._refused_for = min(
-                        2 * self._refused_for, _QUICKJS_REFUSED_AT_MOST
-                    )
-                else:
-                    self._refused_for = _QUICKJS_REFUSED_FOR
+                    self._refused_until = time.monotonic() + _QUICKJS_REFUSED_FOR
             if refused:
                 # The system refuses a thread (a limit on the processes or
                 # threads of a user, or of a container): the call runs
                 # where it is called, as a short one does, and as every
                 # call did before the thread; only its interruption is
-                # lost. A long call asks for the thread again later.
+                # lost. A long call asks for the thread again a second
+                # later.
                 self._interrupted = False
                 return self._call(operation, args_json)
         try:
             self._jobs.put(job)
-            if self._closed:
-                self._jobs.put(None)
             # Waited for a while at a time: a wait without end cannot be
             # interrupted on Windows before Python 3.14.
             while not job.done.wait(0.1):
@@ -465,24 +436,13 @@ class _QuickJSBackend:
         return cast("str", result)
 
     def _start(self) -> threading.Thread:
-        jobs: queue.SimpleQueue[_Job | None] = queue.SimpleQueue()
+        self._jobs = queue.SimpleQueue()
         thread = threading.Thread(
             target=self._run,
-            args=(jobs,),
+            args=(self._jobs,),
             name="greek-conversion-quickjs",
             daemon=True,
         )
-        _quickjs_threads.add(thread)
-        try:
-            return self._started(thread, jobs)
-        except BaseException:
-            if not thread.is_alive():
-                _quickjs_threads.discard(thread)
-            raise
-
-    def _started(
-        self, thread: threading.Thread, jobs: queue.SimpleQueue[_Job | None]
-    ) -> threading.Thread:
         # The size of a thread's stack is set for the threads started after
         # it, by any thread: set for this one alone, as far as can be.
         with _stack_size_lock:
@@ -491,35 +451,28 @@ class _QuickJSBackend:
             except (ValueError, RuntimeError):
                 # Not a size that the platform takes: its default.
                 thread.start()
-                self._jobs = jobs
                 return thread
             try:
                 thread.start()
             finally:
                 threading.stack_size(former)
-        self._jobs = jobs
         return thread
 
     def _run(self, jobs: queue.SimpleQueue[_Job | None]) -> None:
-        try:
-            while True:
-                job = jobs.get()
-                if job is None:
-                    return
-                try:
-                    job.result = self._call(job.operation, job.args_json)
-                except BaseException as error:  # noqa: BLE001 - raised in the caller.
-                    job.error = error
-                job.done.set()
-                # Not kept until the next call: its text and its result.
-                del job
-        finally:
-            # Its number may be given to another thread.
-            _quickjs_threads.discard(threading.current_thread())
+        while True:
+            job = jobs.get()
+            if job is None:
+                return
+            try:
+                job.result = self._call(job.operation, job.args_json)
+            except BaseException as error:  # noqa: BLE001 - raised in the caller.
+                job.error = error
+            job.done.set()
+            # Not kept until the next call: its text and its result.
+            del job
 
     def close(self) -> None:
         # Its thread ends after the call under way, if any.
-        self._closed = True
         self._jobs.put(None)
 
     def rest(self) -> None:
@@ -613,7 +566,6 @@ def set_engine(name: Engine | None) -> None:
     if name is not None and (not isinstance(name, str) or name not in MODES):
         given = repr(name) if isinstance(name, str) else shown(name)
         raise ValueError(f"Unknown engine: {given}; expected one of {MODES}.")
-    _outside_quickjs_thread()
     with _lock:
         if _backends:
             _log.debug("Closed by set_engine(): %s.", ", ".join(sorted(_backends)))
@@ -629,7 +581,6 @@ def engine_name() -> Engine:
     >>> engine_name() in ("auto", "v8", "quickjs")
     True
     """
-    _outside_quickjs_thread()
     with _lock:
         mode = _resolve_mode()
         if mode != "auto":
@@ -897,8 +848,6 @@ def _after_fork_in_child() -> None:
     global _lock, _quickjs_in_place, _savings, _stack_size_lock
     global _v8_failed, _v8_forked_unsafely
     _lock = threading.RLock()
-    # Forked from QuickJS's thread, by a finalizer: none of them here.
-    _quickjs_threads.clear()
     if getattr(_fork_state, "off_main", False):
         # And in the processes forked from this one.
         _quickjs_in_place = True
@@ -1109,7 +1058,6 @@ def _raw(backend: _Backend, operation: str, args: tuple[Any, ...]) -> Any:
 def make(handle: Handle) -> None:
     """Makes a handle in an engine now, so that its errors are raised at
     once rather than at its first use."""
-    _outside_quickjs_thread()
     with _lock:
         if _pending:
             _drain()
@@ -1125,7 +1073,6 @@ def call(
     Python counterpart of the JavaScript error. The numbers of ``handles``
     (``None`` for none) follow the arguments."""
     global _last
-    _outside_quickjs_thread()
     with _lock:
         if _pending:
             _drain()
