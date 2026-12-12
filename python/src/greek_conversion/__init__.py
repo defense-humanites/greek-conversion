@@ -359,7 +359,9 @@ def convert(
     ...         characters={"scope": "preset"})
     'ho ϝanax'
 
-    :raises TypeError: if ``text`` is not a string.
+    :raises TypeError: if ``text`` is not a string, an option group is not a
+        mapping, a key is not a string, or a value is one that JSON does not
+        carry (``bytes``, a ``set``).
     :raises ValueError: if a format is unknown; :class:`OptionError` if a
         preset, an option key, or an option value is.
     :raises CharacterScopeError: if the character options reject a

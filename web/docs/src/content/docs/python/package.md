@@ -95,8 +95,9 @@ text[loss.offset : loss.offset + loss.length]  # → ϐ
 `CharacterScopeError`;
 both are `ValueError`s, and keep their details (`path`, `received`,
 `accepted`, `replacement`; `diagnostics`). An unknown format raises a plain
-`ValueError`, and a value of the wrong type a `TypeError`. The
-[API reference](/python/reference/api/) gives every function and class.
+`ValueError`; an option group that is not a mapping, a key that is not a
+string, or a value that JSON does not carry (`bytes`, a `set`) a `TypeError`.
+The [API reference](/python/reference/api/) gives every function and class.
 
 ## Engines and speed
 

@@ -525,7 +525,17 @@ def set_engine(name: Engine | None) -> None:
     >>> set_engine(None)
     """
     global _requested, _mode
-    if name is not None and name not in MODES:
+    if isinstance(name, str):
+        # The text of a string, as a plain one, checked as
+        # such: its `__str__` and its `__eq__` are its own (a `(str, Enum)`
+        # member's `str()` is `"Choice.QUICKJS"`). A proxy whose `__class__`
+        # says `str` (Django's `SimpleLazyObject`, `wrapt.ObjectProxy`) is
+        # not one, and gives its text by `str()`.
+        text = name if issubclass(type(name), str) else str(name)
+        name = cast("Engine", str.__str__(text))
+    # A string, of which a mode is one: a value that only compares equal to
+    # one (a `UserString`) would key the engines, which name them as strings.
+    if name is not None and (not isinstance(name, str) or name not in MODES):
         given = repr(name) if isinstance(name, str) else shown(name)
         raise ValueError(f"Unknown engine: {given}; expected one of {MODES}.")
     with _lock:

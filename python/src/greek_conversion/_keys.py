@@ -155,7 +155,8 @@ _CHARACTER_KEYS: tuple[tuple[str, tuple[str, ...]], ...] = (
 
 
 # A preset, or a value within one: not options, whose keys are neither
-# converted nor checked, for the library to refuse it as it was given.
+# converted nor checked as options, for the library to refuse it as it was
+# given; a key that JSON would not carry as it is is refused here.
 _PRESET = re.compile(r"(?:source\.)?preset(?=[.\[]|$)")
 
 
@@ -200,6 +201,23 @@ def to_js(value: Any, path: str = "", within: set[int] | None = None) -> Any:
                 f"received a {type(value).__name__} that holds itself."
             )
         within.add(id(value))
+    if isinstance(value, Mapping):
+        # Keys are names, as JSON writes them: another key, which JSON would
+        # refuse (a tuple) or turn into one (a number), is not an option.
+        for key in value:
+            if isinstance(key, str):
+                continue
+            preset = _PRESET.match(path)
+            if preset is not None:
+                # A preset is a name: a mapping is not one, whatever its keys.
+                raise TypeError(
+                    f"Expected {preset.group()} to be a string, received "
+                    f"{_described(value)}."
+                )
+            raise TypeError(
+                f"Expected the keys of {path or 'the options'} to be strings, "
+                f"received {_described(key)}."
+            )
     if isinstance(value, Mapping) and _PRESET.match(path):
         given = {
             key: to_js(item, f"{path}.{key}", within) for key, item in value.items()
@@ -267,8 +285,17 @@ def to_js(value: Any, path: str = "", within: set[int] | None = None) -> Any:
         return value
     raise TypeError(
         f"Expected {path or 'the options'} to be {_expected(path)}, received "
-        f"{type(value).__name__} {reprlib.repr(value)}."
+        f"{_described(value)}."
     )
+
+
+def _described(value: object) -> str:
+    """A value received, as a message shows it: its type, and a short repr
+    of it, unless no repr can be made (an int of too many digits)."""
+    try:
+        return f"{type(value).__name__} {reprlib.repr(value)}"
+    except Exception:  # noqa: BLE001 - a repr that fails.
+        return type(value).__name__
 
 
 def from_js(value: Any) -> Any:
