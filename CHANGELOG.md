@@ -5,7 +5,19 @@ project follows [Semantic Versioning](https://semver.org/); the
 [stability policy](docs/stability.md) states what each kind of release may
 change.
 
-## [Unreleased]
+## [1.0.0-rc.21] - 2026-12-12
+
+Twenty-first release candidate for `1.0.0`, which it is meant to become
+unchanged unless a problem is found. It follows three audits of rc.20, of
+the code, of the presets against their standards, and of the
+documentation. `sbl-general` writes `ωυ` as `ōy`, as the SBL Handbook
+does, through a new value of `transliteration.upsilon`. The presets
+declare more exactly what they leave out, and the guarantee of idempotence
+describes its exceptions by kind. Under QuickJS, the Python package lets
+Ctrl+C, or a notebook's *Interrupt*, stop a long conversion at once. A
+preset is named by a string, and values that are not what they should be
+are refused with the errors that the guarantees promise, in TypeScript and
+in Python, whose messages show what was given.
 
 ### Added
 
@@ -3270,7 +3282,7 @@ This prerelease is a complete rewrite of the `0.14.x` conversion engine.
   legacy API.
 - Parcel, Jest, and the legacy prebuilt distribution pipeline.
 
-[Unreleased]: https://github.com/defense-humanites/greek-conversion/compare/v1.0.0-rc.20...HEAD
+[1.0.0-rc.21]: https://github.com/defense-humanites/greek-conversion/compare/v1.0.0-rc.20...v1.0.0-rc.21
 [1.0.0-rc.20]: https://github.com/defense-humanites/greek-conversion/compare/v1.0.0-rc.19...v1.0.0-rc.20
 [1.0.0-rc.19]: https://github.com/defense-humanites/greek-conversion/compare/v1.0.0-rc.18...v1.0.0-rc.19
 [1.0.0-rc.18]: https://github.com/defense-humanites/greek-conversion/compare/v1.0.0-rc.17...v1.0.0-rc.18
