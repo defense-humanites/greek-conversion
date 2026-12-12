@@ -171,8 +171,8 @@ change.
   is called too, as before, and cannot be interrupted; the thread is asked
   for again a second later. A long call made while the interpreter ends,
   from a finalizer, runs where it is called as well, and so do the long
-  calls under gevent or eventlet, whose threads are greenlets of one
-  thread. A finalizer (`__del__`) that converts, run by the garbage
+  calls where gevent or eventlet has patched `threading`, whose threads
+  are then greenlets of one thread. A finalizer (`__del__`) that converts, run by the garbage
   collector in the engine's thread or while it starts, may hang: a known
   limit of this release. In a process forked
   from a thread that is not the main one, every call runs where it is

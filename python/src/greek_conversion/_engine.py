@@ -27,10 +27,6 @@ into one context.
 
 from __future__ import annotations
 
-# The queue of C, which gevent and eventlet do not replace: their
-# `queue.SimpleQueue`, patched without `threading`, would end the engine's
-# thread, a real one, at its first wait.
-import _queue
 import atexit
 import collections
 import concurrent.futures
@@ -48,6 +44,15 @@ import weakref
 from collections.abc import Callable, Sequence
 from importlib import resources
 from typing import Any, ClassVar, Literal, Protocol, cast, get_args
+
+# The queue of C, which gevent and eventlet do not replace: their
+# `queue.SimpleQueue`, patched without `threading`, would end the engine's
+# thread, a real one, at its first wait. PyPy has none: its queue of
+# Python, which they do not replace either.
+try:
+    from _queue import SimpleQueue as _SimpleQueue
+except ImportError:  # pragma: no cover - PyPy.
+    from queue import _PySimpleQueue as _SimpleQueue  # type: ignore[attr-defined,no-redef]
 
 # What the engines do, for a program that looks into it: each engine started,
 # started again, or closed, at the DEBUG level. Events that happen once or
@@ -357,7 +362,7 @@ class _QuickJSBackend:
             "__greekConversion.call"
         )
         # The thread of the long calls, started with the first of them.
-        self._jobs: _queue.SimpleQueue[_Job | None] = _queue.SimpleQueue()
+        self._jobs: _SimpleQueue[_Job | None] = _SimpleQueue()
         self._thread: threading.Thread | None = None
         self._interrupted = False
         # When the thread can be asked for again, after a refusal.
@@ -452,7 +457,7 @@ class _QuickJSBackend:
         return cast("str", result)
 
     def _start(self) -> threading.Thread:
-        self._jobs = _queue.SimpleQueue()
+        self._jobs = _SimpleQueue()
         thread = threading.Thread(
             target=self._run,
             args=(self._jobs,),
@@ -474,7 +479,7 @@ class _QuickJSBackend:
                 threading.stack_size(former)
         return thread
 
-    def _run(self, jobs: _queue.SimpleQueue[_Job | None]) -> None:
+    def _run(self, jobs: _SimpleQueue[_Job | None]) -> None:
         while True:
             job = jobs.get()
             if job is None:

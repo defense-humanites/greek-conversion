@@ -205,8 +205,9 @@ than some hundreds of characters runs in the calling thread, where it
 cannot be interrupted, and takes QuickJS a fraction of a second at most.
 Where the system refuses a thread (a limit on the processes or threads of
 a user or a container), a long call runs in the calling thread too, and
-cannot be interrupted either, and so does every long call under gevent or
-eventlet, whose threads are greenlets of one thread. In a process forked
+cannot be interrupted either, and so does every long call where gevent or
+eventlet has patched `threading`, whose threads are then greenlets of one
+thread. In a process forked
 from a thread that is not the main one, every call of QuickJS runs in the
 calling thread. With the `fork` start method, such
 are the workers that a `multiprocessing.Pool` replaces, those of a
