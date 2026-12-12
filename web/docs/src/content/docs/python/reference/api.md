@@ -308,7 +308,8 @@ made once.
 'ho ϝanax'
 ```
 
-- **Raises** `OptionError`: as `convert()` would, at once; or `TypeError`, for a definition of `characters` of the wrong type.
+- **Raises** `OptionError`: as `convert()` would, at once.
+- **Raises** `TypeError`: as `convert()` would (an option group that is not a mapping, a key that is not a string, a value that JSON does not carry), or for a definition of `characters` of the wrong type.
 
 ### `PreparedOptions`
 
@@ -358,6 +359,9 @@ The options a preset sets.
 {'beta_code': {'case': 'uppercase'}}
 ```
 
+- **Raises** `OptionError`: if the preset is unknown, or not a string.
+- **Raises** `TypeError`: for a value that JSON does not carry (`bytes`), or prepared options.
+
 ### `get_preset_metadata()`
 
 ```python
@@ -370,6 +374,9 @@ What a preset follows, its references, and its coverage.
 >>> get_preset_metadata("iso-843-type-2")["name"]
 'ISO 843:1997 — Type 2 (transcription)'
 ```
+
+- **Raises** `OptionError`: if the preset is unknown, or not a string.
+- **Raises** `TypeError`: for a value that JSON does not carry (`bytes`), or prepared options.
 
 ### `list_preset_metadata()`
 
@@ -530,6 +537,8 @@ same, or can be set in `GREEK_CONVERSION_ENGINE`.
 'quickjs'
 >>> set_engine(None)
 ```
+
+- **Raises** `ValueError`: if the name is not `"auto"`, `"v8"`, `"quickjs"`, or `None`.
 
 ### `engine_name()`
 

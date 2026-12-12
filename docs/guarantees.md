@@ -14,11 +14,14 @@ protects these behaviors.
   pair, in either direction.
 - **Output is canonical and idempotent.** For fixed formats and options,
   converting the output again with the same options, without `source`,
-  changes nothing. This holds for Greek as it is written and printed: the
-  tests check it on a corpus of words and passages, for every preset, a
-  set of options, and every format pair. It can fail for a form that no such text holds, such
-  as a capital inside a word or two breathings on one vowel group, and for
-  a text that holds the signs of another format. The
+  changes nothing. This holds for Greek as it is written and printed,
+  unless a loss that the first conversion reports has made two spellings
+  alike: the tests check it on a corpus of words and passages, for every
+  preset, a set of options, and every format pair. It can fail after such
+  a loss (under `iso-843-type-2` with `greek.accentuation: "monotonic"`,
+  `ή` gives `í`, then `i`), for a form that no such text holds, such as a
+  capital inside a word or two breathings on one vowel group, and for a
+  text that holds the signs of another format. The
   [exceptions to idempotence](#exceptions-to-idempotence) describe those
   that are known, by their kinds; the list is not closed.
 - **A lossless conversion is reversible.** When `convertDetailed()` reports
@@ -205,10 +208,11 @@ at the start of a word (`῾Ρωμαῖοι` is `Ῥωμαῖοι`, `΄Ελλη�
 
 Converting the output again changes it in the cases below. They are the
 exceptions that are known, given as examples of their kinds: other forms of
-the same kinds may behave alike. None is a spelling of ordinary Greek text.
-Several follow a loss that `convertDetailed()` reports at the first
-conversion. Output that is not idempotent for text as it is written is a
-defect, which a patch release corrects (see the
+the same kinds may behave alike. Most are forms that ordinary Greek text
+does not hold; those that it holds follow a loss that `convertDetailed()`
+reports at the first conversion (`ή` and `πραΰς` below). Output that is not
+idempotent for text as it is written, after a conversion that reports no
+loss, is a defect, which a patch release corrects (see the
 [stability policy](stability.md#corrections-patch)).
 
 Their kinds:
@@ -369,9 +373,10 @@ The cases:
   time of a conversion grows with the length of its text, but with the
   square of the number of combining marks on one letter, which no text has
   by the thousand. `convertDetailed()` pairs each mark of the source with
-  the output, and takes seconds for 3,000 marks between most formats (2 to
-  4 s from Beta Code or transliteration, on one core of a cloud server),
-  where `convert()` takes milliseconds. The normalization that every
+  the output, and takes seconds for 3,000 marks when it writes Greek from
+  Beta Code or transliteration, or transliteration from Beta Code (1 to
+  4 s, by the marks, on one core of a cloud server), where `convert()`
+  takes milliseconds. The normalization that every
   conversion applies (`String.prototype.normalize()`) grows in the same
   way, and takes `convert()` seconds too from some tens of thousands of
   marks (about a second for 30,000). Limit the length of untrusted input

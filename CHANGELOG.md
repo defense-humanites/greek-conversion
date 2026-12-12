@@ -69,8 +69,9 @@ in Python, whose messages show what was given.
   not closed. It gains a pi or a kappa before a sigma written as psi or xi
   are (`λάμπΣα` gives `lámpSa`, then `lámpsa`). The limit on a letter with
   thousands of combining marks says where the time goes: in the pairing
-  that `convertDetailed()` makes of each mark with the output, between
-  most formats and not Beta Code alone, and, from tens of thousands of
+  that `convertDetailed()` makes of each mark with the output, into Greek
+  from Beta Code or transliteration and from Beta Code into
+  transliteration, not from Beta Code alone, and, from tens of thousands of
   marks, in the normalization that every conversion applies. No conversion
   changes.
 - **What the presets declare, after the audit of rc.20.** The limitations of

@@ -63,7 +63,7 @@ convert(thucydides, "greek", "beta-code");
 
 Without a preset, the transliteration is the library's own: the letters of the
 SBL Handbook, with the accents, iota subscript, diaeresis, and quantity marks
-that the Handbook leaves out. Removing the diacritics but keeping the rough
+that the Handbook leaves out, and `ωυ` written `ōu`, as in the ALA-LC table. Removing the diacritics but keeping the rough
 breathing keeps its `h`: in Latin script it is a letter. Every conversion also
 works in reverse, and when it matters whether you can get back to where you
 started, `convertDetailed()` tells you:

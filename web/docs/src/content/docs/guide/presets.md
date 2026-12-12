@@ -217,7 +217,9 @@ convert("ὁ ϝάναξ", "greek", "transliteration", {
 The playground converts in the scope of the preset chosen, which is why its
 output can differ from that of the preset named alone.
 [A preset's style, and its scope](/guide/options/#a-presets-style-and-its-scope)
-says which letters each preset keeps, and how to reject them.
+explains how to reject them, and the
+[preset repertoire audit](/reference/preset-repertoire-audit/) which letters
+each preset keeps.
 
 ## References and limits
 

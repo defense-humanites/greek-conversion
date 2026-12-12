@@ -256,14 +256,18 @@ guarantees say; code that caught the former one catches the new one:
 - A value of an option that JSON does not write (a `bigint`, an object that
   holds itself) throws an `OptionError`, where it threw the engine's
   `TypeError`; a format without a prototype (`Object.create(null)`) throws
-  a `RangeError`. `validateDocument()` reports a letter or a glyph variant
-  that is not a string, which it took for the name that it gives.
+  a `RangeError`. A symbol given for a preset throws the `OptionError` of an
+  unknown preset, where it threw the engine's `TypeError`.
+  `validateDocument()` reports a letter or a glyph variant that is not a
+  string, which it took for the name that it gives, or, without a
+  prototype, threw a `TypeError` for.
 - In Python, a key of the options that is not a string (`1`, `None`, a
   tuple) raises a `TypeError`, where `1` and `None` raised an
   `OptionError`; `set_engine()` refuses a value that is not a string, a
-  `UserString` included, with a `ValueError`; and `get_preset_metadata()`
-  and `get_preset_options()` refuse a value that JSON does not carry with a
-  `TypeError` in Python's terms.
+  `UserString` included, with a `ValueError`; options that hold themselves
+  raise a `TypeError`, where they raised `RecursionError`; and
+  `get_preset_metadata()` and `get_preset_options()` refuse a value that
+  JSON does not carry with a `TypeError` in Python's terms.
 
 ### Updating from `1.0.0-rc.19`
 

@@ -102,6 +102,10 @@ Python counts them)`,
       `\`convertDetailed(text, source, target, options)\``,
     ],
     [
+      `\`convertGreekPassages(input, to, options?)\``,
+      `\`convertGreekPassages(text, target, options)\``,
+    ],
+    [
       `| [Inspect or edit the parsed text itself](/guide/document/)                                 | \`parse()\` and \`encode()\` from \`@humanities/greek-conversion/document\` |
 `,
       ``,
@@ -183,6 +187,14 @@ metadata or options.`,
     [
       `code unit by code unit`,
       `character by character`,
+    ],
+    [
+      `(1 to
+  4 s, by the marks, on one core of a cloud server)`,
+      `(1 to
+  4 s in the library, by the marks, on one core of a cloud server, and
+  some ten times as long under QuickJS, the engine of a default
+  installation)`,
     ],
     [
       `(\`String.prototype.normalize()\`)`,
