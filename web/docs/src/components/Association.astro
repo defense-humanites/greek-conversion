@@ -43,18 +43,24 @@ const LOGOS = "https://humanites.fr/logos/logo-horizontal";
     color: var(--muted);
   }
   /* On the home page, under the example, as wide as it and centred, as the
-     rest of the page is. */
+     rest of the page is, with no rule above it. */
   .association.home {
     justify-content: center;
     max-width: 46rem;
     margin-inline: auto;
+    padding-top: 0;
+    border-top: none;
   }
   a {
     display: inline-flex;
     line-height: 0;
   }
+  /* The link takes the pointer, not the logo: Safari's Live Text reads the
+     name drawn in the logo, and shows a text cursor over its letters. */
   img {
     width: auto;
     height: 36px;
+    pointer-events: none;
+    user-select: none;
   }
 </style>

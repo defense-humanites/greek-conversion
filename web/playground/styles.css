@@ -2093,9 +2093,13 @@ footer .association a {
   display: inline-flex;
   line-height: 0;
 }
+/* The link takes the pointer, not the logo: Safari's Live Text reads the
+   name drawn in the logo, and shows a text cursor over its letters. */
 footer .association img {
   width: auto;
   height: 36px;
+  pointer-events: none;
+  user-select: none;
 }
 
 /*
