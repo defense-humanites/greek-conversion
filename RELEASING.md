@@ -46,8 +46,9 @@ Python package, under the same version in the spelling of PEP 440
    `release-notes/v<version>.md`, from the CHANGELOG's section. Then write
    by hand the paragraph that opens the CHANGELOG's section, the section of
    `MIGRATION.md` on updating from the previous version, and the notes: they
-   are the body of the GitHub release, for its readers (a summary, what to
-   change to upgrade, the entries), and end with the comparison link, which
+   are the body of the GitHub release, for its readers, and follow the
+   format of [The release notes](#the-release-notes); the draft is only
+   their material. They end with the comparison link, which
    `npm run check` verifies. `npm run check` also fails while the four
    versions differ, and the publish workflow refuses a tag that differs from
    `package.json`.
@@ -98,14 +99,40 @@ Python package, under the same version in the spelling of PEP 440
    options given to the reference, such as the form of the acute that
    rc.19 changed.
 
+A release is published from `main` only: a maintenance release made on
+another branch would need the workflow's check of `main` changed first.
+
+## The release notes
+
+`release-notes/v<version>.md` is the body of the GitHub release, as it is:
+GitHub renders it as a comment, not as a page of the repository. The
+notes of 1.0.0-rc.18, 1.0.0-rc.19, and 1.0.0-rc.21 show the format:
+
+- **A short summary** of the release, in a paragraph.
+- **Upgrading from the previous version** (*Upgrading from 1.0.0-rc.20*):
+  a table of what changes for a user (names, errors, outputs), then a few points (outputs, preset
+  metadata, the Python package, known limits), and a link to the
+  migration guide.
+- **The entries**, under *Added*, *Changed*, *Removed*, *Fixed*, and
+  *Documentation* as the CHANGELOG has them: one or two sentences each,
+  with the number of the pull request, the details left to the CHANGELOG
+  and the migration guide. The notes do not copy the CHANGELOG's entries
+  whole: they keep near 700 to 1,100 words.
+- **The comparison link** last (`**Full changelog**: …`).
+
+Each paragraph and each list item stands on one line: the release breaks
+a paragraph at each of its lines, so the lines of the CHANGELOG, wrapped
+at 76 columns, would show as such. Links are written in full
+(`https://github.com/defense-humanites/greek-conversion/blob/main/…`),
+since a relative link resolves against the release's own page. The draft
+of `release:prepare` keeps the CHANGELOG's lines and links (#383): rewrite
+it.
+
 A correction of the notes of a published release goes through a pull
 request on `release-notes/`, then the workflow *Release notes*
 (`.github/workflows/release-notes.yml`), run by hand with the tag, which
 gives the release the notes of `main`; a later run of *Publish* for the tag
 gives it those of `main` too.
-
-A release is published from `main` only: a maintenance release made on
-another branch would need the workflow's check of `main` changed first.
 
 ## The Python package
 
