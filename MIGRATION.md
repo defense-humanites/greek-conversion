@@ -7,13 +7,12 @@ a 1.0 prerelease.
 
 ## Installation
 
-The release candidate `1.0.0-rc.21` is published on JSR, and on npm under the
-`next` distribution tag; the stable `1.0.0` will follow with the same content
-unless a problem is found:
+Version `1.0.0` is published on JSR and npm, and the Python package on PyPI:
 
 ```sh
-npm install @humanities/greek-conversion@next
-npx jsr add @humanities/greek-conversion@1.0.0-rc.21
+npm install @humanities/greek-conversion
+npx jsr add @humanities/greek-conversion
+pip install greek-conversion
 ```
 
 The package is ESM-only. CommonJS code loads it with `require()`, as Node.js
@@ -185,6 +184,10 @@ Its ownership, validation, and option boundaries are documented in
   current engine.
 
 ## From a 1.0 prerelease
+
+### Updating from `1.0.0-rc.21`
+
+Nothing changes: `1.0.0` is `1.0.0-rc.21` under its stable version.
 
 ### Updating from `1.0.0-rc.20`
 

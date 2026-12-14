@@ -35,6 +35,7 @@ keywords = [
   "tlg",
 ]
 classifiers = [
+  "Development Status :: 5 - Production/Stable",
   "Intended Audience :: Science/Research",
   "Intended Audience :: Developers",
   "Natural Language :: Greek",
