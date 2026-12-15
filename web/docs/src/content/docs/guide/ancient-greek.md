@@ -26,14 +26,14 @@ convert("ϝάναξ ϙόρινθος", "greek", "transliteration"); // → wána
 
 ## Choose a convention
 
-| To write                                                 | Preset                      | `εὐχῇ`     |
+| To write                                                 | Preset                      | <span class="form" lang="el">εὐχῇ</span>     |
 | -------------------------------------------------------- | --------------------------- | ---------- |
-| A scholarly transliteration, with accents and length     | No preset (the default)     | `euchȩ̄̃`    |
-| The SBL Handbook's transliteration, without accents      | `sbl-general`               | `euchē`    |
-| Library catalogue records, after the Library of Congress | `ala-lc-ancient`            | `euchē`    |
-| Catalogue records of French libraries, after the BnF     | `bnf-ancient`               | `eu̓chȩ̄̂`    |
-| The international transliteration, ISO 843               | `iso-843-type-1`            | `’euchī̧̂`   |
-| ISO 843's transcription, by the sound of Modern Greek    | `iso-843-type-2`            | `’efchî̧`    |
+| A scholarly transliteration, with accents and length     | No preset (the default)     | <span class="form">euchȩ̄̃</span>    |
+| The SBL Handbook's transliteration, without accents      | `sbl-general`               | <span class="form">euchē</span>    |
+| Library catalogue records, after the Library of Congress | `ala-lc-ancient`            | <span class="form">euchē</span>    |
+| Catalogue records of French libraries, after the BnF     | `bnf-ancient`               | <span class="form">eu̓chȩ̄̂</span>    |
+| The international transliteration, ISO 843               | `iso-843-type-1`            | <span class="form">’euchī̧̂</span>   |
+| ISO 843's transcription, by the sound of Modern Greek    | `iso-843-type-2`            | <span class="form">’efchî̧</span>    |
 | Beta Code as the TLG writes it                           | `tlg-core`                  | `EU)XH=\|` |
 | Beta Code for Perseus and Morpheus                       | `perseus`                   | `eu)xh=\|` |
 
