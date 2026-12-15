@@ -78,10 +78,12 @@ Python package, under the same version in the spelling of PEP 440
    minor version).
 7. Verify the registry pages, provenance, documentation, installation
    commands, and the GitHub release, then reset `PUBLISH_ENABLED` to `false`
-   if releases should require a fresh manual authorization. Until `1.0.0`,
-   npm's `latest` tag has followed each release candidate, which the
-   README's `npm install` and its npm badge then give: move it by hand
-   (`npm dist-tag add @humanities/greek-conversion@<version> latest`).
+   if releases should require a fresh manual authorization. The workflow
+   puts a stable version under npm's `latest` tag, and a pre-release under
+   `next`. Until `1.0.0`, `latest` followed each release candidate by hand;
+   once `1.0.0` is published, remove the tags `next` and `beta`, which name
+   older pre-releases (`npm dist-tag rm @humanities/greek-conversion next`,
+   then `beta`), until a pre-release of a later version sets `next` again.
 8. The workflow last redeploys the site (`.github/workflows/pages.yml`,
    which it calls: a release created with the workflow's token starts no
    workflow of its own). Its root then shows this release's documentation
