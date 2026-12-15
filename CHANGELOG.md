@@ -5,7 +5,7 @@ project follows [Semantic Versioning](https://semver.org/); the
 [stability policy](docs/stability.md) states what each kind of release may
 change.
 
-## [1.0.0] - 2026-12-16
+## [1.0.0] - 2026-12-15
 
 The first stable release of the 1.0 rewrite: `1.0.0-rc.21` under its stable
 version, which no problem found during its window changed. From now on, the
