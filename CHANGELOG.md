@@ -5,6 +5,18 @@ project follows [Semantic Versioning](https://semver.org/); the
 [stability policy](docs/stability.md) states what each kind of release may
 change.
 
+## [1.0.0] - 2026-12-15
+
+The first stable release of the 1.0 rewrite: `1.0.0-rc.21` under its stable
+version, which no problem found during its window changed. From now on, the
+[stability policy](docs/stability.md) applies: the public API changes in a
+compatible way within 1.x, and outputs change only to correct a defect.
+
+### Changed
+
+- **Python: the package is marked stable.** Its PyPI classifiers say
+  `Development Status :: 5 - Production/Stable`.
+
 ## [1.0.0-rc.21] - 2026-12-12
 
 Twenty-first release candidate for `1.0.0`, which it is meant to become
@@ -3298,6 +3310,7 @@ This prerelease is a complete rewrite of the `0.14.x` conversion engine.
   legacy API.
 - Parcel, Jest, and the legacy prebuilt distribution pipeline.
 
+[1.0.0]: https://github.com/defense-humanites/greek-conversion/compare/v1.0.0-rc.21...v1.0.0
 [1.0.0-rc.21]: https://github.com/defense-humanites/greek-conversion/compare/v1.0.0-rc.20...v1.0.0-rc.21
 [1.0.0-rc.20]: https://github.com/defense-humanites/greek-conversion/compare/v1.0.0-rc.19...v1.0.0-rc.20
 [1.0.0-rc.19]: https://github.com/defense-humanites/greek-conversion/compare/v1.0.0-rc.18...v1.0.0-rc.19

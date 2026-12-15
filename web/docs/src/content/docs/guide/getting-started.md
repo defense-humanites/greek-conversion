@@ -35,9 +35,8 @@ npx jsr add @humanities/greek-conversion
 The [playground](/playground/) needs no installation, and its *Code* tab
 gives each conversion as a call to the library, in TypeScript or in Python.
 It runs the version
-this documentation describes, which the header names: `next`, from the `main`
-branch, until 1.0.0 is released; from then on, the latest release, with the
-next one under `/next/`.
+this documentation describes, which the header names: the latest release, or,
+under `/next/`, `next`, from the `main` branch.
 
 ## A first conversion
 
