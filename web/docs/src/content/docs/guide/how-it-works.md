@@ -12,7 +12,7 @@ functions built on them.
 
 The library reads and writes three text formats, in any direction:
 
-| Format                                                                                 | Identifier          | <span class="form" lang="el">ἄνθρωπος</span> is written |
+| Format                                                                                 | Identifier          | Example |
 | -------------------------------------------------------------------------------------- | ------------------- | --------------------- |
 | Greek script, polytonic or monotonic                                                   | `"greek"`           | <span class="form" lang="el">ἄνθρωπος</span>            |
 | [Beta Code](https://stephanus.tlg.uci.edu/encoding.php), the ASCII encoding of the TLG | `"beta-code"`       | `a)/nqrwpos`          |
