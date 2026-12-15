@@ -84,7 +84,7 @@ converted back to the source, and `convertDetailed()` reports what went:
 | `text.numerals: "decimal"`                                                           | The letters of a numeral                                                                                              |
 | `text.letterCase`                                                                    | The case of the source                                                                                                |
 | `transliteration.smoothBreathing` or `transliteration.coronis` set to `"apostrophe"` | The mark, where its apostrophe does not read back as it: a breathing on the first vowel of a possible diphthong, a coronis at the end of a word |
-| The spellings of ISO 843 Type 2                                                      | Eta and omega, written <span class="form">i</span> and <span class="form">o</span>; the upsilon of <span class="form" lang="el">αυ</span>, <span class="form" lang="el">ευ</span>, and <span class="form" lang="el">ηυ</span>, written <span class="form">v</span> or <span class="form">f</span>                           |
+| The spellings of ISO 843 Type 2                                                      | Eta and omega, written `i` and `o`; the upsilon of `αυ`, `ευ`, and `ηυ`, written `v` or `f`                           |
 
 ```ts
 import { convertDetailed } from "@humanities/greek-conversion";
