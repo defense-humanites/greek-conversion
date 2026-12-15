@@ -23,11 +23,11 @@ a sigma whose shape contradicts its place, as in an abbreviation or a stem
 
 | Option        | Forms             | Other values                                                                                                 |
 | ------------- | ----------------- | ------------------------------------------------------------------------------------------------------------ |
-| `sigma`       | `ϲ`               | `"standard"` writes `σ` or `ς`; `"lunate"` writes `ϲ` for every sigma                                        |
-| `finalSigma`  | `ς` and `σ`       | `"contextual"` writes `ς` at the end of a word and `σ` elsewhere; `"medial"` writes `σ`                      |
-| `medialBeta`  | `ϐ`               | `"standard"` writes `β`; `"symbol"` writes `ϐ` inside a word and `β` at its start, as French typography does |
-| `symbolForms` | `ϑ ϴ ϕ ϖ ϰ ϱ ϵ ϒ` | `"standard"` writes the ordinary letters                                                                     |
-| `ligatures`   | `ϗ ȣ`             | `"standard"` writes the letters they stand for, `και` and `ου`                                               |
+| `sigma`       | <span class="form" lang="el">ϲ</span>               | `"standard"` writes <span class="form" lang="el">σ</span> or <span class="form" lang="el">ς</span>; `"lunate"` writes <span class="form" lang="el">ϲ</span> for every sigma                                        |
+| `finalSigma`  | <span class="form" lang="el">ς</span> and <span class="form" lang="el">σ</span>       | `"contextual"` writes <span class="form" lang="el">ς</span> at the end of a word and <span class="form" lang="el">σ</span> elsewhere; `"medial"` writes <span class="form" lang="el">σ</span>                      |
+| `medialBeta`  | <span class="form" lang="el">ϐ</span>               | `"standard"` writes <span class="form" lang="el">β</span>; `"symbol"` writes <span class="form" lang="el">ϐ</span> inside a word and <span class="form" lang="el">β</span> at its start, as French typography does |
+| `symbolForms` | <span class="form" lang="el">ϑ ϴ ϕ ϖ ϰ ϱ ϵ ϒ</span> | `"standard"` writes the ordinary letters                                                                     |
+| `ligatures`   | <span class="form" lang="el">ϗ ȣ</span>             | `"standard"` writes the letters they stand for, <span class="form" lang="el">και</span> and <span class="form" lang="el">ου</span>                                               |
 
 Beta Code writes the lunate sigma `s3`, and a sigma whose shape contradicts its
 place `s1` (`σ`) or `s2` (`ς`). Transliteration writes the lunate sigma `c`

@@ -12,12 +12,12 @@ complete them.
 
 ## Choose a convention
 
-| To write                                                 | Preset                    | `Ευρώπη` |
+| To write                                                 | Preset                    | <span class="form" lang="el">Ευρώπη</span> |
 | -------------------------------------------------------- | ------------------------- | -------- |
-| Names as passports, road signs, and maps write them      | `iso-843-type-2`          | `Evrópi` |
-| A transliteration that converts back without loss        | `iso-843-type-1`          | `Eurṓpī` |
-| Library catalogue records, after the Library of Congress | `ala-lc-modern-monotonic` | `Eurōpē` |
-| The same, for a text in polytonic orthography            | `ala-lc-modern-polytonic` | `Eurōpē` |
+| Names as passports, road signs, and maps write them      | `iso-843-type-2`          | <span class="form">Evrópi</span> |
+| A transliteration that converts back without loss        | `iso-843-type-1`          | <span class="form">Eurṓpī</span> |
+| Library catalogue records, after the Library of Congress | `ala-lc-modern-monotonic` | <span class="form">Eurōpē</span> |
+| The same, for a text in polytonic orthography            | `ala-lc-modern-polytonic` | <span class="form">Eurōpē</span> |
 
 ```ts
 import { convert } from "@humanities/greek-conversion";

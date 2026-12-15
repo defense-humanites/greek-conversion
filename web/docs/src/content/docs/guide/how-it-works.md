@@ -12,11 +12,11 @@ functions built on them.
 
 The library reads and writes three text formats, in any direction:
 
-| Format                                                                                 | Identifier          | `ἄνθρωπος` is written |
+| Format                                                                                 | Identifier          | <span class="form" lang="el">ἄνθρωπος</span> is written |
 | -------------------------------------------------------------------------------------- | ------------------- | --------------------- |
-| Greek script, polytonic or monotonic                                                   | `"greek"`           | `ἄνθρωπος`            |
+| Greek script, polytonic or monotonic                                                   | `"greek"`           | <span class="form" lang="el">ἄνθρωπος</span>            |
 | [Beta Code](https://stephanus.tlg.uci.edu/encoding.php), the ASCII encoding of the TLG | `"beta-code"`       | `a)/nqrwpos`          |
-| Scientific transliteration in Latin script                                             | `"transliteration"` | `ánthrōpos`           |
+| Scientific transliteration in Latin script                                             | `"transliteration"` | <span class="form">ánthrōpos</span>           |
 
 ## The canonical document
 
