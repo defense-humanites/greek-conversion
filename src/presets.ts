@@ -292,8 +292,9 @@ export function withSteps(
  */
 export function resolveConversionProfiles(
   options: ConversionOptions = {},
+  takesCharacters = false,
 ): { reading: ResolvedConversionOptions; writing: ResolvedConversionOptions } {
-  validateConversionOptions(options, "");
+  validateConversionOptions(options, "", takesCharacters);
   const writing = resolveProfile(options, "");
   const source = ownOption(options, "source") as ConversionOptions | undefined;
   const reading = source === undefined
@@ -336,6 +337,7 @@ const SIMPLE_PROFILES = new Map<string, Profiles>();
  */
 export function conversionProfiles(
   options: ConversionOptions | PreparedOptions = {},
+  takesCharacters = false,
 ): Profiles {
   // Prepared options hold their profiles, resolved once.
   const prepared = preparedProfiles(options);
@@ -345,7 +347,10 @@ export function conversionProfiles(
   }
   const key = simpleOptionsKey(options, true);
   if (key === undefined) {
-    return resolveConversionProfiles(options as ConversionOptions);
+    return resolveConversionProfiles(
+      options as ConversionOptions,
+      takesCharacters,
+    );
   }
   let profiles = SIMPLE_PROFILES.get(key);
   if (profiles === undefined) {
@@ -644,6 +649,16 @@ const OPTION_GROUPS = [
 /** The keys of a profile, which `source` is. */
 const PROFILE_KEYS: readonly string[] = ["preset", ...OPTION_GROUPS];
 const TOP_LEVEL_KEYS: readonly string[] = [...PROFILE_KEYS, "source"];
+/** The top-level keys where the caller takes character options. */
+const TOP_LEVEL_KEYS_WITH_CHARACTERS: readonly string[] = [
+  ...TOP_LEVEL_KEYS,
+  "characters",
+];
+/** The top-level names a suggestion is drawn from where character options are taken. */
+const SUGGESTED_KEYS_WITH_CHARACTERS: readonly string[] = [
+  ...PROFILE_KEYS,
+  "characters",
+];
 
 /** The groups of `1.0.0-rc.5`, whose keys the error for them names. */
 const REPLACED_GROUPS: ReadonlySet<string> = new Set([
@@ -655,7 +670,11 @@ const REPLACED_GROUPS: ReadonlySet<string> = new Set([
  * Validates the options of a conversion (`prefix` empty), or its `source`
  * profile (`prefix` `"source."`), which cannot have a `source` of its own.
  */
-function validateConversionOptions(options: unknown, prefix: string): void {
+function validateConversionOptions(
+  options: unknown,
+  prefix: string,
+  takesCharacters = false,
+): void {
   if (
     options === null || typeof options !== "object" || Array.isArray(options)
   ) {
@@ -682,9 +701,11 @@ function validateConversionOptions(options: unknown, prefix: string): void {
     if (value === undefined) continue;
     if (keys.includes(key)) continue;
     // The conversion functions of the main entry point take `characters`
-    // apart (`mod.ts`): the options that reach here with it are given to a
-    // function that does not take it, or as `source`.
-    if (key === "characters") throw charactersRefused(prefix, keys);
+    // apart (`mod.ts`), and their callers take character options.
+    if (key === "characters") {
+      if (prefix === "" && takesCharacters) continue;
+      throw charactersRefused(prefix, keys);
+    }
     if (
       REPLACED_GROUPS.has(key) && value !== null && typeof value === "object"
     ) {
@@ -696,9 +717,13 @@ function validateConversionOptions(options: unknown, prefix: string): void {
           Object.hasOwn(REPLACED_KEYS, `${key}.${name}`) ||
           Object.hasOwn(REMOVED_KEYS, `${key}.${name}`)
         ) ?? inner[0];
-      throw unknownKey(first === undefined ? key : `${key}.${first}`, prefix);
+      throw unknownKey(
+        first === undefined ? key : `${key}.${first}`,
+        prefix,
+        takesCharacters,
+      );
     }
-    throw unknownKey(key, prefix);
+    throw unknownKey(key, prefix, takesCharacters);
   }
   for (const group of OPTION_GROUPS) {
     const value = ownOption(options, group);
@@ -763,7 +788,7 @@ function validateConversionOptions(options: unknown, prefix: string): void {
   }
   const source = ownOption(options, "source");
   if (prefix === "" && source !== undefined) {
-    validateConversionOptions(source, "source.");
+    validateConversionOptions(source, "source.", takesCharacters);
   }
 }
 
@@ -816,7 +841,11 @@ function typeName(value: unknown): string {
  * of a group that `1.0.0-rc.5` had. A key the earlier release knew is named
  * with its current path.
  */
-function unknownKey(key: string, prefix: string): OptionError {
+function unknownKey(
+  key: string,
+  prefix: string,
+  takesCharacters = false,
+): OptionError {
   const replaced = Object.hasOwn(REPLACED_KEYS, key)
     ? REPLACED_KEYS[key]
     : prefix === "" && CHARACTER_KEYS.includes(key)
@@ -836,7 +865,9 @@ function unknownKey(key: string, prefix: string): OptionError {
         : replacement === undefined
         ? didYouMean(
           prefix,
-          replaced === undefined ? suggestKey(key) : undefined,
+          replaced === undefined
+            ? suggestKey(key, undefined, prefix === "" && takesCharacters)
+            : undefined,
         )
         : Object.hasOwn(REPLACED_KEYS, key)
         ? ` (${path} is now ${replacement})`
@@ -845,7 +876,9 @@ function unknownKey(key: string, prefix: string): OptionError {
     {
       path,
       received: undefined,
-      accepted: prefix === "" ? TOP_LEVEL_KEYS : PROFILE_KEYS,
+      accepted: prefix === ""
+        ? takesCharacters ? TOP_LEVEL_KEYS_WITH_CHARACTERS : TOP_LEVEL_KEYS
+        : PROFILE_KEYS,
       ...(replacement === undefined ? {} : { replacement }),
     },
   );
@@ -885,10 +918,17 @@ function loose(name: string): string {
  * (`letterCase` for `text.letterCase`). Undefined when no name matches, or
  * when several groups have it.
  */
-function suggestKey(key: string, group?: string): string | undefined {
+function suggestKey(
+  key: string,
+  group?: string,
+  takesCharacters = false,
+): string | undefined {
   const wanted = loose(key);
   if (group === undefined) {
-    const named = PROFILE_KEYS.find((name) => loose(name) === wanted);
+    const names = takesCharacters
+      ? SUGGESTED_KEYS_WITH_CHARACTERS
+      : PROFILE_KEYS;
+    const named = names.find((name) => loose(name) === wanted);
     if (named !== undefined) return named;
   }
   const found = OPTION_GROUPS.flatMap((candidate) =>
