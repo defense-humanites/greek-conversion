@@ -127,7 +127,7 @@ def _accepted(path: str) -> tuple[str, ...]:
     values = constants()["conversionOptionValues"]
     groups = tuple(snake(group) for group in values)
     if path == "":
-        return ("preset", *groups, "source")
+        return ("preset", *groups, "source", "characters")
     if path == "source":
         return ("preset", *groups)
     to_camel, _ = _tables()

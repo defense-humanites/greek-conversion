@@ -1209,7 +1209,7 @@ export class Converter {
     reading: ResolvedConversionOptions;
     writing: ResolvedConversionOptions;
   } {
-    return preparedProfiles(given) ?? conversionProfiles(given);
+    return preparedProfiles(given) ?? conversionProfiles(given, true);
   }
 
   #assertScope(diagnostics: readonly CharacterScopeDiagnostic[]): void {

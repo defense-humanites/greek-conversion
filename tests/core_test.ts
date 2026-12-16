@@ -508,6 +508,93 @@ test("prepared options spread into options are refused, with what to write", () 
       "Expected prepared options without character options",
     );
   }
+  test("characters is an accepted top-level key only where character options are taken", () => {
+    const accepted = [
+      "preset",
+      "transliteration",
+      "greek",
+      "betaCode",
+      "text",
+      "diacritics",
+      "source",
+      "characters",
+    ];
+    // Where character options are taken, a spelling of characters is suggested.
+    for (
+      const error of [
+        assertThrows(
+          () =>
+            main.convert("α", "greek", "greek", { Characters: {} } as never),
+          OptionError,
+        ),
+        assertThrows(
+          () =>
+            main.convert("α", "greek", "greek", {
+              characters: {},
+              Characters: {},
+            } as never),
+          OptionError,
+        ),
+        assertThrows(
+          () =>
+            main.prepareOptions({ characters: {}, Characters: {} } as never),
+          OptionError,
+        ),
+      ]
+    ) {
+      assertEquals(error.path, "Characters");
+      assertEquals(error.accepted, accepted);
+      assertEquals(
+        error.message,
+        "Unknown conversion option: Characters; did you mean characters?",
+      );
+    }
+    // A misspelling that is not a spelling variant still lists the key.
+    const typo = assertThrows(
+      () => main.convert("α", "greek", "greek", { charcters: {} } as never),
+      OptionError,
+    );
+    assertEquals(typo.path, "charcters");
+    assertEquals(typo.accepted, accepted);
+    assertEquals(typo.message, "Unknown conversion option: charcters");
+    // The entry points that take no character options list it nowhere and
+    // suggest it never.
+    for (
+      const error of [
+        assertThrows(
+          () => core.prepareOptions({ Characters: {} } as never),
+          OptionError,
+        ),
+        assertThrows(
+          () => main.resolveConversionOptions({ Characters: {} } as never),
+          OptionError,
+        ),
+        assertThrows(
+          () => parse("α", "greek", { Characters: {} } as never),
+          OptionError,
+        ),
+      ]
+    ) {
+      assertEquals(error.path, "Characters");
+      assertEquals(error.accepted.includes("characters"), false);
+      assertEquals(error.message, "Unknown conversion option: Characters");
+    }
+    // A source profile takes no character options, wherever it is given.
+    const sourceError = assertThrows(
+      () =>
+        main.convert("α", "greek", "greek", {
+          source: { Characters: {} },
+        } as never),
+      OptionError,
+    );
+    assertEquals(sourceError.path, "source.Characters");
+    assertEquals(sourceError.accepted.includes("characters"), false);
+    assertEquals(
+      sourceError.message,
+      "Unknown conversion option: source.Characters",
+    );
+  });
+
   // A preset object given for its name.
   assertThrows(
     () =>
