@@ -82,7 +82,7 @@ change.
   takes its locks so that an interruption gives them back, and waits for
   the engines on locks of its own. Python 3.14 may still leave a lock of
   `threading` itself held, which then keeps any thread from starting
-  (#417).
+  (#422).
 
 ## [1.0.0] - 2026-12-15
 
