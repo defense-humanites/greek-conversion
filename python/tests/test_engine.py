@@ -1520,6 +1520,84 @@ print(gc.convert("λόγος", "greek", "beta-code"), _engine._spare)
     assert output == "{False} False\nlo/gos None"
 
 
+@pytest.mark.skipif(
+    sys.version_info < (3, 12), reason="V8's threads are not told from others"
+)
+def test_a_thread_of_c_code_converts_in_v8():
+    # `threading` does not know it, no more than V8's, whose calls are
+    # served apart.
+    output = run(
+        PRELUDE.format(mode="v8")
+        + """
+import _thread
+
+gc.convert("λόγος", "greek", "beta-code")
+done = threading.Event()
+
+
+def work():
+    print(_engine._within_a_call(), gc.convert(long, "greek", "beta-code")[:5])
+    done.set()
+
+
+_thread.start_new_thread(work, ())
+done.wait()
+print(_engine._spare)
+"""
+    )
+    assert output == "False *qouk\nNone"
+
+
+@pytest.mark.skipif(not hasattr(os, "fork"), reason="No fork on this platform")
+@pytest.mark.parametrize("mode", ["quickjs", "v8"])
+def test_a_child_forked_from_the_thread_of_an_engine(mode):
+    # By a finalizer, there: the thread is the main one of the child, and
+    # serves no engine.
+    output = run(
+        PRELUDE.format(mode=mode)
+        + """
+import os
+import warnings
+
+warnings.simplefilter("ignore")
+gc.convert(long, "greek", "beta-code")
+backend = _engine._backends[_engine._last]
+call = backend._call
+forked = []
+
+
+def fork():
+    if forked:
+        return
+    forked.append(os.fork())
+    if forked[0] == 0:
+        gc.set_engine("quickjs")
+        beta = gc.convert("λόγος", "greek", "beta-code")
+        print(beta, _engine._within_a_call(), list(_engine._backends), flush=True)
+        os._exit(0)
+    os.waitpid(forked[0], 0)
+
+
+if backend.name == "quickjs":
+
+    def forking(*args):
+        fork()
+        return call(*args)
+
+else:
+
+    async def forking(*args):
+        fork()
+        return await call(*args)
+
+
+backend._call = forking
+print(gc.convert(long, "greek", "beta-code")[:5])
+"""
+    )
+    assert output == "lo/gos False ['quickjs']\n*qouk"
+
+
 def test_a_quickjs_that_does_not_load_says_why():
     script = """
 import sys

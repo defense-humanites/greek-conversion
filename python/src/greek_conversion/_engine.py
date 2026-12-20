@@ -112,6 +112,9 @@ class _EngineThread(threading.Thread):
     finalizer that the garbage collector runs there must not wait for them
     (:func:`_within_a_call`)."""
 
+    # Until it forks: in the child, it is the main thread, and serves none.
+    serves = True
+
     def run(self) -> None:
         number = _thread_number()
         if not _green():
@@ -621,15 +624,23 @@ def _within_a_call() -> bool:
         return _lock._is_owned()  # type: ignore[attr-defined,no-any-return]
     thread = threading._active.get(number)  # type: ignore[attr-defined]
     if thread is not None and not isinstance(thread, threading._DummyThread):
-        return isinstance(thread, _EngineThread)
+        return isinstance(thread, _EngineThread) and thread.serves
+    # A thread that `threading` does not know: one that has not finished
+    # starting, or one of C code, as V8's are, which the frame that they
+    # start with tells.
+    frame = sys._getframe()
+    while frame.f_back is not None:
+        frame = frame.f_back
+    if str(frame.f_globals.get("__name__")).startswith("py_mini_racer"):
+        return True
     if _green():
         return False
-    # A thread that `threading` does not know: one that has not finished
-    # starting, or one of C code, as V8's are. Nothing tells V8's from the
-    # others: what Python runs there first may be the finalizer itself, and
-    # a call may wait for that thread without this one knowing, as when V8
-    # starts. Once V8 has been loaded, they are all served apart.
-    return _v8_initialized_in_main is not None or any(
+    if sys.version_info < (3, 12) and _v8_initialized_in_main is not None:
+        # The collector runs wherever C code allocates, before the first
+        # frame of mini-racer too: nothing tells V8's threads from those of
+        # other C code, which are all served apart.
+        return True
+    return any(
         isinstance(thread, _EngineThread)
         for thread in list(threading._limbo)  # type: ignore[attr-defined]
     )
@@ -1029,8 +1040,12 @@ def _after_fork_in_child() -> None:
     global _stack_size_lock, _v8_failed, _v8_forked_unsafely
     _lock = threading.RLock()
     _caller = None
-    # The threads of the engines do not exist here, but for one that forked.
+    # The threads of the engines do not exist here, but for one that forked,
+    # which is now the main one.
     _serving.clear()
+    thread = threading._active.get(_thread_number())  # type: ignore[attr-defined]
+    if isinstance(thread, _EngineThread):
+        thread.serves = False
     # Another thread of the parent was perhaps in it.
     _spare_lock = threading.RLock()
     if _spare is not None:

@@ -16,8 +16,8 @@ change.
   1.0.0 under QuickJS, and of V8. A call made from within another now has a
   QuickJS of its own, run where it is called. A signal handler that converts
   during a long call is served so too, and no longer makes the engine start
-  again. Once V8 has started, the calls from a thread that `threading` did
-  not start are served so as well. V8 is not started while the interpreter
+  again. Under Python 3.11, once V8 has started, so are the calls from a
+  thread that `threading` did not start. V8 is not started while the interpreter
   ends, where Python 3.11 waited for ever (#413).
 
 ## [1.0.0] - 2026-12-15
