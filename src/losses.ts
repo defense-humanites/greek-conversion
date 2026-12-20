@@ -31,7 +31,7 @@ export type ConversionLossCode =
  * One difference between a source token and what the rendered target reads
  * back as: a distinction of the source that the target does not retain, or a
  * mark or letter form that it adds (`"added-diacritic"`,
- * `"added-glyph-variant"`, `"inferred-breathing"`).
+ * `"added-glyph-variant"`) or reads back with (`"inferred-breathing"`).
  */
 export interface ConversionLoss {
   /** Stable category suitable for programmatic handling. */
@@ -58,7 +58,9 @@ export interface ConversionLoss {
    * contextual `y`, or Greek output in capitals under `greek.capitalMarks`,
    * the accent of `καί` that `greek.kaiAccent` writes for `ϗ`, or a
    * breathing that `greek.doubleRho` writes on a double rho read from a
-   * transliteration that writes it (`rho: "marked"`).
+   * transliteration that writes it (`rho: "marked"`), or the `h` of a vowel
+   * written after a rho, which reads back as the rough breathing of the rho
+   * under `rho: "marked"` (`rohi` gives `rhoi`).
    */
   diacritic?: Diacritic;
   /**
@@ -153,7 +155,7 @@ export interface OutputPositions {
 
 /**
  * Compares the source document with the target read back from the output and
- * reports what the target does not retain. `spans` gives the position of
+ * reports what the target does not retain, or adds. `spans` gives the position of
  * each source token in the input, carried by the losses.
  *
  * When both documents have the same tokens letter for letter, each source
