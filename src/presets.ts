@@ -997,6 +997,23 @@ export function presetMappingIssue(
 }
 
 /**
+ * The name that prepared options hold, for a preset imported from
+ * `./presets` and given in place of its name; `null` for other prepared
+ * options, and `undefined` for any other value, one that no question can be
+ * asked about included, such as a revoked `Proxy`.
+ */
+function preparedName(value: unknown): unknown {
+  if (typeof value !== "object" || value === null) return undefined;
+  try {
+    return hasPreparedMark(value)
+      ? (value as { [PREPARED]?: unknown })[PREPARED]
+      : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
  * The options of a bundled preset, or an `OptionError` that says what to do
  * instead if it was removed, and names its new name if it was renamed.
  *
@@ -1022,11 +1039,7 @@ export function registeredOptions(
         Object.hasOwn(RENAMED_PRESETS, name)
       ? RENAMED_PRESETS[name]
       : undefined;
-    // A preset imported from `./presets`, given for its name.
-    const named = typeof preset === "object" && preset !== null &&
-        hasPreparedMark(preset)
-      ? (preset as { [PREPARED]?: unknown })[PREPARED]
-      : undefined;
+    const named = preparedName(name);
     throw new OptionError(
       `Unknown conversion preset${
         prefix === "" ? "" : ` for ${prefix}preset`

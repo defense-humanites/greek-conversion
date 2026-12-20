@@ -3,6 +3,7 @@ least time in, and gives what either engine gives. V8 starts once the time
 it would have saved pays for its start: most tests start it at once."""
 
 import gc as collector
+import json
 import os
 import subprocess
 import sys
@@ -243,11 +244,11 @@ def test_a_failed_release_is_not_tried_again(monkeypatch):
     raw = _engine._raw
     failed = []
 
-    def failing(backend, operation, args):
+    def failing(backend, operation, args, *handles):
         if operation == "release" and not failed:
             failed.append(backend.name)
             raise RuntimeError("release failed")
-        return raw(backend, operation, args)
+        return raw(backend, operation, args, *handles)
 
     monkeypatch.setattr(_engine, "_raw", failing)
     with pytest.raises(RuntimeError, match="release failed"):
@@ -571,6 +572,48 @@ except KeyboardInterrupt:
     elapsed, engine = completed.stdout.split()
     # Some 0.05 s, rather than the seconds left of the conversion.
     assert (float(elapsed) < 0.75, engine) == (True, "v8"), elapsed
+
+
+def test_v8_closes_once_a_cancelled_call_has_ended(monkeypatch):
+    # mini-racer frees its context without waiting for a call cancelled, which
+    # crashes the process when that call is only then starting.
+    import asyncio
+
+    from py_mini_racer._context import Context
+
+    events = []
+    received = Context.handle_callback_from_v8
+
+    def receive(self, callback_id, handle):
+        received(self, callback_id, handle)
+        if callback_id:  # A call that can be cancelled.
+            events.append("ended")
+
+    monkeypatch.setattr(Context, "handle_callback_from_v8", receive)
+    arguments = json.dumps([LONG * 20, "greek", "transliteration"])
+    for _ in range(20):
+        events.clear()
+        backend = _engine._V8Backend()
+        maker = backend._maker
+
+        class Maker:
+            def __exit__(self, *error, maker=maker):
+                events.append("closed")
+                maker.__exit__(*error)
+
+        backend._maker = Maker()
+        started = threading.Event()
+
+        async def call(backend=backend, started=started):
+            task = asyncio.ensure_future(backend._call("convert", arguments))
+            await asyncio.sleep(0)
+            started.set()
+            await task
+
+        asyncio.run_coroutine_threadsafe(call(), backend._loop)
+        started.wait()
+        backend.close()
+        assert events == ["ended", "closed"]
 
 
 def test_an_interrupted_call_leaves_quickjs():
@@ -1596,6 +1639,42 @@ print(gc.convert(long, "greek", "beta-code")[:5])
 """
     )
     assert output == "lo/gos False ['quickjs']\n*qouk"
+
+
+@pytest.mark.parametrize("mode", ["quickjs", "v8"])
+def test_prepared_options_with_surrogates_in_the_spare_engine(mode):
+    # Made in the spare engine, or in the other one first: the surrogates in
+    # a row that they hold stay two code points (#407).
+    output = run(
+        PRELUDE.format(mode=mode)
+        + """
+pair = "\\ud800\\udc00"
+
+
+def options(form):
+    forms = {
+        "greek": {"lowercase": "ꙗ"},
+        "beta-code": {"lowercase": "~9"},
+        "transliteration": {"lowercase": form},
+    }
+    return gc.prepare_options({"characters": {"custom": [{"id": "x", "forms": forms}]}})
+
+
+used = options(pair)
+gc.convert("ꙗ", "greek", "transliteration", used)
+fresh = options(pair)
+# As in a call within another, as a finalizer's.
+_engine._serving.add(_engine._thread_number())
+for given in (used, fresh):
+    print(gc.convert("ꙗβ", "greek", "transliteration", given) == pair + "b")
+try:
+    gc.convert("ꙗ\\U0010fc00", "greek", "transliteration", fresh)
+except ValueError:
+    print("refused")
+print(_engine._spare is not None)
+"""
+    )
+    assert output == "True\nTrue\nrefused\nTrue"
 
 
 def test_a_quickjs_that_does_not_load_says_why():
