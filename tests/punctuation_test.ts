@@ -83,6 +83,8 @@ test("reads a word-final U+0313 as an elision where no breathing can stand", () 
       ["Πυῤ\u00ADῥος", "Πυῤ\u00ADῥος"],
       ["Πυῤ[ῥος]", "Πυῤ[ῥος]"],
       ["Πυῤ][(ϱος", "Πυῤ][(ϱος"],
+      ["πυῤ[Ρος]", "πυῤ[Ρος]"],
+      ["ῥ̓‐", "ῥ̓‐"],
       // The second rho is on another line, or not in the text.
       ["Πυῤ‐", "Πυῤ‐"],
       ["Πυῤ‐\n5 ῥος, ἀῤ‐", "Πυῤ‐\n5 ῥος, ἀῤ‐"],
