@@ -951,7 +951,7 @@ h1 span {
   width: var(--thumb-w);
   height: var(--thumb-h);
   translate: var(--thumb-x) var(--thumb-y);
-  border: 2px solid var(--accent);
+  border: 2px solid var(--thumb-accent, var(--accent));
   border-radius: var(--radius);
   background: var(--raised);
   pointer-events: none;
@@ -964,12 +964,20 @@ h1 span {
   border-color: transparent;
   background: transparent;
 }
+/* The options of a group with a thumb draw no frame: no fade of a frame
+   either, which would double the thumb's as it appears. */
+.segments.has-thumb label {
+  transition:
+    color 0.15s ease,
+    scale 0.32s var(--ease-bounce);
+}
 @media (prefers-reduced-motion: no-preference) {
   .segments.thumb-ready::before {
     transition:
       translate var(--thumb-time) var(--thumb-ease),
       width var(--thumb-time) var(--thumb-ease),
       height var(--thumb-time) var(--thumb-ease),
+      border-color var(--thumb-time) ease,
       scale 0.32s var(--ease-bounce);
   }
   /* Pressed, an option shrinks as the action buttons do; the selected one
@@ -977,8 +985,6 @@ h1 span {
   .segments label:active {
     scale: var(--squish);
     transition:
-      border-color 0.15s ease,
-      background-color 0.15s ease,
       color 0.15s ease,
       scale 0.06s ease-in;
   }
@@ -989,6 +995,7 @@ h1 span {
       translate var(--thumb-time) var(--thumb-ease),
       width var(--thumb-time) var(--thumb-ease),
       height var(--thumb-time) var(--thumb-ease),
+      border-color var(--thumb-time) ease,
       scale 0.06s ease-in;
   }
   .segments.thumb-ready label:has(input:checked) > span:first-of-type::before,
@@ -1809,6 +1816,15 @@ pre.code code {
 .views label:last-of-type,
 .languages label:last-of-type {
   --accent: var(--to);
+}
+/* Their thumb takes the colour of the option selected. */
+.views:has(label:first-of-type input:checked),
+.languages:has(label:first-of-type input:checked) {
+  --thumb-accent: var(--from);
+}
+.views:has(label:last-of-type input:checked),
+.languages:has(label:last-of-type input:checked) {
+  --thumb-accent: var(--to);
 }
 /*
  * Copy, in the top right corner of the code, as in the documentation's code
