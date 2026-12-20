@@ -46,6 +46,16 @@ change.
   options given unprepared kept them. They are kept in both, and a text
   with a character of U+10FC00 to U+10FFFF, which keeps them apart, raises
   the same `ValueError` with both (#407).
+- **The rough upsilon of a pair, before an iota in a numeral, reads back.**
+  In a numeral, which has no diphthong, transliteration writes the `h` right
+  before the upsilon (`͵αὑι` → `͵ahyi`, `αὑιʹ` → `ahyiʹ`); its reader moved
+  the breathing to the iota, or gave the iota a diaeresis, so that a second
+  conversion changed the output (`͵īhyi` → `͵īyhi` under `iso-843-type-1`,
+  `͵ahyi` → `͵ahyï` under the defaults). It reads `͵ahyi` as `͵αὑι`, under
+  every value of `transliteration.upsilon`, and the conversion is without
+  loss. Where the options remove the diaeresis of `͵αὑϊ`, that loss is now
+  reported. The [guarantees](docs/guarantees.md) listed the form among the
+  exceptions to idempotence (#409).
 
 ## [1.0.0] - 2026-12-15
 

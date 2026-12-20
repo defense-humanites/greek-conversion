@@ -184,6 +184,9 @@ function readTransliteration(
   const separatedByBreathing = new Set<Token>();
   // The omegas read from an `o` before `y` (ISO 843 Type 2): see below.
   const omegaBeforeY: number[] = [];
+  // The iotas that take a diaeresis after an upsilon with an `h` of its own
+  // (`ahyi`): see below.
+  const separatedIotas: number[] = [];
   const transliteration = options.transliteration;
   // `b` is μπ only where it cannot be beta; `d̲` is never delta.
   const digraphB = transliteration?.muPi !== undefined &&
@@ -594,6 +597,9 @@ function readTransliteration(
       );
       if (isDiphthongAt(pair, 0)) {
         marks |= DIAERESIS;
+        if (hasRough(out[out.length - 1] as Grapheme)) {
+          separatedIotas.push(out.length);
+        }
       }
     }
 
@@ -670,6 +676,15 @@ function readTransliteration(
       omega.letter = "omicron";
       next.diacritics = withDiacritic(next.diacritics, "diaeresis");
     }
+  }
+  // In a numeral, the `h` before the upsilon of a pair says that the pair
+  // holds the breathing (`͵ahyi` is ͵αὑι), and the `y` nothing of the iota.
+  for (const index of separatedIotas) {
+    const iota = out[index];
+    if (
+      iota.kind === "grapheme" &&
+      endsNumeralPair(out, index - 1, numerals)
+    ) iota.diacritics = withoutDiacritic(iota.diacritics, "diaeresis");
   }
   if (mayHaveSpacingSigns(text)) readSpacingMarks(out, starts);
   if (nasalGamma !== "literal") {
@@ -1090,7 +1105,8 @@ function inferInitialBreathings(
         next?.kind === "grapheme" &&
         !hasBreathing(next) &&
         !isGreekNumeralContext(tokens, i, context) &&
-        breathingTarget(latinPair(token, next), 0) === 1
+        breathingTarget(latinPair(token, next), 0) === 1 &&
+        !endsNumeralPair(tokens, i, context)
       ) {
         token.diacritics = withoutDiacritic(token.diacritics, "rough");
         next.diacritics = withDiacritic(next.diacritics, "rough");
@@ -1157,6 +1173,24 @@ function inferInitialBreathings(
       target.diacritics = withDiacritic(target.diacritics, "smooth");
     }
   }
+}
+
+/**
+ * Whether the vowel at `index`, which an `h` precedes, is the second of a
+ * pair whose first vowel is in a numeral. A numeral has no diphthong, and the
+ * writer leaves the `h` before the vowel that bears the breathing (see
+ * `roughInNumeral()` in `encode.ts`), which ends a pair, and so starts no
+ * other with the vowel after it. Vowels pair from the left: after a left
+ * keraia, whose numeral is the letter beside it, `͵ahyi` is ͵αὑι. A first
+ * vowel with a breathing of its own makes no pair (`͵hahui` is ͵ἁυἱ).
+ */
+function endsNumeralPair(
+  tokens: Token[],
+  index: number,
+  context: DocumentContext,
+): boolean {
+  return isDiphthongAt(tokens, index - 1) &&
+    isGreekNumeralContext(tokens, index - 1, context);
 }
 
 /**
