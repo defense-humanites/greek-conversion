@@ -501,7 +501,8 @@ This is a deliberate scope boundary, not an implicit fallback. The `h` that
 they write without a breathing is that of a rho which Greek orthography
 always aspirates, a rule that the text alone determines: a capital rho that
 starts a word, which capitals leave without its breathing, and the second
-rho of a pair. A lowercase rho without a breathing takes none, since it may
+rho of a pair. A capital on which the text writes a smooth breathing takes
+none (`Ρ̓ᾶρος` → `Raros`). A lowercase rho without a breathing takes none, since it may
 be a part of a word as well as its start. The presets differ on it: SBL,
 `ala-lc-ancient`, and `ala-lc-modern-polytonic` write it, as the SBL
 Handbook (§5.3.2, note 3) and the ALA-LC tables do (`ΡΩΜΑΙΚΑ` → `RHŌMAIKA`,

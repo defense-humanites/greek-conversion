@@ -37,6 +37,28 @@ export interface MeantChange {
 const withDots = (outcome: string): string =>
   outcome.normalize("NFD").replaceAll("\u0323", "?");
 
+/**
+ * An outcome without the `h` of a capital rho that starts a word, nor the
+ * positions that it moves: the output, and the losses of a detailed result.
+ */
+function withoutInitialRhoH(outcome: string): string {
+  const strip = (text: string) =>
+    text.replace(/(?<!\p{L}\p{M}*)(R\p{M}*)h/giu, "$1");
+  const result = JSON.parse(outcome);
+  if (typeof result === "string") return strip(result);
+  const { output, losses } = result;
+  return JSON.stringify([
+    strip(output),
+    losses.map((
+      { code, index, diacritic }: {
+        code: string;
+        index: number;
+        diacritic?: string;
+      },
+    ) => [code, index, diacritic]),
+  ]);
+}
+
 /** The changes of output that are meant. */
 export const MEANT: readonly MeantChange[] = [
   {
@@ -44,5 +66,13 @@ export const MEANT: readonly MeantChange[] = [
     input: /[\u0323\u1EA0\u1EA1\u1EB8\u1EB9\u1E0D\u1E25\u1E33\u1E63]/u,
     differs: (reference, current) => withDots(reference) === withDots(current),
     reason: "Beta Code writes the dot below ?, its code in the TLG (#402).",
+  },
+  {
+    // A rho with a smooth breathing, or a spacing one before it.
+    input: /ῤ|ρ\p{M}*\u0313|᾿Ρ|\*\)r|r\p{M}*(?:\)|\u0313)/iu,
+    differs: (reference, current) =>
+      withoutInitialRhoH(reference) === withoutInitialRhoH(current),
+    reason:
+      "A smooth breathing that the source writes on a capital rho that starts a word keeps the h away though the output leaves it out (#395).",
   },
 ];
