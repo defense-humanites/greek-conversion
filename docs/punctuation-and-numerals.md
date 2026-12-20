@@ -74,9 +74,9 @@ teleia, as `;` still does.
 
 ### The dot below
 
-Editions put a dot under an uncertain letter (U+0323). The TLG writes it `?`
-in Beta Code, after the letter and its marks, and the library reads and
-writes it so. In the document, it is a literal after the letter, as any mark
+Editions put a dot under an uncertain letter (U+0323). The TLG gives it the
+code `?`, without saying where it stands among the marks of the letter: the
+library reads and writes it after them. In the document, it is a literal after the letter, as any mark
 that is not one of Greek:
 
 ```ts
@@ -99,6 +99,10 @@ convert("ti/; ti/%1 ti/?", "beta-code", "greek"); // → τί; τί; τί̣
 A `?` that follows no letter (after a space, a digit, a bracket, or another
 `?`) is kept as text, and marks typed after the `?` are not those of the
 letter. U+0323 itself, which earlier releases wrote, is still read.
+
+In transliteration, the dot is written as it is, and a kappa with it is then
+the `ḳ` of the archaic koppa: `convertDetailed()` reports that the kappa does
+not read back, from Greek as from Beta Code.
 
 ### Signs with a TLG code
 

@@ -161,7 +161,9 @@ does without doubt:
   `convert()`, by the application that knows it is Greek. Normalization
   turns the Greek question mark and ano teleia into the shared signs: in a
   text normalized before the conversion, they are copied, which leaves the
-  output incomplete, not wrong.
+  output incomplete, not wrong. In Beta Code, where `?` after a letter is the
+  [dot below](punctuation-and-numerals.md#the-dot-below), a `?` copied right
+  after a Greek word reads back as one.
 - **The options apply to the passages only**: letter case, the Unicode form
   of Greek output, its Greek punctuation scalars. Whitespace is never Greek,
   and is copied: `text.whitespace: "collapse"` has nothing to collapse.

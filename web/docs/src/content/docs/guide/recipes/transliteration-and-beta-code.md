@@ -157,6 +157,17 @@ convert("ἄνθρωπος", "greek", "beta-code", { preset: "tlg-core" });
 // → A)/NQRWPOS
 ```
 
+After a letter, `?` is the dot that editions put under an uncertain one, its
+code in the TLG, and not a question mark, which is `;` or `%1`:
+
+```ts
+import { convert } from "@humanities/greek-conversion";
+
+convert("lo/g?os", "beta-code", "greek"); // → λόγ̣ος
+convert("ti/s;", "beta-code", "greek"); // → τίς;
+convert("ti/s?", "beta-code", "greek"); // → τίς̣
+```
+
 `betaCode.case` selects lowercase or uppercase ASCII. Yot is written `#401`,
 its TLG code. `j` is read as a final sigma, as the Perseids mapping reads
 it.

@@ -697,13 +697,14 @@ function writeOverlines(
 /**
  * Whether Beta Code output reads back a token as a letter, after which the
  * dot below is `?`: a letter, one kept in the spelling of Beta Code (`v`),
- * which is ASCII, or a Latin letter kept as text that spells one.
+ * which is ASCII where that of transliteration may not be (`s̄`), or a Latin
+ * letter kept as text that spells one.
  */
 function readsAsBetaLetter(token: Token | undefined): boolean {
   return token !== undefined &&
     (token.kind === "grapheme" ||
       (isKeptLetter(token)
-        ? token.value.charCodeAt(0) < 0x80
+        ? /^[!-~]+$/.test(token.value)
         : token.value.length === 1 && BY_BETA.has(token.value.toLowerCase())));
 }
 

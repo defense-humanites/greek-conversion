@@ -9,9 +9,9 @@ change.
 
 ### Changed
 
-- **Beta Code reads and writes the dot below as `?`.** The TLG writes `?`,
-  after the letter and its marks, the dot that editions put under an
-  uncertain letter (U+0323). The reader kept it as a question mark
+- **Beta Code reads and writes the dot below as `?`.** The TLG gives the
+  code `?` to the dot that editions put under an uncertain letter (U+0323);
+  it now stands after the letter and its marks. The reader kept it as a question mark
   (`lo/g?os` gave `λόγ?ος`, and gives `λόγ̣ος`), and the writer wrote U+0323
   itself, outside ASCII (`ἄ̣νθρωπος` gives `a)/?nqrwpos`). U+0323 is still
   read. A `?` typed for the question mark right after a word is therefore

@@ -442,4 +442,33 @@ test("the dot below of letters kept as text converts to itself", () => {
     convert("v?a", "beta-code", "beta-code", { characters }),
     "v?a",
   );
+  // In the spelling of transliteration, which ends with a mark that Beta Code
+  // does not read, the dot stays U+0323.
+  const kept = convertDetailed(
+    "k\u0061\u0323\u0313",
+    "transliteration",
+    "beta-code",
+    {
+      characters: { exclude: ["alpha"] },
+    },
+  );
+  assertNfcEquals(kept.output, "ka\u0323\u0313");
+  assertEquals(kept.lossy, false);
+  assertNfcEquals(
+    convert("s\u0323\u0304", "transliteration", "beta-code", {
+      preset: "ala-lc-ancient",
+      characters: { scope: "preset" },
+    }),
+    "s\u0323\u0304",
+  );
+  // A code that the other formats keep as a letter and a digit, after which
+  // the dot does not read back as `?`: reported.
+  for (const beta of ["s1?", "s2?", "s3?"]) {
+    assertEquals(
+      convertDetailed(beta, "beta-code", "greek", {
+        characters: { exclude: ["sigma"] },
+      }).lossy,
+      true,
+    );
+  }
 });
