@@ -211,7 +211,9 @@ class _V8Backend:
                 # (0.14.1) frees the context without waiting for one that was
                 # cancelled: the process crashes if that call is only then
                 # starting. The statistics are asked of the same thread,
-                # which gives them once the call has ended.
+                # which gives them once the call has ended, or fails to, if
+                # no JavaScript was left for the cancellation to stop: the
+                # wait alone matters.
                 with contextlib.suppress(Exception):
                     self._context.heap_stats()
                 maker.__exit__(None, None, None)

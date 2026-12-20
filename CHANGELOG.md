@@ -9,12 +9,11 @@ change.
 
 ### Fixed
 
-- **Python: Ctrl+C under V8 no longer crashes the process, rarely, on
-  macOS.** A conversion interrupted as it was starting could still start
-  while V8 was closing: mini-racer (0.14.1) frees a context without waiting
-  for a call that was cancelled. Some 4 interruptions in 1,000 ended in a
-  segmentation fault, at the next conversion or at exit. The package now
-  waits for the call to end before it closes V8 (#414).
+- **Python: Ctrl+C under V8 no longer crashes the process.** It did so
+  rarely, as seen on macOS: a conversion interrupted as it was starting
+  could still start while V8 was closing, at the next conversion or at exit,
+  since mini-racer (0.14.1) frees a context without waiting for a call that
+  was cancelled. The package now waits for it (#414).
 
 ## [1.0.0] - 2026-12-15
 

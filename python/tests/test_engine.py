@@ -576,8 +576,7 @@ except KeyboardInterrupt:
 
 def test_v8_closes_once_a_cancelled_call_has_ended(monkeypatch):
     # mini-racer frees its context without waiting for a call cancelled, which
-    # crashes the process when that call is only then starting: some 4 times
-    # in 1,000 on macOS.
+    # crashes the process when that call is only then starting.
     import asyncio
 
     from py_mini_racer._context import Context
@@ -1152,7 +1151,6 @@ def test_v8_interrupted_starts_again_after_a_release():
         + """
 import _thread
 import gc as collector
-import json
 
 import time
 
