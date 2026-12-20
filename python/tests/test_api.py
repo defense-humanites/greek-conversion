@@ -739,6 +739,39 @@ def test_surrogates_in_a_row_stay_two_code_points():
     )
 
 
+def test_surrogates_in_a_row_stay_two_code_points_in_errors():
+    # In the options as in a text: the value received, the path, and the
+    # message hold what was given.
+    pair = "\ud800\udc00"
+    for call, path, received in (
+        (lambda: gc.convert("α", "greek", "greek", preset=pair), "preset", pair),
+        (
+            lambda: gc.convert("α", "greek", "greek", source={"preset": f"a{pair}b"}),
+            "source.preset",
+            f"a{pair}b",
+        ),
+        (lambda: gc.get_preset_metadata(pair), "preset", pair),  # type: ignore[arg-type]
+        (
+            lambda: gc.convert("α", "greek", "greek", transliteration={"eta": [pair]}),
+            "transliteration.eta",
+            [pair],
+        ),
+        (lambda: gc.convert("α", "greek", "greek", {pair: 1}), pair, None),  # type: ignore[misc]
+    ):
+        with pytest.raises(gc.OptionError) as caught:
+            call()
+        assert caught.value.path == path
+        assert caught.value.received == received
+        if path.endswith("preset"):
+            assert f": {received}; expected one of" in str(caught.value)
+    with pytest.raises(ValueError, match=f"^Unknown format: {pair}; "):
+        gc.convert("α", "greek", pair)  # type: ignore[arg-type]
+    # A character outside the BMP, one code point, stays one.
+    with pytest.raises(gc.OptionError) as caught:
+        gc.convert("α", "greek", "greek", preset="\U00010000")
+    assert caught.value.received == "\U00010000"
+
+
 def test_a_container_that_holds_itself_is_refused_in_python_terms():
     looped: list[object] = []
     looped.append(looped)
