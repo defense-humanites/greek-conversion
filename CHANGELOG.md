@@ -5,6 +5,20 @@ project follows [Semantic Versioning](https://semver.org/); the
 [stability policy](docs/stability.md) states what each kind of release may
 change.
 
+## [Unreleased]
+
+### Changed
+
+- **Beta Code reads and writes the dot below as `?`.** The TLG writes `?`,
+  after the letter and its marks, the dot that editions put under an
+  uncertain letter (U+0323). The reader kept it as a question mark
+  (`lo/g?os` gave `λόγ?ος`, and gives `λόγ̣ος`), and the writer wrote U+0323
+  itself, outside ASCII (`ἄ̣νθρωπος` gives `a)/?nqrwpos`). U+0323 is still
+  read. A `?` typed for the question mark right after a word is therefore
+  read as a dot under its last letter: the question mark of Beta Code is
+  `;`, or `%1`. Elsewhere a `?` stays text. See [The dot
+  below](docs/punctuation-and-numerals.md#the-dot-below) (#412).
+
 ## [1.0.0] - 2026-12-15
 
 The first stable release of the 1.0 rewrite: `1.0.0-rc.21` under its stable
@@ -3310,6 +3324,7 @@ This prerelease is a complete rewrite of the `0.14.x` conversion engine.
   legacy API.
 - Parcel, Jest, and the legacy prebuilt distribution pipeline.
 
+[Unreleased]: https://github.com/defense-humanites/greek-conversion/compare/v1.0.0...HEAD
 [1.0.0]: https://github.com/defense-humanites/greek-conversion/compare/v1.0.0-rc.21...v1.0.0
 [1.0.0-rc.21]: https://github.com/defense-humanites/greek-conversion/compare/v1.0.0-rc.20...v1.0.0-rc.21
 [1.0.0-rc.20]: https://github.com/defense-humanites/greek-conversion/compare/v1.0.0-rc.19...v1.0.0-rc.20
