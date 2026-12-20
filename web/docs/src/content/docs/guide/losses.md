@@ -12,8 +12,8 @@ distinctions each format and option can lose, in general.
 
 ## What a conversion loses
 
-Each loss names what the target cannot keep (`code`) and locates it in the
-input. Writing monotonic Greek, for example, removes the breathings:
+Each loss names what the target cannot keep, or adds (`code`), and locates it
+in the input. Writing monotonic Greek, for example, removes the breathings:
 
 ```ts
 import { convertDetailed } from "@humanities/greek-conversion";
@@ -93,11 +93,11 @@ When `lossy` is `false`, converting the output back with the same options gives
 the same canonical text; after a restyle, swap `source` and the other options.
 The loss codes are:
 
-| Code                     | What the target cannot keep                                                                                                         |
+| Code                     | What the target cannot keep, or adds                                                                                                         |
 | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
 | `removed-diacritic`      | A diacritic of the source                                                                                                           |
 | `displaced-diacritic`    | The position of a breathing: a hiatus marked only by a breathing (`Ἀίδης`) reads back as a diphthong (`Αἴδης`)                      |
-| `added-diacritic` | A diaeresis that transliteration writes on a contextual `y`, or Greek output in capitals (`greek.capitalMarks`), to keep a hiatus, or the accent `greek.kaiAccent` writes on the `καί` of `ϗ`, which read back; `diacritic` identifies it |
+| `added-diacritic` | A diaeresis that transliteration writes on a contextual `y`, or Greek output in capitals (`greek.capitalMarks`), to keep a hiatus, the accent `greek.kaiAccent` writes on the `καί` of `ϗ`, or a breathing that `greek.doubleRho` writes on a double rho read from a transliteration that writes it, which read back; `diacritic` identifies it |
 | `inferred-breathing`     | The absence of a breathing on an initial vowel, which reads back as a smooth breathing, or on a capital rho that starts a word (or the second rho of a pair that a cut word separates), whose `h` reads back as a rough breathing; `diacritic` says which |
 | `changed-case`           | The letter case                                                                                                                     |
 | `removed-glyph-variant`  | A letter form, such as `ϲ`, `ϐ`, or a `σ` at the end of a word; `glyphVariant` identifies it                                        |

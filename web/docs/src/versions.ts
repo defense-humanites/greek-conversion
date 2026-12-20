@@ -13,14 +13,6 @@ declare const __DOCS_VERSIONS__: {
 
 export const VERSIONS = __DOCS_VERSIONS__;
 
-/**
- * The documentation of a release covers its whole major series, whose minor
- * versions only add to it (the stability policy): 1.4.2 is "1.x".
- */
-export function series(version: string): string {
-  return `${version.split(".")[0]}.x`;
-}
-
 /** The same page in the other version: its path below the current base. */
 export function otherVersionHref(pathname: string): string | null {
   const { channel, releaseBase, nextBase } = VERSIONS;
