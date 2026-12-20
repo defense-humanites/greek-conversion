@@ -3,6 +3,7 @@ least time in, and gives what either engine gives. V8 starts once the time
 it would have saved pays for its start: most tests start it at once."""
 
 import gc as collector
+import json
 import os
 import subprocess
 import sys
@@ -573,6 +574,49 @@ except KeyboardInterrupt:
     assert (float(elapsed) < 0.75, engine) == (True, "v8"), elapsed
 
 
+def test_v8_closes_once_a_cancelled_call_has_ended(monkeypatch):
+    # mini-racer frees its context without waiting for a call cancelled, which
+    # crashes the process when that call is only then starting: some 4 times
+    # in 1,000 on macOS.
+    import asyncio
+
+    from py_mini_racer._context import Context
+
+    events = []
+    received = Context.handle_callback_from_v8
+
+    def receive(self, callback_id, handle):
+        received(self, callback_id, handle)
+        if callback_id:  # A call that can be cancelled.
+            events.append("ended")
+
+    monkeypatch.setattr(Context, "handle_callback_from_v8", receive)
+    arguments = json.dumps([LONG * 20, "greek", "transliteration"])
+    for _ in range(20):
+        events.clear()
+        backend = _engine._V8Backend()
+        maker = backend._maker
+
+        class Maker:
+            def __exit__(self, *error, maker=maker):
+                events.append("closed")
+                maker.__exit__(*error)
+
+        backend._maker = Maker()
+        started = threading.Event()
+
+        async def call(backend=backend, started=started):
+            task = asyncio.ensure_future(backend._call("convert", arguments))
+            await asyncio.sleep(0)
+            started.set()
+            await task
+
+        asyncio.run_coroutine_threadsafe(call(), backend._loop)
+        started.wait()
+        backend.close()
+        assert events == ["ended", "closed"]
+
+
 def test_an_interrupted_call_leaves_quickjs():
     # Ctrl+C during a long conversion, of a minute: QuickJS runs a call to
     # its end, but in a thread of its own, so that the caller is interrupted
@@ -1108,6 +1152,7 @@ def test_v8_interrupted_starts_again_after_a_release():
         + """
 import _thread
 import gc as collector
+import json
 
 import time
 

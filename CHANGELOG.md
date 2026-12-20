@@ -5,6 +5,17 @@ project follows [Semantic Versioning](https://semver.org/); the
 [stability policy](docs/stability.md) states what each kind of release may
 change.
 
+## [Unreleased]
+
+### Fixed
+
+- **Python: Ctrl+C under V8 no longer crashes the process, rarely, on
+  macOS.** A conversion interrupted as it was starting could still start
+  while V8 was closing: mini-racer (0.14.1) frees a context without waiting
+  for a call that was cancelled. Some 4 interruptions in 1,000 ended in a
+  segmentation fault, at the next conversion or at exit. The package now
+  waits for the call to end before it closes V8 (#414).
+
 ## [1.0.0] - 2026-12-15
 
 The first stable release of the 1.0 rewrite: `1.0.0-rc.21` under its stable
@@ -3310,6 +3321,7 @@ This prerelease is a complete rewrite of the `0.14.x` conversion engine.
   legacy API.
 - Parcel, Jest, and the legacy prebuilt distribution pipeline.
 
+[Unreleased]: https://github.com/defense-humanites/greek-conversion/compare/v1.0.0...HEAD
 [1.0.0]: https://github.com/defense-humanites/greek-conversion/compare/v1.0.0-rc.21...v1.0.0
 [1.0.0-rc.21]: https://github.com/defense-humanites/greek-conversion/compare/v1.0.0-rc.20...v1.0.0-rc.21
 [1.0.0-rc.20]: https://github.com/defense-humanites/greek-conversion/compare/v1.0.0-rc.19...v1.0.0-rc.20

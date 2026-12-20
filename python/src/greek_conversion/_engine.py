@@ -30,6 +30,7 @@ from __future__ import annotations
 import atexit
 import collections
 import concurrent.futures
+import contextlib
 import importlib.util
 import itertools
 import json
@@ -198,6 +199,7 @@ class _V8Backend:
         except BaseException:
             maker.__exit__(None, None, None)
             raise
+        self._context = context
         self._maker = maker
 
     def _discard(self) -> None:
@@ -205,6 +207,13 @@ class _V8Backend:
         try:
             if self._maker is not None:
                 maker, self._maker = self._maker, None
+                # A thread of mini-racer's own runs the calls, and mini-racer
+                # (0.14.1) frees the context without waiting for one that was
+                # cancelled: the process crashes if that call is only then
+                # starting. The statistics are asked of the same thread,
+                # which gives them once the call has ended.
+                with contextlib.suppress(Exception):
+                    self._context.heap_stats()
                 maker.__exit__(None, None, None)
         finally:
             self._loop.stop()
