@@ -254,7 +254,10 @@ class ConversionSpan:
 
 @dataclass(frozen=True, slots=True)
 class ConversionLoss:
-    """One distinction of a source token that the target does not retain.
+    """One difference between a source token and what the target reads back
+    as: a distinction of the source that the target does not retain, or a
+    mark or letter form that it adds (``added-diacritic``,
+    ``added-glyph-variant``, ``inferred-breathing``).
 
     ``offset`` and ``length`` locate the token in the input, in code points.
     ``diacritic`` is set for the codes about a mark, and ``glyph_variant``
@@ -272,10 +275,11 @@ class ConversionLoss:
 
 @dataclass(frozen=True, slots=True)
 class ConversionResult:
-    """The output of a conversion, whether it lost information, what it lost,
-    and where each source token went. ``diagnostics`` locates the characters
-    kept outside the scope of the character options (``characters``), apart
-    from the losses: it is empty without them."""
+    """The output of a conversion, the differences between its source and
+    what it reads back as (``losses``), whether there is at least one
+    (``lossy``), and where each source token went. ``diagnostics`` locates
+    the characters kept outside the scope of the character options
+    (``characters``), apart from the losses: it is empty without them."""
 
     output: str
     lossy: bool

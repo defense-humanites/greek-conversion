@@ -40,7 +40,9 @@ it starts in. It does not encode the conversion a second time.
 ## Definition of loss
 
 A conversion is lossy when the canonical target document does not retain all
-information present in the canonical source document. The comparison is about
+information present in the canonical source document, or holds a mark or a
+letter form that the source does not have (`added-diacritic`,
+`added-glyph-variant`, `inferred-breathing`). The comparison is about
 letters, case, diacritics, known glyph variants, punctuation meaning, and
 literal tokens—not byte or code-point identity.
 

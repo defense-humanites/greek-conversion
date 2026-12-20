@@ -27,7 +27,12 @@ export type ConversionLossCode =
   | "unrepresented-grapheme"
   | "unrepresented-literal";
 
-/** One source token distinction not retained by the rendered target. */
+/**
+ * One difference between a source token and what the rendered target reads
+ * back as: a distinction of the source that the target does not retain, or a
+ * mark or letter form that it adds (`"added-diacritic"`,
+ * `"added-glyph-variant"`, `"inferred-breathing"`).
+ */
 export interface ConversionLoss {
   /** Stable category suitable for programmatic handling. */
   code: ConversionLossCode;
@@ -96,7 +101,10 @@ export interface ConversionSpan {
 export interface ConversionResult {
   /** Rendered target text. */
   output: string;
-  /** Whether at least one source distinction was lost. */
+  /**
+   * Whether {@link losses} reports at least one difference between the source
+   * and what the output reads back as, an addition alone included.
+   */
   lossy: boolean;
   /** Structured losses in source-token order. */
   losses: readonly ConversionLoss[];

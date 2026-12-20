@@ -810,8 +810,9 @@ const freezeTable = <T>(table: OptionValueTable<T>): OptionValueTable<T> =>
  *
  * {@link resolveConversionOptions} rejects any key or value absent from this
  * table, so it is also the reference for user interfaces and validators. It
- * also rejects one combination of accepted values: `longVowels: "circumflex"`
- * with `circumflexAccent: "circumflex"`.
+ * also rejects two combinations of accepted values: `longVowels:
+ * "circumflex"` with `circumflexAccent: "circumflex"`, and `longVowels:
+ * "grave-circumflex"` without `diacritics.accents: "remove"`.
  */
 export const CONVERSION_OPTION_VALUES: ConversionOptionValues =
   /* @__PURE__ */ Object.freeze({
