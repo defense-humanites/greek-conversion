@@ -1055,18 +1055,21 @@ export function encodeTransliteration(
   // breathings, it is part of a word (`[ρᾰ]`, `-ρεύσομαι`), and in a
   // monotonic one it has no h. Nor on a capital that is a numeral (`Ρʹ`, an
   // overline that the output keeps), that a rho follows, which takes the h
-  // (`ΡΡ` → `RRH`), that a smooth breathing written in place marks (`R̓`;
-  // one that the output leaves out would read back as no breathing, which
-  // takes the h), or that continues a word cut by a hyphen (`ΠΑ-` and
-  // `ΡΑ`), where it takes the h only as the second of a pair (`ΠΥΡ-` and
-  // `ΡΟΣ`). The cut is read on the text written so far, as the output reads
-  // back (cutWord). Uses `wordStart` and `pieces`, as the tokens are written
-  // in order.
+  // (`ΡΡ` → `RRH`), that the source writes with a smooth breathing, left out
+  // of the output or not (`Ρ̓ᾶρος` → `Rãros`, which reads back without a
+  // breathing), or that continues a word cut by a hyphen (`ΠΑ-` and `ΡΑ`),
+  // where it takes the h only as the second of a pair (`ΠΥΡ-` and `ΡΟΣ`).
+  // The cut is read on the text written so far, as the output reads back
+  // (cutWord). Uses `wordStart` and `pieces`, as the tokens are written in
+  // order.
   const suppliesRhoH = (index: number): boolean => {
     if (markedRho || systematicRho) return false;
     const before = doc[index - 1];
     if (before?.kind === "grapheme" && before.letter === "rho") return true;
     const token = rendered[index];
+    const source = doc[index];
+    const after = doc[index + 1];
+    const pairs = after?.kind === "grapheme" && after.letter === "rho";
     const cut = cutWord(pieces, index);
     if (cut >= 0) {
       // The rho may end before marks written apart, as a keraia written as
@@ -1076,16 +1079,16 @@ export function encodeTransliteration(
       return /[rR][hH]?\p{M}*$/u.test(
         pieces.slice(first, cut + 1).join("").normalize("NFD"),
       ) &&
-        !(smoothInPlace && token.kind === "grapheme" &&
-          token.diacritics.has("smooth"));
+        // The smooth breathing of a pair (`ῤῥ`), which greek.doubleRho writes
+        // too, says nothing of the h, unless the output writes it.
+        !(source.kind === "grapheme" && source.diacritics.has("smooth") &&
+          (!pairs || smoothInPlace && token.kind === "grapheme" &&
+              token.diacritics.has("smooth")));
     }
-    const source = doc[index];
-    const after = doc[index + 1];
     return wordStart === index && token.kind === "grapheme" &&
       source.kind === "grapheme" && source.uppercase &&
       !token.diacritics.has("overline") &&
-      !(after?.kind === "grapheme" && after.letter === "rho") &&
-      !(smoothInPlace && token.diacritics.has("smooth")) &&
+      !pairs && !source.diacritics.has("smooth") &&
       !isGreekNumeralContext(rendered, index, context);
   };
 

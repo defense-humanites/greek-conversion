@@ -18,6 +18,20 @@ change.
   of values that `resolveConversionOptions()` rejects, `longVowels:
   "grave-circumflex"` without `diacritics.accents: "remove"`. No conversion
   changes (#405).
+- **A smooth breathing written on a capital rho keeps the `h` away.** Under
+  `transliteration.rho: "contextual"`, the default, which `sbl-general`,
+  `ala-lc-ancient`, and `ala-lc-modern-polytonic` select, a capital rho that
+  starts a word takes the `h` that capitals leave unmarked, unless a smooth
+  breathing says otherwise. One that the output left out was not heard:
+  `Ρ̓ᾶρος`, for whose smooth breathing the LSJ cites Herodian, gave `Rhãros`,
+  which reads back with the rough breathing that the source denies. It gives
+  `Rãros` (`Raros` under `ala-lc-ancient`), as `ῤόδος` gives `ródos`. So
+  does `ῤ` written in capitals by `text.letterCase` (`RÓDOS`, where it gave
+  `RHÓDOS`), and the second rho of a pair that a cut word separates (`πυρ-`
+  and `ῤος`). A capital without a breathing keeps its `h` (`ΡΟΔΟΣ` →
+  `RHODOS`). As `Rãros` reads back without a breathing, converting it again
+  with the same options writes the `h`: `convertDetailed()` reports the
+  breathing removed (#408).
 - **The rough upsilon of a pair, before an iota in a numeral, reads back.**
   In a numeral, which has no diphthong, transliteration writes the `h` right
   before the upsilon (`͵αὑι` → `͵ahyi`, `αὑιʹ` → `ahyiʹ`); its reader moved
@@ -334,13 +348,13 @@ out of scope beside numerals or after a spacing sign.
   syllable in brackets, an ending, a part of a word divided by a dot), which
   the Bailly, among others, writes often, and in a monotonic text it has
   none. A capital takes none either when a smooth breathing is written in
-  place (`R̓`), when it is a numeral whose keraia or overline the output
+  the output (`R̓`), when it is a numeral whose keraia or overline the output
   writes (`Ρʹ`, `Ρ̅`; under `sbl-general` and `ala-lc-ancient`, which leave
   the overline out, `Ρ̅Κ̅` gives `RHK`, which reads back as a word), or when
   it continues a word cut by a hyphen and a line break or a space, or by a
   soft hyphen (`ΠΑ-` and `ΡΑ`), unless it is the second rho of a pair
-  without a smooth breathing written in place (`ΠΥΡ-` and `ΡΟΣ` give `PYR-`
-  and `RHOS`, `Πύρ-` and `ρος` give `Pýr-` and `rhos`); a hyphen between
+  without a smooth breathing written in the output (`ΠΥΡ-` and `ΡΟΣ` give
+  `PYR-` and `RHOS`, `Πύρ-` and `ρος` give `Pýr-` and `rhos`); a hyphen between
   letters joins a compound, whose second part starts a word. The case is
   that of the output, which `text.letterCase` sets: in capitals, every rho
   that starts a word is one. `convertDetailed()` reports the breathing
