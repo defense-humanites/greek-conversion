@@ -211,3 +211,31 @@ python python/scripts/api_reference.py    # the API reference (--check)
 A change to the library's exports, options, or errors may need one to
 `python/js/entry.ts`, whose list of option keys the type check keeps
 complete.
+
+## Pull requests
+
+Pull requests are welcome, for an open issue or for a change that an issue
+has discussed first. A pull request that changes the library or the Python
+package:
+
+- adds a line to the `[Unreleased]` section of `CHANGELOG.md`, under
+  *Added*, *Changed*, or *Fixed*, with the number of the pull request;
+- comes with tests that fail without it, and passes the checks above
+  (`npm run check`, `npm test`, `npm run npm:check`, and, for `python/`,
+  those of the Python package);
+- is reviewed before it is merged. A branch under review is updated by new
+  commits, and by merging `main`, rather than rebased or force-pushed; the
+  maintainer merges it with a merge commit.
+
+If an AI coding agent wrote much of a change, say so in the description of
+the pull request. You answer for it as for code of your own: be ready to
+explain it, and to amend it after review.
+
+The library is under the [MIT license](LICENSE). By opening a pull request,
+you agree that your contribution is published under it; you keep the
+copyright of what you wrote, which the history of the repository records.
+There is no contributor license agreement to sign.
+
+Contributors are thanked, with their GitHub name, in the changelog entry
+of their change and in the release notes. The authors in `CITATION.cff`,
+which say how to cite the library, are those who maintain it.
