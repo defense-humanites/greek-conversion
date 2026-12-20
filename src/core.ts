@@ -158,8 +158,8 @@ export function reencode(
 
 /**
  * Converts text and reports information that the target representation
- * cannot retain, and where each source token was read and written: the
- * result of `convertDetailed()` from the main entry point.
+ * cannot retain, or adds, and where each source token was read and written:
+ * the result of `convertDetailed()` from the main entry point.
  *
  * Both formats are given whole, as `greekFormat`: the output is read back to
  * be compared with the source, and letter forms are compared as the source

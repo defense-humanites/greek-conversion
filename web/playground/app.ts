@@ -2537,6 +2537,7 @@ function update(): void {
   documentPreview.textContent = "";
   documentTable.replaceChildren();
   showDetection();
+  placeThumbs();
   const from = sourceFormat();
   const to = targetFormat();
   keepStyle(from, to);
@@ -3152,9 +3153,68 @@ if (DOCS === "python") {
   }
 }
 
+/*
+ * The selection of a group of segments is one thumb (`.segments::before`),
+ * which slides from the option it leaves to the one chosen, rather than a
+ * border that jumps from one to the other. It takes the place and the size
+ * of the option selected, chosen or detected; the option keeps its text,
+ * bold, and its square. Before the script runs, and if it fails, each
+ * option draws its own selection, as the stylesheet says.
+ *
+ * Its first place, and a place that follows a change of layout (the window
+ * resized, a panel shown, a group wrapping on two lines), are taken without
+ * sliding: only a new choice slides.
+ */
+const segmentGroups = [...document.querySelectorAll<HTMLElement>(".segments")];
+
+function placeThumb(group: HTMLElement): void {
+  const label = group.querySelector<HTMLElement>(
+    "label:has(input:checked), label.detected",
+  );
+  if (label === null) {
+    group.classList.remove("has-thumb");
+    return;
+  }
+  const frame = group.getBoundingClientRect();
+  const box = label.getBoundingClientRect();
+  if (frame.width === 0) return;
+  const x = box.left - frame.left - group.clientLeft;
+  const y = box.top - frame.top - group.clientTop;
+  group.style.setProperty("--thumb-x", `${x}px`);
+  group.style.setProperty("--thumb-y", `${y}px`);
+  group.style.setProperty("--thumb-w", `${box.width}px`);
+  group.style.setProperty("--thumb-h", `${box.height}px`);
+  group.classList.toggle(
+    "thumb-detected",
+    label.classList.contains("detected"),
+  );
+  group.classList.add("has-thumb");
+}
+
+function placeThumbs(): void {
+  for (const group of segmentGroups) placeThumb(group);
+}
+
+/** Puts the thumb in place at once, then lets the next choice slide. */
+function settleThumb(group: HTMLElement): void {
+  group.classList.remove("thumb-ready");
+  placeThumb(group);
+  void group.offsetWidth;
+  group.classList.add("thumb-ready");
+}
+
+const thumbLayout = new ResizeObserver((entries) => {
+  for (const entry of entries) settleThumb(entry.target as HTMLElement);
+});
+for (const group of segmentGroups) {
+  group.addEventListener("change", () => placeThumb(group));
+  thumbLayout.observe(group);
+}
+
 restoreTab();
 restoreCodeLanguage();
 restoreState();
 showPreset();
 renderExamples();
 update();
+for (const group of segmentGroups) settleThumb(group);
