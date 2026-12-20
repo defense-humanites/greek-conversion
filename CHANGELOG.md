@@ -5,6 +5,20 @@ project follows [Semantic Versioning](https://semver.org/); the
 [stability policy](docs/stability.md) states what each kind of release may
 change.
 
+## [Unreleased]
+
+### Fixed
+
+- **Python: a finalizer that converts no longer hangs the process.** The
+  garbage collector may run a finalizer (`__del__`) in the thread of an
+  engine, or while that thread starts: one that converted waited for the
+  call under way, which waited for that thread. This was a known limit of
+  1.0.0 under QuickJS, and of V8. A call made from within another now has a
+  QuickJS of its own, run where it is called. A signal handler that converts
+  during a long call is served so too, and no longer makes the engine start
+  again. V8 is not started while the interpreter ends, where Python 3.11
+  waited for ever (#413).
+
 ## [1.0.0] - 2026-12-15
 
 The first stable release of the 1.0 rewrite: `1.0.0-rc.21` under its stable
@@ -3310,6 +3324,7 @@ This prerelease is a complete rewrite of the `0.14.x` conversion engine.
   legacy API.
 - Parcel, Jest, and the legacy prebuilt distribution pipeline.
 
+[Unreleased]: https://github.com/defense-humanites/greek-conversion/compare/v1.0.0...HEAD
 [1.0.0]: https://github.com/defense-humanites/greek-conversion/compare/v1.0.0-rc.21...v1.0.0
 [1.0.0-rc.21]: https://github.com/defense-humanites/greek-conversion/compare/v1.0.0-rc.20...v1.0.0-rc.21
 [1.0.0-rc.20]: https://github.com/defense-humanites/greek-conversion/compare/v1.0.0-rc.19...v1.0.0-rc.20
