@@ -8,10 +8,12 @@
  *
  * Then one selector for the documentation the page belongs to, TypeScript
  * or Python (`documentations.ts`), and its version (`versions.ts`): the
- * series of the latest release (1.x) or "next", as main is before 1.0.0. It
- * reads "Python · 1.x" (on a phone, "Python" alone, to leave the search
- * field its room), and opens on the documentations, each with its versions
- * where both are deployed. A choice leads to the same page there, or to
+ * latest release, whose tag the root is built from (1.0.0), or "next",
+ * for main. It names the release exactly, which the reader compares with
+ * the version installed, and which still says what a page describes once
+ * a later major series is out. It reads "Python · 1.0.0" (on a phone,
+ * "Python" alone, to leave the search field its room), and opens on the
+ * documentations, each with its versions where both are deployed. A choice leads to the same page there, or to
  * the home of the other documentation when the page has no counterpart.
  * On a Python page, it takes the orange of the written, as the page's mark
  * does (`PageTitle.astro`), so that it reads at once.
@@ -21,14 +23,14 @@
  * than its options.
  */
 import { counterpart, languageOf, LANGUAGES } from "../documentations.ts";
-import { series, VERSIONS } from "../versions.ts";
+import { VERSIONS } from "../versions.ts";
 
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 const here = Astro.url.pathname;
 const root = base.slice(0, -1);
 const path = here.slice(root.length) || "/";
 const language = languageOf(path);
-const released = VERSIONS.release === null ? null : series(VERSIONS.release);
+const released = VERSIONS.release;
 // Before 1.0.0, the root serves main alone: the next release.
 const label = VERSIONS.channel === "next" || released === null
   ? "next"
