@@ -25,12 +25,15 @@ const ABSOLUTE = /^(?:[a-z][a-z\d+.-]*:|#)/i;
 /**
  * What a line of Markdown is, as far as joining lines goes. A line `alone`
  * is neither joined nor refused: a quotation, whose alerts (`> [!NOTE]`)
- * need their lines, a link definition, HTML.
+ * need their lines, a link definition, a block of HTML.
  */
 type Line = "blank" | "code" | "heading" | "item" | "row" | "alone" | "text";
 
 /** The opening of a code block, under a list item's marker too. */
 const FENCE = /^\s*(?:(?:[-*+]|\d{1,9}[.)])\s+)?(`{3,}(?=[^`]*$)|~{3,})/;
+
+/** A quotation, a comment, or a tag of a block of HTML; not `<kbd>` or a URL. */
+const ALONE = /^\s*(?:>|<!--|<\/?(?:details|summary|div|p|table|img|br|hr)\b)/i;
 
 /**
  * The kind of each line. Tables have a `|` before their first cell, and code
@@ -74,7 +77,11 @@ function kinds(lines: readonly string[]): Line[] {
       found.push("item");
     } else if (/^\s*\|/.test(line)) {
       found.push("row");
-    } else if (/^\s*[<>]|^ {0,3}\[[^\]]+\]:/.test(line)) {
+    } else if (
+      ALONE.test(line) ||
+      // In a paragraph, a line that starts as a definition is its text.
+      !["text", "item"].includes(previous) && /^ {0,3}\[[^\]]+\]:/.test(line)
+    ) {
       found.push("alone");
     } else {
       // A paragraph beside the list ends it.

@@ -199,3 +199,13 @@ test("code hides its own links, and no other", () => {
   );
   assert.deepEqual(shown("\\[a\\](a.md), [b](mailto:b@example.org)"), []);
 });
+
+test("a wrapped line that starts with a tag or a bracket is joined", () => {
+  const wrapped =
+    "- See\n  <https://example.org/> for\n  <kbd>Ctrl</kbd>, and\n  [a]: https://b.";
+  assert.equal(
+    draftNotes(wrapped),
+    "- See <https://example.org/> for <kbd>Ctrl</kbd>, and [a]: https://b.",
+  );
+  assert.equal(notesFaults(wrapped).length, 3);
+});

@@ -132,7 +132,8 @@ links, and `npm run check` refuses a file of `release-notes/` with a
 relative link, or with a line that goes on with the paragraph, the item, or
 the table before it. The check reads tables whose rows start with `|`, code
 blocks between fences, and headings written with `#`: other forms of them
-are refused.
+are refused. It leaves quotations and blocks of HTML alone: write each of
+their paragraphs on one line too.
 
 A correction of the notes of a published release goes through a pull
 request on `release-notes/`, then the workflow *Release notes*
