@@ -289,7 +289,7 @@ The cases:
   the writer writes on the vowel before and the reader leaves as a
   literal (`ef́̄`, from transliteration, gives `εὔ̄` in Greek, then `εῡ̓́`),
   and such an upsilon with two breathings, which `validateDocument()`
-  rejects (`αὐ̔` gives `haf̓`);
+  rejects (`αὐ̔τ` gives `haf̓t`);
 - under `transliteration.keraia: "acute-comma"`, as `bnf-ancient` writes
   it, a combining mark typed on a keraia, which the acute of the keraia
   takes onto its letter, where it reads back as the letter's, or an
