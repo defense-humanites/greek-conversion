@@ -110,7 +110,7 @@ Default transliteration has these intrinsic ambiguities:
   whether it was marked rough: `ΡΟΔΟΣ` and `ῬΟΔΟΣ` both give `RHODOS`, which
   reads back with a rough breathing on the rho, and `convertDetailed()`
   reports the breathing inferred, beside the smooth one removed if the
-  source has one (`Ρ̓όδος` → `Rhódos`); so does the `h` of the second rho of a
+  source has one (`Ρ̓όδος`); so does the `h` of the second rho of a
   pair that a word cut at the end of a line separates (`Πύρ-` and `ρος` give
   `Pýr-` and `rhos`), where a pair in one word (`rrh`) reads back as one;
 - an initial vowel with explicit quantity has no inferred smooth breathing, so
