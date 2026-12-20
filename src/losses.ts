@@ -155,8 +155,8 @@ export interface OutputPositions {
 
 /**
  * Compares the source document with the target read back from the output and
- * reports what the target does not retain, or adds. `spans` gives the position of
- * each source token in the input, carried by the losses.
+ * reports what the target does not retain, or adds. `spans` gives the
+ * position of each source token in the input, carried by the losses.
  *
  * When both documents have the same tokens letter for letter, each source
  * token is compared with the target token at the same index. Otherwise they
