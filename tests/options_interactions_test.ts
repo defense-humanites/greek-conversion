@@ -542,6 +542,63 @@ test("keeps each rough breathing where the output reads it back", () => {
       greek,
     );
   }
+  // Nor does the upsilon of such a pair start one with the iota after it,
+  // which the `y` would otherwise part from it (#368): without loss, under
+  // every value of `upsilon`.
+  for (const upsilon of CONVERSION_OPTION_VALUES.transliteration.upsilon) {
+    for (
+      const greek of [
+        "͵αὑι",
+        "͵εὑί",
+        "͵ηὑια",
+        "͵ωὑι",
+        "͵Οὑι",
+        "͵αὑϊ",
+        "͵αυἱ",
+        "͵ιὑϊ",
+        "αὑιʹ",
+        "͵ἁυι",
+      ]
+    ) {
+      const options = { transliteration: { upsilon } };
+      const result = convertDetailed(
+        greek,
+        "greek",
+        "transliteration",
+        options,
+      );
+      assertEquals(result.losses, []);
+      assertNfcEquals(
+        convert(result.output, "transliteration", "greek", options),
+        greek,
+      );
+    }
+  }
+  for (
+    const [greek, latin, preset] of [
+      ["͵ηὑι", "͵īhyi", "iso-843-type-1"],
+      ["͵ωὑι", "͵ōhyi", "sbl-general"],
+      ["͵ωὑι", "͵ohyi", "iso-843-type-2"],
+    ] as const
+  ) {
+    assertNfcEquals(t(greek, { preset }), latin);
+    assertNfcEquals(
+      convert(latin, "transliteration", "transliteration", { preset }),
+      latin,
+    );
+  }
+  // Two breathings make two groups, in a numeral or not.
+  assertNfcEquals(
+    convert("͵hahui", "transliteration", "greek"),
+    "͵ἁυἱ",
+  );
+  // Outside a numeral, the `h` goes before the whole pair after it.
+  assertNfcEquals(
+    convert("bahyi", "transliteration", "greek", {
+      transliteration: { upsilon: "y" },
+    }),
+    "βαυἱ",
+  );
   // Under the BnF keraiai, the rule holds where the keraia reads back as one:
   // `ʹ` after an accent. An acute on a vowel reads back as an accent, and
   // the pair is written as elsewhere.
