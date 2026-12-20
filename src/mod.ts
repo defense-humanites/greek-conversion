@@ -240,7 +240,7 @@ export function reencode(
 
 /**
  * Converts text and reports information that the target representation cannot
- * retain, and where each source token was read and written.
+ * retain, or adds, and where each source token was read and written.
  *
  * Unicode composition and tonos/oxia are representational differences and are
  * not reported as loss. A letter form of the source (`glyphVariant`) is

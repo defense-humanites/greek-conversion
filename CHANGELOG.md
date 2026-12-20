@@ -22,6 +22,18 @@ change.
   `convertDetailed()` reports a loss where Beta Code or transliteration
   gives Greek such a mark, which reads back as an apostrophe (#411).
 
+### Fixed
+
+- **What the documentation says of losses, and of the values refused
+  together.** `ConversionLoss` and `ConversionResult.lossy` are described as
+  what they report: differences between the source and what the output reads
+  back as, a mark or a letter form that the output adds (`added-diacritic`,
+  `added-glyph-variant`) or reads back with (`inferred-breathing`) as well
+  as what it does not keep. `CONVERSION_OPTION_VALUES` names the second pair
+  of values that `resolveConversionOptions()` rejects, `longVowels:
+  "grave-circumflex"` without `diacritics.accents: "remove"`. No conversion
+  changes (#405).
+
 ## [1.0.0] - 2026-12-15
 
 The first stable release of the 1.0 rewrite: `1.0.0-rc.21` under its stable

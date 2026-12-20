@@ -1,5 +1,6 @@
 // @ts-check
 import { unified } from "@astrojs/markdown-remark";
+import sitemap from "@astrojs/sitemap";
 import starlight from "@astrojs/starlight";
 import { defineConfig } from "astro/config";
 import starlightTypeDoc, { typeDocSidebarGroup } from "starlight-typedoc";
@@ -700,6 +701,10 @@ export default defineConfig({
       ],
       sidebar: SIDEBAR,
     }),
+    // The sitemap, which Starlight would add by itself, declared here to list
+    // the playground beside the pages: a static page of its own
+    // (`scripts/build_site.ts`), served at `playground/` next to them.
+    sitemap({ customPages: [`${SITE}${BASE}/playground/`] }),
     llmsTxt({
       site: SITE,
       base: BASE,
