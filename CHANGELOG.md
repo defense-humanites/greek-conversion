@@ -56,6 +56,11 @@ change.
   loss. Where the options remove the diaeresis of `͵αὑϊ`, that loss is now
   reported. The [guarantees](docs/guarantees.md) listed the form among the
   exceptions to idempotence (#409).
+- **Python: Ctrl+C under V8 no longer crashes the process.** It did so
+  rarely, as seen on macOS: a conversion interrupted as it was starting
+  could still start while V8 was closing, at the next conversion or at exit,
+  since mini-racer (0.14.1) frees a context without waiting for a call that
+  was cancelled. The package now waits for it (#414).
 
 ## [1.0.0] - 2026-12-15
 
