@@ -173,8 +173,8 @@ def convert_detailed(
 ) -> ConversionResult
 ```
 
-Converts text and reports what the target cannot retain, and where each
-source token was read and written.
+Converts text and reports what the target cannot retain, or adds, and
+where each source token was read and written.
 
 ```python
 >>> result = convert_detailed("Θεσσαλονίκη", "greek",
@@ -401,10 +401,11 @@ Frozen dataclasses. Positions are in characters of the strings, as Python indexe
 class ConversionResult
 ```
 
-The output of a conversion, whether it lost information, what it lost,
-and where each source token went. `diagnostics` locates the characters
-kept outside the scope of the character options (`characters`), apart
-from the losses: it is empty without them.
+The output of a conversion, the differences reported between its
+source and what it reads back as (`losses`), whether there is at least
+one (`lossy`), and where each source token went. `diagnostics`
+locates the characters kept outside the scope of the character options
+(`characters`), apart from the losses: it is empty without them.
 
 | Field | Type |
 | --- | --- |
@@ -420,7 +421,10 @@ from the losses: it is empty without them.
 class ConversionLoss
 ```
 
-One distinction of a source token that the target does not retain.
+One difference between a source token and what the target reads back
+as: a distinction of the source that the target does not retain, or a
+mark or letter form that it adds (`added-diacritic`,
+`added-glyph-variant`) or reads back with (`inferred-breathing`).
 
 `offset` and `length` locate the token in the input, in code points.
 `diacritic` is set for the codes about a mark, and `glyph_variant`
