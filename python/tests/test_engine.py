@@ -1382,6 +1382,163 @@ print(gc.convert(long, "greek", "beta-code")[:5], set(made))
     assert output == "*qouk {'*qouk'}"
 
 
+def test_a_call_after_v8_has_answered():
+    # V8's thread gives its answer, then ends what it was doing: the caller
+    # may be gone by then, and no call be under way, while a conversion by V8
+    # would still wait for that thread.
+    output = run(
+        PRELUDE.format(mode="v8")
+        + """
+import time
+from py_mini_racer import _mini_racer
+
+gc.convert("λόγος", "greek", "beta-code")
+made = []
+handle = _mini_racer.Context.handle_callback_from_v8
+
+
+def convert(self, callback_id, *args):
+    handle(self, callback_id, *args)
+    if callback_id and not made:  # The answer of the call itself.
+        while _engine._caller is not None:
+            time.sleep(0.001)
+        made.append(gc.convert("λόγος", "greek", "beta-code"))
+
+
+_mini_racer.Context.handle_callback_from_v8 = convert
+print(gc.convert(long, "greek", "beta-code")[:5])
+while not made:
+    time.sleep(0.001)
+print(made, gc.convert(long, "greek", "beta-code")[:5])
+"""
+    )
+    assert output == "*qouk\n['lo/gos'] *qouk"
+
+
+def test_a_finalizer_that_the_c_code_of_ctypes_sets_off():
+    # Under Python 3.11, the collector runs where C code allocates: ctypes
+    # does before it enters mini-racer's callback, and the finalizer is then
+    # the first Python of its thread.
+    output = run(
+        PRELUDE.format(mode="v8")
+        + """
+import gc as collector
+
+gc.convert("λόγος", "greek", "beta-code")
+made = []
+
+
+class Late:
+    def __init__(self):
+        self.itself = self
+
+    def __del__(self):
+        made.append(gc.convert("λόγος", "greek", "beta-code"))
+
+
+for threshold in range(37, 45):
+    collector.set_threshold(threshold)
+    for _ in range(50):
+        Late()
+        gc.convert(long, "greek", "beta-code")
+print(set(made))
+""",
+        runs=1,
+    )
+    assert output == "{'lo/gos'}"
+
+
+def test_a_finalizer_while_engine_name_starts_v8():
+    # And while set_engine() closes it: neither is a call, and the calls made
+    # within them, in the caller or in the thread that starts, hung.
+    output = run(
+        PRELUDE.format(mode="v8")
+        + """
+made = []
+
+
+def convert():
+    made.append(gc.convert("λόγος", "greek", "beta-code"))
+
+
+class Thread(_engine._EngineThread):
+    def _set_ident(self):
+        convert()
+        super()._set_ident()
+
+
+class Backend(_engine._V8Backend):
+    def _on_loop(self, run):
+        convert()
+        return super()._on_loop(run)
+
+    def close(self):
+        convert()
+        super().close()
+        convert()
+
+
+_engine._EngineThread = Thread
+_engine._FACTORIES["v8"] = Backend
+print(gc.engine_name(), list(_engine._backends), made)
+gc.set_engine("quickjs")
+print(list(_engine._backends), made, _engine._caller)
+"""
+    )
+    assert output == (
+        "v8 ['v8'] ['lo/gos', 'lo/gos']\n"
+        "[] ['lo/gos', 'lo/gos', 'lo/gos', 'lo/gos'] None"
+    )
+
+
+def test_gevent_patched_after_the_import():
+    # V8's thread is then a greenlet of the main one: V8 cannot start, and
+    # the main thread is not taken for that of an engine ever after.
+    pytest.importorskip("gevent")
+    output = run(
+        PRELUDE.format(mode="v8")
+        + """
+from gevent import monkey
+
+monkey.patch_all()
+for _ in range(2):
+    try:
+        gc.convert("λόγος", "greek", "beta-code")
+    except Exception:
+        print("no V8", _engine._within_a_call())
+gc.set_engine("quickjs")
+print(gc.convert("λόγος", "greek", "beta-code"), list(_engine._backends))
+"""
+    )
+    assert output == (
+        "no V8 False\nno V8 False\nlo/gos ['quickjs']"
+    )
+
+
+def test_a_quickjs_that_does_not_load_says_why():
+    script = """
+import sys
+
+
+class Finder:
+    @staticmethod
+    def find_spec(name, path=None, target=None):
+        if name == "_quickjs":
+            raise ImportError("a library is missing")
+
+
+sys.meta_path.insert(0, Finder)
+import greek_conversion as gc
+
+gc.set_engine("quickjs")
+try:
+    gc.convert("λόγος", "greek", "beta-code")
+except ImportError as error:
+    print(error)
+"""
+    assert run(script).endswith("pip install quickjs-ng (a library is missing).")
+
+
 @pytest.mark.parametrize("mode", ["quickjs", "v8"])
 def test_what_a_call_within_another_may_do(mode):
     # Options prepared in the spare engine, errors, the engine's name, and
