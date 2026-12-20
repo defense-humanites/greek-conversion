@@ -1055,9 +1055,9 @@ export function encodeTransliteration(
   // breathings, it is part of a word (`[ρᾰ]`, `-ρεύσομαι`), and in a
   // monotonic one it has no h. Nor on a capital that is a numeral (`Ρʹ`, an
   // overline that the output keeps), that a rho follows, which takes the h
-  // (`ΡΡ` → `RRH`), that a smooth breathing written in place marks (`R̓`;
-  // one that the output leaves out would read back as no breathing, which
-  // takes the h), or that continues a word cut by a hyphen (`ΠΑ-` and
+  // (`ΡΡ` → `RRH`), that a smooth breathing written in the output marks
+  // (`R̓`; one that the output leaves out would read back as no breathing,
+  // which takes the h), or that continues a word cut by a hyphen (`ΠΑ-` and
   // `ΡΑ`), where it takes the h only as the second of a pair (`ΠΥΡ-` and
   // `ΡΟΣ`). The cut is read on the text written so far, as the output reads
   // back (cutWord). Uses `wordStart` and `pieces`, as the tokens are written

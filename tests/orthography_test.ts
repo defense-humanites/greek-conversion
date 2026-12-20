@@ -493,6 +493,55 @@ test("writes the h of a rho that starts a word in capitals", () => {
     losses("Rodos", "transliteration", { source: { preset: "bnf-ancient" } }),
     ["inferred-breathing:rough@0"],
   );
+  // A smooth breathing that the output leaves out does not keep the h away:
+  // beside its removal, the rough breathing read back is reported too, which
+  // the source denies (#395).
+  for (
+    const [greek, options, output] of [
+      ["Ρ̓όδος", { preset: "ala-lc-ancient" }, "Rhodos"],
+      ["᾿Ρόδος", { preset: "ala-lc-ancient" }, "Rhodos"],
+      ["Ρ̓όδος", { preset: "sbl-general" }, "Rhodos"],
+      ["Ρ̓όδος", {}, "Rhódos"],
+    ] as const
+  ) {
+    const result = convertDetailed(greek, "greek", "transliteration", options);
+    assertNfcEquals(result.output, output);
+    assertEquals(
+      result.losses.filter(({ index }) => index === 0).map((
+        { code, diacritic, offset, length },
+      ) => [code, diacritic, offset, length]),
+      [
+        ["removed-diacritic", "smooth", 0, 2],
+        ["inferred-breathing", "rough", 0, 2],
+      ],
+    );
+  }
+  // In capitals, beside the case, and on the second rho of a pair cut by a
+  // hyphen; and from a transliteration that marks rho, once.
+  assertEquals(
+    losses("ῤ", "greek", { text: { letterCase: "uppercase" } }),
+    [
+      "changed-case:undefined@0",
+      "removed-diacritic:smooth@0",
+      "inferred-breathing:rough@0",
+    ],
+  );
+  assertEquals(losses("πυρ-\nῤος", "greek", {}), [
+    "removed-diacritic:smooth@5",
+    "inferred-breathing:rough@5",
+  ]);
+  assertEquals(
+    losses("R̓odos", "transliteration", { source: { preset: "bnf-ancient" } }),
+    ["removed-diacritic:smooth@0", "inferred-breathing:rough@0"],
+  );
+  // Not where the rho takes no h: a lowercase one, or one written `r̓`; nor
+  // where the h read on it is that of the vowel.
+  assertEquals(losses("ῤόδος", "greek", {}), ["removed-diacritic:smooth@0"]);
+  assertEquals(losses("Ρ̓όδος", "greek", { preset: "bnf-ancient" }), []);
+  assertEquals(losses("Ρ̓ἁ", "greek", { preset: "iso-843-type-1" }), [
+    "removed-diacritic:smooth@0",
+    "removed-diacritic:rough@1",
+  ]);
   // Where the h is that of the vowel group, merged into a rho that writes
   // none, the rough breathing that the rho reads back is reported added, as
   // in rc.19.

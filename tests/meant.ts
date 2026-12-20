@@ -33,5 +33,33 @@ export interface MeantChange {
   reason: string;
 }
 
+/**
+ * The JSON of a detailed result without the rough breathings inferred on a
+ * rho whose smooth breathing the output leaves out.
+ */
+function withoutRoughOfSmoothRho(result: string): string {
+  const { losses, ...rest } = JSON.parse(result);
+  return JSON.stringify({
+    ...rest,
+    losses: losses.filter((
+      loss: { code: string; diacritic?: string; message: string },
+    ) =>
+      !(loss.code === "inferred-breathing" && loss.diacritic === "rough" &&
+        loss.message.includes("where the source has a smooth breathing"))
+    ),
+  });
+}
+
 /** The changes of output that are meant. */
-export const MEANT: readonly MeantChange[] = [];
+export const MEANT: readonly MeantChange[] = [
+  {
+    // A rho with a smooth breathing, or a spacing one before it.
+    input: /ῤ|[ρΡ]\p{M}*\u0313|[᾿᾽’'].*Ρ|r\)|\*\)r|r\u0313/iu,
+    differs: (reference, current) =>
+      reference.startsWith("{") &&
+      JSON.stringify(withoutRoughOfSmoothRho(reference)) ===
+        JSON.stringify(withoutRoughOfSmoothRho(current)),
+    reason:
+      "convertDetailed() also reports the rough breathing that a rho reads back with from the h of transliteration, where the output leaves out its smooth breathing (#395).",
+  },
+];

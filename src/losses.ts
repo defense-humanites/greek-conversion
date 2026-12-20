@@ -222,6 +222,11 @@ export function findConversionLosses(
       );
     } else {
       addTokenLoss(losses, source, target, index, counterpart, sameGlyph);
+      // A rho that loses its smooth breathing may read back with the rough
+      // one, which the source denies: a second difference.
+      inferredRho = counterpart !== undefined &&
+        losesSmooth(source[index], target[counterpart]) &&
+        addInferredRough(losses, source, target, index, counterpart, at);
     }
     if (kaiSymbols && counterpart !== undefined) {
       addKaiAccent(losses, source, target, index, counterpart);
@@ -696,6 +701,63 @@ function includesMarks(
   return true;
 }
 
+/** Whether the target leaves out the smooth breathing of a source letter. */
+function losesSmooth(source: Token, target: Token): boolean {
+  return source.kind === "grapheme" && target.kind === "grapheme" &&
+    source.diacritics.has("smooth") && !target.diacritics.has("smooth");
+}
+
+/**
+ * Reports the rough breathing that a rho without one reads back with, from
+ * the `h` that transliteration writes under `rho: "contextual"` on a capital
+ * rho that starts a word, or on the second rho of a pair that a cut word
+ * separates. Returns whether it did.
+ */
+function addInferredRough(
+  losses: Losses,
+  source: Document,
+  target: Document,
+  index: number,
+  targetIndex: number,
+  positions: () => OutputPositions,
+): boolean {
+  const sourceToken = source[index];
+  const targetToken = target[targetIndex];
+  if (
+    sourceToken.kind !== "grapheme" || targetToken.kind !== "grapheme" ||
+    sourceToken.letter !== "rho" || targetToken.letter !== "rho" ||
+    !targetToken.diacritics.has("rough") ||
+    sourceToken.diacritics.has("rough") ||
+    source[index - 1]?.kind === "grapheme"
+  ) return false;
+  // An h that is the breathing of the next vowel group, merged into the
+  // rho (`ρἁ` → `rha` under `rho: "marked"`, or a rho of a numeral), reads
+  // back on the rho: that breathing is reported removed from its vowel,
+  // and the rho infers none of its own. A rough breathing missing from a
+  // vowel nearby only suggests it; the rho wrote the h itself if the rho
+  // read back ends within what it wrote (`ρἁ` → `rha` under
+  // `roughBreathing: "remove"`, `ρἁι` → `rhhai`).
+  const mergedFromVowel = [1, 2].some((step) => {
+    const after = source[index + step];
+    const read = target[targetIndex + step];
+    return after?.kind === "grapheme" && after.diacritics.has("rough") &&
+      !(read?.kind === "grapheme" && read.diacritics.has("rough"));
+  });
+  if (mergedFromVowel) {
+    const { written, read } = positions();
+    if (read.ends[targetIndex] > written.ends[index]) return false;
+  }
+  losses.add(
+    "inferred-breathing",
+    index,
+    sourceToken.diacritics.has("smooth")
+      ? "The target representation writes the h of a rho that Greek orthography always aspirates, where the source has a smooth breathing that the output leaves out; a rough breathing is inferred when the target is read back."
+      : "The target representation writes the h of a rho that Greek orthography always aspirates and the source leaves unmarked: a capital rho that starts a word, or the second rho of a pair that a cut word separates; the breathing is inferred when the target is read back.",
+    "rough",
+  );
+  return true;
+}
+
 /**
  * Reports a smooth breathing that the target carries on a vowel the source
  * left unmarked, and a rough one on a rho, which transliteration under
@@ -719,36 +781,15 @@ function addInferredBreathing(
 ): boolean {
   const sourceToken = source[index];
   const targetToken = target[targetIndex];
-  if (
-    sourceToken.kind === "grapheme" && targetToken.kind === "grapheme" &&
-    sourceToken.letter === "rho" && targetToken.diacritics.has("rough") &&
-    !BREATHINGS.some((mark) => sourceToken.diacritics.has(mark)) &&
-    source[index - 1]?.kind !== "grapheme"
-  ) {
-    // An h that is the breathing of the next vowel group, merged into the
-    // rho (`ρἁ` → `rha` under `rho: "marked"`, or a rho of a numeral), reads
-    // back on the rho: that breathing is reported removed from its vowel,
-    // and the rho infers none of its own. A rough breathing missing from a
-    // vowel nearby only suggests it; the rho wrote the h itself if the rho
-    // read back ends within what it wrote (`ρἁ` → `rha` under
-    // `roughBreathing: "remove"`, `ρἁι` → `rhhai`).
-    const mergedFromVowel = [1, 2].some((step) => {
-      const after = source[index + step];
-      const read = target[targetIndex + step];
-      return after?.kind === "grapheme" && after.diacritics.has("rough") &&
-        !(read?.kind === "grapheme" && read.diacritics.has("rough"));
-    });
-    if (mergedFromVowel) {
-      const { written, read } = positions();
-      if (read.ends[targetIndex] > written.ends[index]) return false;
-    }
-    losses.add(
-      "inferred-breathing",
+  if (sourceToken.kind === "grapheme" && sourceToken.letter === "rho") {
+    return addInferredRough(
+      losses,
+      source,
+      target,
       index,
-      "The target representation writes the h of a rho that Greek orthography always aspirates and the source leaves unmarked: a capital rho that starts a word, or the second rho of a pair that a cut word separates; the breathing is inferred when the target is read back.",
-      "rough",
+      targetIndex,
+      positions,
     );
-    return true;
   }
   if (
     sourceToken.kind !== "grapheme" || targetToken.kind !== "grapheme" ||
