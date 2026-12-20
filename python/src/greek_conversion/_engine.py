@@ -22,7 +22,9 @@ runs where it is made.
 :func:`set_engine`, or the environment variable ``GREEK_CONVERSION_ENGINE``,
 chooses one engine, or the mode; without V8, QuickJS serves alone. Calls
 are serialized by a lock, since neither binding allows concurrent calls
-into one context.
+into one context. A call made from within another, by a finalizer that the
+garbage collector runs, cannot wait for it: it has an engine of its own
+(:func:`_within_a_call`).
 """
 
 from __future__ import annotations
@@ -54,6 +56,17 @@ try:
     from _queue import SimpleQueue as _SimpleQueue
 except ImportError:  # pragma: no cover - PyPy.
     from queue import _PySimpleQueue as _SimpleQueue  # type: ignore[attr-defined,no-redef]
+
+# Loaded with the package, as is the folder of the bundle (`_BUNDLE`), and not
+# at the first call: a finalizer that converts in the middle of it would
+# find the modules half loaded.
+try:
+    import quickjs as _quickjs  # type: ignore[import-untyped]
+
+    _quickjs_error = None
+except ImportError as error:  # Said when QuickJS is to start (`_create()`).
+    _quickjs = None
+    _quickjs_error = str(error)
 
 # What the engines do, for a program that looks into it: each engine started,
 # started again, or closed, at the DEBUG level. Events that happen once or
@@ -88,6 +101,32 @@ def shown(value: object) -> str:
     return f"{kind} {text}"
 
 
+# The number of the thread that asks, as the system knows it: taken here,
+# before gevent or eventlet may replace it with that of a greenlet.
+_thread_number = threading.get_ident
+# The threads of the engines that run, by number.
+_serving: set[int] = set()
+
+
+class _EngineThread(threading.Thread):
+    """A thread that serves an engine: the calls wait for it, so that a
+    finalizer that the garbage collector runs there must not wait for them
+    (:func:`_within_a_call`)."""
+
+    # Until it forks: in the child, it is the main thread, and serves none.
+    serves = True
+
+    def run(self) -> None:
+        number = _thread_number()
+        if not _green():
+            # gevent's or eventlet's is a greenlet of the thread that asks.
+            _serving.add(number)
+        try:
+            super().run()
+        finally:
+            _serving.discard(number)
+
+
 class _Backend(Protocol):
     name: str
     # Set when started: what the objects made in it belong to.
@@ -98,10 +137,11 @@ class _Backend(Protocol):
     def close(self) -> None: ...
 
 
+_BUNDLE = resources.files("greek_conversion").joinpath("_bundle")
+
+
 def _read(name: str) -> str:
-    return resources.files("greek_conversion").joinpath("_bundle", name).read_text(
-        encoding="utf-8"
-    )
+    return _BUNDLE.joinpath(name).read_text(encoding="utf-8")
 
 
 # Whether mini-racer was initialized in a main thread, in this process or
@@ -154,7 +194,7 @@ class _V8Backend:
         self._interrupted = False
         self._maker: Any = None
         self._loop = asyncio.new_event_loop()
-        self._thread = threading.Thread(
+        self._thread = _EngineThread(
             target=self._serve, name="greek-conversion-v8", daemon=True
         )
         self._thread.start()
@@ -362,11 +402,13 @@ class _Job:
 class _QuickJSBackend:
     name = "quickjs"
     serial: int
+    # Whether the long calls run in the engine's thread.
+    apart = True
 
     def __init__(self) -> None:
-        import quickjs  # type: ignore[import-untyped]
-
-        self._context = quickjs.Context()
+        if _quickjs is None:
+            raise ImportError(_quickjs_error)
+        self._context = _quickjs.Context()
         self._context.eval(_read("polyfills.js"))
         self._context.eval(_read("greek_conversion.js"))
         self._call: Callable[[str, str], str] = self._context.eval(
@@ -389,6 +431,7 @@ class _QuickJSBackend:
     def call(self, operation: str, args_json: str) -> str:
         if (
             len(args_json) < _QUICKJS_APART_FROM
+            or not self.apart
             or _quickjs_in_place
             # The interpreter ends, and with it the threads: the engine's
             # would never answer.
@@ -469,7 +512,7 @@ class _QuickJSBackend:
 
     def _start(self) -> threading.Thread:
         self._jobs = _SimpleQueue()
-        thread = threading.Thread(
+        thread = _EngineThread(
             target=self._run,
             args=(self._jobs,),
             name="greek-conversion-quickjs",
@@ -550,6 +593,91 @@ _abandoned: list[_Backend] = []
 _pending: collections.deque[tuple[str, tuple[int, int], int]] = collections.deque()
 
 
+# The thread whose call is under way, or that starts or closes an engine, by
+# number, or None. Set with the lock held.
+_caller: int | None = None
+# Whether the engines are to be closed at the next call: set_engine() was
+# called from within one.
+_close_next = False
+
+_SPARE = "spare"
+# The engine of the calls made from within another: QuickJS, run where they
+# are made. Its lock is taken last, and nothing is waited for while it is
+# held. The objects made in it belong to the engine "spare", and wait in a
+# queue of their own to be released there.
+_spare: _QuickJSBackend | None = None
+_spare_lock = threading.RLock()
+_spare_pending: collections.deque[tuple[str, tuple[int, int], int]] = (
+    collections.deque()
+)
+
+
+def _within_a_call() -> bool:
+    """Whether the thread that asks is within a call, its own or one that
+    waits for it, which a finalizer (``__del__``) that converts is, when the
+    garbage collector runs it there:
+
+    - in the thread whose call is under way, where the lock, which that
+      thread holds, would let it in: it would find the engine half-way
+      through a call, and take it for one that was interrupted. A signal
+      handler that converts is there too;
+    - in the thread of an engine, or one that V8 calls Python from: the
+      call under way waits for that thread, which would wait for the lock.
+
+    Such a call is given the spare engine, and takes nothing of the one
+    under way."""
+    number = _thread_number()
+    if number in _serving:
+        return True
+    if _caller == number:
+        # The lock tells, if an interruption kept the call from saying that
+        # it had ended.
+        return _lock._is_owned()  # type: ignore[attr-defined,no-any-return]
+    thread = threading._active.get(number)  # type: ignore[attr-defined]
+    if thread is not None and not isinstance(thread, threading._DummyThread):
+        return isinstance(thread, _EngineThread) and thread.serves
+    # A thread that `threading` does not know: one that has not finished
+    # starting, or one of C code, as V8's are, which the frame that they
+    # start with tells.
+    frame = sys._getframe()
+    while frame.f_back is not None:
+        frame = frame.f_back
+    if str(frame.f_globals.get("__name__")).startswith("py_mini_racer"):
+        return True
+    if _green():
+        return False
+    if sys.version_info < (3, 12) and _v8_initialized_in_main is not None:
+        # The collector runs wherever C code allocates, before the first
+        # frame of mini-racer too: nothing tells V8's threads from those of
+        # other C code, which are all served apart.
+        return True
+    return any(
+        isinstance(thread, _EngineThread)
+        for thread in list(threading._limbo)  # type: ignore[attr-defined]
+    )
+
+
+def _spare_engine() -> _QuickJSBackend:
+    """The spare engine, started if needed, with the objects collected that
+    it holds released. Called with its lock held."""
+    global _spare
+    backend = _spare
+    if backend is None:
+        backend = cast("_QuickJSBackend", _create("quickjs"))
+        backend.serial = next(_serials)
+        # In place, whatever the length: a call must wait for no thread.
+        backend.apart = False
+        _spare = backend
+    ids = []
+    while _spare_pending:
+        _, made_by, id_ = _spare_pending.popleft()
+        if made_by == _owner(backend):
+            ids.append(id_)
+    if ids:
+        _raw(backend, "release", (ids,))
+    return backend
+
+
 def _owner(backend: _Backend) -> tuple[int, int]:
     return (os.getpid(), backend.serial)
 
@@ -560,9 +688,11 @@ def _installed(engine: str) -> bool:
 
 def _close_all() -> None:
     """Closes the engines started. Called with the lock held."""
-    global _savings, _v8_failed
+    global _savings, _spare, _v8_failed
     _savings = 0.0
     _v8_failed = False
+    # A call that has it keeps it to its end.
+    _spare = None
     backends = list(_backends.values())
     # Forgotten first: interrupted, a closing leaves no engine closed in use.
     _backends.clear()
@@ -587,7 +717,7 @@ def set_engine(name: Engine | None) -> None:
     :raises ValueError: if the name is not ``"auto"``, ``"v8"``,
         ``"quickjs"``, or ``None``.
     """
-    global _requested, _mode
+    global _caller, _close_next, _requested, _mode
     if isinstance(name, str):
         # The text of a string, as a plain one, checked as
         # such: its `__str__` and its `__eq__` are its own (a `(str, Enum)`
@@ -601,12 +731,26 @@ def set_engine(name: Engine | None) -> None:
     if name is not None and (not isinstance(name, str) or name not in MODES):
         given = repr(name) if isinstance(name, str) else shown(name)
         raise ValueError(f"Unknown engine: {given}; expected one of {MODES}.")
-    with _lock:
-        if _backends:
-            _log.debug("Closed by set_engine(): %s.", ", ".join(sorted(_backends)))
-        _close_all()
+    if _within_a_call():
+        # The engine of the call under way serves it to its end.
         _requested = name
         _mode = None
+        _close_next = True
+        return
+    with _lock:
+        try:
+            _caller = _thread_number()
+            if _backends:
+                _log.debug(
+                    "Closed by set_engine(): %s.", ", ".join(sorted(_backends))
+                )
+            # First: a finalizer that calls set_engine() meanwhile is heard.
+            _requested = name
+            _mode = None
+            _close_next = False
+            _close_all()
+        finally:
+            _caller = None
 
 
 def engine_name() -> Engine:
@@ -616,11 +760,18 @@ def engine_name() -> Engine:
     >>> engine_name() in ("auto", "v8", "quickjs")
     True
     """
+    global _caller
+    if _within_a_call():
+        return _resolve_mode()
     with _lock:
-        mode = _resolve_mode()
-        if mode != "auto":
-            _get(mode)
-        return mode
+        try:
+            _caller = _thread_number()
+            mode = _resolve_mode()
+            if mode != "auto":
+                _get(mode)
+            return mode
+        finally:
+            _caller = None
 
 
 def _resolve_mode() -> Engine:
@@ -662,6 +813,11 @@ def _get(name: str) -> _Backend:
     V8 fails to start, for the rest of the process. Called with the lock
     held."""
     global _v8_failed
+    if name == "v8" and sys.is_finalizing():
+        # The interpreter ends, and with it the threads: V8's would never
+        # start, nor answer. QuickJS converts where it is called, if it can
+        # still start, and raises otherwise.
+        name = "quickjs"
     backend = _backends.get(name)
     restarted = False
     if backend is not None and getattr(backend, "interrupted", False):
@@ -834,7 +990,10 @@ def _before_fork() -> None:
     another holds it. QuickJS's thread, idle, is ended first: Python warns
     against a fork in a process of several threads, and the child would not
     have it."""
+    global _caller
     _fork_state.locked = False
+    # This thread's own, or None, once it has the lock.
+    caller: int | None
     # Asked here: in the child, the thread that forked is the main one.
     _fork_state.off_main = (
         threading.current_thread() is not threading.main_thread()
@@ -842,18 +1001,26 @@ def _before_fork() -> None:
     # Only where it leaves one thread: with others, Python warns all the
     # same, and the thread would wait for them to end.
     if threading.active_count() == 2 and _lock.acquire(blocking=False):
+        caller = _caller
         try:
+            _caller = _thread_number()
             quickjs = _backends.get("quickjs")
             if isinstance(quickjs, _QuickJSBackend):
                 quickjs.rest()
         finally:
+            _caller = caller
             _lock.release()
     if _v8_initialized_in_main is False:
         # Loaded outside a main thread: the child would crash.
         _fork_state.locked = _lock.acquire(timeout=1)
         if _fork_state.locked and "v8" in _backends:
             backend = cast("_V8Backend", _backends.pop("v8"))
-            backend.close()
+            caller = _caller
+            try:
+                _caller = _thread_number()
+                backend.close()
+            finally:
+                _caller = caller
             _log.debug(
                 "V8 closed before a fork: mini-racer was loaded outside a main "
                 "thread, and the child would crash; it starts again at the next "
@@ -880,9 +1047,22 @@ def _after_fork_in_parent() -> None:
 def _after_fork_in_child() -> None:
     # The lock may have been held by another thread of the parent, and V8's
     # thread does not exist in the child: start afresh.
-    global _lock, _quickjs_in_place, _savings, _stack_size_lock
-    global _v8_failed, _v8_forked_unsafely
+    global _caller, _lock, _quickjs_in_place, _savings, _spare, _spare_lock
+    global _stack_size_lock, _v8_failed, _v8_forked_unsafely
     _lock = threading.RLock()
+    _caller = None
+    # The threads of the engines do not exist here, but for one that forked,
+    # which is now the main one.
+    _serving.clear()
+    thread = threading._active.get(_thread_number())  # type: ignore[attr-defined]
+    if isinstance(thread, _EngineThread):
+        thread.serves = False
+    # Another thread of the parent was perhaps in it.
+    _spare_lock = threading.RLock()
+    if _spare is not None:
+        _abandoned.append(_spare)
+        _spare = None
+    _spare_pending.clear()
     if getattr(_fork_state, "off_main", False):
         # And in the processes forked from this one.
         _quickjs_in_place = True
@@ -922,7 +1102,7 @@ if hasattr(os, "register_at_fork") and "_fork_hooks" not in globals():
 
 @atexit.register
 def _close() -> None:
-    global _exiting
+    global _caller, _exiting
     _exiting = True
     # Not forever: a thread that dies holding the lock must not hang the exit.
     deadline = time.monotonic() + 5
@@ -935,8 +1115,10 @@ def _close() -> None:
         if time.monotonic() > deadline:
             return
     try:
+        _caller = _thread_number()
         _close_all()
     finally:
+        _caller = None
         _lock.release()
 
 
@@ -964,7 +1146,9 @@ def _forget(state: _HandleState) -> None:
         pid = os.getpid()
         for engine, (made_by, id_) in list(state.places.items()):
             if made_by[0] == pid:
-                _pending.append((engine, made_by, id_))
+                (_spare_pending if engine == _SPARE else _pending).append(
+                    (engine, made_by, id_)
+                )
     except Exception:  # noqa: BLE001, S110 - at shutdown, modules may be gone.
         pass
 
@@ -1113,12 +1297,19 @@ def _raw(
 def make(handle: Handle) -> None:
     """Makes a handle in an engine now, so that its errors are raised at
     once rather than at its first use."""
+    global _caller
+    if _within_a_call():
+        with _spare_lock:
+            _resolve(handle, _SPARE, _spare_engine())
+        return
     with _lock:
-        if _pending:
-            _drain()
-        name = _choose("make", ())
-        backend = _get(name)
-        _resolve(handle, name, backend)
+        try:
+            _caller = _thread_number()
+            _settle()
+            backend = _get(_choose("make", ()))
+            _resolve(handle, backend.name, backend)
+        finally:
+            _caller = None
 
 
 def call(
@@ -1127,18 +1318,45 @@ def call(
     """Runs one operation of the bridge and returns its value, or raises the
     Python counterpart of the JavaScript error. The numbers of ``handles``
     (``None`` for none) follow the arguments."""
-    global _last
+    global _caller, _last
+    if _within_a_call():
+        with _spare_lock:
+            backend: _Backend = _spare_engine()
+            return _run(backend, _SPARE, operation, args, handles)
     with _lock:
-        if _pending:
-            _drain()
-        name = _choose(operation, args)
-        backend = _get(name)
-        name = backend.name
-        _last = name
-        if handles is not None:
-            args = args + tuple(
-                None if handle is None else _resolve(handle, name, backend)
-                for handle in handles
-            )
-        given = [handle for handle in handles or () if handle is not None]
-        return _raw(backend, operation, args, given)
+        try:
+            _caller = _thread_number()
+            _settle()
+            backend = _get(_choose(operation, args))
+            _last = backend.name
+            return _run(backend, backend.name, operation, args, handles)
+        finally:
+            _caller = None
+
+
+def _settle() -> None:
+    """What a call does before its own work: the engines closed, if
+    set_engine() was called from within another call, and the objects
+    collected released. Called with the lock held."""
+    global _close_next
+    if _close_next:
+        _close_next = False
+        _close_all()
+    if _pending:
+        _drain()
+
+
+def _run(
+    backend: _Backend,
+    name: str,
+    operation: str,
+    args: tuple[Any, ...],
+    handles: Sequence[Handle | None] | None,
+) -> Any:
+    if handles is not None:
+        args = args + tuple(
+            None if handle is None else _resolve(handle, name, backend)
+            for handle in handles
+        )
+    given = [handle for handle in handles or () if handle is not None]
+    return _raw(backend, operation, args, given)

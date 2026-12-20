@@ -218,10 +218,15 @@ or of `_thread.start_new_thread()`) before the package is imported runs
 its long calls in the engine's thread, and then ends by `os._exit()`
 alone, not by the end of its thread.
 
-A finalizer (`__del__`) that converts may hang the process, under QuickJS,
-if the garbage collector runs it in the engine's thread or while that
-thread starts, during a long call: a known limit of this release, which
-V8 shares. Leave the conversion to a thread of the program's own.
+A finalizer (`__del__`) that converts, or a signal handler, may run in the
+middle of another conversion: the garbage collector runs finalizers in any
+thread, the engine's included. Such a call does not wait for the one under
+way: it runs at once, where it is made, in a QuickJS of its own, which is
+started at the first one, in some 30 ms, and kept. It cannot be interrupted.
+So does, under Python 3.11 and once V8 has started, every call from a
+thread that `threading` did not start (by C code, or by `_thread`), which
+nothing tells from V8's own there. While the interpreter ends, a finalizer that converts may raise an
+error, where no engine can start any more.
 
 ## Long texts and memory
 

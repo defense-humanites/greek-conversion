@@ -61,6 +61,16 @@ change.
   could still start while V8 was closing, at the next conversion or at exit,
   since mini-racer (0.14.1) frees a context without waiting for a call that
   was cancelled. The package now waits for it (#414).
+- **Python: a finalizer that converts no longer hangs the process.** The
+  garbage collector may run a finalizer (`__del__`) in the thread of an
+  engine, or while that thread starts: one that converted waited for the
+  call under way, which waited for that thread. This was a known limit of
+  1.0.0 under QuickJS, and of V8. A call made from within another now has a
+  QuickJS of its own, run where it is called. A signal handler that converts
+  during a long call is served so too, and no longer makes the engine start
+  again. Under Python 3.11, once V8 has started, so are the calls from a
+  thread that `threading` did not start. V8 is not started while the interpreter
+  ends, where Python 3.11 waited for ever (#413).
 
 ## [1.0.0] - 2026-12-15
 

@@ -1073,11 +1073,15 @@ def test_quickjs_converts_in_place_when_no_thread_starts(monkeypatch):
     assert _engine._backends["quickjs"] is backend
 
 
-def test_quickjs_converts_in_place_while_python_ends():
+@pytest.mark.parametrize("mode", ["quickjs", "v8"])
+def test_converts_in_place_while_python_ends(mode):
     # A long call made while the interpreter ends (from a finalizer, after
     # a handler of `atexit` has started QuickJS and its thread again) runs
     # where it is called: the engine's thread, which the interpreter no
-    # longer runs, would never answer it, and the process hung.
+    # longer runs, would never answer it, and the process hung. Where V8 is
+    # the engine, QuickJS takes its place, or cannot start, by the version of
+    # Python: the finalizer then fails, as Python reports. The process ends
+    # in either case.
     output = run(
         """
 import atexit
@@ -1093,7 +1097,7 @@ def after_the_package():
 atexit.register(after_the_package)
 import greek_conversion as gc
 
-gc.set_engine("quickjs")
+gc.set_engine(MODE)
 gc.convert("λόγος", "greek", "beta-code")
 
 
@@ -1103,9 +1107,10 @@ class Late:
 
 
 late = Late()
-"""
+""".replace("MODE", repr(mode))
     )
-    assert output == "*qouk\n*qouk"
+    both = "*qouk\n*qouk"
+    assert output == both or mode == "v8" and output == "*qouk"
 
 
 @pytest.mark.parametrize("patched", ["before", "after", "without threading"])
@@ -1257,3 +1262,575 @@ def test_engines_not_logged_by_default(caplog):
     # Nothing below WARNING reaches a program that does not ask for it.
     gc.convert(LONG, "greek", "beta-code")
     assert not [r for r in caplog.records if r.name == "greek_conversion"]
+
+
+@pytest.mark.parametrize("mode", ["quickjs", "v8"])
+def test_a_finalizer_in_the_thread_of_an_engine_converts(mode):
+    # Objects in a cycle, which the garbage collector alone frees, run where
+    # it does: in the thread of the engine, before and after the call that
+    # it serves. The finalizer waited for the lock that the caller holds,
+    # while the caller waited for that thread, and the process hung.
+    output = run(
+        PRELUDE.format(mode=mode)
+        + """
+import gc as collector
+
+expected = gc.convert(long, "greek", "beta-code")
+threads = set()
+made = []
+
+
+class Late:
+    def __init__(self):
+        self.itself = self
+
+    def __del__(self):
+        threads.add(threading.current_thread().name)
+        made.append(gc.convert("λόγος", "greek", "beta-code"))
+        made.append(gc.convert(long, "greek", "beta-code") == expected)
+
+
+def collect():
+    Late()
+    collector.collect()
+
+
+backend = _engine._backends[_engine._last]
+call = backend._call
+if backend.name == "quickjs":
+
+    def collecting(*args):
+        collect()
+        result = call(*args)
+        collect()
+        return result
+
+else:
+
+    async def collecting(*args):
+        collect()
+        result = await call(*args)
+        collect()
+        return result
+
+
+backend._call = collecting
+print(all(gc.convert(long, "greek", "beta-code") == expected for _ in range(20)))
+print(len(made), set(made) == {"lo/gos", True}, threads)
+print(_engine._backends[backend.name] is backend, _engine._caller)
+"""
+    )
+    assert output == (
+        f"True\n80 True {{'greek-conversion-{mode}'}}\nTrue None"
+    )
+
+
+@pytest.mark.parametrize("mode", ["quickjs", "v8"])
+def test_a_finalizer_anywhere_converts(mode):
+    # As a program meets it: the collector, run often, picks the thread.
+    output = run(
+        PRELUDE.format(mode=mode)
+        + """
+import gc as collector
+
+expected = gc.convert(long, "greek", "beta-code")
+wrong = []
+
+
+class Late:
+    def __init__(self):
+        self.itself = self
+
+    def __del__(self):
+        for text, beta in (("λόγος", "lo/gos"), (long, expected)):
+            if gc.convert(text, "greek", "beta-code") != beta:
+                wrong.append(text)
+
+
+collector.set_threshold(20)
+for _ in range(200):
+    Late()
+    if gc.convert(long, "greek", "beta-code") != expected:
+        wrong.append("call")
+print(wrong)
+""",
+        runs=1,
+    )
+    assert output == "[]"
+
+
+@pytest.mark.parametrize("mode", ["quickjs", "v8"])
+def test_a_call_while_the_thread_of_an_engine_starts(mode):
+    # A finalizer may run in the new thread before it serves, or in the
+    # caller, before and after the thread has started: it waited for the
+    # lock, or took the call under way for an interrupted one, and closed
+    # the engine that was to serve it.
+    output = run(
+        PRELUDE.format(mode=mode)
+        + """
+made = []
+
+
+def convert(place):
+    made.append((place, gc.convert(long, "greek", "beta-code")[:5]))
+
+
+class Thread(_engine._EngineThread):
+    def _set_ident(self):
+        convert("new")
+        super()._set_ident()
+
+    def start(self):
+        convert("caller")
+        super().start()
+        convert("caller")
+
+
+_engine._EngineThread = Thread
+print(gc.convert(long, "greek", "beta-code")[:5])
+print(sorted(made))
+backend = _engine._backends[_engine._last]
+print(gc.convert(long, "greek", "beta-code")[:5], len(made))
+print(_engine._backends[_engine._last] is backend)
+"""
+    )
+    assert output == (
+        "*qouk\n[('caller', '*qouk'), ('caller', '*qouk'), ('new', '*qouk')]\n"
+        "*qouk 3\nTrue"
+    )
+
+
+def test_a_call_from_a_thread_of_v8():
+    # V8 calls Python from a thread of its own, unknown to `threading`.
+    output = run(
+        PRELUDE.format(mode="v8")
+        + """
+from py_mini_racer import _mini_racer
+
+gc.convert("λόγος", "greek", "beta-code")
+context = _engine._backends["v8"]
+made = []
+handle = _mini_racer.Context.handle_callback_from_v8
+
+
+def convert(self, *args):
+    made.append(gc.convert(long, "greek", "beta-code")[:5])
+    return handle(self, *args)
+
+
+_mini_racer.Context.handle_callback_from_v8 = convert
+print(gc.convert(long, "greek", "beta-code")[:5], set(made))
+"""
+    )
+    assert output == "*qouk {'*qouk'}"
+
+
+def test_a_call_after_v8_has_answered():
+    # V8's thread gives its answer, then ends what it was doing: the caller
+    # may be gone by then, and no call be under way, while a conversion by V8
+    # would still wait for that thread.
+    output = run(
+        PRELUDE.format(mode="v8")
+        + """
+import time
+from py_mini_racer import _mini_racer
+
+gc.convert("λόγος", "greek", "beta-code")
+made = []
+handle = _mini_racer.Context.handle_callback_from_v8
+
+
+def convert(self, callback_id, *args):
+    handle(self, callback_id, *args)
+    if callback_id and not made:  # The answer of the call itself.
+        while _engine._caller is not None:
+            time.sleep(0.001)
+        made.append(gc.convert("λόγος", "greek", "beta-code"))
+
+
+_mini_racer.Context.handle_callback_from_v8 = convert
+print(gc.convert(long, "greek", "beta-code")[:5])
+while not made:
+    time.sleep(0.001)
+print(made, gc.convert(long, "greek", "beta-code")[:5])
+"""
+    )
+    assert output == "*qouk\n['lo/gos'] *qouk"
+
+
+def test_a_finalizer_that_the_c_code_of_ctypes_sets_off():
+    # Under Python 3.11, the collector runs where C code allocates: ctypes
+    # does before it enters mini-racer's callback, and the finalizer is then
+    # the first Python of its thread.
+    output = run(
+        PRELUDE.format(mode="v8")
+        + """
+import gc as collector
+
+gc.convert("λόγος", "greek", "beta-code")
+made = []
+
+
+class Late:
+    def __init__(self):
+        self.itself = self
+
+    def __del__(self):
+        made.append(gc.convert("λόγος", "greek", "beta-code"))
+
+
+for threshold in range(37, 45):
+    collector.set_threshold(threshold)
+    for _ in range(50):
+        Late()
+        gc.convert(long, "greek", "beta-code")
+print(set(made))
+""",
+        runs=1,
+    )
+    assert output == "{'lo/gos'}"
+
+
+def test_a_finalizer_while_engine_name_starts_v8():
+    # And while set_engine() closes it: neither is a call, and the calls made
+    # within them, in the caller or in the thread that starts, hung.
+    output = run(
+        PRELUDE.format(mode="v8")
+        + """
+made = []
+
+
+def convert():
+    made.append(gc.convert("λόγος", "greek", "beta-code"))
+
+
+class Thread(_engine._EngineThread):
+    def _set_ident(self):
+        convert()
+        super()._set_ident()
+
+
+class Backend(_engine._V8Backend):
+    def _on_loop(self, run):
+        convert()
+        return super()._on_loop(run)
+
+    def close(self):
+        convert()
+        super().close()
+        convert()
+
+
+_engine._EngineThread = Thread
+_engine._FACTORIES["v8"] = Backend
+print(gc.engine_name(), list(_engine._backends), made)
+gc.set_engine("quickjs")
+print(list(_engine._backends), made, _engine._caller)
+"""
+    )
+    assert output == (
+        "v8 ['v8'] ['lo/gos', 'lo/gos']\n"
+        "[] ['lo/gos', 'lo/gos', 'lo/gos', 'lo/gos'] None"
+    )
+
+
+def test_gevent_patched_after_the_import():
+    # The thread of an engine is then a greenlet of the main one, which is
+    # not taken for that of an engine ever after. V8 is not started: it does
+    # not work there, and may crash the process.
+    pytest.importorskip("gevent")
+    output = run(
+        PRELUDE.format(mode="quickjs")
+        + """
+from gevent import monkey, sleep
+
+monkey.patch_all()
+asked = []
+
+
+def serve():
+    while True:
+        asked.append(_engine._within_a_call())
+        sleep(0.001)
+
+
+_engine._EngineThread(target=serve, daemon=True).start()
+sleep(0.05)
+print(set(asked), _engine._within_a_call())
+print(gc.convert("λόγος", "greek", "beta-code"), _engine._spare)
+"""
+    )
+    assert output == "{False} False\nlo/gos None"
+
+
+@pytest.mark.skipif(
+    sys.version_info < (3, 12), reason="V8's threads are not told from others"
+)
+def test_a_thread_of_c_code_converts_in_v8():
+    # `threading` does not know it, no more than V8's, whose calls are
+    # served apart.
+    output = run(
+        PRELUDE.format(mode="v8")
+        + """
+import _thread
+
+gc.convert("λόγος", "greek", "beta-code")
+done = threading.Event()
+
+
+def work():
+    print(_engine._within_a_call(), gc.convert(long, "greek", "beta-code")[:5])
+    done.set()
+
+
+_thread.start_new_thread(work, ())
+done.wait()
+print(_engine._spare)
+"""
+    )
+    assert output == "False *qouk\nNone"
+
+
+@pytest.mark.skipif(not hasattr(os, "fork"), reason="No fork on this platform")
+@pytest.mark.parametrize("mode", ["quickjs", "v8"])
+def test_a_child_forked_from_the_thread_of_an_engine(mode):
+    # By a finalizer, there: the thread is the main one of the child, and
+    # serves no engine.
+    output = run(
+        PRELUDE.format(mode=mode)
+        + """
+import os
+import warnings
+
+warnings.simplefilter("ignore")
+gc.convert(long, "greek", "beta-code")
+backend = _engine._backends[_engine._last]
+call = backend._call
+forked = []
+
+
+def fork():
+    if forked:
+        return
+    forked.append(os.fork())
+    if forked[0] == 0:
+        gc.set_engine("quickjs")
+        beta = gc.convert("λόγος", "greek", "beta-code")
+        print(beta, _engine._within_a_call(), list(_engine._backends), flush=True)
+        os._exit(0)
+    os.waitpid(forked[0], 0)
+
+
+if backend.name == "quickjs":
+
+    def forking(*args):
+        fork()
+        return call(*args)
+
+else:
+
+    async def forking(*args):
+        fork()
+        return await call(*args)
+
+
+backend._call = forking
+print(gc.convert(long, "greek", "beta-code")[:5])
+"""
+    )
+    assert output == "lo/gos False ['quickjs']\n*qouk"
+
+
+@pytest.mark.parametrize("mode", ["quickjs", "v8"])
+def test_prepared_options_with_surrogates_in_the_spare_engine(mode):
+    # Made in the spare engine, or in the other one first: the surrogates in
+    # a row that they hold stay two code points (#407).
+    output = run(
+        PRELUDE.format(mode=mode)
+        + """
+pair = "\\ud800\\udc00"
+
+
+def options(form):
+    forms = {
+        "greek": {"lowercase": "ꙗ"},
+        "beta-code": {"lowercase": "~9"},
+        "transliteration": {"lowercase": form},
+    }
+    return gc.prepare_options({"characters": {"custom": [{"id": "x", "forms": forms}]}})
+
+
+used = options(pair)
+gc.convert("ꙗ", "greek", "transliteration", used)
+fresh = options(pair)
+# As in a call within another, as a finalizer's.
+_engine._serving.add(_engine._thread_number())
+for given in (used, fresh):
+    print(gc.convert("ꙗβ", "greek", "transliteration", given) == pair + "b")
+try:
+    gc.convert("ꙗ\\U0010fc00", "greek", "transliteration", fresh)
+except ValueError:
+    print("refused")
+print(_engine._spare is not None)
+"""
+    )
+    assert output == "True\nTrue\nrefused\nTrue"
+
+
+def test_a_quickjs_that_does_not_load_says_why():
+    script = """
+import sys
+
+
+class Finder:
+    @staticmethod
+    def find_spec(name, path=None, target=None):
+        if name == "_quickjs":
+            raise ImportError("a library is missing")
+
+
+sys.meta_path.insert(0, Finder)
+import greek_conversion as gc
+
+gc.set_engine("quickjs")
+try:
+    gc.convert("λόγος", "greek", "beta-code")
+except ImportError as error:
+    print(error)
+"""
+    assert run(script).endswith("pip install quickjs-ng (a library is missing).")
+
+
+@pytest.mark.parametrize("mode", ["quickjs", "v8"])
+def test_what_a_call_within_another_may_do(mode):
+    # Options prepared in the spare engine, errors, the engine's name, and
+    # set_engine(), which takes effect at the next call.
+    output = run(
+        PRELUDE.format(mode=mode)
+        + """
+sbl = gc.prepare_options(preset="sbl-general")
+gc.convert("λόγος", "greek", "transliteration", sbl)
+done = []
+
+
+def within():
+    done.append(gc.convert("Ἀθήνη", "greek", "transliteration", sbl))
+    made = gc.prepare_options(preset="iso-843-type-2")
+    done.append(gc.convert("Ἀθήνη", "greek", "transliteration", made))
+    kept.append(made)
+    del made
+    try:
+        gc.convert("α", "greek", "greek", preset="none")
+    except gc.OptionError as error:
+        done.append(error.path)
+    done.append(gc.engine_name())
+
+
+kept = []
+call = _engine._raw
+
+
+def raw(backend, *args):
+    if backend is not _engine._spare and len(done) < 4:
+        within()
+    return call(backend, *args)
+
+
+_engine._raw = raw
+# In ASCII: the output of Windows has not these letters.
+print(gc.convert("λόγος", "greek", "beta-code"), ascii(done))
+# Made there, used here, and the reverse.
+print(ascii(gc.convert("Ἀθήνη", "greek", "transliteration", kept[0])))
+# Collected, its number in the spare engine is released at the next use.
+del kept[:]
+print(len(_engine._spare_pending))
+done.clear()
+print(gc.convert("λόγος", "greek", "beta-code"), len(_engine._spare_pending))
+
+former = _engine._backends[_engine._last]
+
+
+def raw(backend, *args):
+    if backend is former:
+        gc.set_engine("quickjs")
+    return call(backend, *args)
+
+
+_engine._raw = raw
+print(gc.convert(long, "greek", "beta-code")[:5], _engine._backends[former.name] is former)
+print(gc.convert(long, "greek", "beta-code")[:5], gc.engine_name())
+print(former in _engine._backends.values())
+"""
+    )
+    within = ascii(["Athēnē", "’Athíni", "preset", mode])
+    assert output == (
+        f"lo/gos {within}\n{'’Athíni'!a}\n1\nlo/gos 0\n*qouk True\n*qouk quickjs\nFalse"
+    )
+
+
+@pytest.mark.skipif(os.name == "nt", reason="no SIGALRM")
+def test_a_signal_handler_converts_during_a_long_call():
+    # The call under way goes on, in the same engine, where it was taken
+    # for an interrupted one.
+    output = run(
+        PRELUDE.format(mode="quickjs")
+        + """
+import signal
+
+made = []
+signal.signal(
+    signal.SIGALRM,
+    lambda *_: made.append(gc.convert(long, "greek", "beta-code")[:5]),
+)
+text = long * 60
+gc.convert("λόγος", "greek", "beta-code")
+while not made:
+    signal.setitimer(signal.ITIMER_REAL, 0.02)
+    result = gc.convert(text, "greek", "beta-code")
+signal.setitimer(signal.ITIMER_REAL, 0)
+print(len(result) > len(text), set(made), _engine._backends["quickjs"].serial)
+"""
+    )
+    assert output == "True {'*qouk'} 0"
+
+
+def test_a_call_that_could_not_say_that_it_had_ended():
+    # An interruption at the wrong place: the next call is not taken for one
+    # within it, as the thread no longer has the lock.
+    gc.convert(WORD, "greek", "beta-code")
+    _engine._caller = threading.get_ident()
+    try:
+        assert not _engine._within_a_call()
+        gc.convert(WORD, "greek", "beta-code")
+        assert _engine._caller is None
+    finally:
+        _engine._caller = None
+
+
+@pytest.mark.skipif(not hasattr(os, "fork"), reason="no fork")
+def test_a_process_forked_within_a_call_converts():
+    output = run(
+        PRELUDE.format(mode="quickjs")
+        + """
+import os
+
+call = _engine._raw
+statuses = []
+
+
+def raw(backend, *args):
+    _engine._raw = call
+    gc.convert("λόγος", "greek", "beta-code")
+    pid = os.fork()
+    if pid == 0:
+        good = gc.convert(long, "greek", "beta-code").startswith("*qouk")
+        os._exit(0 if good else 1)
+    statuses.append(os.waitpid(pid, 0)[1])
+    return call(backend, *args)
+
+
+_engine._raw = raw
+print(gc.convert(long, "greek", "beta-code")[:5], statuses)
+"""
+    )
+    assert output == "*qouk [0]"
