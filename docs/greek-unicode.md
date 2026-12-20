@@ -125,7 +125,8 @@ Leiden conventions, stays a literal after its letter. The marks that the
 Unicode canonical order puts after it, because their combining class is
 higher, still belong to the letter, in whichever order they were typed:
 `ἄ̣νθρωπος` is α, U+0323, U+0313, U+0301 once decomposed, and gives
-`ạ́nthrōpos` in transliteration and `a)/̣nqrwpos` in Beta Code. A mark the
+`ạ́nthrōpos` in transliteration and `a)/?nqrwpos` in Beta Code, which writes
+[the dot below](punctuation-and-numerals.md#the-dot-below) `?`. A mark the
 library reads after one of the same class, which is not reordered, stays a
 literal with it.
 

@@ -94,6 +94,12 @@ const OUTPUT: Record<Format, ReadonlyMap<string, string>> = {
 };
 
 /**
+ * The dot below, which editions put under an uncertain letter: Beta Code
+ * writes it `?`, after the letter and its marks.
+ */
+export const DOT_BELOW = "\u0323";
+
+/**
  * The signs that TLG Beta Code writes with a code, as the *Beta Code Manual*
  * gives them (§3.2, brackets; §3.3, `%`; §3.4, `#`): mostly the ASCII signs
  * that Beta Code otherwise reads as something else (`(` and `/` are marks,

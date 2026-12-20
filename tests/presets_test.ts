@@ -71,7 +71,6 @@ test("exposes descriptive metadata for every preset", () => {
     limitations: [
       "The Perseus subset covers letters, accents, breathings, diaeresis, and iota subscript; TLG markup escapes are outside its scope.",
       "The cited Perseids mapping contains the standard alphabet and lunate sigma, but none of the engine's six additional letter entries (digamma, yot, stigma, either koppa, or sampi): in the scope of the preset (characters.scope: preset), they are kept in Greek, while the preset named alone writes the engine's Beta Code.",
-      "The dot below (?) is not read.",
     ],
   });
 });

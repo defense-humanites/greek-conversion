@@ -23,6 +23,7 @@ import {
 } from "../ligatures.ts";
 import {
   ANO_TELEIA,
+  DOT_BELOW,
   MIDDLE_DOT,
   parsePunctuation,
   TLG_SIGNS,
@@ -301,10 +302,16 @@ export function parseBetaCode(
         i = start + 1;
         continue;
       }
-      // The Greek ano teleia is canonically a middle dot, which Beta Code
-      // does not read: it stays the literal that a normalized text has.
+      // `?` after a letter and its marks is the dot below (one `?`: the next
+      // follows the dot). The Greek ano teleia is canonically a middle dot,
+      // which Beta Code does not read: it stays the literal that a
+      // normalized text has.
       const source = codePointAt(text, i);
-      const value = source === ANO_TELEIA ? MIDDLE_DOT : source;
+      const value = source === "?" && out.at(-1)?.kind === "grapheme"
+        ? DOT_BELOW
+        : source === ANO_TELEIA
+        ? MIDDLE_DOT
+        : source;
       out.push(share ? sharedLiteral(value) : literal(value));
       i += source.length;
       continue;

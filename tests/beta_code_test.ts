@@ -357,3 +357,89 @@ test("writes a letter kept as text with the marks that compose with it", () => {
     [0, 1, 2, 4, 5].map((offset) => ["unrepresented-literal", offset]),
   );
 });
+
+test("reads and writes the dot below as `?` after a letter", () => {
+  for (
+    const [beta, greek] of [
+      ["lo/g?os", "λόγ\u0323ος"],
+      ["a)/?nqrwpos", "ἄ\u0323νθρωπος"],
+      ["*)/a?nqrwpos", "Ἄ\u0323νθρωπος"],
+      ["th=?i?", "τῆ\u0323ι\u0323"],
+      ["a|?", "ᾳ\u0323"],
+      ["t%26?", "τ\u0304\u0323"],
+      ["lo/gos?", "λόγος\u0323"],
+      ["s?a", "σ\u0323α"],
+      ["s3?", "ϲ\u0323"],
+      ["#2?", "ϛ\u0323"],
+      ["#1532?", "ϗ\u0323"],
+      ["<a>?<b>", "α\u0305\u0323β\u0305"],
+      ["a?*b?", "α\u0323Β\u0323"],
+      ["[l?o/]g?os", "[λ\u0323ό]γ\u0323ος"],
+      // Beside the question mark.
+      ["ti/?; ti/;", "τί\u0323; τί;"],
+    ] as const
+  ) {
+    const read = convertDetailed(beta, "beta-code", "greek");
+    assertNfcEquals(read.output, greek);
+    assertEquals(read.lossy, false);
+    const written = convertDetailed(greek, "greek", "beta-code");
+    assertEquals(written.output, beta);
+    assertEquals(written.lossy, false);
+    assertEquals(convert(beta, "beta-code", "beta-code"), beta);
+  }
+  assertNfcEquals(
+    convert("lo/g?os", "beta-code", "transliteration"),
+    "lóg\u0323os",
+  );
+  assertEquals(
+    convert("lo/g?os", "beta-code", "beta-code", { preset: "tlg-core" }),
+    "LO/G?OS",
+  );
+  // `%1` is the question mark; U+0323 is read too, and written `?`.
+  assertNfcEquals(convert("ti/%1 ti/?", "beta-code", "greek"), "τί; τί\u0323");
+  assertEquals(
+    convert("lo/g\u0323os", "beta-code", "beta-code"),
+    "lo/g?os",
+  );
+  // The token of the dot has the place of its `?`.
+  assertEquals(
+    convertDetailed("a)/?n", "beta-code", "beta-code").spans,
+    [
+      { inputStart: 0, inputEnd: 3, outputStart: 0, outputEnd: 3 },
+      { inputStart: 3, inputEnd: 4, outputStart: 3, outputEnd: 4 },
+      { inputStart: 4, inputEnd: 5, outputStart: 4, outputEnd: 5 },
+    ],
+  );
+});
+
+test("keeps a `?` that follows no letter, and the marks after a dot below", () => {
+  for (
+    const [beta, greek] of [
+      ["?", "?"],
+      ["a) ?", "ἀ ?"],
+      ["1?", "1?"],
+      ["[?]", "[?]"],
+      ["a)??", "ἀ\u0323?"],
+      ["a)?/", "ἀ\u0323/"],
+    ] as const
+  ) {
+    assertNfcEquals(convert(beta, "beta-code", "greek"), greek);
+  }
+  // A dot below that follows no letter of Beta Code is written as it is.
+  for (const text of [" \u0323", "1\u0323", "a\u0331\u0323"]) {
+    assertEquals(convert(text, "beta-code", "beta-code"), text);
+  }
+});
+
+test("the dot below of letters kept as text converts to itself", () => {
+  // A Latin letter that transliteration does not read, and a letter out of
+  // the scope of the character options.
+  const latin = convert("f\u0323a", "transliteration", "beta-code");
+  assertEquals(latin, "f?a");
+  assertEquals(convert(latin, "beta-code", "beta-code"), latin);
+  const characters = { exclude: ["digamma"] } as const;
+  assertEquals(
+    convert("v?a", "beta-code", "beta-code", { characters }),
+    "v?a",
+  );
+});
