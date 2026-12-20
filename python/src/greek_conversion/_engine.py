@@ -997,10 +997,10 @@ def _resolve(handle: Handle, name: str, backend: _Backend) -> int:
     place = handle._state.places.get(name)
     if place is None or place[0] != owner:
         arguments = handle._arguments()
-        place = (owner, _raw(backend, handle._operation, arguments))
         written = _json(arguments)
         handle._state.paired = _PAIRED.search(written) is not None
         handle._state.markers = _MARKERS.search(written) is not None
+        place = (owner, _raw(backend, handle._operation, arguments))
         handle._state.places[name] = place
     return place[1]
 

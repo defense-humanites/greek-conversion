@@ -20,7 +20,9 @@ change.
   points that JavaScript would read as one character (`"\ud800\udc00"`),
   in a form or an identifier of a custom character, came back from prepared
   options as a private character and the second of them, where the same
-  options given unprepared kept them. They are kept in both (#407).
+  options given unprepared kept them. They are kept in both, and a text
+  with a character of U+10FC00 to U+10FFFF, which keeps them apart, raises
+  the same `ValueError` with both (#407).
 
 ## [1.0.0] - 2026-12-15
 
