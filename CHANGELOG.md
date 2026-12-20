@@ -5,6 +5,20 @@ project follows [Semantic Versioning](https://semver.org/); the
 [stability policy](docs/stability.md) states what each kind of release may
 change.
 
+## [Unreleased]
+
+### Fixed
+
+- **A rough upsilon before an iota, in a numeral, reads back.** In a
+  numeral, which has no diphthong, transliteration writes the `h` right
+  before the upsilon (`͵αὑι` → `͵ahyi`); its reader moved the breathing to
+  the iota, or gave the iota a diaeresis, so that a second conversion
+  changed the output (`͵īhyi` → `͵īyhi` under `iso-843-type-1`, `͵ahyi` →
+  `͵ahyï` under the defaults). It reads `͵ahyi` as `͵αὑι`, under every value
+  of `transliteration.upsilon`, and the conversion is without loss. The
+  [guarantees](docs/guarantees.md) listed it among the exceptions to
+  idempotence (#409).
+
 ## [1.0.0] - 2026-12-15
 
 The first stable release of the 1.0 rewrite: `1.0.0-rc.21` under its stable
@@ -3310,6 +3324,7 @@ This prerelease is a complete rewrite of the `0.14.x` conversion engine.
   legacy API.
 - Parcel, Jest, and the legacy prebuilt distribution pipeline.
 
+[Unreleased]: https://github.com/defense-humanites/greek-conversion/compare/v1.0.0...HEAD
 [1.0.0]: https://github.com/defense-humanites/greek-conversion/compare/v1.0.0-rc.21...v1.0.0
 [1.0.0-rc.21]: https://github.com/defense-humanites/greek-conversion/compare/v1.0.0-rc.20...v1.0.0-rc.21
 [1.0.0-rc.20]: https://github.com/defense-humanites/greek-conversion/compare/v1.0.0-rc.19...v1.0.0-rc.20

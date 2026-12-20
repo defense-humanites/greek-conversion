@@ -578,7 +578,7 @@ test("keeps each rough breathing where the output reads it back", () => {
     const [greek, latin, preset] of [
       ["͵ηὑι", "͵īhyi", "iso-843-type-1"],
       ["͵ωὑι", "͵ōhyi", "sbl-general"],
-      ["͵ωὑι", "͵ohyi", "iso-843-type-2"],
+      ["͵αὑι", "͵ahyi", "iso-843-type-2"],
     ] as const
   ) {
     assertNfcEquals(t(greek, { preset }), latin);
