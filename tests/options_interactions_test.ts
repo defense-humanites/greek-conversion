@@ -587,6 +587,9 @@ test("keeps each rough breathing where the output reads it back", () => {
       latin,
     );
   }
+  // Without an `h`, the `y` still parts the iota from the upsilon.
+  assertNfcEquals(convert("ayiʹ", "transliteration", "greek"), "αϋϊʹ");
+  assertNfcEquals(convert("͵ayi", "transliteration", "greek"), "͵αϋϊ");
   // Two breathings make two groups, in a numeral or not.
   assertNfcEquals(
     convert("͵hahui", "transliteration", "greek"),
