@@ -925,6 +925,88 @@ h1 span {
   outline: 2px solid var(--link);
   outline-offset: 2px;
 }
+/*
+ * The thumb: the selection of the group, drawn once behind its options and
+ * placed by the script on the one selected (`placeThumb` in app.ts), which
+ * then draws no frame of its own. It slides to a new choice in 280ms,
+ * passing it slightly before it settles; the square of the option chosen
+ * appears as it arrives. Pressed, the selected option shrinks with its
+ * thumb, as the action buttons do. Without motion, it moves at once.
+ */
+.segments {
+  /* A slight overshoot: the buttons' --ease-bounce, made for a press of a
+     few pixels, would throw the thumb out of the group over a slide. */
+  --thumb-time: 0.28s;
+  --thumb-ease: cubic-bezier(0.3, 1.35, 0.5, 1);
+  position: relative;
+  isolation: isolate;
+}
+.segments.has-thumb::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  width: var(--thumb-w);
+  height: var(--thumb-h);
+  translate: var(--thumb-x) var(--thumb-y);
+  border: 2px solid var(--thumb-accent, var(--accent));
+  border-radius: var(--radius);
+  background: var(--raised);
+  pointer-events: none;
+}
+.segments.thumb-detected::before {
+  border-style: dashed;
+}
+.segments.has-thumb label:has(input:checked),
+.segments.has-thumb label.detected {
+  border-color: transparent;
+  background: transparent;
+}
+/* The options of a group with a thumb draw no frame: no fade of a frame
+   either, which would double the thumb's as it appears. */
+.segments.has-thumb label {
+  transition:
+    color 0.15s ease,
+    scale 0.32s var(--ease-bounce);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .segments.thumb-ready::before {
+    transition:
+      translate var(--thumb-time) var(--thumb-ease),
+      width var(--thumb-time) var(--thumb-ease),
+      height var(--thumb-time) var(--thumb-ease),
+      border-color var(--thumb-time) ease,
+      scale 0.32s var(--ease-bounce);
+  }
+  /* Pressed, an option shrinks as the action buttons do; the selected one
+     with its thumb. */
+  .segments label:active {
+    scale: var(--squish);
+    transition:
+      color 0.15s ease,
+      scale 0.06s ease-in;
+  }
+  .segments.thumb-ready:has(label:active input:checked)::before,
+  .segments.thumb-ready:has(label.detected:active)::before {
+    scale: var(--squish);
+    transition:
+      translate var(--thumb-time) var(--thumb-ease),
+      width var(--thumb-time) var(--thumb-ease),
+      height var(--thumb-time) var(--thumb-ease),
+      border-color var(--thumb-time) ease,
+      scale 0.06s ease-in;
+  }
+  .segments.thumb-ready label:has(input:checked) > span:first-of-type::before,
+  .segments.thumb-ready label.detected > span:first-of-type::before {
+    transition: scale 0.16s ease-out 0.12s, opacity 0.16s ease-out 0.12s;
+    @starting-style {
+      scale: 0;
+      opacity: 0;
+    }
+  }
+}
 /* Options: one pill per departure from the standard, then a picker */
 .option-line {
   position: relative;
@@ -1734,6 +1816,15 @@ pre.code code {
 .views label:last-of-type,
 .languages label:last-of-type {
   --accent: var(--to);
+}
+/* Their thumb takes the colour of the option selected. */
+.views:has(label:first-of-type input:checked),
+.languages:has(label:first-of-type input:checked) {
+  --thumb-accent: var(--from);
+}
+.views:has(label:last-of-type input:checked),
+.languages:has(label:last-of-type input:checked) {
+  --thumb-accent: var(--to);
 }
 /*
  * Copy, in the top right corner of the code, as in the documentation's code

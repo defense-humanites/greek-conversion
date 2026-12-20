@@ -144,9 +144,9 @@ sigma, and symbol forms such as `ϐ` and `ϑ`. See
 **Literal.** Any character the library does not read as Greek: it is kept
 as it is and copied to the output.
 
-**Loss.** A distinction of the source that the output does not keep, so that
-converting back does not give the same text. A conversion without loss is
-reversible under the same options. See
+**Loss.** A distinction of the source that the output does not keep, or a mark
+or letter form that it adds, so that converting back does not give the same
+text. A conversion without loss is reversible under the same options. See
 [Knowing what a conversion loses](/guide/losses/).
 
 **Option.** A setting of one thing, with a default, such as how eta is
