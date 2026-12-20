@@ -740,8 +740,8 @@ def test_surrogates_in_a_row_stay_two_code_points():
 
 
 def test_surrogates_in_a_row_stay_two_code_points_in_errors():
-    # In the options as in a text: the value received, the path, and the
-    # message hold what was given.
+    # In the options as in a text: the value received, the path, and the name
+    # of a preset or a format in the message are what was given.
     pair = "\ud800\udc00"
     for call, path, received in (
         (lambda: gc.convert("α", "greek", "greek", preset=pair), "preset", pair),
@@ -770,6 +770,47 @@ def test_surrogates_in_a_row_stay_two_code_points_in_errors():
     with pytest.raises(gc.OptionError) as caught:
         gc.convert("α", "greek", "greek", preset="\U00010000")
     assert caught.value.received == "\U00010000"
+
+
+@pytest.mark.parametrize("prepared", [False, True])
+def test_surrogates_in_a_row_stay_two_code_points_in_custom_characters(prepared):
+    # Prepared options are sent once, and what they hold comes back from
+    # calls that hold no surrogate of their own.
+    pair = "\ud800\udc00"
+
+    def options(form: str, **more: object) -> object:
+        custom = {
+            "id": f"x{form}",
+            "forms": {
+                "greek": {"lowercase": "ꙗ"},
+                "beta-code": {"lowercase": "~9"},
+                "transliteration": {"lowercase": form},
+            },
+        }
+        characters = {"custom": [custom], **more}
+        given = {"characters": characters}
+        return gc.prepare_options(given) if prepared else given  # type: ignore[arg-type]
+
+    def to_latin(text: str, given: object) -> str:
+        return gc.convert(text, "greek", "transliteration", given)  # type: ignore[arg-type]
+
+    kept = options(pair)
+    assert to_latin("ꙗβ", kept) == f"{pair}b"
+    assert gc.convert_many(["ꙗ", "β"], "greek", "transliteration", kept) == [pair, "b"]  # type: ignore[arg-type]
+    assert gc.convert(f"{pair}b", "transliteration", "greek", kept) == "ꙗβ"  # type: ignore[arg-type]
+    spans = gc.convert_detailed("ꙗβ", "greek", "transliteration", kept).spans  # type: ignore[arg-type]
+    assert [(s.output_start, s.output_end) for s in spans] == [(0, 2), (2, 3)]
+    with pytest.raises(gc.CharacterScopeError) as caught:
+        to_latin("ꙗ", options(pair, exclude=[f"x{pair}"], out_of_scope="reject"))
+    assert caught.value.diagnostics[0].character == f"x{pair}"
+    # The characters that keep a pair apart cannot be in the same call,
+    # whichever holds them.
+    with pytest.raises(ValueError, match="U\\+10FC00"):
+        to_latin("ꙗ\U0010fc00", kept)
+    marker = options("\U0010fc00")
+    assert to_latin("ꙗ", marker) == "\U0010fc00"
+    with pytest.raises(ValueError, match="U\\+10FC00"):
+        to_latin(f"ꙗ{pair}", marker)
 
 
 def test_a_container_that_holds_itself_is_refused_in_python_terms():

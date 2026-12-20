@@ -936,12 +936,16 @@ class JavaScriptError(RuntimeError):
 
 class _HandleState:
     """Where an object lives in each engine: the process and the engine
-    started that it was made in, and its number there."""
+    started that it was made in, and its number there. Once it is made,
+    ``paired`` and ``markers`` say whether its arguments hold surrogates in a
+    row, or the characters that keep them apart (``_raw()``)."""
 
-    __slots__ = ("places",)
+    __slots__ = ("markers", "paired", "places")
 
     def __init__(self) -> None:
         self.places: dict[str, tuple[tuple[int, int], int]] = {}
+        self.paired = False
+        self.markers = False
 
 
 def _forget(state: _HandleState) -> None:
@@ -992,7 +996,11 @@ def _resolve(handle: Handle, name: str, backend: _Backend) -> int:
     owner = _owner(backend)
     place = handle._state.places.get(name)
     if place is None or place[0] != owner:
-        place = (owner, _raw(backend, handle._operation, handle._arguments()))
+        arguments = handle._arguments()
+        place = (owner, _raw(backend, handle._operation, arguments))
+        written = _json(arguments)
+        handle._state.paired = _PAIRED.search(written) is not None
+        handle._state.markers = _MARKERS.search(written) is not None
         handle._state.places[name] = place
     return place[1]
 
@@ -1046,25 +1054,37 @@ _MARKERS = re.compile("[\U0010fc00-\U0010ffff]")
 _UNMARK = {_MARKER + offset: 0xD800 + offset for offset in range(0x400)}
 
 
-def _raw(backend: _Backend, operation: str, args: tuple[Any, ...]) -> Any:
+def _json(args: tuple[Any, ...]) -> str:
     # NaN and infinities are refused here, as ValueError: JSON has none.
-    args_json = json.dumps(
-        args, ensure_ascii=False, allow_nan=False, separators=(",", ":")
-    )
-    marked = False
-    if _SURROGATE.search(args_json):
-        if _PAIRED.search(args_json):
-            if _MARKERS.search(args_json):
-                raise ValueError(
-                    "The call holds a high surrogate followed by a low one, two "
-                    "code points that JavaScript would read as one character, and "
-                    "a character of U+10FC00 to U+10FFFF, which the package uses to "
-                    "keep them apart."
-                )
-            args_json = _PAIRED.sub(
-                lambda match: chr(_MARKER + ord(match.group()) - 0xD800), args_json
+    return json.dumps(args, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+
+
+def _raw(
+    backend: _Backend,
+    operation: str,
+    args: tuple[Any, ...],
+    handles: Sequence[Handle] = (),
+) -> Any:
+    """Runs one operation in an engine. The objects that ``args`` number,
+    ``handles``, were sent before: what they hold may come back in the
+    result, and is part of the call as far as surrogates go."""
+    args_json = _json(args)
+    marked = any(handle._state.paired for handle in handles)
+    if marked or _SURROGATE.search(args_json):
+        marked = marked or _PAIRED.search(args_json) is not None
+        if marked and (
+            _MARKERS.search(args_json)
+            or any(handle._state.markers for handle in handles)
+        ):
+            raise ValueError(
+                "The call holds a high surrogate followed by a low one, two "
+                "code points that JavaScript would read as one character, and "
+                "a character of U+10FC00 to U+10FFFF, which the package uses to "
+                "keep them apart."
             )
-            marked = True
+        args_json = _PAIRED.sub(
+            lambda match: chr(_MARKER + ord(match.group()) - 0xD800), args_json
+        )
         # A surrogate cannot be encoded as UTF-8 for the engine: escaped, in
         # the strings of the JSON, where alone it can be.
         args_json = _SURROGATE.sub(
@@ -1109,4 +1129,5 @@ def call(
                 None if handle is None else _resolve(handle, name, backend)
                 for handle in handles
             )
-        return _raw(backend, operation, args)
+        given = [handle for handle in handles or () if handle is not None]
+        return _raw(backend, operation, args, given)

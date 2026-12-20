@@ -16,6 +16,11 @@ change.
   [guarantees](docs/guarantees.md) promise the `OptionError` of an unknown
   preset, which it now throws, in `source` too, and from
   `getPresetOptions()` and `getPresetMetadata()` (#407).
+- **Python: surrogates in a row in prepared options stay apart.** Two code
+  points that JavaScript would read as one character (`"\ud800\udc00"`),
+  in a form or an identifier of a custom character, came back from prepared
+  options as a private character and the second of them, where the same
+  options given unprepared kept them. They are kept in both (#407).
 
 ## [1.0.0] - 2026-12-15
 
