@@ -81,9 +81,9 @@ smooth breathing (U+0313): `ἀλλ̓` for `ἀλλ’`. The Greek reader takes 
 the apostrophe at the end of a word, where no breathing can stand:
 
 - on a consonant other than rho (`ἀλλ̓`, `δ̓`, `ἔσθ̓`);
-- on a rho that ends a word of two letters or more (`παῤ`), unless the next
-  letter is a rho that a hyphen or an editor's sign parts from it, the rest
-  of a double rho (`Πυῤ-` and `ῥος`, `Πυῤ[ῥος]`);
+- on a rho that ends a word of two letters or more (`παῤ`), unless it may be
+  the first of a double rho: before a hyphen (`Πυῤ-` and `ῥος`), or before
+  a rho that an editor's sign parts from it (`Πυῤ[ῥος]`);
 - on a letter that has a rough breathing too (`ῥ̓`, `οἷ̓`).
 
 ```ts
@@ -98,7 +98,9 @@ coronis, or the elision (`δύ̓` for `δύ’`), which the mark alone does not 
 So do a rho alone, the letter cited (`ῤ`), a rho or a vowel before an
 apostrophe, which is then the elision, and a letter followed by a mark that
 the library does not read. Beta Code and transliteration are read as before:
-in Beta Code, a `)` after a consonant may be a parenthesis (`(lo/gos)`).
+in Beta Code, a `)` after a consonant may be a parenthesis (`(lo/gos)`). The
+Greek they then give, `(λόγος̓`, reads back with an apostrophe, and
+`convertDetailed()` reports the smooth breathing removed.
 
 ### Signs with a TLG code
 

@@ -121,19 +121,24 @@ const markBit = (unit: number): number =>
 
 const SMOOTH_BIT = diacriticBit("smooth");
 const ROUGH_BIT = diacriticBit("rough");
+const SPACE = 0x20;
 
-/** What goes on with a word: a letter, a mark, or a join control. */
-const WORD_GOES_ON = /[\p{L}\p{M}]|\u200C|\u200D|\u2060/uy;
+/**
+ * What goes on with a word: a letter, a mark, or a join control; not the
+ * apostrophe U+02BC, which Unicode counts among the letters.
+ */
+const WORD_GOES_ON = /(?!\u02BC)[\p{L}\p{M}]|\u200C|\u200D|\u2060|\uFEFF/uy;
 
 /** An apostrophe, which is then the sign of the elision. */
 const ELISION = /['’ʼ᾽᾿]/uy;
 
 /**
- * What tells that a rho with a smooth breathing is the first of a pair: the
- * second one, after a hyphen or an editor's sign (`Πυῤ-` and `ῥος`,
- * `Πυῤ[ῥος]`).
+ * What tells that a rho with a smooth breathing may be the first of a pair:
+ * a hyphen, whose second rho may be on the next line, or not in the text
+ * (`Πυῤ-`, `ἀῤ-`), or that rho after an editor's signs (`Πυῤ[ῥος]`), of
+ * which a word holds few.
  */
-const SECOND_RHO = /(?:[^\s\p{L}]*|[-\u00AD\u2010\u2011]\s+)[ρΡϱ]/uy;
+const RHO_OF_A_PAIR = /[-\u00AD\u2010\u2011\u2E17]|[^\s\p{L}]{0,16}[ρΡϱ]/uy;
 
 const matchesAt = (pattern: RegExp, text: string, i: number): boolean => {
   pattern.lastIndex = i;
@@ -160,14 +165,19 @@ function endsWithElision(
   const rough = (marks & ROUGH_BIT) !== 0;
   const vowel = isVowel(letter);
   if (vowel && !rough) return false;
+  // Not a number at the end of the text, which compares as false.
+  const next = text.charCodeAt(end);
   if (
-    letter === "rho" && !rough &&
-    (!isWordLetter(previous) || matchesAt(SECOND_RHO, text, end))
+    letter === "rho" &&
+    (!rough && !isWordLetter(previous) ||
+      next > SPACE && matchesAt(RHO_OF_A_PAIR, text, end))
   ) return false;
-  if ((vowel || letter === "rho") && matchesAt(ELISION, text, end)) {
-    return false;
-  }
-  return !matchesAt(WORD_GOES_ON, text, end);
+  if (
+    next > SPACE && (vowel || letter === "rho") &&
+    matchesAt(ELISION, text, end)
+  ) return false;
+  // No letter or mark lies below `A`.
+  return !(next >= 0x41 && matchesAt(WORD_GOES_ON, text, end));
 }
 
 /** Whether the reader reads a mark (`mark_order.ts`). */

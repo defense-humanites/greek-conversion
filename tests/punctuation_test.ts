@@ -66,6 +66,7 @@ test("reads a word-final U+0313 as an elision where no breathing can stand", () 
       ["ὡς̓", "ὡς’"],
       ["ἀλλ\u0343", "ἀλλ’"],
       ["‘ἀλλ̓’.", "‘ἀλλ’’."],
+      ["δ̓ʼ", "δ’’"],
       ["δ̓\u0304 ἦν", "δ̄’ ἦν"],
       ["παῤ αὐτοῦ", "παρ’ αὐτοῦ"],
       ["ὄφῤ, ἔρῤ", "ὄφρ’, ἔρρ’"],
@@ -81,11 +82,19 @@ test("reads a word-final U+0313 as an elision where no breathing can stand", () 
       ["Πυῤ‐\nῥος", "Πυῤ‐\nῥος"],
       ["Πυῤ\u00ADῥος", "Πυῤ\u00ADῥος"],
       ["Πυῤ[ῥος]", "Πυῤ[ῥος]"],
+      ["Πυῤ][(ϱος", "Πυῤ][(ϱος"],
+      // The second rho is on another line, or not in the text.
+      ["Πυῤ‐", "Πυῤ‐"],
+      ["Πυῤ‐\n5 ῥος, ἀῤ‐", "Πυῤ‐\n5 ῥος, ἀῤ‐"],
+      ["Πυῤ⸗\nῥος", "Πυῤ⸗\nῥος"],
       // The elision is there already.
       ["παῤ’ αὐτοῦ", "παῤ’ αὐτοῦ"],
       // Not the end of the word, or not read as one.
       ["κτ̓αι", "κτ̓αι"],
       ["λ̓\u200Dα", "λ̓\u200Dα"],
+      ["λ̓\u200Cα", "λ̓\u200Cα"],
+      ["λ̓\u2060α", "λ̓\u2060α"],
+      ["λ̓\uFEFFα", "λ̓\uFEFFα"],
       ["δ̣̓", "δ̣̓"],
     ] as const
   ) {

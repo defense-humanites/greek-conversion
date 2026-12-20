@@ -62,7 +62,7 @@ const ELISION_REASON =
 export const MEANT: readonly MeantChange[] = [
   {
     input:
-      /(?:[βγδζθκλμνξπρστφχψςϐϑϕϖϰϱϲϳϛϝϟϡϙ]\p{M}*\u0313|\u0314\p{M}*\u0313|ῤ)\p{M}*(?![\p{L}\p{M}])/iu,
+      /(?:[βγδζθκλμνξπρστφχψςϐϑϕϖϰϱϲϳϛϝϟϡϙ]\p{M}*\u0313|\u0314\p{M}*\u0313|(?<=\p{L}\p{M}*)ῤ)\p{M}*(?![\p{L}\p{M}])/iu,
     reason: ELISION_REASON,
   },
   // Greek written from the other formats, which reads back so.
