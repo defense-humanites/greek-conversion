@@ -244,6 +244,10 @@ The cases:
 - letters that character options keep out of their scope, in the cases that
   [Character extensions](character-extensions.md#restricting-the-repertoire)
   lists, frequent between Beta Code and transliteration;
+- a capital rho that starts a word, or the second rho of a pair that a cut
+  word separates, with a smooth breathing, which transliteration leaves out
+  by default: read back without a breathing, it takes the `h` that Greek orthography gives it (`Ρ̓ᾶρος` gives `Rãros`, then
+  `Rhãros`);
 - a vowel with both a coronis and a breathing or an upsilon with an iota
   subscript, which `validateDocument()` rejects (under `iso-843-type-2`,
   `KA᾽̔to` gives `KHa’to`, then `KHA’to`);
@@ -359,7 +363,8 @@ The cases:
   dictionary or knowledge of the language is not supplied. The one breathing
   that transliteration supplies is that of a rho which Greek orthography
   always aspirates: the second of a pair, and a capital that starts a word,
-  which capitals leave unmarked (`rho: "contextual"`). A lowercase rho
+  which capitals leave unmarked (`rho: "contextual"`); a smooth breathing
+  written on such a capital is followed (`Ρ̓ᾶρος` → `Rãros`). A lowercase rho
   without a breathing keeps `r`: in a text that writes the breathings it is
   part of a word (a syllable, an ending, a word cut at the end of a line),
   and in a monotonic one it has none. The

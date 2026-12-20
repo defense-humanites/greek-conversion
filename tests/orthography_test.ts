@@ -424,6 +424,65 @@ test("writes the h of a rho that starts a word in capitals", () => {
     }),
     "r̓ódon",
   );
+  // Nor one whose smooth breathing the output leaves out, which the source
+  // writes against the rule (`Ρ̓ᾶρος`, so in the LSJ), from any format; the
+  // breathing is reported removed, and no other read back (#395).
+  for (
+    const [text, from, options, expected] of [
+      ["Ρ̓ᾶρος", "greek", {}, "Rãros"],
+      ["᾿Ρᾶρος", "greek", {}, "Rãros"],
+      ["Ρ̓ΑΡΟΣ", "greek", {}, "RAROS"],
+      ["*)ra=ros", "beta-code", {}, "Rãros"],
+      ["R̓ãros", "transliteration", {
+        source: {
+          transliteration: { rho: "marked", smoothBreathing: "greek" },
+        },
+      }, "Rãros"],
+      ["Ρ̓ᾶρος", "greek", { preset: "ala-lc-ancient" }, "Raros"],
+      ["Ρ̓ᾶρος", "greek", { preset: "ala-lc-modern-polytonic" }, "Raros"],
+      ["Ρ̓ᾶρος", "greek", { preset: "sbl-general" }, "Raros"],
+      ["Ρ̓ᾶρος", "greek", { diacritics: { all: "remove" } }, "Raros"],
+      ["ῤᾶρος", "greek", { text: { letterCase: "uppercase" } }, "RÃROS"],
+      ["πυρ-\nῤος", "greek", {}, "pyr-\nros"],
+    ] as const
+  ) {
+    const result = convertDetailed(text, from, "transliteration", options);
+    assertNfcEquals(result.output, expected);
+    const rho = text.startsWith("πυρ") ? 5 : 0;
+    assertEquals(
+      result.losses.filter(({ index, code }) =>
+        index === rho && code !== "changed-case"
+      ).map(({ code, diacritic }) => `${code}:${diacritic}`),
+      ["removed-diacritic:smooth"],
+    );
+  }
+  // That of the first rho of a pair, which `greek.doubleRho` writes, denies
+  // nothing: the Greek converts back to the same text.
+  const pairs = convertDetailed("r-\nrrh", "transliteration", "greek", {
+    greek: { doubleRho: "smooth-rough" },
+  });
+  assertNfcEquals(pairs.output, "ρ‐\nῤῥ");
+  assertEquals(pairs.lossy, false);
+  assertNfcEquals(
+    convert(pairs.output, "greek", "transliteration"),
+    "r-\nrhrh",
+  );
+  // Unless the output writes it. The second rho of a pair within a word
+  // keeps its h too: `rrh` is the spelling of the pair.
+  assertNfcEquals(
+    convert("ρ-\nῤῥ", "greek", "transliteration", {
+      transliteration: { smoothBreathing: "greek" },
+    }),
+    "r-\nr̓rh",
+  );
+  assertNfcEquals(convert("πυρῤος", "greek", "transliteration"), "pyrrhos");
+  // An apostrophe or a quotation mark before it is no breathing.
+  for (const mark of ["'", "’", "᾽", "ʼ"]) {
+    assertNfcEquals(
+      convert(`${mark}Ρόδος`, "greek", "transliteration"),
+      "’Rhódos",
+    );
+  }
   // Across a cut too, a smooth breathing written in place takes no h.
   assertNfcEquals(
     convert("ρ\u00ADῤ", "greek", "transliteration", {
