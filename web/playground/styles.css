@@ -175,6 +175,15 @@ code {
   cursor: default;
 }
 /*
+ * Controls, not text: a double click on a button or a segment, or a press
+ * held on a phone, does not select its label.
+ */
+button,
+.segments {
+  -webkit-user-select: none;
+  user-select: none;
+}
+/*
  * Button states, as in the documentation. On hover, a secondary button's
  * line darkens and a primary button's colour deepens (--link-hover);
  * pressed, a secondary button takes a tint of the ink (--press), a primary
