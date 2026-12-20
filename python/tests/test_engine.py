@@ -2003,11 +2003,22 @@ print(real._is_owned(), done)
 
 
 def test_the_warning_of_v8_that_does_not_start_points_to_the_caller():
+    # A function whose module only starts like the package's name is the
+    # caller.
     output = run(
         PRELUDE.format(mode="auto")
         + """
 import sys
+import types
 import warnings
+
+helpers = types.ModuleType("greek_conversion_helpers")
+exec(
+    "import greek_conversion as gc\\n"
+    "def convert(text):\\n"
+    "    return gc.convert(text, 'greek', 'beta-code')\\n",
+    helpers.__dict__,
+)
 
 
 def broken():
@@ -2017,9 +2028,8 @@ def broken():
 _engine._FACTORIES["v8"] = broken
 with warnings.catch_warnings(record=True) as caught:
     warnings.simplefilter("always")
-    here = sys._getframe().f_lineno + 1
-    gc.convert(long * 20, "greek", "beta-code")
-print([(w.filename, w.lineno) for w in caught] == [("<string>", here)])
+    helpers.convert(long * 20)
+print([(w.filename, w.lineno) for w in caught] == [("<string>", 3)])
 """
     )
     assert output == "True"

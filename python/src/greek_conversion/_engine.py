@@ -956,9 +956,11 @@ def _outside() -> int:
     frame = sys._getframe(1)
     level = 1
     package = __name__.rpartition(".")[0]
-    while frame.f_back is not None and str(
-        frame.f_globals.get("__name__", "")
-    ).startswith(package):
+    while frame.f_back is not None:
+        # Not a module of the user that a name only starts like it.
+        name = str(frame.f_globals.get("__name__", ""))
+        if name != package and not name.startswith(package + "."):
+            break
         frame = frame.f_back
         level += 1
     return level
