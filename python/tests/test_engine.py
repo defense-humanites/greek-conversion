@@ -1416,9 +1416,10 @@ def raw(backend, *args):
 
 
 _engine._raw = raw
-print(gc.convert("λόγος", "greek", "beta-code"), done)
+# In ASCII: the output of Windows has not these letters.
+print(gc.convert("λόγος", "greek", "beta-code"), ascii(done))
 # Made there, used here, and the reverse.
-print(gc.convert("Ἀθήνη", "greek", "transliteration", kept[0]))
+print(ascii(gc.convert("Ἀθήνη", "greek", "transliteration", kept[0])))
 # Collected, its number in the spare engine is released at the next use.
 del kept[:]
 print(len(_engine._spare_pending))
@@ -1440,9 +1441,9 @@ print(gc.convert(long, "greek", "beta-code")[:5], gc.engine_name())
 print(former in _engine._backends.values())
 """
     )
-    within = f"['Athēnē', '’Athíni', 'preset', '{mode}']"
+    within = ascii(["Athēnē", "’Athíni", "preset", mode])
     assert output == (
-        f"lo/gos {within}\n’Athíni\n1\nlo/gos 0\n*qouk True\n*qouk quickjs\nFalse"
+        f"lo/gos {within}\n{ascii('’Athíni')}\n1\nlo/gos 0\n*qouk True\n*qouk quickjs\nFalse"
     )
 
 
@@ -1460,9 +1461,10 @@ signal.signal(
     signal.SIGALRM,
     lambda *_: made.append(gc.convert(long, "greek", "beta-code")[:5]),
 )
-signal.setitimer(signal.ITIMER_REAL, 0.2, 0.2)
 text = long * 60
-result = gc.convert(text, "greek", "beta-code")
+signal.setitimer(signal.ITIMER_REAL, 0.02, 0.02)
+while not made:
+    result = gc.convert(text, "greek", "beta-code")
 signal.setitimer(signal.ITIMER_REAL, 0)
 print(len(result) > len(text), set(made), _engine._backends["quickjs"].serial)
 """
