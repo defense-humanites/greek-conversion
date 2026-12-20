@@ -1036,8 +1036,9 @@ def test_converts_in_place_while_python_ends(mode):
     # a handler of `atexit` has started QuickJS and its thread again) runs
     # where it is called: the engine's thread, which the interpreter no
     # longer runs, would never answer it, and the process hung. Where V8 is
-    # the engine, only a QuickJS already started could serve: the finalizer
-    # fails, as Python reports, and the process ends.
+    # the engine, QuickJS takes its place, or cannot start, by the version of
+    # Python: the finalizer then fails, as Python reports. The process ends
+    # in either case.
     output = run(
         """
 import atexit
@@ -1065,7 +1066,8 @@ class Late:
 late = Late()
 """.replace("MODE", repr(mode))
     )
-    assert output == ("*qouk\n*qouk" if mode == "quickjs" else "*qouk")
+    both = "*qouk\n*qouk"
+    assert output == both or mode == "v8" and output == "*qouk"
 
 
 @pytest.mark.parametrize("patched", ["before", "after", "without threading"])
@@ -1443,7 +1445,7 @@ print(former in _engine._backends.values())
     )
     within = ascii(["Athēnē", "’Athíni", "preset", mode])
     assert output == (
-        f"lo/gos {within}\n{ascii('’Athíni')}\n1\nlo/gos 0\n*qouk True\n*qouk quickjs\nFalse"
+        f"lo/gos {within}\n{'’Athíni'!a}\n1\nlo/gos 0\n*qouk True\n*qouk quickjs\nFalse"
     )
 
 
@@ -1462,8 +1464,9 @@ signal.signal(
     lambda *_: made.append(gc.convert(long, "greek", "beta-code")[:5]),
 )
 text = long * 60
-signal.setitimer(signal.ITIMER_REAL, 0.02, 0.02)
+gc.convert("λόγος", "greek", "beta-code")
 while not made:
+    signal.setitimer(signal.ITIMER_REAL, 0.02)
     result = gc.convert(text, "greek", "beta-code")
 signal.setitimer(signal.ITIMER_REAL, 0)
 print(len(result) > len(text), set(made), _engine._backends["quickjs"].serial)

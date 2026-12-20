@@ -223,8 +223,8 @@ middle of another conversion: the garbage collector runs finalizers in any
 thread, the engine's included. Such a call does not wait for the one under
 way: it runs at once, where it is made, in a QuickJS of its own, which is
 started at the first one, in some 30 ms, and kept. It cannot be interrupted.
-While the interpreter ends, a finalizer converts only if QuickJS has started;
-it raises an error otherwise.
+While the interpreter ends, a finalizer that converts may raise an error,
+where no engine can start any more.
 
 ## Long texts and memory
 

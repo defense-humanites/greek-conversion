@@ -56,6 +56,14 @@ try:
 except ImportError:  # pragma: no cover - PyPy.
     from queue import _PySimpleQueue as _SimpleQueue  # type: ignore[attr-defined,no-redef]
 
+# Loaded with the package, as is the folder of the bundle (`_BUNDLE`), and not
+# at the first call: a finalizer that converts in the middle of it would
+# find the modules half loaded.
+try:
+    import quickjs as _quickjs  # type: ignore[import-untyped]
+except ImportError:  # Said when QuickJS is to start (`_create()`).
+    _quickjs = None
+
 # What the engines do, for a program that looks into it: each engine started,
 # started again, or closed, at the DEBUG level. Events that happen once or
 # twice in a process, which the choice of each call does not log.
@@ -120,10 +128,11 @@ class _Backend(Protocol):
     def close(self) -> None: ...
 
 
+_BUNDLE = resources.files("greek_conversion").joinpath("_bundle")
+
+
 def _read(name: str) -> str:
-    return resources.files("greek_conversion").joinpath("_bundle", name).read_text(
-        encoding="utf-8"
-    )
+    return _BUNDLE.joinpath(name).read_text(encoding="utf-8")
 
 
 # Whether mini-racer was initialized in a main thread, in this process or
@@ -378,9 +387,9 @@ class _QuickJSBackend:
     apart = True
 
     def __init__(self) -> None:
-        import quickjs  # type: ignore[import-untyped]
-
-        self._context = quickjs.Context()
+        if _quickjs is None:
+            raise ImportError("No module named 'quickjs'")
+        self._context = _quickjs.Context()
         self._context.eval(_read("polyfills.js"))
         self._context.eval(_read("greek_conversion.js"))
         self._call: Callable[[str, str], str] = self._context.eval(
@@ -764,8 +773,8 @@ def _get(name: str) -> _Backend:
     global _v8_failed
     if name == "v8" and sys.is_finalizing():
         # The interpreter ends, and with it the threads: V8's would never
-        # start, nor answer. QuickJS converts where it is called, if it has
-        # started; Python no longer imports its binding, and raises.
+        # start, nor answer. QuickJS converts where it is called, if it can
+        # still start, and raises otherwise.
         name = "quickjs"
     backend = _backends.get(name)
     restarted = False
