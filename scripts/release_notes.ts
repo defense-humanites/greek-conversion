@@ -12,55 +12,75 @@
 /** Where the links of the notes to a file of the repository lead. */
 const BLOB = "https://github.com/defense-humanites/greek-conversion/blob/main/";
 
-/** The target of an inline link, or of a link definition. */
-const LINK_TARGET = /(\]\(\s*<?|^ {0,3}\[[^\]]+\]:\s*<?)([^\s)>]+)/gm;
+/**
+ * The target of an inline link, of a link definition (not of a footnote), or
+ * of an attribute of HTML.
+ */
+const LINK_TARGET =
+  /((?<!\\)\]\(\s*<?|^ {0,3}\[(?!\^)[^\]]+\]:\s*<?|\b(?:href|src)=["'])([^\s)>"']+)/gm;
 
 /** A target that does not depend on the page: a scheme, or an anchor. */
 const ABSOLUTE = /^(?:[a-z][a-z\d+.-]*:|#)/i;
 
-/** What a line of Markdown is, as far as joining lines goes. */
-type Line = "blank" | "code" | "heading" | "item" | "row" | "text";
+/**
+ * What a line of Markdown is, as far as joining lines goes. A line `alone`
+ * is neither joined nor refused: a quotation, whose alerts (`> [!NOTE]`)
+ * need their lines, a link definition, HTML.
+ */
+type Line = "blank" | "code" | "heading" | "item" | "row" | "alone" | "text";
+
+/** The opening of a code block, under a list item's marker too. */
+const FENCE = /^\s*(?:(?:[-*+]|\d{1,9}[.)])\s+)?(`{3,}(?=[^`]*$)|~{3,})/;
 
 /**
- * The kind of each line. A line that starts with a number starts an item
- * only after a blank line, an item, or as number 1, as in CommonMark: in a
+ * The kind of each line. Tables have a `|` before their first cell, and code
+ * blocks a fence. A line that starts with a number starts an item only as
+ * number 1, after a line that is no text, or in the list of the numbered
+ * item before it, whose indentation is `numbered`, as in CommonMark: in a
  * paragraph, `220) comes before…` goes on with the sentence.
  */
 function kinds(lines: readonly string[]): Line[] {
   const found: Line[] = [];
   let fence: string | undefined;
-  let numbered = false;
+  let numbered = -1;
   for (const line of lines) {
     const previous = found.at(-1) ?? "blank";
-    const mark = line.match(/^\s*(`{3,}|~{3,})/)?.[1];
     if (fence !== undefined) {
-      if (mark?.startsWith(fence) && line.trim() === mark) fence = undefined;
+      const end = line.trim();
+      if (end.startsWith(fence) && /^(`+|~+)$/.test(end)) fence = undefined;
       found.push("code");
       continue;
     }
+    const indent = line.search(/\S|$/);
     const number = line.match(/^\s*(\d{1,9})[.)]\s/)?.[1];
-    if (mark !== undefined) {
-      fence = mark;
+    fence = line.match(FENCE)?.[1];
+    if (fence !== undefined) {
       found.push("code");
     } else if (line.trim() === "") {
       found.push("blank");
     } else if (/^ {0,3}#{1,6}\s/.test(line)) {
+      numbered = -1;
       found.push("heading");
     } else if (/^\s*[-*+]\s/.test(line)) {
-      numbered = false;
+      // A list under a numbered item leaves its list open.
+      if (indent <= numbered) numbered = -1;
       found.push("item");
     } else if (
       number !== undefined &&
-      (Number(number) === 1 || previous === "blank" || numbered)
+      (Number(number) === 1 || !["text", "item"].includes(previous) ||
+        indent <= numbered)
     ) {
-      numbered = true;
+      numbered = indent;
       found.push("item");
     } else if (/^\s*\|/.test(line)) {
       found.push("row");
+    } else if (/^\s*[<>]|^ {0,3}\[[^\]]+\]:/.test(line)) {
+      found.push("alone");
     } else {
+      // A paragraph beside the list ends it.
+      if (previous === "blank" && indent <= numbered) numbered = -1;
       found.push("text");
     }
-    if (!["item", "text", "blank"].includes(found.at(-1)!)) numbered = false;
   }
   return found;
 }
@@ -73,18 +93,26 @@ function continues(kind: readonly Line[], i: number): boolean {
 
 /**
  * The text with its code blocks and code spans blanked, of the same length
- * and with the same lines: what looks like a link in them is not one.
+ * and with the same lines: what looks like a link in them is not one. A
+ * span ends in the paragraph or the item where it starts.
  */
 function withoutCode(text: string): string {
   const lines = text.split("\n");
   const kind = kinds(lines);
-  return lines
-    .map((line, i) => kind[i] === "code" ? " ".repeat(line.length) : line)
-    .join("\n")
-    .replace(
-      /(?<!`)(`+)(?!`)((?:(?!\n\n)[^])*?[^`])\1(?!`)/g,
-      (span) => span.replace(/[^\n]/g, " "),
-    );
+  const blocks: string[] = [];
+  lines.forEach((line, i) => {
+    if (kind[i] === "code") blocks.push(" ".repeat(line.length));
+    else if (continues(kind, i)) blocks.push(`${blocks.pop()}\n${line}`);
+    else blocks.push(line);
+  });
+  return blocks
+    .map((block) =>
+      block.replace(
+        /(?<![`\\])(`+)(?!`)([^]*?[^`])\1(?!`)/g,
+        (span) => span.replace(/[^\n]/g, " "),
+      )
+    )
+    .join("\n");
 }
 
 /** The targets of the links of a text that only resolve in the repository. */

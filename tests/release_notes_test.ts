@@ -112,3 +112,90 @@ test("the notes are refused with a line that goes on, at that line", () => {
     ["line 2", "line 6", "line 11"],
   );
 });
+
+test("a numbered list keeps its items, and a number its sentence", () => {
+  const list = [
+    "1. First.",
+    "   - A detail.",
+    "2. Second.",
+    "",
+    "   | a | b |",
+    "   | --- | --- |",
+    "3. Third, published in",
+    "   1986. This is it.",
+    "",
+    "A paragraph whose marks come",
+    "220) comes before.",
+    "",
+    "### A list that starts at 4",
+    "4. Fourth.",
+    "5. Fifth.",
+  ];
+  assert.equal(
+    draftNotes(list.join("\n")),
+    [
+      ...list.slice(0, 6),
+      "3. Third, published in 1986. This is it.",
+      "",
+      "A paragraph whose marks come 220) comes before.",
+      ...list.slice(11),
+    ].join("\n"),
+  );
+  assert.deepEqual(
+    notesFaults(list.join("\n")).map((fault) => fault.match(/^line \d+/)?.[0]),
+    ["line 8", "line 11"],
+  );
+});
+
+test("what needs its lines keeps them", () => {
+  const notes = [
+    "> [!NOTE]",
+    "> An alert.",
+    ">",
+    "> Its second paragraph.",
+    "",
+    "<details>",
+    "<summary>More</summary>",
+    "",
+    "Text.[^1]",
+    "",
+    "</details>",
+    "",
+    "[a]: https://example.org/a",
+    "[b]: https://example.org/b",
+    "[^1]: The note.",
+    "",
+    "- ```ts",
+    "  const a = 1;",
+    "  const b = [a](a);",
+    "  ```",
+    "- ~~~",
+    "  ```",
+    "  [a](a)",
+    "  ~~~",
+  ].join("\n");
+  assert.deepEqual(notesFaults(notes), []);
+  assert.equal(draftNotes(notes), notes);
+});
+
+test("code hides its own links, and no other", () => {
+  const shown = (notes: string) =>
+    notesFaults(notes).map((fault) =>
+      fault.match(/^line (\d+): the relative link (\S+)/)?.slice(1).join(" ")
+    );
+  // A span of one line, of two, with a backtick inside, after an escaped one.
+  assert.deepEqual(shown("`[a](a.md)` ``[b](b.md) ` [c](c.md)``"), []);
+  assert.deepEqual(shown("\\`[a](a.md)\\`"), ["1 a.md"]);
+  assert.deepEqual(shown("- `[a](a.md)\n  [b](b.md)`").filter(Boolean), []);
+  // A backtick alone in an item hides nothing of the next.
+  assert.deepEqual(shown("- A ` here.\n- [a](a.md) and `b`."), ["2 a.md"]);
+  // Three backticks closed on their line open no block; a block ends.
+  assert.deepEqual(shown("``` a ``` is code.\n\n[a](a.md)"), ["3 a.md"]);
+  assert.deepEqual(shown("```\n[a](a.md)\n```\n\n[b](b.md)"), ["5 b.md"]);
+  // The other forms of a link.
+  assert.deepEqual(
+    shown('[a](<a.md> "title")\n\n[b]: b.md\n<a href="c.md">c</a>'),
+    ["1 a.md", "3 b.md", "4 c.md"],
+  );
+  assert.deepEqual(shown("\\[a\\](a.md), [b](mailto:b@example.org)"), []);
+});

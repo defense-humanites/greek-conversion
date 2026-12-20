@@ -40,7 +40,7 @@ if (last !== `**Full changelog**: ${link[1]}`) {
   );
 }
 
-/** The faults shown for a file: a draft not rewritten has hundreds. */
+/** The faults shown for a file: text pasted from the CHANGELOG has many. */
 const SHOWN = 10;
 const files = (await readdir(new URL("release-notes/", ROOT)))
   .filter((name) => name.endsWith(".md"))
