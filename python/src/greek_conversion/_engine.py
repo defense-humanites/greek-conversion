@@ -698,21 +698,49 @@ def _holding(
         finally:
             lock.release()
     held = count()
+    # Known before the lock is taken: in the `finally`, a call is a place
+    # where an interruption may come.
+    once = not held and type(lock) is _thread.RLock
     try:
         if not (lock.acquire() if acquire is None else acquire()):
             return None
         return work()
     finally:
-        late: BaseException | None = None
-        while True:
+        if once:
+            # Taken once at most: given back by one call of C, which checks
+            # whose it is, and before which nothing is interrupted; the loop
+            # of _release_to() may be, on its way back.
             try:
-                while count() > held:
-                    lock.release()
-                break
-            except BaseException as error:  # noqa: BLE001 - raised below.
-                late = error
-        if late is not None:
-            raise late
+                lock.release()
+            except RuntimeError:
+                pass  # Not taken by this thread.
+        else:
+            late = _release_to(lock, count, held)
+            if late is not None:
+                raise late
+
+
+def _release_to(
+    lock: Any, count: Callable[[], int], held: int
+) -> BaseException | None:
+    """Gives ``lock`` back down to the depth ``held``, again if an
+    interruption breaks that off, and returns the last interruption."""
+    late: BaseException | None = None
+    while True:
+        try:
+            while count() > held:
+                lock.release()
+            return late
+        except BaseException as error:  # noqa: BLE001 - returned.
+            late = error
+
+
+def _depth(lock: Any) -> int:
+    """How deep this thread holds ``lock``, a reentrant lock."""
+    count = getattr(lock, "_recursion_count", None)
+    if count is None:  # pragma: no cover - PyPy, should it have none.
+        return 1 if lock._is_owned() else 0
+    return cast("int", count())
 
 
 def _as_caller(work: Callable[[], _T]) -> _T:
@@ -922,6 +950,20 @@ def _create(name: str) -> _Backend:
         raise ImportError(f"The {name} engine is not installed: {remedy} ({error}).") from error
 
 
+def _outside() -> int:
+    """The ``stacklevel`` of a warning given by the function that calls this
+    one: the first frame outside the package, however deep the call."""
+    frame = sys._getframe(1)
+    level = 1
+    package = __name__.rpartition(".")[0]
+    while frame.f_back is not None and str(
+        frame.f_globals.get("__name__", "")
+    ).startswith(package):
+        frame = frame.f_back
+        level += 1
+    return level
+
+
 def _get(name: str) -> _Backend:
     """The engine ``name``, started if needed; in the auto mode, QuickJS if
     V8 fails to start, for the rest of the process. Called with the lock
@@ -952,7 +994,7 @@ def _get(name: str) -> _Backend:
             warnings.warn(
                 f"V8 cannot start, and QuickJS converts alone: {error}",
                 RuntimeWarning,
-                stacklevel=5,
+                stacklevel=_outside(),
             )
             return _get("quickjs")
         backend.serial = next(_serials)
@@ -1106,6 +1148,9 @@ def _before_fork() -> None:
     have it."""
     global _caller
     _fork_state.locked = False
+    # Set below if the lock is taken across the fork: none of an earlier one.
+    with contextlib.suppress(AttributeError):
+        del _fork_state.depth
     # This thread's own, or None, once it has the lock.
     caller: int | None
     # Asked here: in the child, the thread that forked is the main one.
@@ -1130,6 +1175,7 @@ def _before_fork() -> None:
         _holding(_lock, rest, lambda: _lock.acquire(blocking=False))
     if _v8_initialized_in_main is False:
         # Loaded outside a main thread: the child would crash.
+        _fork_state.depth = _depth(_lock)
         _fork_state.locked = _lock.acquire(timeout=1)
         if _fork_state.locked and "v8" in _backends:
             backend = cast("_V8Backend", _backends.pop("v8"))
@@ -1151,15 +1197,23 @@ def _before_fork() -> None:
     # leave the child the lock held and the size of its stacks changed. Not
     # waited for without end: another thread that forks holds it too. Taken
     # last, as a call takes it: after the lock.
-    _fork_state.stack_locked = _stack_size_lock.acquire(timeout=1)
+    _fork_state.stack_depth = _depth(_stack_size_lock)
+    _stack_size_lock.acquire(timeout=1)
 
 
 def _after_fork_in_parent() -> None:
-    if getattr(_fork_state, "stack_locked", False):
-        _fork_state.stack_locked = False
-        _stack_size_lock.release()
-    if getattr(_fork_state, "locked", False):
-        _lock.release()
+    # Down to the depths held before: an interruption may have come after a
+    # lock taken, before its flag was set.
+    if hasattr(_fork_state, "stack_depth"):
+        _release_to(
+            _stack_size_lock,
+            lambda: _depth(_stack_size_lock),
+            _fork_state.stack_depth,
+        )
+        del _fork_state.stack_depth
+    if hasattr(_fork_state, "depth"):
+        _release_to(_lock, lambda: _depth(_lock), _fork_state.depth)
+        del _fork_state.depth
 
 
 def _after_fork_in_child() -> None:
@@ -1167,6 +1221,11 @@ def _after_fork_in_child() -> None:
     # thread does not exist in the child: start afresh.
     global _caller, _lock, _quickjs_in_place, _savings, _spare, _spare_lock
     global _stack_size_lock, _v8_failed, _v8_forked_unsafely
+    # Held by this thread since before the fork, whether or not its flag was
+    # set.
+    locked = hasattr(_fork_state, "depth") and _depth(_lock) > _fork_state.depth
+    with contextlib.suppress(AttributeError):
+        del _fork_state.depth
     _lock = threading.RLock()
     _caller = None
     # The threads of the engines do not exist here, but for one that forked,
@@ -1184,10 +1243,12 @@ def _after_fork_in_child() -> None:
     if getattr(_fork_state, "off_main", False):
         # And in the processes forked from this one.
         _quickjs_in_place = True
-    if getattr(_fork_state, "stack_locked", False):
+    stack_depth = getattr(_fork_state, "stack_depth", None)
+    with contextlib.suppress(AttributeError):
+        del _fork_state.stack_depth
+    if stack_depth is not None and _depth(_stack_size_lock) > stack_depth:
         # Held by this thread since before the fork.
-        _fork_state.stack_locked = False
-        _stack_size_lock.release()
+        _release_to(_stack_size_lock, lambda: _depth(_stack_size_lock), stack_depth)
     else:
         # Held, perhaps, by a thread of the parent that does not exist here.
         _stack_size_lock = threading.RLock()
@@ -1196,7 +1257,7 @@ def _after_fork_in_child() -> None:
     if _v8_initialized_in_main is False and (
         "v8" in _backends
         or _v8_unclosed
-        or not getattr(_fork_state, "locked", False)
+        or not locked
     ):
         _v8_forked_unsafely = True
     if _backends:

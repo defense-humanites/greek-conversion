@@ -1882,9 +1882,10 @@ def test_a_lock_interrupted_is_not_kept(at, depth):
 def test_calls_interrupted_again_and_again_keep_no_lock(mode):
     # Interrupted every 2 ms while another thread converts: under Python
     # 3.14, the lock stayed with the main thread within a few hundred
-    # interruptions, and the other thread waited for ever. So did V8's
-    # thread, under any version, when the interruption left the lock of a
-    # future held.
+    # interruptions, and the other thread waited for ever. So could the
+    # thread of an engine, under any version, when the interruption left
+    # held the lock of the future or the event that it answered through.
+    # Texts long enough for QuickJS's thread, and short ones.
     output = run(
         PRELUDE.format(mode=mode)
         + """
@@ -1892,21 +1893,32 @@ import signal
 import sys
 import time
 
-gc.convert("λόγος", "greek", "beta-code")
+texts = ["λόγος", "λόγος " * 60]
+gc.convert(texts[1], "greek", "beta-code")
 done = [0]
 
 
-class Stop(Exception):
+class Stop(BaseException):
     pass
 
 
-def stop(*_):
-    raise Stop
+def stop(_, frame):
+    # Anywhere but in this script, which must go on counting.
+    if frame is not None and frame.f_globals.get("__name__") != "__main__":
+        raise Stop
+
+
+def interrupted(error):
+    while error is not None:
+        if isinstance(error, Stop):
+            return True
+        error = error.__context__
+    return False
 
 
 def other():
     while True:
-        gc.convert("λόγος " * 20, "greek", "beta-code")
+        gc.convert(texts[1], "greek", "beta-code")
         done[0] += 1
 
 
@@ -1917,29 +1929,97 @@ cut = kept = 0
 signal.signal(signal.SIGALRM, stop)
 signal.setitimer(signal.ITIMER_REAL, 0.002, 0.002)
 end = time.monotonic() + 2
-# The interruption may come anywhere, in the loop as well.
-while True:
+while time.monotonic() < end and not kept:
     try:
-        while time.monotonic() < end and not kept:
-            try:
-                given = perseus if cut % 2 else None
-                gc.convert("λόγος", "greek", "beta-code", given)
-            except Stop:
-                cut += 1
-            kept = _engine._lock._is_owned() or _engine._spare_lock._is_owned()
-        signal.signal(signal.SIGALRM, signal.SIG_IGN)
-        signal.setitimer(signal.ITIMER_REAL, 0)
-        break
-    except Stop:
-        pass
+        given = perseus if cut % 3 == 1 else None
+        gc.convert(texts[cut % 2], "greek", "beta-code", given)
+    except BaseException as error:
+        # Python's own threading may raise another error in its stead.
+        if not interrupted(error):
+            raise
+        cut += 1
+    kept = _engine._lock._is_owned() or _engine._spare_lock._is_owned()
+signal.setitimer(signal.ITIMER_REAL, 0)
 before = done[0]
-time.sleep(0.3)
-# Python 3.14's own `with` may leave a lock of `threading` held too, which
-# starts the threads of the engines: then nothing can start a thread.
+time.sleep(0.5)
+# Python 3.14's own `with` may leave a lock of `threading` held too, in
+# Thread.start(), which starts the threads of the engines again.
 frame = sys._current_frames().get(worker.ident)
-stopped = frame is not None and frame.f_code.co_filename == threading.__file__
-print(kept, cut > 10, done[0] > before or stopped)
+starting = frame is not None and frame.f_code is threading.Thread.start.__code__
+print(kept, cut > 10, done[0] > before or starting)
 """,
         runs=1,
     )
     assert output == "False True True"
+
+
+@pytest.mark.skipif(not hasattr(os, "fork"), reason="No fork on this platform")
+def test_a_fork_interrupted_after_its_lock_gives_it_back():
+    # In the hook before the fork, an interruption may come after a lock
+    # taken and before its flag set: given back all the same.
+    output = run(
+        PRELUDE.format(mode="quickjs")
+        + """
+import os
+import warnings
+
+warnings.simplefilter("ignore")
+real = _engine._stack_size_lock
+
+
+class Interrupted:
+    armed = True
+
+    def __getattr__(self, name):
+        return getattr(real, name)
+
+    def acquire(self, *args, **kwargs):
+        taken = real.acquire(*args, **kwargs)
+        if self.armed and "timeout" in kwargs:
+            self.armed = False
+            raise KeyboardInterrupt
+        return taken
+
+    def release(self):
+        real.release()
+
+
+_engine._stack_size_lock = Interrupted()
+pid = os.fork()
+if pid == 0:
+    os._exit(0)
+os.waitpid(pid, 0)
+done = []
+thread = threading.Thread(
+    target=lambda: done.append(gc.convert(long, "greek", "beta-code")[:5]),
+    daemon=True,
+)
+thread.start()
+thread.join(10)
+print(real._is_owned(), done)
+"""
+    )
+    assert output == "False ['*qouk']"
+
+
+def test_the_warning_of_v8_that_does_not_start_points_to_the_caller():
+    output = run(
+        PRELUDE.format(mode="auto")
+        + """
+import sys
+import warnings
+
+
+def broken():
+    raise RuntimeError("broken")
+
+
+_engine._FACTORIES["v8"] = broken
+with warnings.catch_warnings(record=True) as caught:
+    warnings.simplefilter("always")
+    here = sys._getframe().f_lineno + 1
+    gc.convert(long * 20, "greek", "beta-code")
+print([(w.filename, w.lineno) for w in caught] == [("<string>", here)])
+"""
+    )
+    assert output == "True"
