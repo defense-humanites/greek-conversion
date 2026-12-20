@@ -23,13 +23,15 @@ change.
   `ala-lc-ancient`, and `ala-lc-modern-polytonic` select, a capital rho that
   starts a word takes the `h` that capitals leave unmarked, unless a smooth
   breathing says otherwise. One that the output left out was not heard:
-  `Ρ̓ᾶρος`, which the LSJ writes so, gave `Rhãros`, which reads back with the
-  rough breathing that the source denies. It gives `Rãros` (`Raros` under
-  `ala-lc-ancient`), as `ῤόδος` gives `ródos`, and so does the second rho of
-  a pair that a cut word separates (`πυρ-` and `ῤος`). A capital without a
-  breathing keeps its `h` (`ΡΟΔΟΣ` → `RHODOS`). As `Rãros` reads back
-  without a breathing, converting it again with the same options writes the
-  `h`: `convertDetailed()` reports the breathing removed (#408).
+  `Ρ̓ᾶρος`, for whose smooth breathing the LSJ cites Herodian, gave `Rhãros`,
+  which reads back with the rough breathing that the source denies. It gives
+  `Rãros` (`Raros` under `ala-lc-ancient`), as `ῤόδος` gives `ródos`. So
+  does `ῤ` written in capitals by `text.letterCase` (`RÓDOS`, where it gave
+  `RHÓDOS`), and the second rho of a pair that a cut word separates (`πυρ-`
+  and `ῤος`). A capital without a breathing keeps its `h` (`ΡΟΔΟΣ` →
+  `RHODOS`). As `Rãros` reads back without a breathing, converting it again
+  with the same options writes the `h`: `convertDetailed()` reports the
+  breathing removed (#408).
 
 ## [1.0.0] - 2026-12-15
 

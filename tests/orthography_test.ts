@@ -467,6 +467,15 @@ test("writes the h of a rho that starts a word in capitals", () => {
     convert(pairs.output, "greek", "transliteration"),
     "r-\nrhrh",
   );
+  // Unless the output writes it. The second rho of a pair within a word
+  // keeps its h too: `rrh` is the spelling of the pair.
+  assertNfcEquals(
+    convert("ρ-\nῤῥ", "greek", "transliteration", {
+      transliteration: { smoothBreathing: "greek" },
+    }),
+    "r-\nr̓rh",
+  );
+  assertNfcEquals(convert("πυρῤος", "greek", "transliteration"), "pyrrhos");
   // An apostrophe or a quotation mark before it is no breathing.
   for (const mark of ["'", "’", "᾽", "ʼ"]) {
     assertNfcEquals(

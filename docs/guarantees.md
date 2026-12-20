@@ -240,9 +240,9 @@ The cases:
 - letters that character options keep out of their scope, in the cases that
   [Character extensions](character-extensions.md#restricting-the-repertoire)
   lists, frequent between Beta Code and transliteration;
-- a capital rho that starts a word with a smooth breathing, which
-  transliteration leaves out by default: read back without a breathing, it
-  takes the `h` that Greek orthography gives it (`Ρ̓ᾶρος` gives `Rãros`, then
+- a capital rho that starts a word, or the second rho of a pair that a cut
+  word separates, with a smooth breathing, which transliteration leaves out
+  by default: read back without a breathing, it takes the `h` that Greek orthography gives it (`Ρ̓ᾶρος` gives `Rãros`, then
   `Rhãros`);
 - a vowel with both a coronis and a breathing or an upsilon with an iota
   subscript, which `validateDocument()` rejects (under `iso-843-type-2`,

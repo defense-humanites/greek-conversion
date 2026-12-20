@@ -34,13 +34,15 @@ export interface MeantChange {
 }
 
 /**
- * An outcome without the `h` that follows a rho, nor the positions that it
- * moves: the output, and the losses of a detailed result.
+ * An outcome without the `h` of a capital rho that starts a word, nor the
+ * positions that it moves: the output, and the losses of a detailed result.
  */
-function withoutRhoH(outcome: string): string {
-  const strip = (text: string) => text.replace(/(r)h/gi, "$1");
-  if (!outcome.startsWith("{")) return strip(outcome);
-  const { output, losses } = JSON.parse(outcome);
+function withoutInitialRhoH(outcome: string): string {
+  const strip = (text: string) =>
+    text.replace(/(?<!\p{L}\p{M}*)(R\p{M}*)h/giu, "$1");
+  const result = JSON.parse(outcome);
+  if (typeof result === "string") return strip(result);
+  const { output, losses } = result;
   return JSON.stringify([
     strip(output),
     losses.map((
@@ -59,8 +61,8 @@ export const MEANT: readonly MeantChange[] = [
     // A rho with a smooth breathing, or a spacing one before it.
     input: /ῤ|ρ\p{M}*\u0313|᾿Ρ|\*\)r|r\p{M}*(?:\)|\u0313)/iu,
     differs: (reference, current) =>
-      withoutRhoH(reference) === withoutRhoH(current),
+      withoutInitialRhoH(reference) === withoutInitialRhoH(current),
     reason:
-      "A smooth breathing that the source writes on a capital rho that starts a word, or on the second rho of a pair that a cut word separates, keeps the h away though the output leaves it out (#395).",
+      "A smooth breathing that the source writes on a capital rho that starts a word keeps the h away though the output leaves it out (#395).",
   },
 ];
