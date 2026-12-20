@@ -1,19 +1,23 @@
 ---
 /*
- * The home page has no Starlight footer: it has no edit link, no date, and
- * no previous or next page, and the empty footer only added a margin under
- * the example; it keeps the association's label alone. Other pages keep
- * Starlight's, then the label, and the script that holds a section chosen
- * in "On this page" current (`src/scripts/toc-pin.ts`).
+ * The home pages (the site's and the Python documentation's) have no
+ * Starlight footer: they have no edit link, no date, and no previous or next
+ * page, and the empty footer only added a margin under the example; they
+ * keep the association's label alone. Other pages keep Starlight's, then the
+ * label, and the script that holds a section chosen in "On this page"
+ * current (`src/scripts/toc-pin.ts`). The page not found (`404.md`) goes
+ * without the label: a missing page is no place to present the project.
  */
 import Default from "@astrojs/starlight/components/Footer.astro";
 import Association from "./Association.astro";
 
-const isHome = Astro.locals.starlightRoute.entry.data.template === "splash";
+const { id, entry } = Astro.locals.starlightRoute;
+const isHome = entry.data.template === "splash";
+const isNotFound = id === "404";
 ---
 
 {!isHome && <Default><slot /></Default>}
-<Association home={isHome} />
+{!isNotFound && <Association home={isHome} />}
 
 <script>
   import "../scripts/toc-pin.ts";
