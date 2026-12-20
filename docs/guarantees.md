@@ -341,11 +341,6 @@ The cases:
   under `diacritics.smoothBreathing: "remove"`: the breathing of the first
   goes, and the second, which then belongs to a diphthong, goes at the
   next conversion (`ἀἰ` gives `αἰ`, then `αι`);
-- a vowel after a left keraia, then an upsilon with a rough breathing,
-  then an iota, a form that no numeral has: the `h` is written before the
-  upsilon, as in a numeral, and read on the iota, before which it is
-  then written (under `iso-843-type-1`, `͵ηὑι` gives `͵īhyi`, then
-  `͵īyhi`; under `sbl-general`, `͵ωὑι` gives `͵ōhyi`, then `͵ōyhi`);
 - a pi or a kappa before a sigma, whose two letters transliteration writes
   as it writes psi or, under `xi: "ks"`, xi, a loss that it reports: the
   pair reads back as that letter, which a capital, a mark, or a numeral

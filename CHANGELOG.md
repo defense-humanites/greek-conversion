@@ -32,6 +32,30 @@ change.
   `RHODOS`). As `Rãros` reads back without a breathing, converting it again
   with the same options writes the `h`: `convertDetailed()` reports the
   breathing removed (#408).
+- **A proxy that answers nothing, given for a preset, is an unknown
+  preset.** A revoked `Proxy`, or one whose traps throw, given as `preset`
+  threw an error of the engine or of the trap (`Cannot perform
+  'getOwnPropertyDescriptor' on a proxy that has been revoked`) where the
+  [guarantees](docs/guarantees.md) promise the `OptionError` of an unknown
+  preset, which it now throws, in `source` too, and from
+  `getPresetOptions()` and `getPresetMetadata()` (#407).
+- **Python: surrogates in a row in prepared options stay apart.** Two code
+  points that JavaScript would read as one character (`"\ud800\udc00"`),
+  in a form or an identifier of a custom character, came back from prepared
+  options as a private character and the second of them, where the same
+  options given unprepared kept them. They are kept in both, and a text
+  with a character of U+10FC00 to U+10FFFF, which keeps them apart, raises
+  the same `ValueError` with both (#407).
+- **The rough upsilon of a pair, before an iota in a numeral, reads back.**
+  In a numeral, which has no diphthong, transliteration writes the `h` right
+  before the upsilon (`͵αὑι` → `͵ahyi`, `αὑιʹ` → `ahyiʹ`); its reader moved
+  the breathing to the iota, or gave the iota a diaeresis, so that a second
+  conversion changed the output (`͵īhyi` → `͵īyhi` under `iso-843-type-1`,
+  `͵ahyi` → `͵ahyï` under the defaults). It reads `͵ahyi` as `͵αὑι`, under
+  every value of `transliteration.upsilon`, and the conversion is without
+  loss. Where the options remove the diaeresis of `͵αὑϊ`, that loss is now
+  reported. The [guarantees](docs/guarantees.md) listed the form among the
+  exceptions to idempotence (#409).
 - **Python: Ctrl+C under V8 no longer crashes the process.** It did so
   rarely, as seen on macOS: a conversion interrupted as it was starting
   could still start while V8 was closing, at the next conversion or at exit,
