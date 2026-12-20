@@ -15,7 +15,9 @@ change.
   output: `Ρ̓όδος` gives `Rhodos` under `ala-lc-ancient`, which reads back
   with a rough breathing. `convertDetailed()` reported only the smooth
   breathing removed; it now reports the rough one read back too
-  (`inferred-breathing`, `diacritic: "rough"`), as it does for `Ρόδος`. The
+  (`inferred-breathing`, `diacritic: "rough"`), as it does for `Ρόδος`.
+  From a transliteration that marks rho (`R̓odos`, read under
+  `bnf-ancient`), that breathing was reported as `added-diacritic`. The
   documentation of the option says which smooth breathing keeps the `h`
   away. No output changes (#408).
 

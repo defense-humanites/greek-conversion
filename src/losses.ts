@@ -46,7 +46,8 @@ export interface ConversionLoss {
    * The affected semantic mark when {@link code} is `"removed-diacritic"`,
    * `"added-diacritic"`, `"displaced-diacritic"`, or `"inferred-breathing"`:
    * the smooth breathing of an unmarked initial vowel, or the rough one of a
-   * capital rho that starts a word, which transliteration writes `RH`, or of
+   * capital rho that starts a word, unmarked or whose smooth breathing is
+   * left out, which transliteration writes `RH`, or of
    * the second rho of a pair that a cut word separates (`Πύρ-` and `ρος` give
    * `Pýr-` and `rhos`).
    * An added diacritic is the diaeresis that transliteration writes on a
@@ -290,7 +291,7 @@ function addRhoBreathing(
     target?.kind !== "grapheme" || target.letter !== "rho"
   ) return;
   // The rough breathing of a rho that starts a word, when the target writes
-  // its h, is reported inferred (addInferredBreathing()). greek.doubleRho
+  // its h, is reported inferred (addInferredRough()). greek.doubleRho
   // writes breathings in Greek and Beta Code only: in transliteration, the
   // rough breathing read back is that of an h after the rho, its own beside
   // another loss (`rodos` under rho: "marked", restyled in capitals), or that
@@ -743,7 +744,9 @@ function addInferredRough(
     return after?.kind === "grapheme" && after.diacritics.has("rough") &&
       !(read?.kind === "grapheme" && read.diacritics.has("rough"));
   });
-  if (mergedFromVowel) {
+  // So does a literal h after the rho (`r̓h`), which is looked for only where
+  // the rho has another loss already.
+  if (mergedFromVowel || sourceToken.diacritics.has("smooth")) {
     const { written, read } = positions();
     if (read.ends[targetIndex] > written.ends[index]) return false;
   }

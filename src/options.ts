@@ -344,10 +344,9 @@ export type NuTauTransliteration = "nt" | "d-initial" | "d-underline-initial";
  * overline the output writes, or it continues a word cut by a hyphen and a
  * line break or a space, or by a soft hyphen; the second rho of a pair keeps
  * its `h` across such a cut, unless a smooth breathing written in the output
- * says otherwise. A smooth breathing of the source that the output leaves
- * out does not keep the `h` away (`Ρ̓όδος` → `Rhódos`), since an `R` alone
- * would read back as a rho that takes it: `convertDetailed()` reports both
- * breathings. The case is that of the output (`text.letterCase`). A
+ * says otherwise. At present, a smooth breathing of the source that the
+ * output leaves out does not keep the `h` away (`Ρ̓όδος` → `Rhódos`):
+ * `convertDetailed()` reports both breathings. The case is that of the output (`text.letterCase`). A
  * lowercase rho without a breathing keeps `r` (`ρόδον` → `ródon`): in a text
  * that writes the breathings it is part of a word (a syllable, an ending),
  * and in a monotonic one it has none. `"marked"` writes it only where Greek writes

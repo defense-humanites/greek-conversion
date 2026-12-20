@@ -538,6 +538,21 @@ test("writes the h of a rho that starts a word in capitals", () => {
   // where the h read on it is that of the vowel.
   assertEquals(losses("ῤόδος", "greek", {}), ["removed-diacritic:smooth@0"]);
   assertEquals(losses("Ρ̓όδος", "greek", { preset: "bnf-ancient" }), []);
+  for (
+    const [from, options, added] of [
+      ["greek", { preset: "iso-843-type-1" }, []],
+      ["transliteration", { preset: "iso-843-type-1" }, [
+        "added-diacritic:rough@0",
+      ]],
+    ] as const
+  ) {
+    // An `h` kept as text after the rho.
+    assertEquals(losses(from === "greek" ? "ῤh" : "r̓h", from, options), [
+      "removed-diacritic:smooth@0",
+      ...added,
+      "unrepresented-literal:undefined@1",
+    ]);
+  }
   assertEquals(losses("Ρ̓ἁ", "greek", { preset: "iso-843-type-1" }), [
     "removed-diacritic:smooth@0",
     "removed-diacritic:rough@1",
