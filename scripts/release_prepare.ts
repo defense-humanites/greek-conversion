@@ -4,15 +4,17 @@
  * `jsr.json`, and `CITATION.cff`; the `Unreleased` section of
  * `CHANGELOG.md`, dated, and its comparison link; the version that the
  * installation section of `MIGRATION.md` names; and a draft of the release
- * notes, `release-notes/v<version>.md`, made of the CHANGELOG's section and
- * the comparison link. The paragraph that opens the CHANGELOG's section, and
- * the notes themselves, are then written by hand.
+ * notes, `release-notes/v<version>.md`, made of the CHANGELOG's section, with
+ * one line per paragraph and per list item and its links in full
+ * (`release_notes.ts`), and the comparison link. The paragraph that opens the
+ * CHANGELOG's section, and the notes themselves, are then written by hand.
  *
  * Run with `npm run release:prepare -- <version> [--date YYYY-MM-DD]`.
  */
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
+import { draftNotes } from "./release_notes.ts";
 
 const ROOT = new URL("../", import.meta.url);
 const read = (path: string) => readFile(new URL(path, ROOT), "utf8");
@@ -130,7 +132,10 @@ await write(
   migration.slice(0, installation) + named +
     migration.slice(afterInstallation),
 );
-await write(notes, `${section}\n\n**Full changelog**: ${comparison}\n`);
+await write(
+  notes,
+  `${draftNotes(section)}\n\n**Full changelog**: ${comparison}\n`,
+);
 
 // The section describes the release candidates of 1.0.0: a version that it
 // did not name, or a stable one, needs it rewritten by hand.

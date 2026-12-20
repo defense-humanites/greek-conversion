@@ -9,6 +9,15 @@ change.
 
 ### Fixed
 
+- **What the documentation says of losses, and of the values refused
+  together.** `ConversionLoss` and `ConversionResult.lossy` are described as
+  what they report: differences between the source and what the output reads
+  back as, a mark or a letter form that the output adds (`added-diacritic`,
+  `added-glyph-variant`) or reads back with (`inferred-breathing`) as well
+  as what it does not keep. `CONVERSION_OPTION_VALUES` names the second pair
+  of values that `resolveConversionOptions()` rejects, `longVowels:
+  "grave-circumflex"` without `diacritics.accents: "remove"`. No conversion
+  changes (#405).
 - **Python: a finalizer that converts no longer hangs the process.** The
   garbage collector may run a finalizer (`__del__`) in the thread of an
   engine, or while that thread starts: one that converted waited for the
