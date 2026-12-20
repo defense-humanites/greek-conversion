@@ -5,6 +5,7 @@ it would have saved pays for its start: most tests start it at once."""
 import gc as collector
 import json
 import os
+import signal
 import subprocess
 import sys
 import textwrap
@@ -885,7 +886,7 @@ pid = os.fork()
 if pid == 0:
     os._exit(0)
 _, status = os.waitpid(pid, 0)
-print(status, time.perf_counter() - start < 0.5, _engine._stack_size_lock.locked())
+print(status, time.perf_counter() - start < 0.5, _engine._stack_size_lock._is_owned())
 """
     )
     assert output == "0 True False"
@@ -1834,3 +1835,111 @@ print(gc.convert(long, "greek", "beta-code")[:5], statuses)
 """
     )
     assert output == "*qouk [0]"
+
+
+class _Interrupted:
+    """A reentrant lock interrupted once, as by Ctrl+C: right after it is
+    taken, or before its release."""
+
+    def __init__(self, at):
+        self.lock = threading.RLock()
+        self.at = at
+
+    def _recursion_count(self):
+        return self.lock._recursion_count()
+
+    def acquire(self, *args):
+        taken = self.lock.acquire(*args)
+        if self.at == "acquire":
+            self.at = None
+            raise KeyboardInterrupt
+        return taken
+
+    def release(self):
+        if self.at == "release":
+            self.at = None
+            raise KeyboardInterrupt
+        self.lock.release()
+
+
+@pytest.mark.parametrize("at", ["acquire", "release"])
+@pytest.mark.parametrize("depth", [0, 1])
+def test_a_lock_interrupted_is_not_kept(at, depth):
+    # Under Python 3.14, Ctrl+C may come between the lock taken and the
+    # block entered, which `with` would never leave (#417).
+    lock = _Interrupted(at)
+    for _ in range(depth):
+        lock.lock.acquire()
+    with pytest.raises(KeyboardInterrupt):
+        _engine._holding(lock, lambda: None)
+    assert lock.lock._recursion_count() == depth
+    for _ in range(depth):
+        lock.lock.release()
+
+
+@pytest.mark.skipif(not hasattr(signal, "setitimer"), reason="No timer signals")
+@pytest.mark.parametrize("mode", ["quickjs", "v8"])
+def test_calls_interrupted_again_and_again_keep_no_lock(mode):
+    # Interrupted every 2 ms while another thread converts: under Python
+    # 3.14, the lock stayed with the main thread within a few hundred
+    # interruptions, and the other thread waited for ever. So did V8's
+    # thread, under any version, when the interruption left the lock of a
+    # future held.
+    output = run(
+        PRELUDE.format(mode=mode)
+        + """
+import signal
+import sys
+import time
+
+gc.convert("λόγος", "greek", "beta-code")
+done = [0]
+
+
+class Stop(Exception):
+    pass
+
+
+def stop(*_):
+    raise Stop
+
+
+def other():
+    while True:
+        gc.convert("λόγος " * 20, "greek", "beta-code")
+        done[0] += 1
+
+
+worker = threading.Thread(target=other, daemon=True)
+worker.start()
+perseus = gc.prepare_options({"preset": "perseus"})
+cut = kept = 0
+signal.signal(signal.SIGALRM, stop)
+signal.setitimer(signal.ITIMER_REAL, 0.002, 0.002)
+end = time.monotonic() + 2
+# The interruption may come anywhere, in the loop as well.
+while True:
+    try:
+        while time.monotonic() < end and not kept:
+            try:
+                given = perseus if cut % 2 else None
+                gc.convert("λόγος", "greek", "beta-code", given)
+            except Stop:
+                cut += 1
+            kept = _engine._lock._is_owned() or _engine._spare_lock._is_owned()
+        signal.signal(signal.SIGALRM, signal.SIG_IGN)
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        break
+    except Stop:
+        pass
+before = done[0]
+time.sleep(0.3)
+# Python 3.14's own `with` may leave a lock of `threading` held too, which
+# starts the threads of the engines: then nothing can start a thread.
+frame = sys._current_frames().get(worker.ident)
+stopped = frame is not None and frame.f_code.co_filename == threading.__file__
+print(kept, cut > 10, done[0] > before or stopped)
+""",
+        runs=1,
+    )
+    assert output == "False True True"

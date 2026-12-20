@@ -29,6 +29,7 @@ garbage collector runs, cannot wait for it: it has an engine of its own
 
 from __future__ import annotations
 
+import _thread
 import atexit
 import collections
 import concurrent.futures
@@ -46,7 +47,7 @@ import warnings
 import weakref
 from collections.abc import Callable, Sequence
 from importlib import resources
-from typing import Any, ClassVar, Literal, Protocol, cast, get_args
+from typing import Any, ClassVar, Literal, Protocol, TypeVar, cast, get_args
 
 # The queue of C, which gevent and eventlet do not replace: their
 # `queue.SimpleQueue`, patched without `threading`, would end the engine's
@@ -156,6 +157,37 @@ _v8_unclosed: list[_V8Backend] = []
 _exiting = False
 
 
+class _Outcome:
+    """What came of a call made in another thread, which sets ``done`` once
+    it has set the rest. The waiting thread waits on a lock of its own, which
+    no interruption can leave held for another: ``threading.Event`` and the
+    futures of ``concurrent.futures`` wait in a ``Condition``, whose lock
+    Ctrl+C may leave held, after which the thread that answers waits for
+    ever, and every call with it (#417)."""
+
+    __slots__ = ("_lock", "cancelled", "done", "error", "result")
+
+    def __init__(self) -> None:
+        self._lock = _thread.allocate_lock()
+        self._lock.acquire()
+        self.done = False
+        self.cancelled = False
+        self.result: Any = None
+        self.error: BaseException | None = None
+
+    def set(self) -> None:
+        """Says that the call has ended, from the thread that ran it."""
+        self.done = True
+        self._lock.release()
+
+    def wait(self, timeout: float) -> bool:
+        """Whether the call has ended, waited for ``timeout`` seconds at
+        most."""
+        if self._lock.acquire(timeout=timeout):
+            self._lock.release()
+        return self.done
+
+
 class _V8Backend:
     """V8, in a thread of its own that runs the event loop of its context:
     mini-racer crashes at exit when a context is closed after the thread
@@ -216,16 +248,23 @@ class _V8Backend:
         error."""
         if threading.current_thread() is self._thread:
             return run()
-        future: concurrent.futures.Future[Any] = concurrent.futures.Future()
+        outcome = _Outcome()
 
         def job() -> None:
             try:
-                future.set_result(run())
+                outcome.result = run()
             except BaseException as error:  # noqa: BLE001 - raised in the caller.
-                future.set_exception(error)
+                outcome.error = error
+            outcome.set()
 
         self._loop.call_soon_threadsafe(job)
-        return future.result()
+        # Waited for a while at a time: a wait without end cannot be
+        # interrupted on Windows before Python 3.14.
+        while not outcome.wait(0.1):
+            pass
+        if outcome.error is not None:
+            raise outcome.error
+        return outcome.result
 
     def _open(self) -> None:
         from py_mini_racer import JSFunction, mini_racer
@@ -272,37 +311,59 @@ class _V8Backend:
         # Until the call ends: interrupted even before its task is known, V8
         # starts again at the next call, whose closing cancels the task.
         self._interrupted = True
-        future = asyncio.run_coroutine_threadsafe(
-            self._call(operation, args_json), self._loop
-        )
+        outcome = _Outcome()
+        # Its task, once started, in V8's thread.
+        tasks: list[asyncio.Task[Any]] = []
+
+        def end(task: asyncio.Task[Any]) -> None:
+            if task.cancelled():
+                outcome.cancelled = True
+            elif task.exception() is not None:
+                outcome.error = task.exception()
+            else:
+                outcome.result = task.result()
+            outcome.set()
+
+        def start() -> None:
+            task = self._loop.create_task(self._call(operation, args_json))
+            tasks.append(task)
+            task.add_done_callback(end)
+
+        def cancel() -> None:
+            # After start(), which the loop runs first.
+            for task in tasks:
+                task.cancel()
+
+        self._loop.call_soon_threadsafe(start)
         try:
-            while True:
-                try:
-                    # Waited for a while at a time: a wait without end cannot
-                    # be interrupted on Windows before Python 3.14.
-                    result = future.result(timeout=0.1)
-                    break
-                except TimeoutError:
-                    if future.done():
-                        # Its own error, or a result come meanwhile.
-                        result = future.result()
-                        break
+            # Waited for a while at a time: a wait without end cannot be
+            # interrupted on Windows before Python 3.14.
+            while not outcome.wait(0.1):
+                pass
+            if outcome.cancelled:
+                # By cancel_calls(), at exit.
+                raise concurrent.futures.CancelledError
         except BaseException:
             # Interrupted: V8 stops converting, rather than hold the calls
             # that follow.
-            if not (future.cancel() or future.cancelled()):
+            if outcome.done and not outcome.cancelled:
                 # Ended on its own: V8 is as it was.
                 self._interrupted = False
+            else:
+                with contextlib.suppress(RuntimeError):  # The loop has closed.
+                    self._loop.call_soon_threadsafe(cancel)
             if (
                 _exiting
-                and future.cancelled()
+                and not (outcome.done and not outcome.cancelled)
                 and threading.current_thread() is not threading.main_thread()
             ):
                 # Cancelled at exit, in a daemon thread: ended quietly.
                 raise SystemExit from None
             raise
         self._interrupted = False
-        return cast("str", result)
+        if outcome.error is not None:
+            raise outcome.error
+        return cast("str", outcome.result)
 
     def cancel_calls(self) -> None:
         """Cancels the calls under way, from any thread."""
@@ -357,7 +418,7 @@ _QUICKJS_STACK = 8 * 1024 * 1024
 # are called for so long before it is asked for again: under Python 3.11
 # and 3.12, each refused thread leaks some hundreds of bytes.
 _QUICKJS_REFUSED_FOR = 1.0
-_stack_size_lock = threading.Lock()
+_stack_size_lock = threading.RLock()
 # In a process forked from a thread that is not the main one, every call of
 # QuickJS runs where it is called, as a short one does: when that thread
 # ends, Python does not end the process as it does after a main thread, and
@@ -394,7 +455,7 @@ class _Job:
     def __init__(self, operation: str, args_json: str) -> None:
         self.operation = operation
         self.args_json = args_json
-        self.done = threading.Event()
+        self.done = _Outcome()
         self.result: str | None = None
         self.error: BaseException | None = None
 
@@ -478,7 +539,7 @@ class _QuickJSBackend:
         except BaseException:
             # Interrupted: the calls that follow take a new engine rather
             # than wait for this one.
-            if job.done.is_set():
+            if job.done.done:
                 # Ended meanwhile: QuickJS is as it was.
                 self._interrupted = False
             else:
@@ -520,17 +581,19 @@ class _QuickJSBackend:
         )
         # The size of a thread's stack is set for the threads started after
         # it, by any thread: set for this one alone, as far as can be.
-        with _stack_size_lock:
+        def start() -> None:
             try:
                 former = threading.stack_size(_QUICKJS_STACK)
             except (ValueError, RuntimeError):
                 # Not a size that the platform takes: its default.
                 thread.start()
-                return thread
+                return
             try:
                 thread.start()
             finally:
                 threading.stack_size(former)
+
+        _holding(_stack_size_lock, start)
         return thread
 
     def _run(self, jobs: _SimpleQueue[_Job | None]) -> None:
@@ -610,6 +673,61 @@ _spare_lock = threading.RLock()
 _spare_pending: collections.deque[tuple[str, tuple[int, int], int]] = (
     collections.deque()
 )
+
+
+_T = TypeVar("_T")
+
+
+def _holding(
+    lock: Any, work: Callable[[], _T], acquire: Callable[[], bool] | None = None
+) -> _T | None:
+    """Runs ``work`` with ``lock``, a reentrant lock, held, and returns what
+    it returns, or None if ``acquire`` does not take the lock. ``with lock``
+    may leave it held: under Python 3.14, an exception that a signal handler
+    raises (Ctrl+C) may come between the lock taken and the block entered,
+    and the other threads would then wait for ever (#417). So the lock is
+    taken within the ``try``, and given back down to the depth that this
+    thread held it at, again if an interruption breaks that off, which is
+    raised after."""
+    count = getattr(lock, "_recursion_count", None)
+    if count is None:  # pragma: no cover - PyPy, should it have none.
+        if not (lock.acquire() if acquire is None else acquire()):
+            return None
+        try:
+            return work()
+        finally:
+            lock.release()
+    held = count()
+    try:
+        if not (lock.acquire() if acquire is None else acquire()):
+            return None
+        return work()
+    finally:
+        late: BaseException | None = None
+        while True:
+            try:
+                while count() > held:
+                    lock.release()
+                break
+            except BaseException as error:  # noqa: BLE001 - raised below.
+                late = error
+        if late is not None:
+            raise late
+
+
+def _as_caller(work: Callable[[], _T]) -> _T:
+    """Runs ``work`` with the lock held, as the call under way
+    (``_caller``)."""
+
+    def own() -> _T:
+        global _caller
+        try:
+            _caller = _thread_number()
+            return work()
+        finally:
+            _caller = None
+
+    return cast("_T", _holding(_lock, own))
 
 
 def _within_a_call() -> bool:
@@ -717,7 +835,7 @@ def set_engine(name: Engine | None) -> None:
     :raises ValueError: if the name is not ``"auto"``, ``"v8"``,
         ``"quickjs"``, or ``None``.
     """
-    global _caller, _close_next, _requested, _mode
+    global _close_next, _requested, _mode
     if isinstance(name, str):
         # The text of a string, as a plain one, checked as
         # such: its `__str__` and its `__eq__` are its own (a `(str, Enum)`
@@ -737,20 +855,18 @@ def set_engine(name: Engine | None) -> None:
         _mode = None
         _close_next = True
         return
-    with _lock:
-        try:
-            _caller = _thread_number()
-            if _backends:
-                _log.debug(
-                    "Closed by set_engine(): %s.", ", ".join(sorted(_backends))
-                )
-            # First: a finalizer that calls set_engine() meanwhile is heard.
-            _requested = name
-            _mode = None
-            _close_next = False
-            _close_all()
-        finally:
-            _caller = None
+
+    def close() -> None:
+        global _close_next, _requested, _mode
+        if _backends:
+            _log.debug("Closed by set_engine(): %s.", ", ".join(sorted(_backends)))
+        # First: a finalizer that calls set_engine() meanwhile is heard.
+        _requested = name
+        _mode = None
+        _close_next = False
+        _close_all()
+
+    _as_caller(close)
 
 
 def engine_name() -> Engine:
@@ -760,18 +876,16 @@ def engine_name() -> Engine:
     >>> engine_name() in ("auto", "v8", "quickjs")
     True
     """
-    global _caller
     if _within_a_call():
         return _resolve_mode()
-    with _lock:
-        try:
-            _caller = _thread_number()
-            mode = _resolve_mode()
-            if mode != "auto":
-                _get(mode)
-            return mode
-        finally:
-            _caller = None
+
+    def start() -> Engine:
+        mode = _resolve_mode()
+        if mode != "auto":
+            _get(mode)
+        return mode
+
+    return _as_caller(start)
 
 
 def _resolve_mode() -> Engine:
@@ -1000,16 +1114,20 @@ def _before_fork() -> None:
     )
     # Only where it leaves one thread: with others, Python warns all the
     # same, and the thread would wait for them to end.
-    if threading.active_count() == 2 and _lock.acquire(blocking=False):
-        caller = _caller
-        try:
-            _caller = _thread_number()
-            quickjs = _backends.get("quickjs")
-            if isinstance(quickjs, _QuickJSBackend):
-                quickjs.rest()
-        finally:
-            _caller = caller
-            _lock.release()
+    if threading.active_count() == 2:
+
+        def rest() -> None:
+            global _caller
+            caller = _caller
+            try:
+                _caller = _thread_number()
+                quickjs = _backends.get("quickjs")
+                if isinstance(quickjs, _QuickJSBackend):
+                    quickjs.rest()
+            finally:
+                _caller = caller
+
+        _holding(_lock, rest, lambda: _lock.acquire(blocking=False))
     if _v8_initialized_in_main is False:
         # Loaded outside a main thread: the child would crash.
         _fork_state.locked = _lock.acquire(timeout=1)
@@ -1072,7 +1190,7 @@ def _after_fork_in_child() -> None:
         _stack_size_lock.release()
     else:
         # Held, perhaps, by a thread of the parent that does not exist here.
-        _stack_size_lock = threading.Lock()
+        _stack_size_lock = threading.RLock()
     _savings = 0.0
     _v8_failed = False
     if _v8_initialized_in_main is False and (
@@ -1102,24 +1220,31 @@ if hasattr(os, "register_at_fork") and "_fork_hooks" not in globals():
 
 @atexit.register
 def _close() -> None:
-    global _caller, _exiting
+    global _exiting
     _exiting = True
     # Not forever: a thread that dies holding the lock must not hang the exit.
     deadline = time.monotonic() + 5
-    while not _lock.acquire(timeout=0.1):
-        # Daemon threads converting: their calls are cancelled, rather than
-        # waited for, again for the next.
-        backend = _backends.get("v8")
-        if isinstance(backend, _V8Backend):
-            backend.cancel_calls()
-        if time.monotonic() > deadline:
-            return
-    try:
-        _caller = _thread_number()
-        _close_all()
-    finally:
-        _caller = None
-        _lock.release()
+
+    def acquire() -> bool:
+        while not _lock.acquire(timeout=0.1):
+            # Daemon threads converting: their calls are cancelled, rather
+            # than waited for, again for the next.
+            backend = _backends.get("v8")
+            if isinstance(backend, _V8Backend):
+                backend.cancel_calls()
+            if time.monotonic() > deadline:
+                return False
+        return True
+
+    def close() -> None:
+        global _caller
+        try:
+            _caller = _thread_number()
+            _close_all()
+        finally:
+            _caller = None
+
+    _holding(_lock, close, acquire)
 
 
 class JavaScriptError(RuntimeError):
@@ -1297,19 +1422,16 @@ def _raw(
 def make(handle: Handle) -> None:
     """Makes a handle in an engine now, so that its errors are raised at
     once rather than at its first use."""
-    global _caller
     if _within_a_call():
-        with _spare_lock:
-            _resolve(handle, _SPARE, _spare_engine())
+        _holding(_spare_lock, lambda: _resolve(handle, _SPARE, _spare_engine()))
         return
-    with _lock:
-        try:
-            _caller = _thread_number()
-            _settle()
-            backend = _get(_choose("make", ()))
-            _resolve(handle, backend.name, backend)
-        finally:
-            _caller = None
+
+    def resolve() -> None:
+        _settle()
+        backend = _get(_choose("make", ()))
+        _resolve(handle, backend.name, backend)
+
+    _as_caller(resolve)
 
 
 def call(
@@ -1318,20 +1440,20 @@ def call(
     """Runs one operation of the bridge and returns its value, or raises the
     Python counterpart of the JavaScript error. The numbers of ``handles``
     (``None`` for none) follow the arguments."""
-    global _caller, _last
     if _within_a_call():
-        with _spare_lock:
-            backend: _Backend = _spare_engine()
-            return _run(backend, _SPARE, operation, args, handles)
-    with _lock:
-        try:
-            _caller = _thread_number()
-            _settle()
-            backend = _get(_choose(operation, args))
-            _last = backend.name
-            return _run(backend, backend.name, operation, args, handles)
-        finally:
-            _caller = None
+        return _holding(
+            _spare_lock,
+            lambda: _run(_spare_engine(), _SPARE, operation, args, handles),
+        )
+
+    def run() -> Any:
+        global _last
+        _settle()
+        backend = _get(_choose(operation, args))
+        _last = backend.name
+        return _run(backend, backend.name, operation, args, handles)
+
+    return _as_caller(run)
 
 
 def _settle() -> None:
