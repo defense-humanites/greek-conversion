@@ -424,6 +424,56 @@ test("writes the h of a rho that starts a word in capitals", () => {
     }),
     "r̓ódon",
   );
+  // Nor one whose smooth breathing the output leaves out, which the source
+  // writes against the rule (`Ρ̓ᾶρος`, so in the LSJ), from any format; the
+  // breathing is reported removed, and no other read back (#395).
+  for (
+    const [text, from, options, expected] of [
+      ["Ρ̓ᾶρος", "greek", {}, "Rãros"],
+      ["᾿Ρᾶρος", "greek", {}, "Rãros"],
+      ["Ρ̓ΑΡΟΣ", "greek", {}, "RAROS"],
+      ["*)ra=ros", "beta-code", {}, "Rãros"],
+      ["R̓ãros", "transliteration", {
+        source: {
+          transliteration: { rho: "marked", smoothBreathing: "greek" },
+        },
+      }, "Rãros"],
+      ["Ρ̓ᾶρος", "greek", { preset: "ala-lc-ancient" }, "Raros"],
+      ["Ρ̓ᾶρος", "greek", { preset: "ala-lc-modern-polytonic" }, "Raros"],
+      ["Ρ̓ᾶρος", "greek", { preset: "sbl-general" }, "Raros"],
+      ["Ρ̓ᾶρος", "greek", { diacritics: { all: "remove" } }, "Raros"],
+      ["ῤᾶρος", "greek", { text: { letterCase: "uppercase" } }, "RÃROS"],
+      ["πυρ-\nῤος", "greek", {}, "pyr-\nros"],
+    ] as const
+  ) {
+    const result = convertDetailed(text, from, "transliteration", options);
+    assertNfcEquals(result.output, expected);
+    const rho = text.startsWith("πυρ") ? 5 : 0;
+    assertEquals(
+      result.losses.filter(({ index, code }) =>
+        index === rho && code !== "changed-case"
+      ).map(({ code, diacritic }) => `${code}:${diacritic}`),
+      ["removed-diacritic:smooth"],
+    );
+  }
+  // That of the first rho of a pair, which `greek.doubleRho` writes, denies
+  // nothing: the Greek converts back to the same text.
+  const pairs = convertDetailed("r-\nrrh", "transliteration", "greek", {
+    greek: { doubleRho: "smooth-rough" },
+  });
+  assertNfcEquals(pairs.output, "ρ‐\nῤῥ");
+  assertEquals(pairs.lossy, false);
+  assertNfcEquals(
+    convert(pairs.output, "greek", "transliteration"),
+    "r-\nrhrh",
+  );
+  // An apostrophe or a quotation mark before it is no breathing.
+  for (const mark of ["'", "’", "᾽", "ʼ"]) {
+    assertNfcEquals(
+      convert(`${mark}Ρόδος`, "greek", "transliteration"),
+      "’Rhódos",
+    );
+  }
   // Across a cut too, a smooth breathing written in place takes no h.
   assertNfcEquals(
     convert("ρ\u00ADῤ", "greek", "transliteration", {
@@ -493,70 +543,6 @@ test("writes the h of a rho that starts a word in capitals", () => {
     losses("Rodos", "transliteration", { source: { preset: "bnf-ancient" } }),
     ["inferred-breathing:rough@0"],
   );
-  // A smooth breathing that the output leaves out does not keep the h away:
-  // beside its removal, the rough breathing read back is reported too, which
-  // the source denies (#395).
-  for (
-    const [greek, options, output] of [
-      ["Ρ̓όδος", { preset: "ala-lc-ancient" }, "Rhodos"],
-      ["᾿Ρόδος", { preset: "ala-lc-ancient" }, "Rhodos"],
-      ["Ρ̓όδος", { preset: "sbl-general" }, "Rhodos"],
-      ["Ρ̓όδος", {}, "Rhódos"],
-    ] as const
-  ) {
-    const result = convertDetailed(greek, "greek", "transliteration", options);
-    assertNfcEquals(result.output, output);
-    assertEquals(
-      result.losses.filter(({ index }) => index === 0).map((
-        { code, diacritic, offset, length },
-      ) => [code, diacritic, offset, length]),
-      [
-        ["removed-diacritic", "smooth", 0, 2],
-        ["inferred-breathing", "rough", 0, 2],
-      ],
-    );
-  }
-  // In capitals, beside the case, and on the second rho of a pair cut by a
-  // hyphen; and from a transliteration that marks rho, once.
-  assertEquals(
-    losses("ῤ", "greek", { text: { letterCase: "uppercase" } }),
-    [
-      "changed-case:undefined@0",
-      "removed-diacritic:smooth@0",
-      "inferred-breathing:rough@0",
-    ],
-  );
-  assertEquals(losses("πυρ-\nῤος", "greek", {}), [
-    "removed-diacritic:smooth@5",
-    "inferred-breathing:rough@5",
-  ]);
-  assertEquals(
-    losses("R̓odos", "transliteration", { source: { preset: "bnf-ancient" } }),
-    ["removed-diacritic:smooth@0", "inferred-breathing:rough@0"],
-  );
-  // Not where the rho takes no h: a lowercase one, or one written `r̓`; nor
-  // where the h read on it is that of the vowel.
-  assertEquals(losses("ῤόδος", "greek", {}), ["removed-diacritic:smooth@0"]);
-  assertEquals(losses("Ρ̓όδος", "greek", { preset: "bnf-ancient" }), []);
-  for (
-    const [from, options, added] of [
-      ["greek", { preset: "iso-843-type-1" }, []],
-      ["transliteration", { preset: "iso-843-type-1" }, [
-        "added-diacritic:rough@0",
-      ]],
-    ] as const
-  ) {
-    // An `h` kept as text after the rho.
-    assertEquals(losses(from === "greek" ? "ῤh" : "r̓h", from, options), [
-      "removed-diacritic:smooth@0",
-      ...added,
-      "unrepresented-literal:undefined@1",
-    ]);
-  }
-  assertEquals(losses("Ρ̓ἁ", "greek", { preset: "iso-843-type-1" }), [
-    "removed-diacritic:smooth@0",
-    "removed-diacritic:rough@1",
-  ]);
   // Where the h is that of the vowel group, merged into a rho that writes
   // none, the rough breathing that the rho reads back is reported added, as
   // in rc.19.

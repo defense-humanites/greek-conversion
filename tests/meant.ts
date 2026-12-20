@@ -34,32 +34,33 @@ export interface MeantChange {
 }
 
 /**
- * The JSON of a detailed result without the rough breathings inferred on a
- * rho whose smooth breathing the output leaves out.
+ * An outcome without the `h` that follows a rho, nor the positions that it
+ * moves: the output, and the losses of a detailed result.
  */
-function withoutRoughOfSmoothRho(result: string): string {
-  const { losses, ...rest } = JSON.parse(result);
-  return JSON.stringify({
-    ...rest,
-    losses: losses.filter((
-      loss: { code: string; diacritic?: string; message: string },
-    ) =>
-      !(loss.code === "inferred-breathing" && loss.diacritic === "rough" &&
-        loss.message.includes("where the source has a smooth breathing"))
-    ),
-  });
+function withoutRhoH(outcome: string): string {
+  const strip = (text: string) => text.replace(/(r)h/gi, "$1");
+  if (!outcome.startsWith("{")) return strip(outcome);
+  const { output, losses } = JSON.parse(outcome);
+  return JSON.stringify([
+    strip(output),
+    losses.map((
+      { code, index, diacritic }: {
+        code: string;
+        index: number;
+        diacritic?: string;
+      },
+    ) => [code, index, diacritic]),
+  ]);
 }
 
 /** The changes of output that are meant. */
 export const MEANT: readonly MeantChange[] = [
   {
     // A rho with a smooth breathing, or a spacing one before it.
-    input: /ῤ|[ρΡ]\p{M}*\u0313|[᾿᾽’'].*Ρ|r\)|\*\)r|r\u0313/iu,
+    input: /ῤ|ρ\p{M}*\u0313|᾿Ρ|\*\)r|r\p{M}*(?:\)|\u0313)/iu,
     differs: (reference, current) =>
-      reference.startsWith("{") &&
-      JSON.stringify(withoutRoughOfSmoothRho(reference)) ===
-        JSON.stringify(withoutRoughOfSmoothRho(current)),
+      withoutRhoH(reference) === withoutRhoH(current),
     reason:
-      "convertDetailed() also reports the rough breathing that a rho reads back with from the h of transliteration, where the output leaves out its smooth breathing (#395).",
+      "A smooth breathing that the source writes on a capital rho that starts a word, or on the second rho of a pair that a cut word separates, keeps the h away though the output leaves it out (#395).",
   },
 ];

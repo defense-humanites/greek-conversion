@@ -18,17 +18,18 @@ change.
   of values that `resolveConversionOptions()` rejects, `longVowels:
   "grave-circumflex"` without `diacritics.accents: "remove"`. No conversion
   changes (#405).
-- **The h of a rho whose smooth breathing is left out is reported.** Under
-  `transliteration.rho: "contextual"`, the default, a capital rho that
-  starts a word takes its `h` unless a smooth breathing is written in the
-  output: `Ρ̓όδος` gives `Rhodos` under `ala-lc-ancient`, which reads back
-  with a rough breathing. `convertDetailed()` reported only the smooth
-  breathing removed; it now reports the rough one read back too
-  (`inferred-breathing`, `diacritic: "rough"`), as it does for `Ρόδος`.
-  From a transliteration that marks rho (`R̓odos`, read under
-  `bnf-ancient`), that breathing was reported as `added-diacritic`. The
-  documentation of the option says which smooth breathing keeps the `h`
-  away. No output changes (#408).
+- **A smooth breathing written on a capital rho keeps the `h` away.** Under
+  `transliteration.rho: "contextual"`, the default, which `sbl-general`,
+  `ala-lc-ancient`, and `ala-lc-modern-polytonic` select, a capital rho that
+  starts a word takes the `h` that capitals leave unmarked, unless a smooth
+  breathing says otherwise. One that the output left out was not heard:
+  `Ρ̓ᾶρος`, which the LSJ writes so, gave `Rhãros`, which reads back with the
+  rough breathing that the source denies. It gives `Rãros` (`Raros` under
+  `ala-lc-ancient`), as `ῤόδος` gives `ródos`, and so does the second rho of
+  a pair that a cut word separates (`πυρ-` and `ῤος`). A capital without a
+  breathing keeps its `h` (`ΡΟΔΟΣ` → `RHODOS`). As `Rãros` reads back
+  without a breathing, converting it again with the same options writes the
+  `h`: `convertDetailed()` reports the breathing removed (#408).
 
 ## [1.0.0] - 2026-12-15
 
