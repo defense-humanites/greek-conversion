@@ -84,7 +84,8 @@ test("reads a word-final U+0313 as an elision where no breathing can stand", () 
       ["Πυῤ[ῥος]", "Πυῤ[ῥος]"],
       ["Πυῤ][(ϱος", "Πυῤ][(ϱος"],
       ["πυῤ[Ρος]", "πυῤ[Ρος]"],
-      ["ῥ̓‐", "ῥ̓‐"],
+      // Written in the order of the library: the same marks.
+      ["ῥ̓‐", "ῤ̔‐"],
       // The second rho is on another line, or not in the text.
       ["Πυῤ‐", "Πυῤ‐"],
       ["Πυῤ‐\n5 ῥος, ἀῤ‐", "Πυῤ‐\n5 ῥος, ἀῤ‐"],
