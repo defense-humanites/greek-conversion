@@ -1492,27 +1492,32 @@ print(list(_engine._backends), made, _engine._caller)
 
 
 def test_gevent_patched_after_the_import():
-    # V8's thread is then a greenlet of the main one: V8 cannot start, and
-    # the main thread is not taken for that of an engine ever after.
+    # The thread of an engine is then a greenlet of the main one, which is
+    # not taken for that of an engine ever after. V8 is not started: it does
+    # not work there, and may crash the process.
     pytest.importorskip("gevent")
     output = run(
-        PRELUDE.format(mode="v8")
+        PRELUDE.format(mode="quickjs")
         + """
-from gevent import monkey
+from gevent import monkey, sleep
 
 monkey.patch_all()
-for _ in range(2):
-    try:
-        gc.convert("λόγος", "greek", "beta-code")
-    except Exception:
-        print("no V8", _engine._within_a_call())
-gc.set_engine("quickjs")
-print(gc.convert("λόγος", "greek", "beta-code"), list(_engine._backends))
+asked = []
+
+
+def serve():
+    while True:
+        asked.append(_engine._within_a_call())
+        sleep(0.001)
+
+
+_engine._EngineThread(target=serve, daemon=True).start()
+sleep(0.05)
+print(set(asked), _engine._within_a_call())
+print(gc.convert("λόγος", "greek", "beta-code"), _engine._spare)
 """
     )
-    assert output == (
-        "no V8 False\nno V8 False\nlo/gos ['quickjs']"
-    )
+    assert output == "{False} False\nlo/gos None"
 
 
 def test_a_quickjs_that_does_not_load_says_why():
