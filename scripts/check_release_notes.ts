@@ -1,12 +1,17 @@
 /**
  * Checks the release notes of the version in `package.json`:
- * `release-notes/v<version>.md` exists, and ends with the comparison link of
- * that version in `CHANGELOG.md`, which the publish workflow gives as the
- * body of the version's GitHub release. `npm run release:prepare` drafts it.
+ * `release-notes/v<version>.md`, which the publish workflow gives as the
+ * body of the version's GitHub release, exists, and ends with the comparison
+ * link of that version in `CHANGELOG.md`. `npm run release:prepare` drafts
+ * it. Checks then every file of `release-notes/`, whose corrections the
+ * workflow *Release notes* publishes, for what the body of a release would
+ * show wrong (`release_notes.ts`): a relative link, and a line that goes on
+ * with the paragraph, the list item, or the table before it.
  *
  * Run with `node scripts/check_release_notes.ts`.
  */
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
+import { notesFaults } from "./release_notes.ts";
 
 const ROOT = new URL("../", import.meta.url);
 const read = (path: string) => readFile(new URL(path, ROOT), "utf8");
@@ -34,8 +39,34 @@ if (last !== `**Full changelog**: ${link[1]}`) {
       `comparison link of CHANGELOG.md.`,
   );
 }
-if (notes.includes("\r")) {
-  throw new Error(`${path} has carriage returns.`);
+
+/** The faults shown for a file: a draft not rewritten has hundreds. */
+const SHOWN = 10;
+const files = (await readdir(new URL("release-notes/", ROOT)))
+  .filter((name) => name.endsWith(".md"))
+  .map((name) => `release-notes/${name}`)
+  .sort();
+for (const file of files) {
+  const text = await read(file);
+  if (text.includes("\r")) {
+    throw new Error(`${file} has carriage returns.`);
+  }
+  const faults = notesFaults(text);
+  if (faults.length > 0) {
+    const more = faults.length - SHOWN;
+    throw new Error(
+      [
+        `${file}, the body of a GitHub release (RELEASING.md, "The release ` +
+        'notes"):',
+        ...faults.slice(0, SHOWN),
+        ...(more > 0 ? [`and ${more} more`] : []),
+      ].join("\n  "),
+    );
+  }
 }
 
-console.log(`The release notes of ${version} end with its comparison link.`);
+console.log(
+  `The release notes of ${version} end with its comparison link; the ` +
+    `${files.length} files of release notes have one line per paragraph ` +
+    "and links in full.",
+);

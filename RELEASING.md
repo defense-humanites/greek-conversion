@@ -49,7 +49,7 @@ Python package, under the same version in the spelling of PEP 440
    are the body of the GitHub release, for its readers, and follow the
    format of [The release notes](#the-release-notes); the draft is only
    their material. They end with the comparison link, which
-   `npm run check` verifies. `npm run check` also fails while the four
+   `npm run check` verifies, with their lines and their links. `npm run check` also fails while the four
    versions differ, and the publish workflow refuses a tag that differs from
    `package.json`.
 2. Run `npm run docs:bundles`, which writes the sizes of the release's
@@ -127,8 +127,10 @@ a paragraph at each of its lines, so the lines of the CHANGELOG, wrapped
 at 76 columns, would show as such. Links are written in full
 (`https://github.com/defense-humanites/greek-conversion/blob/main/…`),
 since a relative link resolves against the release's own page. The draft
-of `release:prepare` keeps the CHANGELOG's lines and links (#383): rewrite
-it.
+of `release:prepare` already joins the CHANGELOG's lines and completes its
+links, and `npm run check` refuses a file of `release-notes/` with a
+relative link, or with a line that goes on with the paragraph, the item, or
+the table before it.
 
 A correction of the notes of a published release goes through a pull
 request on `release-notes/`, then the workflow *Release notes*
