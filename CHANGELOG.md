@@ -32,6 +32,20 @@ change.
   `RHODOS`). As `Rãros` reads back without a breathing, converting it again
   with the same options writes the `h`: `convertDetailed()` reports the
   breathing removed (#408).
+- **A proxy that answers nothing, given for a preset, is an unknown
+  preset.** A revoked `Proxy`, or one whose traps throw, given as `preset`
+  threw an error of the engine or of the trap (`Cannot perform
+  'getOwnPropertyDescriptor' on a proxy that has been revoked`) where the
+  [guarantees](docs/guarantees.md) promise the `OptionError` of an unknown
+  preset, which it now throws, in `source` too, and from
+  `getPresetOptions()` and `getPresetMetadata()` (#407).
+- **Python: surrogates in a row in prepared options stay apart.** Two code
+  points that JavaScript would read as one character (`"\ud800\udc00"`),
+  in a form or an identifier of a custom character, came back from prepared
+  options as a private character and the second of them, where the same
+  options given unprepared kept them. They are kept in both, and a text
+  with a character of U+10FC00 to U+10FFFF, which keeps them apart, raises
+  the same `ValueError` with both (#407).
 - **The rough upsilon of a pair, before an iota in a numeral, reads back.**
   In a numeral, which has no diphthong, transliteration writes the `h` right
   before the upsilon (`͵αὑι` → `͵ahyi`, `αὑιʹ` → `ahyiʹ`); its reader moved

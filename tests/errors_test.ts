@@ -910,6 +910,21 @@ test("a preset is named by a string, and nothing else is read as one", () => {
   // the key of a table makes it: none is that preset.
   const circular: unknown[] = [];
   circular.push(circular);
+  // A proxy that answers no question, and one whose traps throw.
+  const { proxy: revoked, revoke } = Proxy.revocable({}, {});
+  revoke();
+  const refusing = () => {
+    throw new Error("no answer");
+  };
+  const throwing = new Proxy(
+    {},
+    {
+      get: refusing,
+      getOwnPropertyDescriptor: refusing,
+      has: refusing,
+      ownKeys: refusing,
+    },
+  );
   for (
     const [value, shown] of [
       [["iso-843-type-2"], '["iso-843-type-2"]'],
@@ -928,6 +943,8 @@ test("a preset is named by a string, and nothing else is read as one", () => {
       [10n, "a bigint"],
       [Symbol("sbl-general"), "a symbol"],
       [circular, "an object"],
+      [revoked, "an object"],
+      [throwing, "an object"],
     ] as const
   ) {
     const message =

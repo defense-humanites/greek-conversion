@@ -243,11 +243,11 @@ def test_a_failed_release_is_not_tried_again(monkeypatch):
     raw = _engine._raw
     failed = []
 
-    def failing(backend, operation, args):
+    def failing(backend, operation, args, *handles):
         if operation == "release" and not failed:
             failed.append(backend.name)
             raise RuntimeError("release failed")
-        return raw(backend, operation, args)
+        return raw(backend, operation, args, *handles)
 
     monkeypatch.setattr(_engine, "_raw", failing)
     with pytest.raises(RuntimeError, match="release failed"):
