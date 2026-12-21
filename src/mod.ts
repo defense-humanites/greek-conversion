@@ -49,7 +49,6 @@ import type {
 } from "./options.ts";
 import { type ReadPositions, readSpans } from "./parsers/positions.ts";
 import { convertPassages, convertPassagesDetailed } from "./passages.ts";
-import { prepareOptions as prepareProfiles } from "./prepare_options.ts";
 import {
   makePrepared,
   preparedCharacters,
@@ -296,7 +295,7 @@ export function convertDetailed(
   assertTextInput(input);
   assertFormat(from);
   assertFormat(to);
-  const { reading, writing: resolved } = conversionProfiles(options);
+  const { reading, writing: resolved } = conversionProfiles(options, true);
   const read: ReadPositions = { text: "", starts: [] };
   const source = parseResolved(input, from, reading, true, read);
   const inputSpans = readSpans(input, read);
@@ -396,7 +395,7 @@ export function convertGreekPassages(
   }
   assertTextInput(input);
   assertFormat(to);
-  const { reading, writing } = conversionProfiles(options);
+  const { reading, writing } = conversionProfiles(options, true);
   return convertPassages(input, writerFor(to), reading, writing);
 }
 
@@ -443,7 +442,7 @@ export function convertGreekPassagesDetailed(
   }
   assertTextInput(input);
   assertFormat(to);
-  const { reading, writing } = conversionProfiles(options);
+  const { reading, writing } = conversionProfiles(options, true);
   return convertPassagesDetailed(
     input,
     writerFor(to),
@@ -462,7 +461,7 @@ function runConversion(
   assertTextInput(input);
   assertFormat(from);
   assertFormat(to);
-  const { reading, writing: resolved } = conversionProfiles(options);
+  const { reading, writing: resolved } = conversionProfiles(options, true);
   const source = parseResolved(input, from, reading, true);
   return { source, output: encodeResolved(source, to, resolved), resolved };
 }
@@ -583,11 +582,15 @@ export function prepareOptions(
   }
   const characters = givenCharacters(options);
   if (characters === undefined) {
-    return prepareProfiles(options as StyleOptions | PreparedOptions);
+    const { reading, writing } = resolveConversionProfiles(
+      options as StyleOptions,
+      true,
+    );
+    return makePrepared(writing, reading, null);
   }
   const { characters: _, ...style } = options as ConversionOptions;
   // The character options first, as a conversion checks them.
   const converter = converterOf(characters, ownPreset(style));
-  const { reading, writing } = resolveConversionProfiles(style);
+  const { reading, writing } = resolveConversionProfiles(style, true);
   return makePrepared(writing, reading, null, converter);
 }

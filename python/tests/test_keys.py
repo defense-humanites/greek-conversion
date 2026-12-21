@@ -140,11 +140,22 @@ def test_a_camel_case_key_lists_the_keys_of_its_group():
     assert "kai_accent" in caught.value.accepted
     assert "kaiAccent" not in caught.value.accepted
     # As the library lists them: the forms of a custom character are no
-    # option group, and the top level has no characters key.
+    # option group, and the top level of the main entry point takes
+    # characters.
     with pytest.raises(gc.OptionError) as caught:
         gc.convert("α", "greek", "greek", outOfScope="reject")
-    assert "characters" not in caught.value.accepted
+    assert "characters" in caught.value.accepted
     assert "source" in caught.value.accepted
+    # A near spelling of characters is suggested by the main entry point.
+    with pytest.raises(gc.OptionError) as caught:
+        gc.convert("α", "greek", "greek", Characters={})
+    assert "did you mean characters?" in str(caught.value)
+    # The options that resolve values take no character options, and suggest
+    # no key of them.
+    with pytest.raises(gc.OptionError) as caught:
+        gc.resolve_conversion_options({"Characters": {}})
+    assert "characters" not in caught.value.accepted
+    assert "did you mean" not in str(caught.value)
     with pytest.raises(gc.OptionError) as caught:
         gc.convert("α", "greek", "greek", characters={"outOfScope": "reject"})
     assert "out_of_scope" in caught.value.accepted
