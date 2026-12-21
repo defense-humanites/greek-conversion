@@ -237,6 +237,10 @@ The cases:
   the letters and words around it, when one of them reads back otherwise
   after a loss (under `bnf-ancient`, an acute on a consonant reads back as
   a keraia: `Λ́Θ` gives `ĹTH`, then `ĹTh`);
+- a smooth breathing that ends a word on a consonant, read from Beta Code or
+  transliteration and written in Greek, where it reads back as an
+  apostrophe, a loss that the conversion reports (`(qeos)` gives `(θεος̓`,
+  then `(θεος’`; a parenthesis is `[1` or `]1` in Beta Code);
 - letters that character options keep out of their scope, in the cases that
   [Character extensions](character-extensions.md#restricting-the-repertoire)
   lists, frequent between Beta Code and transliteration;
@@ -293,7 +297,7 @@ The cases:
   the writer writes on the vowel before and the reader leaves as a
   literal (`ef́̄`, from transliteration, gives `εὔ̄` in Greek, then `εῡ̓́`),
   and such an upsilon with two breathings, which `validateDocument()`
-  rejects (`αὐ̔` gives `haf̓`);
+  rejects (`αὐ̔τ` gives `haf̓t`);
 - under `transliteration.keraia: "acute-comma"`, as `bnf-ancient` writes
   it, a combining mark typed on a keraia, which the acute of the keraia
   takes onto its letter, where it reads back as the letter's, or an

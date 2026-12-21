@@ -1,6 +1,11 @@
 import { test } from "node:test";
 import { assertEquals, assertNfcEquals } from "./assertions.ts";
-import { convert, convertDetailed, type Format } from "../src/mod.ts";
+import {
+  convert,
+  convertDetailed,
+  convertGreekPassages,
+  type Format,
+} from "../src/mod.ts";
 
 test("converts Greek punctuation semantically between formats", () => {
   const greek = "; · ‿ ‐ ’";
@@ -50,6 +55,95 @@ test("canonicalizes Unicode punctuation aliases", () => {
   for (const hyphen of ["-", "\u2010"]) {
     assertNfcEquals(convert(hyphen, "greek", "greek"), "‐");
   }
+});
+
+test("reads a word-final U+0313 as an elision where no breathing can stand", () => {
+  for (
+    const [typed, greek] of [
+      ["ἀλλ̓ ἐγώ", "ἀλλ’ ἐγώ"],
+      ["δ̓", "δ’"],
+      ["Δ̓", "Δ’"],
+      ["ὡς̓", "ὡς’"],
+      ["ἀλλ\u0343", "ἀλλ’"],
+      ["‘ἀλλ̓’.", "‘ἀλλ’’."],
+      ["δ̓ʼ", "δ’’"],
+      ["δ̓\u0304 ἦν", "δ̄’ ἦν"],
+      ["παῤ αὐτοῦ", "παρ’ αὐτοῦ"],
+      ["ὄφῤ, ἔρῤ", "ὄφρ’, ἔρρ’"],
+      ["ῥ̓ ἄρα", "ῥ’ ἄρα"],
+      ["οἷ̓ ἐστίν", "οἷ’ ἐστίν"],
+      // A breathing or a coronis, or what the mark alone does not tell.
+      ["οὐ εἰ κεἰ οὔ εὖ", "οὐ εἰ κεἰ οὔ εὖ"],
+      ["δἰ δύ̓", "δἰ δὔ"],
+      // The letter cited, and the first rho of a pair.
+      ["τὸ ῤ", "τὸ ῤ"],
+      ["ἄῤῥητος", "ἄῤῥητος"],
+      ["Πυῤ‐ῥος", "Πυῤ‐ῥος"],
+      ["Πυῤ‐\nῥος", "Πυῤ‐\nῥος"],
+      ["Πυῤ\u00ADῥος", "Πυῤ\u00ADῥος"],
+      ["Πυῤ[ῥος]", "Πυῤ[ῥος]"],
+      ["Πυῤ][(ϱος", "Πυῤ][(ϱος"],
+      ["πυῤ[Ρος]", "πυῤ[Ρος]"],
+      // Written in the order of the library: the same marks.
+      ["ῥ̓‐", "ῤ̔‐"],
+      // The second rho is on another line, or not in the text.
+      ["Πυῤ‐", "Πυῤ‐"],
+      ["Πυῤ‐\n5 ῥος, ἀῤ‐", "Πυῤ‐\n5 ῥος, ἀῤ‐"],
+      ["Πυῤ⸗\nῥος", "Πυῤ⸗\nῥος"],
+      // The elision is there already.
+      ["παῤ’ αὐτοῦ", "παῤ’ αὐτοῦ"],
+      // Not the end of the word, or not read as one.
+      ["κτ̓αι", "κτ̓αι"],
+      ["λ̓\u200Dα", "λ̓\u200Dα"],
+      ["λ̓\u200Cα", "λ̓\u200Cα"],
+      ["λ̓\u2060α", "λ̓\u2060α"],
+      ["λ̓\uFEFFα", "λ̓\uFEFFα"],
+      ["δ̣̓", "δ̣̓"],
+    ] as const
+  ) {
+    const result = convertDetailed(typed, "greek", "greek");
+    assertNfcEquals(result.output, greek);
+    assertEquals(result.lossy, false);
+    assertEquals(convert(greek, "greek", "greek"), result.output);
+  }
+});
+
+test("the elision of a word-final U+0313 counts as one, at its place", () => {
+  const typed = "ἀλλ̓ ἔσθ̓";
+  const detailed = convertDetailed(typed, "greek", "beta-code");
+  assertEquals(detailed.output, "a)ll' e)/sq'");
+  assertEquals(
+    detailed.spans.map((span) => typed.slice(span.inputStart, span.inputEnd)),
+    ["ἀ", "λ", "λ", "\u0313", " ", "ἔ", "σ", "θ", "\u0313"],
+  );
+  // A precomposed letter is one unit, which the two tokens share.
+  assertEquals(
+    convertDetailed("παῤ", "greek", "greek").spans.slice(2),
+    [
+      { inputStart: 2, inputEnd: 3, outputStart: 2, outputEnd: 3 },
+      { inputStart: 2, inputEnd: 3, outputStart: 3, outputEnd: 4 },
+    ],
+  );
+  const aspirate = { greek: { elidedStop: "aspirate" } } as const;
+  assertNfcEquals(convert("ὅτ̓ ὁ", "greek", "greek", aspirate), "ὅθ’ ὁ");
+  assertEquals(
+    convert("τοῦτ̓ ἔσθ̓ ὡς̓", "greek", "transliteration", {
+      preset: "ala-lc-ancient",
+    }),
+    "tout’ esth’ hōs’",
+  );
+  assertEquals(
+    convertGreekPassages("voir ἀλλ̓ ἐγώ", "transliteration"),
+    "voir all’ egṓ",
+  );
+  // Beta Code and transliteration keep the mark, which Greek reads back as
+  // the apostrophe: a loss.
+  const parenthesis = convertDetailed("(lo/gos)", "beta-code", "greek");
+  assertNfcEquals(parenthesis.output, "(λόγος̓");
+  assertEquals(
+    parenthesis.losses.map(({ code, diacritic }) => `${code}:${diacritic}`),
+    ["removed-diacritic:smooth"],
+  );
 });
 
 test("keeps format-specific semicolon semantics distinct", () => {

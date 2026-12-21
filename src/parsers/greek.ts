@@ -1,11 +1,12 @@
 import { BY_GREEK, GREEK_MARKS } from "../alphabet.ts";
 import { greekLower } from "../case.ts";
-import { classifyCoronides } from "../context.ts";
+import { classifyCoronides, isVowel, isWordLetter } from "../context.ts";
 import {
   diacriticBit,
   diacriticsFromMask,
   type Document,
   type GlyphVariant,
+  type Letter,
   literal,
   ownedGrapheme,
   type Token,
@@ -16,7 +17,7 @@ import {
   ligatureLetters,
 } from "../ligatures.ts";
 import { readTonosKeraiai } from "../orthography.ts";
-import { parsePunctuation } from "../punctuation.ts";
+import { APOSTROPHE, parsePunctuation } from "../punctuation.ts";
 import { codePointAt, codeUnitTable } from "./code_units.ts";
 import {
   knownMarkAfter,
@@ -119,6 +120,65 @@ const markBit = (unit: number): number =>
     : 0;
 
 const SMOOTH_BIT = diacriticBit("smooth");
+const ROUGH_BIT = diacriticBit("rough");
+const SPACE = 0x20;
+
+/**
+ * What goes on with a word: a letter, a mark, or a join control; not the
+ * apostrophe U+02BC, which Unicode counts among the letters.
+ */
+const WORD_GOES_ON = /(?!\u02BC)[\p{L}\p{M}]|\u200C|\u200D|\u2060|\uFEFF/uy;
+
+/** An apostrophe, which is then the sign of the elision. */
+const ELISION = /['’ʼ᾽᾿]/uy;
+
+/**
+ * What tells that a rho with a smooth breathing may be the first of a pair:
+ * a hyphen, whose second rho may be on the next line, or not in the text
+ * (`Πυῤ-`, `ἀῤ-`), or that rho after an editor's signs (`Πυῤ[ῥος]`), of
+ * which a word holds few.
+ */
+const RHO_OF_A_PAIR = /[-\u00AD\u2010\u2011\u2E17]|[^\s\p{L}]{0,16}[ρΡϱ]/uy;
+
+const matchesAt = (pattern: RegExp, text: string, i: number): boolean => {
+  pattern.lastIndex = i;
+  return pattern.test(text);
+};
+
+/**
+ * Whether the smooth breathing of a letter, whose marks end at `end`, is the
+ * apostrophe of an elision: at the end of a word, where no breathing can
+ * stand. Some digitized texts write U+0313 for it (`ἀλλ̓` for ἀλλ’). No
+ * consonant takes a breathing but rho, which takes a smooth one as the first
+ * of a pair, or on its own as a letter cited; and no letter takes two. A
+ * vowel is left otherwise as it is, since the mark may be a breathing (`οὐ`),
+ * a coronis, or the elision (`δύ̓`). So is a letter that may have a breathing
+ * before an apostrophe, which is the elision.
+ */
+function endsWithElision(
+  text: string,
+  end: number,
+  letter: Letter,
+  marks: number,
+  previous: Token | undefined,
+): boolean {
+  const rough = (marks & ROUGH_BIT) !== 0;
+  const vowel = isVowel(letter);
+  if (vowel && !rough) return false;
+  // Not a number at the end of the text, which compares as false.
+  const next = text.charCodeAt(end);
+  if (
+    letter === "rho" &&
+    (!rough && !isWordLetter(previous) ||
+      next > SPACE && matchesAt(RHO_OF_A_PAIR, text, end))
+  ) return false;
+  if (
+    next > SPACE && (vowel || letter === "rho") &&
+    matchesAt(ELISION, text, end)
+  ) return false;
+  // No letter or mark lies below `A`.
+  return !(next >= 0x41 && matchesAt(WORD_GOES_ON, text, end));
+}
 
 /** Whether the reader reads a mark (`mark_order.ts`). */
 const isGreekMark = (mark: string): boolean =>
@@ -226,7 +286,12 @@ function readGreek(
     }
 
     const flags = FLAGS_OF[unit - LETTERS_START];
-    if ((marks & SMOOTH_BIT) !== 0) smooth.push(out.length);
+    let elision = false;
+    if ((marks & SMOOTH_BIT) !== 0) {
+      elision = endsWithElision(text, i, LETTERS[letter], marks, out.at(-1));
+      if (elision) marks &= ~SMOOTH_BIT;
+      else smooth.push(out.length);
+    }
     out.push(
       share ? sharedGrapheme(letter, flags, marks) : ownedGrapheme(
         LETTERS[letter],
@@ -235,6 +300,10 @@ function readGreek(
         VARIANTS[flags >> 1],
       ),
     );
+    if (elision) {
+      if (starts !== undefined) starts.push(i - 1);
+      out.push(share ? sharedLiteral(APOSTROPHE) : literal(APOSTROPHE));
+    }
   }
 
   if (misordered) return undefined;

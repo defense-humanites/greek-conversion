@@ -83,7 +83,11 @@ converts to itself: `H`, kept from a transliteration, gives `h`, and `H`
 under `betaCode.case: "uppercase"`. A Latin `j` is the exception: Beta Code reads
 it as a final sigma, which converting the output again writes `s2` or `s`.
 
-As in the TLG, `'` is the apostrophe (U+2019): `ἀλλ’` gives `a)ll'`. The font
+As in the TLG, `'` is the apostrophe (U+2019): `ἀλλ’` gives `a)ll'`.
+A `)` is the smooth breathing, after a consonant that ends a word too, where
+Greek reads such a mark as an apostrophe (see
+[An elision written as a breathing](punctuation-and-numerals.md#an-elision-written-as-a-breathing)):
+`(qeos)` gives `(θεος̓`, and its breathing is reported removed. The font
 shifts `&` (Latin) and `$` (Greek) are not interpreted: they are kept as text,
 and the letters after them are still read as Beta Code, so `&x` gives `&χ`.
 Before anything but a letter, `*` is an asterisk, which is written `%2`, and

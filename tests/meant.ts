@@ -55,6 +55,31 @@ function withoutInitialRhoH(outcome: string): string {
   ]);
 }
 
+/**
+ * Whether two detailed results differ only by the losses of a smooth
+ * breathing on a letter, which the second one also reports.
+ */
+function addsLostBreathings(reference: string, current: string): boolean {
+  if (!reference.startsWith("{")) return false;
+  const before = JSON.parse(reference);
+  const after = JSON.parse(current);
+  const known = new Set(
+    before.losses.map((loss: unknown) => JSON.stringify(loss)),
+  );
+  const added = after.losses.filter((loss: unknown) =>
+    !known.has(JSON.stringify(loss))
+  );
+  return before.output === after.output &&
+    JSON.stringify(before.spans) === JSON.stringify(after.spans) &&
+    after.losses.length === before.losses.length + added.length &&
+    added.every((loss: { code: string; diacritic?: string }) =>
+      loss.code === "removed-diacritic" && loss.diacritic === "smooth"
+    );
+}
+
+const ELISION_REASON =
+  "The Greek reader takes a word-final U+0313 for the apostrophe of an elision where no breathing can stand (#403).";
+
 /** The changes of output that are meant. */
 export const MEANT: readonly MeantChange[] = [
   {
@@ -65,4 +90,16 @@ export const MEANT: readonly MeantChange[] = [
     reason:
       "A smooth breathing that the source writes on a capital rho that starts a word keeps the h away though the output leaves it out (#395).",
   },
+  {
+    input:
+      /(?:[βγδζθκλμνξπρστφχψςϐϑϕϖϰϱϲϳϛϝϟϡϙ]\p{M}*\u0313|\u0314\p{M}*\u0313|(?<=\p{L}\p{M}*)ῤ)\p{M}*(?![\p{L}\p{M}])/iu,
+    reason: ELISION_REASON,
+  },
+  // Greek written from the other formats, which reads back so.
+  ...["beta-code", "transliteration"].map((from) => ({
+    input: from === "beta-code" ? /\)/ : /\u0313/,
+    call: `convertDetailed(${from} → greek)`,
+    differs: addsLostBreathings,
+    reason: ELISION_REASON,
+  })),
 ];

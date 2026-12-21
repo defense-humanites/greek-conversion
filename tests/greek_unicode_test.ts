@@ -333,7 +333,7 @@ test("monotonic accentuation shows a hiatus that a removed mark showed", () => {
 
 test("monotonic rendering does not create blocked contractions", () => {
   assertEquals(
-    convert("βσ̓ κσ̓", "greek", "greek", {
+    convert("bs) ks)", "beta-code", "greek", {
       ...MONOTONIC,
       greek: { ...MONOTONIC.greek, finalSigma: "contextual" },
     }),

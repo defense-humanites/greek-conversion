@@ -7,6 +7,21 @@ change.
 
 ## [Unreleased]
 
+### Changed
+
+- **Greek: an elision written with U+0313 is read as one.** Some digitized
+  texts write the apostrophe of an elision with the combining smooth
+  breathing. The Greek reader takes it for the apostrophe at the end of a
+  word where no breathing can stand: on a consonant other than rho (`ἀλλ̓` →
+  `ἀλλ’`), on a rho that ends a word of two letters or more (`παῤ` →
+  `παρ’`), and on a letter that has a rough breathing too (`ῥ̓` → `ῥ’`),
+  where it kept the mark as a breathing. A vowel keeps it otherwise (`οὐ`,
+  `δύ̓`), which the mark alone does not tell from a breathing. See
+  [Punctuation and
+  numerals](docs/punctuation-and-numerals.md#an-elision-written-as-a-breathing).
+  `convertDetailed()` reports a loss where Beta Code or transliteration
+  gives Greek such a mark, which reads back as an apostrophe (#411).
+
 ### Fixed
 
 - **What the documentation says of losses, and of the values refused

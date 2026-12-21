@@ -43,6 +43,9 @@ Each reader accepts more than one spelling of a sign, and the output has one:
 - every reader takes `'`, `ʼ` (U+02BC), `᾽` (U+1FBD), and `’` (U+2019) for the
   apostrophe, and also the psili `᾿` (U+1FBF) after a letter, which some
   texts write for the elision (`τ᾿ ἐστί`);
+- the Greek reader also takes for it a smooth breathing that ends a word
+  where no breathing can stand
+  ([below](#an-elision-written-as-a-breathing));
 - every reader takes `‿` (U+203F) and the combining U+035C for the enotikon,
   and `⟨` (U+27E8), `〈` (U+2329), and `〈` (U+3008) for the left angle
   bracket, which the output writes `⟨`, and the same for the right one;
@@ -70,6 +73,34 @@ In transliteration, `transliteration.hyphen: "typographic"` writes the hyphen
 then reads back as a hyphen, and `transliteration.anoTeleia: "middle-dot"`
 writes the ano teleia `·`, as Greek does, which then reads back as the ano
 teleia, as `;` still does.
+
+### An elision written as a breathing
+
+Some digitized texts write the apostrophe of an elision with the combining
+smooth breathing (U+0313): `ἀλλ̓` for `ἀλλ’`. The Greek reader takes it for
+the apostrophe at the end of a word, where no breathing can stand:
+
+- on a consonant other than rho (`ἀλλ̓`, `δ̓`, `ἔσθ̓`);
+- on a rho that ends a word of two letters or more (`παῤ`), unless it may be
+  the first of a double rho: before a hyphen (`Πυῤ-` and `ῥος`), or before
+  a rho that an editor's sign parts from it (`Πυῤ[ῥος]`);
+- on a letter that has a rough breathing too (`ῥ̓`, `οἷ̓`).
+
+```ts
+import { convert, reencode } from "@humanities/greek-conversion";
+
+reencode("ἀλλ̓ ἐγὼ παῤ αὐτοῦ", "greek"); // → ἀλλ’ ἐγὼ παρ’ αὐτοῦ
+convert("ἀλλ̓ ἐγώ", "greek", "beta-code"); // → a)ll' e)gw/
+```
+
+A vowel keeps the mark otherwise, since it may be a breathing (`οὐ`, `εἰ`), a
+coronis, or the elision (`δύ̓` for `δύ’`), which the mark alone does not tell.
+So do a rho alone, the letter cited (`ῤ`), a rho or a vowel before an
+apostrophe, which is then the elision, and a letter followed by a mark that
+the library does not read. Beta Code and transliteration are read as before:
+in Beta Code, a `)` after a consonant may be a parenthesis (`(lo/gos)`). The
+Greek they then give, `(λόγος̓`, reads back with an apostrophe, and
+`convertDetailed()` reports the smooth breathing removed.
 
 ### Signs with a TLG code
 
