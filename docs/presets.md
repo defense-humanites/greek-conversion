@@ -389,7 +389,7 @@ Lowercase-ASCII subset of TLG Beta Code used by the Perseus Digital Library proj
 
 - The Perseus subset covers letters, accents, breathings, diaeresis, and iota subscript; TLG markup escapes are outside its scope.
 - The cited Perseids mapping contains the standard alphabet and lunate sigma, but none of the engine's six additional letter entries (digamma, yot, stigma, either koppa, or sampi): in the scope of the preset (characters.scope: preset), they are kept in Greek, while the preset named alone writes the engine's Beta Code.
-- The dot below (?) is not read.
+- The dot below is read and written ?, as the TLG codes it; the cited Perseids mapping has no code for it.
 
 ### `sbl-general` — SBL — General-purpose style
 
@@ -454,7 +454,7 @@ Canonical Beta Code together with the TLG characters implemented by the engine.
 **Known limitations:**
 
 - The TLG character inventory contains more than one thousand assignments; only the Greek alphabet and the documented additional characters and punctuation are implemented.
-- The dot below (?) and the en dash (%19) are not read, nor #4, which the Beta Code Manual deprecates for #1, #2, or #3 and which names no single letter. Punctuation outside the implemented set, such as the en dash, is written as it is, outside ASCII.
+- The en dash (%19) is not read, nor #4, which the Beta Code Manual deprecates for #1, #2, or #3 and which names no single letter. Punctuation outside the implemented set, such as the en dash, is written as it is, outside ASCII.
 
 <!-- END GENERATED PRESET REFERENCE -->
 

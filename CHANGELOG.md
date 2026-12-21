@@ -7,6 +7,19 @@ change.
 
 ## [Unreleased]
 
+### Changed
+
+- **Beta Code reads and writes the dot below as `?`.** The TLG gives the
+  code `?` to the dot that editions put under an uncertain letter (U+0323),
+  which the library now reads and writes so, after the letter and its marks.
+  The reader kept it as a question mark
+  (`lo/g?os` gave `λόγ?ος`, and gives `λόγ̣ος`), and the writer wrote U+0323
+  itself, outside ASCII (`ἄ̣νθρωπος` gives `a)/?nqrwpos`). U+0323 is still
+  read. A `?` typed for the question mark right after a word is therefore
+  read as a dot under its last letter: the question mark of Beta Code is
+  `;`, or `%1`. Elsewhere a `?` stays text. See [The dot
+  below](docs/punctuation-and-numerals.md#the-dot-below) (#412).
+
 ### Fixed
 
 - **What the documentation says of losses, and of the values refused

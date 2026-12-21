@@ -77,7 +77,7 @@ import {
   type PassageFinish,
   type ReadPassages,
 } from "./passages.ts";
-import { parsePunctuation } from "./punctuation.ts";
+import { DOT_BELOW, parsePunctuation } from "./punctuation.ts";
 import { shownValue } from "./shown.ts";
 
 /**
@@ -1032,9 +1032,12 @@ export class Converter {
           (keptLetters ??= []).push(tokens.length - 1);
           // A mark of the letter, or, before a numeral that decimal
           // numerals would write, of its kept spelling (the macron of `c̄`),
-          // which the output may read apart from it.
+          // which the output may read apart from it. So may a dot below,
+          // which is `?` in Beta Code, be apart from the spelling (`s3?`).
+          const after = parsed[index + 1];
           if (
             token.diacritics.size > 0 ||
+            after?.kind === "literal" && after.value === DOT_BELOW ||
             options.text.numerals === "decimal" && hasCombiningMark(replaced[0])
           ) {
             keptMarks = true;

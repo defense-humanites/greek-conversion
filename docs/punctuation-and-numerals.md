@@ -46,7 +46,8 @@ Each reader accepts more than one spelling of a sign, and the output has one:
 - every reader takes `‿` (U+203F) and the combining U+035C for the enotikon,
   and `⟨` (U+27E8), `〈` (U+2329), and `〈` (U+3008) for the left angle
   bracket, which the output writes `⟨`, and the same for the right one;
-- the Beta Code reader takes `_` for the dash, as the TLG does.
+- the Beta Code reader takes `_` for the dash, as the TLG does, and `?` after
+  a letter for the [dot below](#the-dot-below), not for the question mark.
 
 Greek output therefore changes these signs in a text converted to itself,
 without loss, since their meaning is kept:
@@ -70,6 +71,38 @@ In transliteration, `transliteration.hyphen: "typographic"` writes the hyphen
 then reads back as a hyphen, and `transliteration.anoTeleia: "middle-dot"`
 writes the ano teleia `·`, as Greek does, which then reads back as the ano
 teleia, as `;` still does.
+
+### The dot below
+
+Editions put a dot under an uncertain letter (U+0323). The TLG gives it the
+code `?`, without saying where it stands among the marks of the letter: the
+library reads and writes it after them. In the document, it is a literal after the letter, as any mark
+that is not one of Greek:
+
+```ts
+import { convert } from "@humanities/greek-conversion";
+
+convert("lo/g?os", "beta-code", "greek"); // → λόγ̣ος
+convert("ἄ̣νθρωπος", "greek", "beta-code"); // → a)/?nqrwpos
+```
+
+Hence a `?` typed for the question mark right after a word is read as a dot
+under its last letter. In Beta Code, the question mark is `;`, or `%1`, which
+the reader takes too:
+
+```ts
+import { convert } from "@humanities/greek-conversion";
+
+convert("ti/; ti/%1 ti/?", "beta-code", "greek"); // → τί; τί; τί̣
+```
+
+A `?` that follows no letter (after a space, a digit, a bracket, or another
+`?`) is kept as text, and marks typed after the `?` are not those of the
+letter. U+0323 itself, which earlier releases wrote, is still read.
+
+In transliteration, the dot is written as it is, and a kappa with it is then
+the `ḳ` of the archaic koppa: `convertDetailed()` reports that the kappa does
+not read back, from Greek as from Beta Code.
 
 ### Signs with a TLG code
 

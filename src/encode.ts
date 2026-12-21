@@ -82,7 +82,12 @@ import {
   joinPieces,
   type WrittenPositions,
 } from "./parsers/positions.ts";
-import { APOSTROPHE, encodePunctuation, TLG_CODE_OF } from "./punctuation.ts";
+import {
+  APOSTROPHE,
+  DOT_BELOW,
+  encodePunctuation,
+  TLG_CODE_OF,
+} from "./punctuation.ts";
 import {
   applyGreekUnicode,
   normalizeGreek,
@@ -690,6 +695,20 @@ function writeOverlines(
 }
 
 /**
+ * Whether Beta Code output reads back a token as a letter, after which the
+ * dot below is `?`: a letter, one kept in the spelling of Beta Code (`v`),
+ * which is ASCII where that of transliteration may not be (`s̄`), or a Latin
+ * letter kept as text that spells one.
+ */
+function readsAsBetaLetter(token: Token | undefined): boolean {
+  return token !== undefined &&
+    (token.kind === "grapheme" ||
+      (isKeptLetter(token)
+        ? /^[!-~]+$/.test(token.value)
+        : token.value.length === 1 && BY_BETA.has(token.value.toLowerCase())));
+}
+
+/**
  * Writes Beta Code. With `written`, records the range of each token's output
  * (see `parsers/positions.ts`).
  */
@@ -756,6 +775,9 @@ export function encodeBetaCode(
       // A space, the most frequent literal, is written as itself.
       if (token.value === " ") return " ";
       if (isKeptLetter(token)) return token.value;
+      if (
+        token.value === DOT_BELOW && readsAsBetaLetter(rendered[index - 1])
+      ) return "?";
       if (token.value.length === 1 && BY_BETA.has(token.value.toLowerCase())) {
         // A Latin letter with marks that compose with it is written as the
         // character they make (`é`), which the reader keeps as text, where

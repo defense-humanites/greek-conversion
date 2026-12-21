@@ -33,6 +33,10 @@ export interface MeantChange {
   reason: string;
 }
 
+/** An outcome with the dot below written `?`, as Beta Code writes it. */
+const withDots = (outcome: string): string =>
+  outcome.normalize("NFD").replaceAll("\u0323", "?");
+
 /**
  * An outcome without the `h` of a capital rho that starts a word, nor the
  * positions that it moves: the output, and the losses of a detailed result.
@@ -57,6 +61,12 @@ function withoutInitialRhoH(outcome: string): string {
 
 /** The changes of output that are meant. */
 export const MEANT: readonly MeantChange[] = [
+  {
+    // A dot below, in a precomposed letter too, written in Beta Code.
+    input: /[\u0323\u1EA0\u1EA1\u1EB8\u1EB9\u1E0D\u1E25\u1E33\u1E63]/u,
+    differs: (reference, current) => withDots(reference) === withDots(current),
+    reason: "Beta Code writes the dot below ?, its code in the TLG (#402).",
+  },
   {
     // A rho with a smooth breathing, or a spacing one before it.
     input: /ῤ|ρ\p{M}*\u0313|᾿Ρ|\*\)r|r\p{M}*(?:\)|\u0313)/iu,

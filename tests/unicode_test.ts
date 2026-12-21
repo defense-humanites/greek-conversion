@@ -60,7 +60,7 @@ test("an unrecognized mark keeps no mark from its letter", () => {
       convert(greek, "greek", "transliteration"),
       "a\u0323\u0301nthrōpos",
     );
-    assertEquals(convert(greek, "greek", "beta-code"), "a)/\u0323nqrwpos");
+    assertEquals(convert(greek, "greek", "beta-code"), "a)/?nqrwpos");
   }
   assertNfcEquals(convert("ὁ\u0323", "greek", "transliteration"), "ho\u0323");
   assertNfcEquals(
