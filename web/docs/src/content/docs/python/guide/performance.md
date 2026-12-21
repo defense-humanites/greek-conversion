@@ -200,6 +200,9 @@ A conversion can be interrupted, with Ctrl+C or the *Interrupt* of a
 notebook: the call raises `KeyboardInterrupt` at once, and the next call
 converts at once. Either engine stops converting, within a fraction of a
 second, and starts again at the next call, QuickJS in some 30 ms. The
+calls of other threads go on, but under Python 3.14, where an
+interruption may leave a lock of `threading` itself held, after which no
+thread can start. The
 process does not wait for a conversion left behind to exit. A call of less
 than some hundreds of characters runs in the calling thread, where it
 cannot be interrupted, and takes QuickJS a fraction of a second at most.

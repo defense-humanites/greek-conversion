@@ -5,6 +5,7 @@ it would have saved pays for its start: most tests start it at once."""
 import gc as collector
 import json
 import os
+import signal
 import subprocess
 import sys
 import textwrap
@@ -885,7 +886,7 @@ pid = os.fork()
 if pid == 0:
     os._exit(0)
 _, status = os.waitpid(pid, 0)
-print(status, time.perf_counter() - start < 0.5, _engine._stack_size_lock.locked())
+print(status, time.perf_counter() - start < 0.5, _engine._stack_size_lock._is_owned())
 """
     )
     assert output == "0 True False"
@@ -1834,3 +1835,201 @@ print(gc.convert(long, "greek", "beta-code")[:5], statuses)
 """
     )
     assert output == "*qouk [0]"
+
+
+class _Interrupted:
+    """A reentrant lock interrupted once, as by Ctrl+C: right after it is
+    taken, or before its release."""
+
+    def __init__(self, at):
+        self.lock = threading.RLock()
+        self.at = at
+
+    def _recursion_count(self):
+        return self.lock._recursion_count()
+
+    def acquire(self, *args):
+        taken = self.lock.acquire(*args)
+        if self.at == "acquire":
+            self.at = None
+            raise KeyboardInterrupt
+        return taken
+
+    def release(self):
+        if self.at == "release":
+            self.at = None
+            raise KeyboardInterrupt
+        self.lock.release()
+
+
+@pytest.mark.parametrize("at", ["acquire", "release"])
+@pytest.mark.parametrize("depth", [0, 1])
+def test_a_lock_interrupted_is_not_kept(at, depth):
+    # Under Python 3.14, Ctrl+C may come between the lock taken and the
+    # block entered, which `with` would never leave (#417).
+    lock = _Interrupted(at)
+    for _ in range(depth):
+        lock.lock.acquire()
+    with pytest.raises(KeyboardInterrupt):
+        _engine._holding(lock, lambda: None)
+    assert lock.lock._recursion_count() == depth
+    for _ in range(depth):
+        lock.lock.release()
+
+
+@pytest.mark.skipif(not hasattr(signal, "setitimer"), reason="No timer signals")
+@pytest.mark.parametrize("mode", ["quickjs", "v8"])
+def test_calls_interrupted_again_and_again_keep_no_lock(mode):
+    # Interrupted every 2 ms while another thread converts: under Python
+    # 3.14, the lock stayed with the main thread within a few hundred
+    # interruptions, and the other thread waited for ever. So could the
+    # thread of an engine, under any version, when the interruption left
+    # held the lock of the future or the event that it answered through.
+    # Texts long enough for QuickJS's thread, and short ones.
+    output = run(
+        PRELUDE.format(mode=mode)
+        + """
+import signal
+import sys
+import time
+
+texts = ["λόγος", "λόγος " * 60]
+gc.convert(texts[1], "greek", "beta-code")
+done = [0]
+
+
+class Stop(BaseException):
+    pass
+
+
+def stop(_, frame):
+    # Anywhere but in this script, which must go on counting.
+    if frame is not None and frame.f_globals.get("__name__") != "__main__":
+        raise Stop
+
+
+def interrupted(error):
+    while error is not None:
+        if isinstance(error, Stop):
+            return True
+        error = error.__context__
+    return False
+
+
+def other():
+    while True:
+        gc.convert(texts[1], "greek", "beta-code")
+        done[0] += 1
+
+
+worker = threading.Thread(target=other, daemon=True)
+worker.start()
+perseus = gc.prepare_options({"preset": "perseus"})
+cut = kept = 0
+signal.signal(signal.SIGALRM, stop)
+signal.setitimer(signal.ITIMER_REAL, 0.002, 0.002)
+end = time.monotonic() + 2
+while time.monotonic() < end and not kept:
+    try:
+        given = perseus if cut % 3 == 1 else None
+        gc.convert(texts[cut % 2], "greek", "beta-code", given)
+    except BaseException as error:
+        # Python's own threading may raise another error in its stead.
+        if not interrupted(error):
+            raise
+        cut += 1
+    kept = _engine._lock._is_owned() or _engine._spare_lock._is_owned()
+signal.setitimer(signal.ITIMER_REAL, 0)
+before = done[0]
+time.sleep(0.5)
+# Python 3.14's own `with` may leave a lock of `threading` held too, in
+# Thread.start(), which starts the threads of the engines again.
+frame = sys._current_frames().get(worker.ident)
+starting = frame is not None and frame.f_code is threading.Thread.start.__code__
+print(kept, cut > 10, done[0] > before or starting)
+""",
+        runs=1,
+    )
+    assert output == "False True True"
+
+
+@pytest.mark.skipif(not hasattr(os, "fork"), reason="No fork on this platform")
+def test_a_fork_interrupted_after_its_lock_gives_it_back():
+    # In the hook before the fork, an interruption may come after a lock
+    # taken and before its flag set: given back all the same.
+    output = run(
+        PRELUDE.format(mode="quickjs")
+        + """
+import os
+import warnings
+
+warnings.simplefilter("ignore")
+real = _engine._stack_size_lock
+
+
+class Interrupted:
+    armed = True
+
+    def __getattr__(self, name):
+        return getattr(real, name)
+
+    def acquire(self, *args, **kwargs):
+        taken = real.acquire(*args, **kwargs)
+        if self.armed and "timeout" in kwargs:
+            self.armed = False
+            raise KeyboardInterrupt
+        return taken
+
+    def release(self):
+        real.release()
+
+
+_engine._stack_size_lock = Interrupted()
+pid = os.fork()
+if pid == 0:
+    os._exit(0)
+os.waitpid(pid, 0)
+done = []
+thread = threading.Thread(
+    target=lambda: done.append(gc.convert(long, "greek", "beta-code")[:5]),
+    daemon=True,
+)
+thread.start()
+thread.join(10)
+print(real._is_owned(), done)
+"""
+    )
+    assert output == "False ['*qouk']"
+
+
+def test_the_warning_of_v8_that_does_not_start_points_to_the_caller():
+    # A function whose module only starts like the package's name is the
+    # caller.
+    output = run(
+        PRELUDE.format(mode="auto")
+        + """
+import sys
+import types
+import warnings
+
+helpers = types.ModuleType("greek_conversion_helpers")
+exec(
+    "import greek_conversion as gc\\n"
+    "def convert(text):\\n"
+    "    return gc.convert(text, 'greek', 'beta-code')\\n",
+    helpers.__dict__,
+)
+
+
+def broken():
+    raise RuntimeError("broken")
+
+
+_engine._FACTORIES["v8"] = broken
+with warnings.catch_warnings(record=True) as caught:
+    warnings.simplefilter("always")
+    helpers.convert(long * 20)
+print([(w.filename, w.lineno) for w in caught] == [("<string>", 3)])
+"""
+    )
+    assert output == "True"

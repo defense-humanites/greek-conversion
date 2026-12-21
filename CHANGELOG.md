@@ -71,6 +71,18 @@ change.
   again. Under Python 3.11, once V8 has started, so are the calls from a
   thread that `threading` did not start. V8 is not started while the interpreter
   ends, where Python 3.11 waited for ever (#413).
+- **Python: an interrupted call no longer holds up the other threads.**
+  Under Python 3.14, where `with lock:` may let the exception of a signal
+  handler (Ctrl+C) come between the lock taken and its block, an
+  interrupted call could keep the package's lock, and every other thread
+  that converted then waited for ever: within a few hundred interruptions
+  at most, where another thread converted meanwhile. Under any version, an
+  interruption could also leave held the lock of the future or the event
+  through which V8 or QuickJS answers, so that the engine's thread, and the
+  calls after, could wait for ever. The package takes its locks so that an
+  interruption gives them back, and waits for the engines on locks of its
+  own. Python 3.14 may still leave a lock of `threading` itself held, in
+  `Thread.start()`, which then keeps any thread from starting (#422).
 
 ## [1.0.0] - 2026-12-15
 
